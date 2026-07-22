@@ -8,6 +8,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/csv_utils.dart';
 import '../../../core/utils/logger.dart';
 import '../../../data/models/deck_model.dart';
+import '../../../l10n/generated/app_localizations.dart';
 import '../../../data/models/word_model.dart';
 import '../../../data/repositories/dictionary_repository.dart';
 import '../../../data/repositories/review_repository.dart';
@@ -62,7 +63,11 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(widget.deck.name),
+        title: Text(
+          widget.deck.isDefault
+              ? (AppLocalizations.of(context)?.defaultDeck ?? widget.deck.name)
+              : widget.deck.name,
+        ),
         actions: [
           IconButton(
             icon: const Icon(CupertinoIcons.add),
@@ -124,7 +129,9 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        widget.deck.name,
+                        widget.deck.isDefault
+                            ? (AppLocalizations.of(context)?.defaultDeck ?? widget.deck.name)
+                            : widget.deck.name,
                         style: const TextStyle(
                           fontSize: 20,
                           fontWeight: FontWeight.bold,

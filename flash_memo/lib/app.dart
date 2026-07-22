@@ -1,9 +1,12 @@
+import 'dart:io';
+
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'core/theme/app_theme.dart';
 import 'core/theme/theme_provider.dart';
+import 'l10n/generated/app_localizations.dart';
 import 'presentation/screens/home_screen.dart';
 
 /// 应用根组件
@@ -27,16 +30,28 @@ class FlashMemoApp extends ConsumerWidget {
       darkTheme: AppTheme.darkTheme(themeState.accentColor),
       themeMode: _mapToThemeMode(themeState.themeMode),
       localizationsDelegates: const [
+        AppLocalizations.delegate,
         GlobalMaterialLocalizations.delegate,
         GlobalCupertinoLocalizations.delegate,
         GlobalWidgetsLocalizations.delegate,
       ],
-      supportedLocales: const [
-        Locale('zh'),
-        Locale('zh', 'Hant'),
-        Locale('en'),
-      ],
+      supportedLocales: AppLocalizations.supportedLocales,
       locale: const Locale('zh'),
+      // Windows 桌面端小窗口：降低 devicePixelRatio 使内容整体缩小约 10%
+      // 物理窗口 390px 对应逻辑宽度约 433px，按钮/文字等组件自然变小
+      builder: (context, child) {
+        final mq = MediaQuery.of(context);
+        if (Platform.isWindows) {
+          const scale = 0.9;
+          return MediaQuery(
+            data: mq.copyWith(
+              devicePixelRatio: mq.devicePixelRatio * scale,
+            ),
+            child: child!,
+          );
+        }
+        return child!;
+      },
       home: CupertinoTheme(
         data: cupertinoTheme,
         child: const HomeScreen(),

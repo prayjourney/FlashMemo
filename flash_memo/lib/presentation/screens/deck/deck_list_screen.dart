@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../data/models/deck_model.dart';
 import '../../../domain/providers/deck_provider.dart';
+import '../../../l10n/generated/app_localizations.dart';
 import 'deck_detail_screen.dart';
 import 'dictionary_search_screen.dart';
 
@@ -136,8 +137,23 @@ class DeckListScreen extends ConsumerWidget {
                 name,
                 description: descController.text.trim(),
               );
-              if (success && context.mounted) {
-                Navigator.pop(context);
+              if (context.mounted) {
+                if (success) {
+                  Navigator.pop(context);
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text('单词本创建成功'),
+                      behavior: SnackBarBehavior.floating,
+                    ),
+                  );
+                } else {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text('单词本创建失败，请重试'),
+                      behavior: SnackBarBehavior.floating,
+                    ),
+                  );
+                }
               }
             },
           ),
@@ -196,11 +212,32 @@ class DeckListScreen extends ConsumerWidget {
   }
 
   void _confirmDelete(BuildContext context, DeckListNotifier notifier, DeckModel deck) {
+    if (deck.isDefault) {
+      showCupertinoDialog(
+        context: context,
+        builder: (_) => CupertinoAlertDialog(
+          title: const Text('无法删除'),
+          content: const Text('默认单词本不能删除。'),
+          actions: [
+            CupertinoDialogAction(
+              onPressed: () => Navigator.pop(context),
+              child: const Text('知道了'),
+            ),
+          ],
+        ),
+      );
+      return;
+    }
+
+    final displayName = deck.isDefault
+        ? (AppLocalizations.of(context)?.defaultDeck ?? deck.name)
+        : deck.name;
+
     showCupertinoDialog(
       context: context,
       builder: (_) => CupertinoAlertDialog(
         title: const Text('删除单词本'),
-        content: Text('确定要删除「${deck.name}」吗？此操作不可恢复，单词本中的所有单词也将被删除。'),
+        content: Text('确定要删除「$displayName」吗？此操作不可恢复，单词本中的所有单词也将被删除。'),
         actions: [
           CupertinoDialogAction(
             child: const Text('取消'),
@@ -275,7 +312,9 @@ class _DeckCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      deck.name,
+                      deck.isDefault
+                          ? (AppLocalizations.of(context)?.defaultDeck ?? deck.name)
+                          : deck.name,
                       style: const TextStyle(
                         fontSize: 17,
                         fontWeight: FontWeight.w600,
@@ -317,7 +356,8 @@ class _DeckCard extends StatelessWidget {
                 },
                 itemBuilder: (_) => [
                   const PopupMenuItem(value: 'edit', child: Text('编辑')),
-                  const PopupMenuItem(value: 'delete', child: Text('删除')),
+                  if (!deck.isDefault)
+                    const PopupMenuItem(value: 'delete', child: Text('删除')),
                 ],
               ),
             ],

@@ -29,6 +29,7 @@ class AppDatabase {
       version: AppConstants.databaseVersion,
       onCreate: _onCreate,
       onUpgrade: _onUpgrade,
+      onOpen: _onOpen,
     );
   }
 
@@ -139,6 +140,21 @@ class AppDatabase {
   Future<void> _onUpgrade(Database db, int oldVersion, int newVersion) async {
     AppLogger.i('数据库升级: $oldVersion -> $newVersion');
     // 后续版本升级逻辑在此添加
+  }
+
+  /// 数据库打开回调
+  /// 确保默认单词本始终存在（适用于数据库已存在但默认单词本被删除的情况）
+  Future<void> _onOpen(Database db) async {
+    final result = await db.query(
+      DatabaseConstants.tableDecks,
+      where: '${DatabaseFields.isDefault} = ?',
+      whereArgs: [1],
+      limit: 1,
+    );
+    if (result.isEmpty) {
+      AppLogger.i('默认单词本不存在，自动创建...');
+      await _insertDefaultDeck(db);
+    }
   }
 
   /// 插入默认设置数据

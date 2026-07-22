@@ -9,6 +9,7 @@ import '../../../data/repositories/deck_repository.dart';
 import '../../../data/repositories/dictionary_repository.dart';
 import '../../../data/repositories/word_repository.dart';
 import '../../../data/repositories/review_repository.dart';
+import '../../../l10n/generated/app_localizations.dart';
 
 /// 内置词典搜索页面
 /// 支持前缀模糊搜索，点击结果可添加到指定单词本
@@ -111,7 +112,11 @@ class _DictionarySearchScreenState extends State<DictionarySearchScreen> {
               Navigator.pop(context);
               await _addWordToDeck(entry, deck);
             },
-            child: Text(deck.name),
+            child: Text(
+              deck.isDefault
+                  ? (AppLocalizations.of(context)?.defaultDeck ?? deck.name)
+                  : deck.name,
+            ),
           );
         }).toList(),
         cancelButton: CupertinoActionSheetAction(
@@ -154,7 +159,10 @@ class _DictionarySearchScreenState extends State<DictionarySearchScreen> {
     await _deckRepository.updateWordCount(deck.id);
 
     if (mounted) {
-      _showTip('已添加到「${deck.name}」');
+      final displayName = deck.isDefault
+          ? (AppLocalizations.of(context)?.defaultDeck ?? deck.name)
+          : deck.name;
+      _showTip('已添加到「$displayName」');
     }
   }
 

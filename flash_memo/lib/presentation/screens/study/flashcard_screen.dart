@@ -9,6 +9,7 @@ import '../../../data/models/word_model.dart';
 import '../../../data/repositories/review_repository.dart';
 import '../../../data/repositories/study_log_repository.dart';
 import '../../../data/repositories/word_repository.dart';
+import '../../../l10n/generated/app_localizations.dart';
 import '../../widgets/flashcard_widget.dart';
 import '../../widgets/rating_buttons.dart';
 import 'study_complete_screen.dart';
@@ -197,7 +198,9 @@ class _FlashcardScreenState extends State<FlashcardScreen> {
         context,
         MaterialPageRoute(
           builder: (_) => StudyCompleteScreen(
-            deckName: widget.deck.name,
+            deckName: widget.deck.isDefault
+                ? (AppLocalizations.of(context)?.defaultDeck ?? widget.deck.name)
+                : widget.deck.name,
             wordsNew: wordsNew,
             wordsReviewed: wordsReviewed,
             durationSeconds: durationSeconds,
@@ -219,7 +222,11 @@ class _FlashcardScreenState extends State<FlashcardScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(widget.deck.name),
+        title: Text(
+          widget.deck.isDefault
+              ? (AppLocalizations.of(context)?.defaultDeck ?? widget.deck.name)
+              : widget.deck.name,
+        ),
         actions: [
           // 进度指示
           if (!_isLoading && _words.isNotEmpty)

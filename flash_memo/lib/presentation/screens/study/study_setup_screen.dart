@@ -5,6 +5,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../data/models/deck_model.dart';
 import '../../../data/repositories/review_repository.dart';
 import '../../../domain/providers/deck_provider.dart';
+import '../../../l10n/generated/app_localizations.dart';
 import 'flashcard_screen.dart';
 
 /// 学习设置页面
@@ -221,7 +222,9 @@ class _StudySetupScreenState extends ConsumerState<StudySetupScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          deck.name,
+                          deck.isDefault
+                              ? (AppLocalizations.of(context)?.defaultDeck ?? deck.name)
+                              : deck.name,
                           style: TextStyle(
                             fontSize: 16,
                             fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
