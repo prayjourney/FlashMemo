@@ -1,0 +1,155 @@
+import 'package:sqflite/sqflite.dart';
+import '../../core/constants/database_constants.dart';
+import '../../core/utils/logger.dart';
+import '../database/app_database.dart';
+import '../models/word_model.dart';
+
+/// 单词数据仓库
+/// 封装单词的 CRUD 操作
+class WordRepository {
+  final AppDatabase _appDatabase = AppDatabase.instance;
+
+  Future<Database> get _db async => _appDatabase.database;
+
+  /// 获取单词本下的所有单词
+  Future<List<WordModel>> getWordsByDeckId(int deckId) async {
+    try {
+      final db = await _db;
+      final maps = await db.query(
+        DatabaseConstants.tableWords,
+        where: '${DatabaseFields.deckId} = ?',
+        whereArgs: [deckId],
+        orderBy: '${DatabaseFields.createTime} DESC',
+      );
+      return maps.map((map) => WordModel.fromMap(map)).toList();
+    } catch (e, stackTrace) {
+      AppLogger.e('获取单词列表失败: deckId=$deckId', error: e, stackTrace: stackTrace);
+      return [];
+    }
+  }
+
+  /// 根据 ID 获取单词
+  Future<WordModel?> getWordById(int id) async {
+    try {
+      final db = await _db;
+      final maps = await db.query(
+        DatabaseConstants.tableWords,
+        where: '${DatabaseFields.id} = ?',
+        whereArgs: [id],
+        limit: 1,
+      );
+      if (maps.isNotEmpty) {
+        return WordModel.fromMap(maps.first);
+      }
+      return null;
+    } catch (e, stackTrace) {
+      AppLogger.e('获取单词失败: id=$id', error: e, stackTrace: stackTrace);
+      return null;
+    }
+  }
+
+  /// 创建单词
+  Future<int> createWord({
+    required int deckId,
+    required String term,
+    String? phonetic,
+    required String definition,
+    String? exampleSentence,
+    int source = 0,
+  }) async {
+    try {
+      final db = await _db;
+      final now = DateTime.now().toIso8601String();
+      final id = await db.insert(DatabaseConstants.tableWords, {
+        DatabaseFields.deckId: deckId,
+        DatabaseFields.term: term,
+        DatabaseFields.phonetic: phonetic,
+        DatabaseFields.definition: definition,
+        DatabaseFields.exampleSentence: exampleSentence,
+        DatabaseFields.source: source,
+        DatabaseFields.createTime: now,
+        DatabaseFields.updateTime: now,
+      });
+      AppLogger.i('创建单词成功: id=$id, term=$term');
+      return id;
+    } catch (e, stackTrace) {
+      AppLogger.e('创建单词失败: term=$term', error: e, stackTrace: stackTrace);
+      return -1;
+    }
+  }
+
+  /// 更新单词
+  Future<bool> updateWord(int id, {
+    String? term,
+    String? phonetic,
+    String? definition,
+    String? exampleSentence,
+  }) async {
+    try {
+      final db = await _db;
+      final now = DateTime.now().toIso8601String();
+      final updateData = <String, dynamic>{
+        DatabaseFields.updateTime: now,
+      };
+      if (term != null) updateData[DatabaseFields.term] = term;
+      if (phonetic != null) updateData[DatabaseFields.phonetic] = phonetic;
+      if (definition != null) updateData[DatabaseFields.definition] = definition;
+      if (exampleSentence != null) {
+        updateData[DatabaseFields.exampleSentence] = exampleSentence;
+      }
+
+      final count = await db.update(
+        DatabaseConstants.tableWords,
+        updateData,
+        where: '${DatabaseFields.id} = ?',
+        whereArgs: [id],
+      );
+      AppLogger.i('更新单词成功: id=$id');
+      return count > 0;
+    } catch (e, stackTrace) {
+      AppLogger.e('更新单词失败: id=$id', error: e, stackTrace: stackTrace);
+      return false;
+    }
+  }
+
+  /// 删除单词
+  Future<bool> deleteWord(int id) async {
+    try {
+      final db = await _db;
+      // 先删除关联的复习记录
+      await db.delete(
+        DatabaseConstants.tableReviews,
+        where: '${DatabaseFields.wordId} = ?',
+        whereArgs: [id],
+      );
+      // 删除单词
+      final count = await db.delete(
+        DatabaseConstants.tableWords,
+        where: '${DatabaseFields.id} = ?',
+        whereArgs: [id],
+      );
+      AppLogger.i('删除单词成功: id=$id');
+      return count > 0;
+    } catch (e, stackTrace) {
+      AppLogger.e('删除单词失败: id=$id', error: e, stackTrace: stackTrace);
+      return false;
+    }
+  }
+
+  /// 搜索单词本中的单词
+  Future<List<WordModel>> searchWordsInDeck(int deckId, String keyword) async {
+    try {
+      final db = await _db;
+      final maps = await db.query(
+        DatabaseConstants.tableWords,
+        where: '${DatabaseFields.deckId} = ? AND ${DatabaseFields.term} LIKE ?',
+        whereArgs: [deckId, '%$keyword%'],
+        orderBy: DatabaseFields.term,
+      );
+      return maps.map((map) => WordModel.fromMap(map)).toList();
+    } catch (e, stackTrace) {
+      AppLogger.e('搜索单词失败: deckId=$deckId, keyword=$keyword', error: e, stackTrace: stackTrace);
+      return [];
+    }
+  }
+}

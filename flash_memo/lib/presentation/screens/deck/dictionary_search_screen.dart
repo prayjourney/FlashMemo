@@ -1,0 +1,366 @@
+import 'dart:async';
+import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
+import '../../../core/theme/app_theme.dart';
+import '../../../core/utils/logger.dart';
+import '../../../data/models/deck_model.dart';
+import '../../../data/models/dict_entry_model.dart';
+import '../../../data/repositories/deck_repository.dart';
+import '../../../data/repositories/dictionary_repository.dart';
+import '../../../data/repositories/word_repository.dart';
+import '../../../data/repositories/review_repository.dart';
+
+/// 内置词典搜索页面
+/// 支持前缀模糊搜索，点击结果可添加到指定单词本
+class DictionarySearchScreen extends StatefulWidget {
+  const DictionarySearchScreen({super.key});
+
+  @override
+  State<DictionarySearchScreen> createState() => _DictionarySearchScreenState();
+}
+
+class _DictionarySearchScreenState extends State<DictionarySearchScreen> {
+  final DictionaryRepository _dictionaryRepository = DictionaryRepository();
+  final DeckRepository _deckRepository = DeckRepository();
+  final WordRepository _wordRepository = WordRepository();
+  final ReviewRepository _reviewRepository = ReviewRepository();
+
+  final TextEditingController _searchController = TextEditingController();
+  final FocusNode _focusNode = FocusNode();
+
+  List<DictEntryModel> _results = [];
+  bool _isLoading = false;
+  String? _error;
+  Timer? _debounceTimer;
+
+  @override
+  void initState() {
+    super.initState();
+    _focusNode.requestFocus();
+  }
+
+  @override
+  void dispose() {
+    _debounceTimer?.cancel();
+    _searchController.dispose();
+    _focusNode.dispose();
+    super.dispose();
+  }
+
+  /// 防抖搜索
+  void _onSearchChanged(String value) {
+    _debounceTimer?.cancel();
+    _debounceTimer = Timer(const Duration(milliseconds: 300), () {
+      _performSearch(value);
+    });
+  }
+
+  /// 执行搜索
+  Future<void> _performSearch(String keyword) async {
+    final trimmed = keyword.trim();
+    if (trimmed.isEmpty) {
+      setState(() {
+        _results = [];
+        _error = null;
+      });
+      return;
+    }
+
+    setState(() {
+      _isLoading = true;
+      _error = null;
+    });
+
+    try {
+      final results = await _dictionaryRepository.search(trimmed, limit: 30);
+      if (mounted) {
+        setState(() {
+          _results = results;
+          _isLoading = false;
+        });
+      }
+    } catch (e, stackTrace) {
+      AppLogger.e('搜索异常', error: e, stackTrace: stackTrace);
+      if (mounted) {
+        setState(() {
+          _error = '搜索出错，请重试';
+          _isLoading = false;
+        });
+      }
+    }
+  }
+
+  /// 显示选择单词本对话框
+  Future<void> _showAddToDeckDialog(DictEntryModel entry) async {
+    final decks = await _deckRepository.getAllDecks();
+    if (!mounted) return;
+
+    if (decks.isEmpty) {
+      _showTip('请先创建一个单词本');
+      return;
+    }
+
+    showCupertinoModalPopup<void>(
+      context: context,
+      builder: (context) => CupertinoActionSheet(
+        title: Text('将「${entry.word}」添加到'),
+        message: const Text('选择一个单词本'),
+        actions: decks.map((deck) {
+          return CupertinoActionSheetAction(
+            onPressed: () async {
+              Navigator.pop(context);
+              await _addWordToDeck(entry, deck);
+            },
+            child: Text(deck.name),
+          );
+        }).toList(),
+        cancelButton: CupertinoActionSheetAction(
+          onPressed: () => Navigator.pop(context),
+          child: const Text('取消'),
+        ),
+      ),
+    );
+  }
+
+  /// 添加单词到单词本
+  Future<void> _addWordToDeck(DictEntryModel entry, DeckModel deck) async {
+    // 先检查是否已存在
+    final existing = await _wordRepository.getWordsByDeckId(deck.id);
+    final isDuplicate = existing.any((w) => w.term.toLowerCase() == entry.word.toLowerCase());
+    if (isDuplicate) {
+      if (mounted) _showTip('该单词本中已存在「${entry.word}」');
+      return;
+    }
+
+    // 创建单词
+    final wordId = await _wordRepository.createWord(
+      deckId: deck.id,
+      term: entry.word,
+      phonetic: entry.phonetic,
+      definition: entry.translation ?? entry.definition ?? '',
+      exampleSentence: entry.example,
+      source: 1, // 从词典导入
+    );
+
+    if (wordId <= 0) {
+      if (mounted) _showTip('添加失败，请重试');
+      return;
+    }
+
+    // 创建复习记录
+    await _reviewRepository.createReview(wordId);
+
+    // 更新单词本数量
+    await _deckRepository.updateWordCount(deck.id);
+
+    if (mounted) {
+      _showTip('已添加到「${deck.name}」');
+    }
+  }
+
+  void _showTip(String message) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(message),
+        duration: const Duration(seconds: 2),
+        behavior: SnackBarBehavior.floating,
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isLight = theme.brightness == Brightness.light;
+
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('词典搜索'),
+        leading: IconButton(
+          icon: const Icon(CupertinoIcons.back),
+          onPressed: () => Navigator.pop(context),
+        ),
+      ),
+      body: Column(
+        children: [
+          // 搜索框
+          Padding(
+            padding: const EdgeInsets.all(12),
+            child: CupertinoSearchTextField(
+              controller: _searchController,
+              focusNode: _focusNode,
+              placeholder: '输入英文单词搜索',
+              onChanged: _onSearchChanged,
+              onSubmitted: _performSearch,
+              style: TextStyle(
+                color: isLight ? Colors.black : Colors.white,
+              ),
+            ),
+          ),
+
+          // 结果列表
+          Expanded(
+            child: _buildBody(isLight),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildBody(bool isLight) {
+    if (_isLoading) {
+      return const Center(child: CircularProgressIndicator());
+    }
+
+    if (_error != null) {
+      return Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(
+              CupertinoIcons.exclamationmark_circle,
+              size: 48,
+              color: Theme.of(context).colorScheme.error.withOpacity(0.6),
+            ),
+            const SizedBox(height: 12),
+            Text(_error!, style: Theme.of(context).textTheme.bodyLarge),
+          ],
+        ),
+      );
+    }
+
+    if (_searchController.text.trim().isEmpty) {
+      return _buildEmptyState(
+        icon: CupertinoIcons.search,
+        title: '搜索内置词典',
+        subtitle: '输入英文单词，快速查找释义',
+        isLight: isLight,
+      );
+    }
+
+    if (_results.isEmpty) {
+      return _buildEmptyState(
+        icon: CupertinoIcons.doc_text_search,
+        title: '未找到结果',
+        subtitle: '尝试输入其他单词',
+        isLight: isLight,
+      );
+    }
+
+    return ListView.builder(
+      padding: const EdgeInsets.symmetric(horizontal: 12),
+      itemCount: _results.length,
+      itemBuilder: (context, index) {
+        final entry = _results[index];
+        return _DictResultCard(
+          entry: entry,
+          isLight: isLight,
+          onTap: () => _showAddToDeckDialog(entry),
+        );
+      },
+    );
+  }
+
+  Widget _buildEmptyState({
+    required IconData icon,
+    required String title,
+    required String subtitle,
+    required bool isLight,
+  }) {
+    return Center(
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(
+            icon,
+            size: 56,
+            color: Theme.of(context).colorScheme.primary.withOpacity(0.4),
+          ),
+          const SizedBox(height: 16),
+          Text(title, style: Theme.of(context).textTheme.titleMedium),
+          const SizedBox(height: 8),
+          Text(
+            subtitle,
+            style: TextStyle(
+              fontSize: 14,
+              color: isLight
+                  ? AppTheme.lightTextSecondary
+                  : AppTheme.darkTextSecondary,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// 词典搜索结果卡片
+class _DictResultCard extends StatelessWidget {
+  final DictEntryModel entry;
+  final bool isLight;
+  final VoidCallback onTap;
+
+  const _DictResultCard({
+    required this.entry,
+    required this.isLight,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final definition = entry.translation ?? entry.definition ?? '暂无释义';
+
+    return Card(
+      margin: const EdgeInsets.only(bottom: 8),
+      elevation: 0,
+      color: isLight ? AppTheme.lightSurface : AppTheme.darkSurface,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(10),
+        child: Padding(
+          padding: const EdgeInsets.all(14),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      entry.word,
+                      style: const TextStyle(
+                        fontSize: 17,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                  if (entry.phonetic != null && entry.phonetic!.isNotEmpty)
+                    Text(
+                      entry.phonetic!,
+                      style: TextStyle(
+                        fontSize: 14,
+                        color: Theme.of(context).colorScheme.primary,
+                        fontFamily: 'serif',
+                      ),
+                    ),
+                ],
+              ),
+              const SizedBox(height: 6),
+              Text(
+                definition,
+                style: TextStyle(
+                  fontSize: 14,
+                  color: isLight
+                      ? AppTheme.lightTextSecondary
+                      : AppTheme.darkTextSecondary,
+                ),
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

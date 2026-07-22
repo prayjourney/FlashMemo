@@ -1,0 +1,239 @@
+import 'package:sqflite/sqflite.dart';
+import '../../core/constants/app_constants.dart';
+import '../../core/constants/database_constants.dart';
+import '../../core/utils/logger.dart';
+import 'database_helper.dart';
+
+/// 用户数据库管理类
+/// 管理应用数据的创建、升级和基本操作
+class AppDatabase {
+  AppDatabase._();
+
+  static final AppDatabase instance = AppDatabase._();
+  static Database? _database;
+
+  /// 获取数据库实例
+  Future<Database> get database async {
+    _database ??= await _initDatabase();
+    return _database!;
+  }
+
+  /// 初始化数据库
+  Future<Database> _initDatabase() async {
+    final path = await DatabaseHelper.instance.getAppDatabasePath();
+
+    AppLogger.i('初始化应用数据库: $path');
+
+    return openDatabase(
+      path,
+      version: AppConstants.databaseVersion,
+      onCreate: _onCreate,
+      onUpgrade: _onUpgrade,
+    );
+  }
+
+  /// 数据库创建回调
+  /// 创建所有用户数据表并插入默认设置
+  Future<void> _onCreate(Database db, int version) async {
+    AppLogger.i('创建应用数据库表...');
+
+    // 创建单词本表
+    await db.execute('''
+      CREATE TABLE ${DatabaseConstants.tableDecks} (
+        ${DatabaseFields.id} INTEGER PRIMARY KEY AUTOINCREMENT,
+        ${DatabaseFields.name} TEXT NOT NULL,
+        ${DatabaseFields.description} TEXT,
+        ${DatabaseFields.color} INTEGER DEFAULT 0,
+        ${DatabaseFields.isDefault} INTEGER DEFAULT 0,
+        ${DatabaseFields.wordCount} INTEGER DEFAULT 0,
+        ${DatabaseFields.createTime} TEXT,
+        ${DatabaseFields.updateTime} TEXT
+      )
+    ''');
+
+    // 创建用户单词表
+    await db.execute('''
+      CREATE TABLE ${DatabaseConstants.tableWords} (
+        ${DatabaseFields.id} INTEGER PRIMARY KEY AUTOINCREMENT,
+        ${DatabaseFields.deckId} INTEGER NOT NULL,
+        ${DatabaseFields.term} TEXT NOT NULL,
+        ${DatabaseFields.phonetic} TEXT,
+        ${DatabaseFields.definition} TEXT NOT NULL,
+        ${DatabaseFields.exampleSentence} TEXT,
+        ${DatabaseFields.source} INTEGER DEFAULT 0,
+        ${DatabaseFields.createTime} TEXT,
+        ${DatabaseFields.updateTime} TEXT,
+        FOREIGN KEY (${DatabaseFields.deckId}) REFERENCES ${DatabaseConstants.tableDecks}(${DatabaseFields.id})
+      )
+    ''');
+
+    // 创建复习状态表
+    await db.execute('''
+      CREATE TABLE ${DatabaseConstants.tableReviews} (
+        ${DatabaseFields.id} INTEGER PRIMARY KEY AUTOINCREMENT,
+        ${DatabaseFields.wordId} INTEGER NOT NULL UNIQUE,
+        ${DatabaseFields.interval} INTEGER DEFAULT 0,
+        ${DatabaseFields.repetitions} INTEGER DEFAULT 0,
+        ${DatabaseFields.easeFactor} REAL DEFAULT ${AppConstants.defaultEaseFactor},
+        ${DatabaseFields.nextReviewTime} TEXT,
+        ${DatabaseFields.lastReviewTime} TEXT,
+        ${DatabaseFields.status} TEXT DEFAULT 'new',
+        ${DatabaseFields.createTime} TEXT,
+        ${DatabaseFields.updateTime} TEXT,
+        FOREIGN KEY (${DatabaseFields.wordId}) REFERENCES ${DatabaseConstants.tableWords}(${DatabaseFields.id})
+      )
+    ''');
+
+    // 创建学习日志表
+    await db.execute('''
+      CREATE TABLE ${DatabaseConstants.tableStudyLogs} (
+        ${DatabaseFields.id} INTEGER PRIMARY KEY AUTOINCREMENT,
+        ${DatabaseFields.studyDate} TEXT NOT NULL,
+        ${DatabaseFields.deckId} INTEGER,
+        ${DatabaseFields.wordsNew} INTEGER DEFAULT 0,
+        ${DatabaseFields.wordsReviewed} INTEGER DEFAULT 0,
+        ${DatabaseFields.durationSeconds} INTEGER DEFAULT 0,
+        ${DatabaseFields.createTime} TEXT,
+        ${DatabaseFields.updateTime} TEXT,
+        FOREIGN KEY (${DatabaseFields.deckId}) REFERENCES ${DatabaseConstants.tableDecks}(${DatabaseFields.id})
+      )
+    ''');
+
+    // 创建成就表
+    await db.execute('''
+      CREATE TABLE ${DatabaseConstants.tableAchievements} (
+        ${DatabaseFields.id} INTEGER PRIMARY KEY AUTOINCREMENT,
+        ${DatabaseFields.achievementKey} TEXT NOT NULL UNIQUE,
+        ${DatabaseFields.title} TEXT NOT NULL,
+        ${DatabaseFields.description} TEXT,
+        ${DatabaseFields.icon} TEXT,
+        ${DatabaseFields.unlockedTime} TEXT,
+        ${DatabaseFields.createTime} TEXT,
+        ${DatabaseFields.updateTime} TEXT
+      )
+    ''');
+
+    // 创建设置表
+    await db.execute('''
+      CREATE TABLE ${DatabaseConstants.tableSettings} (
+        ${DatabaseFields.id} INTEGER PRIMARY KEY AUTOINCREMENT,
+        ${DatabaseFields.settingKey} TEXT NOT NULL UNIQUE,
+        ${DatabaseFields.settingValue} TEXT,
+        ${DatabaseFields.defaultValue} TEXT,
+        ${DatabaseFields.description} TEXT,
+        ${DatabaseFields.createTime} TEXT,
+        ${DatabaseFields.updateTime} TEXT
+      )
+    ''');
+
+    // 插入默认设置数据
+    await _insertDefaultSettings(db);
+
+    // 插入默认单词本
+    await _insertDefaultDeck(db);
+
+    AppLogger.i('应用数据库表创建完成');
+  }
+
+  /// 数据库升级回调
+  Future<void> _onUpgrade(Database db, int oldVersion, int newVersion) async {
+    AppLogger.i('数据库升级: $oldVersion -> $newVersion');
+    // 后续版本升级逻辑在此添加
+  }
+
+  /// 插入默认设置数据
+  Future<void> _insertDefaultSettings(Database db) async {
+    final now = DateTime.now().toIso8601String();
+
+    final defaultSettings = [
+      {
+        DatabaseFields.settingKey: 'theme_mode',
+        DatabaseFields.settingValue: 'system',
+        DatabaseFields.defaultValue: 'system',
+        DatabaseFields.description: '主题模式：light/dark/system',
+        DatabaseFields.createTime: now,
+        DatabaseFields.updateTime: now,
+      },
+      {
+        DatabaseFields.settingKey: 'accent_color',
+        DatabaseFields.settingValue: 'blue',
+        DatabaseFields.defaultValue: 'blue',
+        DatabaseFields.description: '强调色',
+        DatabaseFields.createTime: now,
+        DatabaseFields.updateTime: now,
+      },
+      {
+        DatabaseFields.settingKey: 'animation_style',
+        DatabaseFields.settingValue: 'basic',
+        DatabaseFields.defaultValue: 'basic',
+        DatabaseFields.description: '动画风格：basic基础/fancy华丽',
+        DatabaseFields.createTime: now,
+        DatabaseFields.updateTime: now,
+      },
+      {
+        DatabaseFields.settingKey: 'daily_new_words',
+        DatabaseFields.settingValue: '${AppConstants.defaultDailyNewWords}',
+        DatabaseFields.defaultValue: '${AppConstants.defaultDailyNewWords}',
+        DatabaseFields.description: '每日新词目标',
+        DatabaseFields.createTime: now,
+        DatabaseFields.updateTime: now,
+      },
+      {
+        DatabaseFields.settingKey: 'daily_review_limit',
+        DatabaseFields.settingValue: '${AppConstants.defaultDailyReviewLimit}',
+        DatabaseFields.defaultValue: '${AppConstants.defaultDailyReviewLimit}',
+        DatabaseFields.description: '每日复习上限',
+        DatabaseFields.createTime: now,
+        DatabaseFields.updateTime: now,
+      },
+      {
+        DatabaseFields.settingKey: 'notification_time',
+        DatabaseFields.settingValue: AppConstants.defaultNotificationTime,
+        DatabaseFields.defaultValue: AppConstants.defaultNotificationTime,
+        DatabaseFields.description: '每日提醒时间',
+        DatabaseFields.createTime: now,
+        DatabaseFields.updateTime: now,
+      },
+      {
+        DatabaseFields.settingKey: 'notification_enabled',
+        DatabaseFields.settingValue: '1',
+        DatabaseFields.defaultValue: '1',
+        DatabaseFields.description: '是否开启通知：0/1',
+        DatabaseFields.createTime: now,
+        DatabaseFields.updateTime: now,
+      },
+    ];
+
+    for (final setting in defaultSettings) {
+      await db.insert(DatabaseConstants.tableSettings, setting);
+    }
+
+    AppLogger.i('默认设置数据插入完成');
+  }
+
+  /// 插入默认单词本
+  Future<void> _insertDefaultDeck(Database db) async {
+    final now = DateTime.now().toIso8601String();
+
+    await db.insert(DatabaseConstants.tableDecks, {
+      DatabaseFields.name: '默认单词本',
+      DatabaseFields.description: '系统自动创建的默认单词本',
+      DatabaseFields.color: 0,
+      DatabaseFields.isDefault: 1,
+      DatabaseFields.wordCount: 0,
+      DatabaseFields.createTime: now,
+      DatabaseFields.updateTime: now,
+    });
+
+    AppLogger.i('默认单词本创建完成');
+  }
+
+  /// 关闭数据库
+  Future<void> close() async {
+    if (_database != null) {
+      await _database!.close();
+      _database = null;
+      AppLogger.i('应用数据库已关闭');
+    }
+  }
+}

@@ -1,0 +1,144 @@
+import 'package:sqflite/sqflite.dart';
+import '../../core/constants/database_constants.dart';
+import '../../core/utils/logger.dart';
+import '../database/app_database.dart';
+import '../models/deck_model.dart';
+
+/// 单词本数据仓库
+/// 封装单词本的 CRUD 操作
+class DeckRepository {
+  final AppDatabase _appDatabase = AppDatabase.instance;
+
+  /// 获取数据库实例
+  Future<Database> get _db async => _appDatabase.database;
+
+  /// 获取所有单词本
+  Future<List<DeckModel>> getAllDecks() async {
+    try {
+      final db = await _db;
+      final maps = await db.query(
+        DatabaseConstants.tableDecks,
+        orderBy: '${DatabaseFields.isDefault} DESC, ${DatabaseFields.createTime} DESC',
+      );
+      return maps.map((map) => DeckModel.fromMap(map)).toList();
+    } catch (e, stackTrace) {
+      AppLogger.e('获取单词本列表失败', error: e, stackTrace: stackTrace);
+      return [];
+    }
+  }
+
+  /// 根据 ID 获取单词本
+  Future<DeckModel?> getDeckById(int id) async {
+    try {
+      final db = await _db;
+      final maps = await db.query(
+        DatabaseConstants.tableDecks,
+        where: '${DatabaseFields.id} = ?',
+        whereArgs: [id],
+        limit: 1,
+      );
+      if (maps.isNotEmpty) {
+        return DeckModel.fromMap(maps.first);
+      }
+      return null;
+    } catch (e, stackTrace) {
+      AppLogger.e('获取单词本失败: id=$id', error: e, stackTrace: stackTrace);
+      return null;
+    }
+  }
+
+  /// 创建单词本
+  Future<int> createDeck(String name, {String? description, int color = 0}) async {
+    try {
+      final db = await _db;
+      final now = DateTime.now().toIso8601String();
+      final id = await db.insert(DatabaseConstants.tableDecks, {
+        DatabaseFields.name: name,
+        DatabaseFields.description: description,
+        DatabaseFields.color: color,
+        DatabaseFields.isDefault: 0,
+        DatabaseFields.wordCount: 0,
+        DatabaseFields.createTime: now,
+        DatabaseFields.updateTime: now,
+      });
+      AppLogger.i('创建单词本成功: id=$id, name=$name');
+      return id;
+    } catch (e, stackTrace) {
+      AppLogger.e('创建单词本失败: name=$name', error: e, stackTrace: stackTrace);
+      return -1;
+    }
+  }
+
+  /// 更新单词本
+  Future<bool> updateDeck(int id, {String? name, String? description, int? color}) async {
+    try {
+      final db = await _db;
+      final now = DateTime.now().toIso8601String();
+      final updateData = <String, dynamic>{
+        DatabaseFields.updateTime: now,
+      };
+      if (name != null) updateData[DatabaseFields.name] = name;
+      if (description != null) updateData[DatabaseFields.description] = description;
+      if (color != null) updateData[DatabaseFields.color] = color;
+
+      final count = await db.update(
+        DatabaseConstants.tableDecks,
+        updateData,
+        where: '${DatabaseFields.id} = ?',
+        whereArgs: [id],
+      );
+      AppLogger.i('更新单词本成功: id=$id');
+      return count > 0;
+    } catch (e, stackTrace) {
+      AppLogger.e('更新单词本失败: id=$id', error: e, stackTrace: stackTrace);
+      return false;
+    }
+  }
+
+  /// 删除单词本
+  Future<bool> deleteDeck(int id) async {
+    try {
+      final db = await _db;
+      // 先删除该单词本下的所有单词（级联删除）
+      await db.delete(
+        DatabaseConstants.tableWords,
+        where: '${DatabaseFields.deckId} = ?',
+        whereArgs: [id],
+      );
+      // 删除单词本
+      final count = await db.delete(
+        DatabaseConstants.tableDecks,
+        where: '${DatabaseFields.id} = ?',
+        whereArgs: [id],
+      );
+      AppLogger.i('删除单词本成功: id=$id');
+      return count > 0;
+    } catch (e, stackTrace) {
+      AppLogger.e('删除单词本失败: id=$id', error: e, stackTrace: stackTrace);
+      return false;
+    }
+  }
+
+  /// 更新单词本单词数量
+  Future<bool> updateWordCount(int deckId) async {
+    try {
+      final db = await _db;
+      final result = await db.rawQuery(
+        'SELECT COUNT(*) as count FROM ${DatabaseConstants.tableWords} WHERE ${DatabaseFields.deckId} = ?',
+        [deckId],
+      );
+      final count = (result.first['count'] as int?) ?? 0;
+
+      await db.update(
+        DatabaseConstants.tableDecks,
+        {DatabaseFields.wordCount: count},
+        where: '${DatabaseFields.id} = ?',
+        whereArgs: [deckId],
+      );
+      return true;
+    } catch (e, stackTrace) {
+      AppLogger.e('更新单词本数量失败: deckId=$deckId', error: e, stackTrace: stackTrace);
+      return false;
+    }
+  }
+}

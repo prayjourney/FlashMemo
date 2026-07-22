@@ -1,0 +1,210 @@
+import 'package:flutter/material.dart';
+import '../../core/theme/app_theme.dart';
+import '../../data/models/word_model.dart';
+
+/// 闪卡组件
+/// 支持 3D 翻转动画，正面显示单词+音标，背面显示释义+例句
+class FlashcardWidget extends StatefulWidget {
+  final WordModel word;
+  final bool isFlipped;
+  final VoidCallback onFlip;
+  final VoidCallback? onSpeak;
+
+  const FlashcardWidget({
+    super.key,
+    required this.word,
+    required this.isFlipped,
+    required this.onFlip,
+    this.onSpeak,
+  });
+
+  @override
+  State<FlashcardWidget> createState() => _FlashcardWidgetState();
+}
+
+class _FlashcardWidgetState extends State<FlashcardWidget>
+    with SingleTickerProviderStateMixin {
+  late AnimationController _controller;
+  late Animation<double> _animation;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      duration: const Duration(milliseconds: 400),
+      vsync: this,
+    );
+    _animation = Tween<double>(begin: 0, end: 1).animate(
+      CurvedAnimation(parent: _controller, curve: Curves.easeInOut),
+    );
+  }
+
+  @override
+  void didUpdateWidget(covariant FlashcardWidget oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.isFlipped != oldWidget.isFlipped) {
+      if (widget.isFlipped) {
+        _controller.forward();
+      } else {
+        _controller.reverse();
+      }
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isLight = theme.brightness == Brightness.light;
+
+    return GestureDetector(
+      onTap: widget.onFlip,
+      child: AnimatedBuilder(
+        animation: _animation,
+        builder: (context, child) {
+          final angle = _animation.value * 3.14159;
+          final isFrontVisible = _animation.value < 0.5;
+
+          return Transform(
+            transform: Matrix4.identity()
+              ..setEntry(3, 2, 0.001)
+              ..rotateY(angle),
+            alignment: Alignment.center,
+            child: isFrontVisible
+                ? _buildFront(theme, isLight)
+                : Transform(
+                    transform: Matrix4.identity()..rotateY(3.14159),
+                    alignment: Alignment.center,
+                    child: _buildBack(theme, isLight),
+                  ),
+          );
+        },
+      ),
+    );
+  }
+
+  /// 卡片正面：单词 + 音标
+  Widget _buildFront(ThemeData theme, bool isLight) {
+    return Card(
+      elevation: 4,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      color: isLight ? AppTheme.lightSurface : AppTheme.darkSurface,
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(32),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Text(
+              widget.word.term,
+              style: theme.textTheme.displayMedium?.copyWith(
+                fontSize: 36,
+                fontWeight: FontWeight.bold,
+              ),
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 16),
+            if (widget.word.phonetic != null &&
+                widget.word.phonetic!.isNotEmpty)
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(
+                    widget.word.phonetic!,
+                    style: theme.textTheme.bodyLarge?.copyWith(
+                      color: theme.colorScheme.primary,
+                      fontSize: 20,
+                    ),
+                  ),
+                  if (widget.onSpeak != null)
+                    IconButton(
+                      icon: const Icon(Icons.volume_up, size: 24),
+                      color: theme.colorScheme.primary,
+                      onPressed: widget.onSpeak,
+                    ),
+                ],
+              ),
+            const SizedBox(height: 32),
+            Text(
+              '点击翻转查看释义',
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: isLight
+                    ? AppTheme.lightTextSecondary
+                    : AppTheme.darkTextSecondary,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// 卡片背面：释义 + 例句
+  Widget _buildBack(ThemeData theme, bool isLight) {
+    return Card(
+      elevation: 4,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      color: isLight ? AppTheme.lightSurface : AppTheme.darkSurface,
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(32),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Text(
+              widget.word.term,
+              style: theme.textTheme.headlineLarge?.copyWith(
+                color: isLight
+                    ? AppTheme.lightTextSecondary
+                    : AppTheme.darkTextSecondary,
+              ),
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 24),
+            Text(
+              widget.word.definition,
+              style: theme.textTheme.bodyLarge?.copyWith(
+                fontSize: 20,
+                height: 1.6,
+              ),
+              textAlign: TextAlign.center,
+            ),
+            if (widget.word.exampleSentence != null &&
+                widget.word.exampleSentence!.isNotEmpty) ...[
+              const SizedBox(height: 24),
+              Container(
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: theme.colorScheme.primary.withOpacity(0.1),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Text(
+                  widget.word.exampleSentence!,
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    fontStyle: FontStyle.italic,
+                    height: 1.5,
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+              ),
+            ],
+            const SizedBox(height: 16),
+            Text(
+              '点击翻回正面',
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: isLight
+                    ? AppTheme.lightTextSecondary
+                    : AppTheme.darkTextSecondary,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

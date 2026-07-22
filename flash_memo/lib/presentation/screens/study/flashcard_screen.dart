@@ -1,0 +1,337 @@
+import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
+import '../../../core/theme/app_theme.dart';
+import '../../../core/utils/logger.dart';
+import '../../../core/utils/sm2_algorithm.dart';
+import '../../../data/models/deck_model.dart';
+import '../../../data/models/review_model.dart';
+import '../../../data/models/word_model.dart';
+import '../../../data/repositories/review_repository.dart';
+import '../../../data/repositories/study_log_repository.dart';
+import '../../../data/repositories/word_repository.dart';
+import '../../widgets/flashcard_widget.dart';
+import '../../widgets/rating_buttons.dart';
+import 'study_complete_screen.dart';
+
+/// 闪卡学习页面
+/// 展示今日需要复习和新学的单词，支持3D翻转查看释义
+class FlashcardScreen extends StatefulWidget {
+  final DeckModel deck;
+  final int newWordCount;
+  final int reviewCount;
+
+  const FlashcardScreen({
+    super.key,
+    required this.deck,
+    required this.newWordCount,
+    required this.reviewCount,
+  });
+
+  @override
+  State<FlashcardScreen> createState() => _FlashcardScreenState();
+}
+
+class _FlashcardScreenState extends State<FlashcardScreen> {
+  final WordRepository _wordRepository = WordRepository();
+  final ReviewRepository _reviewRepository = ReviewRepository();
+  final StudyLogRepository _studyLogRepository = StudyLogRepository();
+  final Stopwatch _stopwatch = Stopwatch();
+
+  List<WordModel> _words = [];
+  List<int> _dueWordIds = []; // 复习词 ID 列表
+  List<int> _newWordIds = []; // 新词 ID 列表
+  int _currentIndex = 0;
+  bool _isFlipped = false;
+  bool _isLoading = true;
+  bool _isProcessing = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadStudyWords();
+  }
+
+  /// 加载今日学习单词：复习词 + 新词
+  Future<void> _loadStudyWords() async {
+    try {
+      // 获取今日到期复习单词
+      final dueWordIds = await _reviewRepository.getDueWordIds(
+        deckId: widget.deck.id,
+        limit: widget.reviewCount,
+      );
+
+      // 获取新词（无复习记录）
+      final newWordIds = await _reviewRepository.getNewWordIds(
+        widget.deck.id,
+        limit: widget.newWordCount,
+      );
+
+      final allIds = <int>[...dueWordIds, ...newWordIds];
+      final words = <WordModel>[];
+      for (final id in allIds) {
+        final word = await _wordRepository.getWordById(id);
+        if (word != null) words.add(word);
+      }
+
+      if (mounted) {
+        setState(() {
+          _dueWordIds = dueWordIds;
+          _newWordIds = newWordIds;
+          _words = words;
+          _isLoading = false;
+        });
+      }
+      _stopwatch.start();
+      AppLogger.i('加载学习单词: count=${words.length}, review=${dueWordIds.length}, new=${newWordIds.length}');
+    } catch (e, stackTrace) {
+      AppLogger.e('加载学习单词失败', error: e, stackTrace: stackTrace);
+      if (mounted) {
+        setState(() => _isLoading = false);
+      }
+    }
+  }
+
+  /// 翻转卡片
+  void _onFlip() {
+    if (_isProcessing) return;
+    setState(() {
+      _isFlipped = !_isFlipped;
+    });
+  }
+
+  /// 处理评级
+  /// 根据用户评级调用 SM-2 算法更新复习记录
+  Future<void> _onRating(String rating) async {
+    if (_isProcessing || _words.isEmpty) return;
+    setState(() => _isProcessing = true);
+
+    try {
+      final currentWord = _words[_currentIndex];
+      ReviewModel? review = await _reviewRepository.getReviewByWordId(currentWord.id);
+
+      // 如果是新词（无复习记录），先创建
+      if (review == null) {
+        final reviewId = await _reviewRepository.createReview(currentWord.id);
+        if (reviewId > 0) {
+          review = await _reviewRepository.getReviewById(reviewId);
+        }
+      }
+
+      if (review != null) {
+        final quality = SM2Algorithm.qualityFromRating(rating);
+        final result = SM2Algorithm.calculate(
+          interval: review.interval,
+          repetitions: review.repetitions,
+          easeFactor: review.easeFactor,
+          quality: quality,
+        );
+
+        final nextReviewDate = SM2Algorithm.calculateNextReviewDate(result['interval'] as int);
+        final nextReviewTime = SM2Algorithm.formatDateTime(nextReviewDate);
+
+        await _reviewRepository.updateReview(
+          id: review.id,
+          interval: result['interval'] as int,
+          repetitions: result['repetitions'] as int,
+          easeFactor: result['easeFactor'] as double,
+          nextReviewTime: nextReviewTime,
+          status: result['status'] as String,
+        );
+
+        AppLogger.i('评级完成: word=${currentWord.term}, rating=$rating, quality=$quality, next=$nextReviewTime');
+      }
+
+      // 切换到下一张卡片或完成学习
+      if (mounted) {
+        if (_currentIndex < _words.length - 1) {
+          setState(() {
+            _currentIndex++;
+            _isFlipped = false;
+            _isProcessing = false;
+          });
+        } else {
+          // 学习完成，记录日志并跳转完成页
+          await _finishStudy();
+        }
+      }
+    } catch (e, stackTrace) {
+      AppLogger.e('评级处理失败', error: e, stackTrace: stackTrace);
+      if (mounted) {
+        setState(() => _isProcessing = false);
+      }
+    }
+  }
+
+  /// 完成学习，记录学习日志并跳转完成页
+  Future<void> _finishStudy() async {
+    _stopwatch.stop();
+    final durationSeconds = _stopwatch.elapsed.inSeconds;
+
+    // 统计新学数和复习数
+    int wordsNew = 0;
+    int wordsReviewed = 0;
+    for (final word in _words) {
+      if (_newWordIds.contains(word.id)) {
+        wordsNew++;
+      } else if (_dueWordIds.contains(word.id)) {
+        wordsReviewed++;
+      }
+    }
+
+    final today = DateTime.now();
+    final studyDate =
+        '${today.year}-${today.month.toString().padLeft(2, '0')}-${today.day.toString().padLeft(2, '0')}';
+
+    await _studyLogRepository.incrementStudyData(
+      studyDate: studyDate,
+      deckId: widget.deck.id,
+      wordsNew: wordsNew,
+      wordsReviewed: wordsReviewed,
+      durationSeconds: durationSeconds,
+    );
+
+    AppLogger.i('学习完成: new=$wordsNew, reviewed=$wordsReviewed, duration=${durationSeconds}s');
+
+    if (mounted) {
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(
+          builder: (_) => StudyCompleteScreen(
+            deckName: widget.deck.name,
+            wordsNew: wordsNew,
+            wordsReviewed: wordsReviewed,
+            durationSeconds: durationSeconds,
+          ),
+        ),
+      );
+    }
+  }
+
+  /// 发音（TODO: 后续接入 TTS）
+  void _onSpeak() {
+    AppLogger.i('发音: ${_words[_currentIndex].term}');
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isLight = theme.brightness == Brightness.light;
+
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(widget.deck.name),
+        actions: [
+          // 进度指示
+          if (!_isLoading && _words.isNotEmpty)
+            Center(
+              child: Padding(
+                padding: const EdgeInsets.only(right: 16),
+                child: Text(
+                  '${_currentIndex + 1} / ${_words.length}',
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: isLight
+                        ? AppTheme.lightTextSecondary
+                        : AppTheme.darkTextSecondary,
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
+      body: _isLoading
+          ? const Center(child: CircularProgressIndicator())
+          : _words.isEmpty
+              ? _buildEmptyState(theme, isLight)
+              : _buildStudyBody(theme, isLight),
+    );
+  }
+
+  /// 空状态：没有需要学习的单词
+  Widget _buildEmptyState(ThemeData theme, bool isLight) {
+    return Center(
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(
+            CupertinoIcons.checkmark_circle_fill,
+            size: 64,
+            color: theme.colorScheme.primary.withOpacity(0.5),
+          ),
+          const SizedBox(height: 16),
+          Text(
+            '今日学习已完成',
+            style: theme.textTheme.headlineSmall,
+          ),
+          const SizedBox(height: 8),
+          Text(
+            '该单词本暂时没有需要复习或学习的单词',
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: isLight
+                  ? AppTheme.lightTextSecondary
+                  : AppTheme.darkTextSecondary,
+            ),
+          ),
+          const SizedBox(height: 24),
+          CupertinoButton.filled(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('返回'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// 学习主体：闪卡 + 控制按钮
+  Widget _buildStudyBody(ThemeData theme, bool isLight) {
+    final currentWord = _words[_currentIndex];
+
+    return Column(
+      children: [
+        // 进度条
+        LinearProgressIndicator(
+          value: (_currentIndex + 1) / _words.length,
+          backgroundColor: isLight
+              ? AppTheme.lightBackground
+              : AppTheme.darkBackground,
+          valueColor: AlwaysStoppedAnimation<Color>(theme.colorScheme.primary),
+          minHeight: 3,
+        ),
+
+        // 闪卡区域
+        Expanded(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+            child: FlashcardWidget(
+              word: currentWord,
+              isFlipped: _isFlipped,
+              onFlip: _onFlip,
+              onSpeak: _onSpeak,
+            ),
+          ),
+        ),
+
+        // 底部评级按钮（翻转后才可见）
+        RatingButtons(
+          isVisible: _isFlipped && !_isProcessing,
+          onRating: _onRating,
+        ),
+
+        // 未翻转时的提示
+        if (!_isFlipped)
+          Padding(
+            padding: const EdgeInsets.all(24),
+            child: Text(
+              '点击卡片查看释义',
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: isLight
+                    ? AppTheme.lightTextSecondary
+                    : AppTheme.darkTextSecondary,
+              ),
+            ),
+          )
+        else
+          const SizedBox(height: 24),
+      ],
+    );
+  }
+}

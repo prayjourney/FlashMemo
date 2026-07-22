@@ -1,0 +1,83 @@
+import 'package:sqflite/sqflite.dart';
+import '../../core/constants/database_constants.dart';
+import '../../core/utils/logger.dart';
+import 'database_helper.dart';
+
+/// 词典数据库管理类
+/// 只读数据库，用于查询内置词典数据
+class DictionaryDatabase {
+  DictionaryDatabase._();
+
+  static final DictionaryDatabase instance = DictionaryDatabase._();
+  static Database? _database;
+
+  /// 获取数据库实例
+  Future<Database> get database async {
+    _database ??= await _initDatabase();
+    return _database!;
+  }
+
+  /// 初始化词典数据库
+  Future<Database> _initDatabase() async {
+    final path = await DatabaseHelper.instance.getDictionaryDatabasePath();
+
+    AppLogger.i('初始化词典数据库: $path');
+
+    return openDatabase(
+      path,
+      readOnly: true,
+    );
+  }
+
+  /// 根据单词精确查询
+  Future<Map<String, dynamic>?> queryByWord(String word) async {
+    try {
+      final db = await database;
+      final results = await db.query(
+        DatabaseConstants.tableDict,
+        where: '${DatabaseFields.word} = ?',
+        whereArgs: [word],
+        limit: 1,
+      );
+
+      if (results.isNotEmpty) {
+        return results.first;
+      }
+      return null;
+    } catch (e, stackTrace) {
+      AppLogger.e('词典查询失败: $word', error: e, stackTrace: stackTrace);
+      return null;
+    }
+  }
+
+  /// 前缀模糊搜索单词
+  Future<List<Map<String, dynamic>>> searchWords(
+    String keyword, {
+    int limit = 20,
+  }) async {
+    try {
+      final db = await database;
+      final results = await db.query(
+        DatabaseConstants.tableDict,
+        where: '${DatabaseFields.word} LIKE ?',
+        whereArgs: ['$keyword%'],
+        orderBy: '${DatabaseFields.frequency} ASC',
+        limit: limit,
+      );
+
+      return results;
+    } catch (e, stackTrace) {
+      AppLogger.e('词典搜索失败: $keyword', error: e, stackTrace: stackTrace);
+      return [];
+    }
+  }
+
+  /// 关闭数据库
+  Future<void> close() async {
+    if (_database != null) {
+      await _database!.close();
+      _database = null;
+      AppLogger.i('词典数据库已关闭');
+    }
+  }
+}

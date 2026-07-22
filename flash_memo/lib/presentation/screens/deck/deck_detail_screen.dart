@@ -1,0 +1,495 @@
+import 'dart:io';
+import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:path/path.dart' as p;
+import '../../../core/theme/app_theme.dart';
+import '../../../core/utils/csv_utils.dart';
+import '../../../core/utils/logger.dart';
+import '../../../data/models/deck_model.dart';
+import '../../../data/models/word_model.dart';
+import '../../../data/repositories/dictionary_repository.dart';
+import '../../../data/repositories/review_repository.dart';
+import '../../../data/repositories/word_repository.dart';
+import '../../../domain/providers/deck_provider.dart';
+import '../study/study_setup_screen.dart';
+import 'word_edit_screen.dart';
+
+/// 单词本详情页面
+/// 展示单词本信息和单词列表
+class DeckDetailScreen extends ConsumerStatefulWidget {
+  final DeckModel deck;
+
+  const DeckDetailScreen({super.key, required this.deck});
+
+  @override
+  ConsumerState<DeckDetailScreen> createState() => _DeckDetailScreenState();
+}
+
+class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
+  final WordRepository _wordRepository = WordRepository();
+  List<WordModel> _words = [];
+  bool _isLoading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadWords();
+  }
+
+  Future<void> _loadWords() async {
+    setState(() => _isLoading = true);
+    try {
+      final words = await _wordRepository.getWordsByDeckId(widget.deck.id);
+      setState(() {
+        _words = words;
+        _isLoading = false;
+      });
+    } catch (e, stackTrace) {
+      AppLogger.e('加载单词列表失败', error: e, stackTrace: stackTrace);
+      setState(() => _isLoading = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isLight = theme.brightness == Brightness.light;
+    final accentColor = AppTheme.accentColors.values.elementAt(
+      widget.deck.color % AppTheme.accentColors.length,
+    );
+
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(widget.deck.name),
+        actions: [
+          IconButton(
+            icon: const Icon(CupertinoIcons.add),
+            tooltip: '添加单词',
+            onPressed: () async {
+              final result = await Navigator.push<bool>(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => WordEditScreen(deck: widget.deck),
+                ),
+              );
+              if (result == true) {
+                await _loadWords();
+                ref.read(deckListProvider.notifier).refreshWordCount(widget.deck.id);
+              }
+            },
+          ),
+          PopupMenuButton<String>(
+            icon: const Icon(CupertinoIcons.ellipsis_vertical),
+            onSelected: (value) {
+              if (value == 'import') _importFromCsv();
+              if (value == 'export') _exportToCsv();
+            },
+            itemBuilder: (_) => [
+              const PopupMenuItem(value: 'import', child: Text('从 CSV 导入')),
+              const PopupMenuItem(value: 'export', child: Text('导出为 CSV')),
+            ],
+          ),
+        ],
+      ),
+      body: Column(
+        children: [
+          // 单词本信息卡片
+          Container(
+            margin: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(20),
+            decoration: BoxDecoration(
+              color: accentColor.withOpacity(0.1),
+              borderRadius: BorderRadius.circular(16),
+            ),
+            child: Row(
+              children: [
+                Container(
+                  width: 56,
+                  height: 56,
+                  decoration: BoxDecoration(
+                    color: accentColor.withOpacity(0.2),
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  child: Icon(
+                    CupertinoIcons.folder_fill,
+                    color: accentColor,
+                    size: 28,
+                  ),
+                ),
+                const SizedBox(width: 16),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        widget.deck.name,
+                        style: const TextStyle(
+                          fontSize: 20,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      if (widget.deck.description != null &&
+                          widget.deck.description!.isNotEmpty)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 4),
+                          child: Text(
+                            widget.deck.description!,
+                            style: TextStyle(
+                              fontSize: 14,
+                              color: isLight
+                                  ? AppTheme.lightTextSecondary
+                                  : AppTheme.darkTextSecondary,
+                            ),
+                          ),
+                        ),
+                      const SizedBox(height: 8),
+                      Text(
+                        '${_words.length} 个单词',
+                        style: TextStyle(
+                          fontSize: 15,
+                          color: accentColor,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+
+          // 开始学习按钮
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: SizedBox(
+              width: double.infinity,
+              child: FilledButton.icon(
+                onPressed: _words.isEmpty
+                    ? null
+                    : () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => StudySetupScreen(deck: widget.deck),
+                          ),
+                        );
+                      },
+                icon: const Icon(CupertinoIcons.play_fill),
+                label: const Text('开始学习'),
+                style: FilledButton.styleFrom(
+                  backgroundColor: accentColor,
+                  foregroundColor: Colors.white,
+                  padding: const EdgeInsets.symmetric(vertical: 14),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+              ),
+            ),
+          ),
+
+          const SizedBox(height: 16),
+
+          // 单词列表
+          Expanded(
+            child: _isLoading
+                ? const Center(child: CircularProgressIndicator())
+                : _words.isEmpty
+                    ? _buildEmptyState(isLight)
+                    : ListView.builder(
+                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                        itemCount: _words.length,
+                        itemBuilder: (context, index) {
+                          final word = _words[index];
+                          return _WordListTile(
+                            word: word,
+                            isLight: isLight,
+                            onEdit: () async {
+                              final result = await Navigator.push<bool>(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (_) => WordEditScreen(
+                                    deck: widget.deck,
+                                    word: word,
+                                  ),
+                                ),
+                              );
+                              if (result == true) {
+                                await _loadWords();
+                                ref.read(deckListProvider.notifier).refreshWordCount(widget.deck.id);
+                              }
+                            },
+                            onDelete: () => _deleteWord(word.id),
+                          );
+                        },
+                      ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildEmptyState(bool isLight) {
+    return Center(
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(
+            CupertinoIcons.doc_text,
+            size: 48,
+            color: Theme.of(context).colorScheme.primary.withOpacity(0.3),
+          ),
+          const SizedBox(height: 12),
+          Text(
+            '还没有单词',
+            style: TextStyle(
+              fontSize: 16,
+              color: isLight
+                  ? AppTheme.lightTextSecondary
+                  : AppTheme.darkTextSecondary,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            '点击右上角添加单词',
+            style: TextStyle(
+              fontSize: 13,
+              color: isLight
+                  ? AppTheme.lightTextSecondary
+                  : AppTheme.darkTextSecondary,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// 导出当前单词本为 CSV 文件
+  Future<void> _exportToCsv() async {
+    try {
+      final words = await _wordRepository.getWordsByDeckId(widget.deck.id);
+      if (words.isEmpty) {
+        if (mounted) _showTip('单词本为空，无需导出');
+        return;
+      }
+
+      final data = words.map((w) => <String, String?>{
+        'term': w.term,
+        'phonetic': w.phonetic,
+        'definition': w.definition,
+        'example': w.exampleSentence,
+      }).toList();
+
+      final csvContent = CsvUtils.encodeWordExport(data);
+
+      final dir = await getApplicationDocumentsDirectory();
+      final fileName = 'flashmemo_${widget.deck.name}_${DateTime.now().millisecondsSinceEpoch}.csv';
+      final filePath = p.join(dir.path, fileName);
+      final file = File(filePath);
+      await file.writeAsString(csvContent);
+
+      if (mounted) {
+        _showTip('已导出到：$filePath');
+      }
+      AppLogger.i('CSV 导出成功: $filePath, ${words.length} 个单词');
+    } catch (e, stackTrace) {
+      AppLogger.e('CSV 导出失败', error: e, stackTrace: stackTrace);
+      if (mounted) _showTip('导出失败');
+    }
+  }
+
+  /// 从 CSV 文件导入到当前单词本
+  Future<void> _importFromCsv() async {
+    try {
+      final dir = await getApplicationDocumentsDirectory();
+      final filePath = p.join(dir.path, 'flashmemo_import.csv');
+      final file = File(filePath);
+
+      if (!await file.exists()) {
+        if (mounted) {
+          _showTip('未找到导入文件：$filePath\n请将 CSV 文件重命名为 flashmemo_import.csv 后放到该目录');
+        }
+        return;
+      }
+
+      final csvContent = await file.readAsString();
+      final parsed = CsvUtils.parseWordImport(csvContent);
+
+      if (parsed.isEmpty) {
+        if (mounted) _showTip('CSV 文件内容为空或格式不正确');
+        return;
+      }
+
+      // 获取当前单词本已有单词，用于去重
+      final existing = await _wordRepository.getWordsByDeckId(widget.deck.id);
+      final existingTerms = existing.map((w) => w.term.toLowerCase()).toSet();
+
+      int addedCount = 0;
+      int skipCount = 0;
+      final dictRepo = DictionaryRepository();
+      final reviewRepo = ReviewRepository();
+
+      for (final item in parsed) {
+        final term = item['term']!;
+        if (existingTerms.contains(term.toLowerCase())) {
+          skipCount++;
+          continue;
+        }
+
+        String phonetic = item['phonetic'] ?? '';
+        String definition = item['definition'] ?? '';
+        String example = item['example'] ?? '';
+
+        // 自动补全缺失字段
+        if (phonetic.isEmpty || definition.isEmpty) {
+          final info = await dictRepo.getQuickInfo(term);
+          if (phonetic.isEmpty && info['phonetic'] != null) {
+            phonetic = info['phonetic']!;
+          }
+          if (definition.isEmpty && info['definition'] != null) {
+            definition = info['definition']!;
+          }
+          if (example.isEmpty && info['example'] != null) {
+            example = info['example']!;
+          }
+        }
+
+        final wordId = await _wordRepository.createWord(
+          deckId: widget.deck.id,
+          term: term,
+          phonetic: phonetic.isEmpty ? null : phonetic,
+          definition: definition.isEmpty ? term : definition,
+          exampleSentence: example.isEmpty ? null : example,
+          source: 0,
+        );
+
+        if (wordId > 0) {
+          await reviewRepo.createReview(wordId);
+          addedCount++;
+          existingTerms.add(term.toLowerCase());
+        }
+      }
+
+      await _loadWords();
+      ref.read(deckListProvider.notifier).refreshWordCount(widget.deck.id);
+
+      if (mounted) {
+        _showTip('导入完成：新增 $addedCount 个，跳过 $skipCount 个重复');
+      }
+      AppLogger.i('CSV 导入完成: added=$addedCount, skipped=$skipCount');
+    } catch (e, stackTrace) {
+      AppLogger.e('CSV 导入失败', error: e, stackTrace: stackTrace);
+      if (mounted) _showTip('导入失败：${e.toString()}');
+    }
+  }
+
+  void _showTip(String message) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(message),
+        duration: const Duration(seconds: 3),
+        behavior: SnackBarBehavior.floating,
+      ),
+    );
+  }
+
+  Future<void> _deleteWord(int wordId) async {
+    final confirmed = await showCupertinoDialog<bool>(
+      context: context,
+      builder: (_) => CupertinoAlertDialog(
+        title: const Text('删除单词'),
+        content: const Text('确定要删除这个单词吗？'),
+        actions: [
+          CupertinoDialogAction(
+            child: const Text('取消'),
+            onPressed: () => Navigator.pop(context, false),
+          ),
+          CupertinoDialogAction(
+            isDestructiveAction: true,
+            child: const Text('删除'),
+            onPressed: () => Navigator.pop(context, true),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed == true) {
+      await _wordRepository.deleteWord(wordId);
+      await _loadWords();
+      ref.read(deckListProvider.notifier).refreshWordCount(widget.deck.id);
+    }
+  }
+}
+
+/// 单词列表项组件
+class _WordListTile extends StatelessWidget {
+  final WordModel word;
+  final bool isLight;
+  final VoidCallback onEdit;
+  final VoidCallback onDelete;
+
+  const _WordListTile({
+    required this.word,
+    required this.isLight,
+    required this.onEdit,
+    required this.onDelete,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      margin: const EdgeInsets.only(bottom: 8),
+      elevation: 0,
+      color: isLight ? AppTheme.lightSurface : AppTheme.darkSurface,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: ListTile(
+        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+        title: Text(
+          word.term,
+          style: const TextStyle(fontWeight: FontWeight.w600),
+        ),
+        subtitle: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (word.phonetic != null && word.phonetic!.isNotEmpty)
+              Text(
+                word.phonetic!,
+                style: TextStyle(
+                  fontSize: 13,
+                  color: isLight
+                      ? AppTheme.lightTextSecondary
+                      : AppTheme.darkTextSecondary,
+                ),
+              ),
+            Text(
+              word.definition,
+              style: TextStyle(
+                fontSize: 14,
+                color: isLight
+                    ? AppTheme.lightTextSecondary
+                    : AppTheme.darkTextSecondary,
+              ),
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ],
+        ),
+        trailing: PopupMenuButton<String>(
+          icon: const Icon(CupertinoIcons.ellipsis_vertical, size: 18),
+          onSelected: (value) {
+            if (value == 'edit') onEdit();
+            if (value == 'delete') onDelete();
+          },
+          itemBuilder: (_) => [
+            const PopupMenuItem(value: 'edit', child: Text('编辑')),
+            const PopupMenuItem(value: 'delete', child: Text('删除')),
+          ],
+        ),
+      ),
+    );
+  }
+}

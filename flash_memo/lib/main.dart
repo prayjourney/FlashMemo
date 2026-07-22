@@ -1,0 +1,55 @@
+import 'dart:io';
+
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import 'app.dart';
+import 'core/utils/logger.dart';
+import 'data/database/database_helper.dart';
+
+/// 应用入口函数
+/// 初始化必要的系统配置和数据库
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+
+  // 初始化日志
+  AppLogger.i('FlashMemo 应用启动');
+
+  // 设置首选屏幕方向
+  await SystemChrome.setPreferredOrientations([
+    DeviceOrientation.portraitUp,
+    DeviceOrientation.portraitDown,
+  ]);
+
+  // 设置系统UI样式
+  SystemChrome.setSystemUIOverlayStyle(
+    const SystemUiOverlayStyle(
+      statusBarColor: Colors.transparent,
+      statusBarIconBrightness: Brightness.dark,
+    ),
+  );
+
+  // 复制词典数据库到应用目录（首次启动）
+  try {
+    await DatabaseHelper.instance.copyDictionaryDatabase();
+  } catch (e, stackTrace) {
+    AppLogger.e('词典数据库初始化失败', error: e, stackTrace: stackTrace);
+  }
+
+  // 桌面端设置窗口最小尺寸
+  if (Platform.isWindows || Platform.isMacOS || Platform.isLinux) {
+    // 使用 window_manager 包设置最小窗口尺寸
+    // 如需启用，取消下面注释并添加 window_manager 依赖
+    // await windowManager.ensureInitialized();
+    // await windowManager.setMinimumSize(
+    //   const Size(AppConstants.minWindowWidth, AppConstants.minWindowHeight),
+    // );
+  }
+
+  runApp(
+    const ProviderScope(
+      child: FlashMemoApp(),
+    ),
+  );
+}

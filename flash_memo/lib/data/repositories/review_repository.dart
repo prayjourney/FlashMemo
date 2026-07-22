@@ -1,0 +1,248 @@
+import 'package:sqflite/sqflite.dart';
+import '../../core/constants/app_constants.dart';
+import '../../core/constants/database_constants.dart';
+import '../../core/utils/logger.dart';
+import '../database/app_database.dart';
+import '../models/review_model.dart';
+
+/// 复习状态数据仓库
+/// 封装复习记录的 CRUD 操作及 SM-2 算法相关的查询
+class ReviewRepository {
+  final AppDatabase _appDatabase = AppDatabase.instance;
+
+  Future<Database> get _db async => _appDatabase.database;
+
+  /// 为单词创建复习记录
+  Future<int> createReview(int wordId) async {
+    try {
+      final db = await _db;
+      final now = DateTime.now().toIso8601String();
+      final id = await db.insert(DatabaseConstants.tableReviews, {
+        DatabaseFields.wordId: wordId,
+        DatabaseFields.interval: 0,
+        DatabaseFields.repetitions: 0,
+        DatabaseFields.easeFactor: AppConstants.defaultEaseFactor,
+        DatabaseFields.nextReviewTime: now,
+        DatabaseFields.lastReviewTime: null,
+        DatabaseFields.status: 'new',
+        DatabaseFields.createTime: now,
+        DatabaseFields.updateTime: now,
+      });
+      AppLogger.i('创建复习记录成功: id=$id, wordId=$wordId');
+      return id;
+    } catch (e, stackTrace) {
+      AppLogger.e('创建复习记录失败: wordId=$wordId', error: e, stackTrace: stackTrace);
+      return -1;
+    }
+  }
+
+  /// 根据单词ID获取复习记录
+  Future<ReviewModel?> getReviewByWordId(int wordId) async {
+    try {
+      final db = await _db;
+      final maps = await db.query(
+        DatabaseConstants.tableReviews,
+        where: '${DatabaseFields.wordId} = ?',
+        whereArgs: [wordId],
+        limit: 1,
+      );
+      if (maps.isNotEmpty) {
+        return ReviewModel.fromMap(maps.first);
+      }
+      return null;
+    } catch (e, stackTrace) {
+      AppLogger.e('获取复习记录失败: wordId=$wordId', error: e, stackTrace: stackTrace);
+      return null;
+    }
+  }
+
+  /// 根据ID获取复习记录
+  Future<ReviewModel?> getReviewById(int id) async {
+    try {
+      final db = await _db;
+      final maps = await db.query(
+        DatabaseConstants.tableReviews,
+        where: '${DatabaseFields.id} = ?',
+        whereArgs: [id],
+        limit: 1,
+      );
+      if (maps.isNotEmpty) {
+        return ReviewModel.fromMap(maps.first);
+      }
+      return null;
+    } catch (e, stackTrace) {
+      AppLogger.e('获取复习记录失败: id=$id', error: e, stackTrace: stackTrace);
+      return null;
+    }
+  }
+
+  /// 更新复习记录（SM-2 算法结果写入）
+  Future<bool> updateReview({
+    required int id,
+    required int interval,
+    required int repetitions,
+    required double easeFactor,
+    required String nextReviewTime,
+    required String status,
+  }) async {
+    try {
+      final db = await _db;
+      final now = DateTime.now().toIso8601String();
+      final count = await db.update(
+        DatabaseConstants.tableReviews,
+        {
+          DatabaseFields.interval: interval,
+          DatabaseFields.repetitions: repetitions,
+          DatabaseFields.easeFactor: easeFactor,
+          DatabaseFields.nextReviewTime: nextReviewTime,
+          DatabaseFields.lastReviewTime: now,
+          DatabaseFields.status: status,
+          DatabaseFields.updateTime: now,
+        },
+        where: '${DatabaseFields.id} = ?',
+        whereArgs: [id],
+      );
+      AppLogger.i('更新复习记录成功: id=$id, interval=$interval, easeFactor=$easeFactor');
+      return count > 0;
+    } catch (e, stackTrace) {
+      AppLogger.e('更新复习记录失败: id=$id', error: e, stackTrace: stackTrace);
+      return false;
+    }
+  }
+
+  /// 删除复习记录
+  Future<bool> deleteReview(int id) async {
+    try {
+      final db = await _db;
+      final count = await db.delete(
+        DatabaseConstants.tableReviews,
+        where: '${DatabaseFields.id} = ?',
+        whereArgs: [id],
+      );
+      AppLogger.i('删除复习记录成功: id=$id');
+      return count > 0;
+    } catch (e, stackTrace) {
+      AppLogger.e('删除复习记录失败: id=$id', error: e, stackTrace: stackTrace);
+      return false;
+    }
+  }
+
+  /// 获取今日需要复习的单词ID列表
+  /// 筛选条件：next_review_time <= 当前时间
+  Future<List<int>> getDueWordIds({int? deckId, int limit = 100}) async {
+    try {
+      final db = await _db;
+      final now = DateTime.now().toIso8601String();
+
+      String whereClause = '${DatabaseFields.nextReviewTime} <= ?';
+      List<dynamic> whereArgs = [now];
+
+      if (deckId != null) {
+        // 需要关联 words 表筛选 deck_id
+        final results = await db.rawQuery('''
+          SELECT r.${DatabaseFields.wordId}
+          FROM ${DatabaseConstants.tableReviews} r
+          INNER JOIN ${DatabaseConstants.tableWords} w
+            ON r.${DatabaseFields.wordId} = w.${DatabaseFields.id}
+          WHERE r.${DatabaseFields.nextReviewTime} <= ?
+            AND w.${DatabaseFields.deckId} = ?
+          ORDER BY r.${DatabaseFields.nextReviewTime} ASC
+          LIMIT ?
+        ''', [now, deckId, limit]);
+        return results.map((r) => r[DatabaseFields.wordId] as int).toList();
+      }
+
+      final maps = await db.query(
+        DatabaseConstants.tableReviews,
+        columns: [DatabaseFields.wordId],
+        where: whereClause,
+        whereArgs: whereArgs,
+        orderBy: '${DatabaseFields.nextReviewTime} ASC',
+        limit: limit,
+      );
+      return maps.map((map) => map[DatabaseFields.wordId] as int).toList();
+    } catch (e, stackTrace) {
+      AppLogger.e('获取今日复习任务失败', error: e, stackTrace: stackTrace);
+      return [];
+    }
+  }
+
+  /// 获取新词（没有复习记录的单词）
+  Future<List<int>> getNewWordIds(int deckId, {int limit = 10}) async {
+    try {
+      final db = await _db;
+      final results = await db.rawQuery('''
+        SELECT w.${DatabaseFields.id}
+        FROM ${DatabaseConstants.tableWords} w
+        LEFT JOIN ${DatabaseConstants.tableReviews} r
+          ON w.${DatabaseFields.id} = r.${DatabaseFields.wordId}
+        WHERE w.${DatabaseFields.deckId} = ?
+          AND r.${DatabaseFields.id} IS NULL
+        ORDER BY w.${DatabaseFields.createTime} ASC
+        LIMIT ?
+      ''', [deckId, limit]);
+      return results.map((r) => r[DatabaseFields.id] as int).toList();
+    } catch (e, stackTrace) {
+      AppLogger.e('获取新词失败: deckId=$deckId', error: e, stackTrace: stackTrace);
+      return [];
+    }
+  }
+
+  /// 获取某单词本下所有复习记录
+  Future<List<ReviewModel>> getReviewsByDeckId(int deckId) async {
+    try {
+      final db = await _db;
+      final results = await db.rawQuery('''
+        SELECT r.*
+        FROM ${DatabaseConstants.tableReviews} r
+        INNER JOIN ${DatabaseConstants.tableWords} w
+          ON r.${DatabaseFields.wordId} = w.${DatabaseFields.id}
+        WHERE w.${DatabaseFields.deckId} = ?
+        ORDER BY r.${DatabaseFields.nextReviewTime} ASC
+      ''', [deckId]);
+      return results.map((map) => ReviewModel.fromMap(map)).toList();
+    } catch (e, stackTrace) {
+      AppLogger.e('获取复习记录列表失败: deckId=$deckId', error: e, stackTrace: stackTrace);
+      return [];
+    }
+  }
+
+  /// 获取某单词本的待复习数量
+  Future<int> getDueCount(int deckId) async {
+    try {
+      final db = await _db;
+      final now = DateTime.now().toIso8601String();
+      final results = await db.rawQuery('''
+        SELECT COUNT(*) as count
+        FROM ${DatabaseConstants.tableReviews} r
+        INNER JOIN ${DatabaseConstants.tableWords} w
+          ON r.${DatabaseFields.wordId} = w.${DatabaseFields.id}
+        WHERE w.${DatabaseFields.deckId} = ?
+          AND r.${DatabaseFields.nextReviewTime} <= ?
+      ''', [deckId, now]);
+      return (results.first['count'] as int?) ?? 0;
+    } catch (e, stackTrace) {
+      AppLogger.e('获取待复习数量失败: deckId=$deckId', error: e, stackTrace: stackTrace);
+      return 0;
+    }
+  }
+
+  /// 获取某单词本的新词数量（无复习记录）
+  Future<int> getNewWordCount(int deckId) async {
+    try {
+      final db = await _db;
+      final results = await db.rawQuery('''
+        SELECT COUNT(*) as count
+        FROM ${DatabaseConstants.tableWords} w
+        LEFT JOIN ${DatabaseConstants.tableReviews} r
+          ON w.${DatabaseFields.id} = r.${DatabaseFields.wordId}
+        WHERE w.${DatabaseFields.deckId} = ?
+          AND r.${DatabaseFields.id} IS NULL
+      ''', [deckId]);
+      return (results.first['count'] as int?) ?? 0;
+    } catch (e, stackTrace) {
+      AppLogger.e('获取新词数量失败: deckId=$deckId', error: e, stackTrace: stackTrace);
+      return 0;
+    }
+  }
+}

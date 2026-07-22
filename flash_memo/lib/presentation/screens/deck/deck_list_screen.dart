@@ -1,0 +1,329 @@
+import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../core/theme/app_theme.dart';
+import '../../../data/models/deck_model.dart';
+import '../../../domain/providers/deck_provider.dart';
+import 'deck_detail_screen.dart';
+import 'dictionary_search_screen.dart';
+
+/// 单词本列表页面
+/// 展示所有单词本，支持创建、编辑和进入详情
+class DeckListScreen extends ConsumerWidget {
+  const DeckListScreen({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final deckState = ref.watch(deckListProvider);
+    final deckNotifier = ref.read(deckListProvider.notifier);
+    final theme = Theme.of(context);
+    final isLight = theme.brightness == Brightness.light;
+
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('单词本'),
+        actions: [
+          IconButton(
+            icon: const Icon(CupertinoIcons.search),
+            tooltip: '词典搜索',
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => const DictionarySearchScreen(),
+                ),
+              );
+            },
+          ),
+          IconButton(
+            icon: const Icon(CupertinoIcons.add),
+            tooltip: '新建单词本',
+            onPressed: () => _showCreateDeckDialog(context, deckNotifier),
+          ),
+        ],
+      ),
+      body: deckState.isLoading
+          ? const Center(child: CircularProgressIndicator())
+          : deckState.decks.isEmpty
+              ? _buildEmptyState(context)
+              : ListView.builder(
+                  padding: const EdgeInsets.all(16),
+                  itemCount: deckState.decks.length,
+                  itemBuilder: (context, index) {
+                    final deck = deckState.decks[index];
+                    return _DeckCard(
+                      deck: deck,
+                      isLight: isLight,
+                      onTap: () {
+                        ref.read(selectedDeckProvider.notifier).state = deck;
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => DeckDetailScreen(deck: deck),
+                          ),
+                        );
+                      },
+                      onEdit: () => _showEditDeckDialog(context, deckNotifier, deck),
+                      onDelete: () => _confirmDelete(context, deckNotifier, deck),
+                    );
+                  },
+                ),
+    );
+  }
+
+  Widget _buildEmptyState(BuildContext context) {
+    return Center(
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(
+            CupertinoIcons.folder_fill,
+            size: 64,
+            color: Theme.of(context).colorScheme.primary.withOpacity(0.5),
+          ),
+          const SizedBox(height: 16),
+          Text(
+            '还没有单词本',
+            style: Theme.of(context).textTheme.headlineSmall,
+          ),
+          const SizedBox(height: 8),
+          Text(
+            '点击右上角创建你的第一个单词本',
+            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                  color: AppTheme.lightTextSecondary,
+                ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _showCreateDeckDialog(BuildContext context, DeckListNotifier notifier) {
+    final nameController = TextEditingController();
+    final descController = TextEditingController();
+
+    showCupertinoDialog(
+      context: context,
+      builder: (_) => CupertinoAlertDialog(
+        title: const Text('新建单词本'),
+        content: Column(
+          children: [
+            const SizedBox(height: 8),
+            CupertinoTextField(
+              controller: nameController,
+              placeholder: '单词本名称',
+              autofocus: true,
+            ),
+            const SizedBox(height: 8),
+            CupertinoTextField(
+              controller: descController,
+              placeholder: '描述（可选）',
+            ),
+          ],
+        ),
+        actions: [
+          CupertinoDialogAction(
+            isDestructiveAction: true,
+            child: const Text('取消'),
+            onPressed: () => Navigator.pop(context),
+          ),
+          CupertinoDialogAction(
+            child: const Text('创建'),
+            onPressed: () async {
+              final name = nameController.text.trim();
+              if (name.isEmpty) return;
+              final success = await notifier.createDeck(
+                name,
+                description: descController.text.trim(),
+              );
+              if (success && context.mounted) {
+                Navigator.pop(context);
+              }
+            },
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _showEditDeckDialog(BuildContext context, DeckListNotifier notifier, DeckModel deck) {
+    final nameController = TextEditingController(text: deck.name);
+    final descController = TextEditingController(text: deck.description ?? '');
+
+    showCupertinoDialog(
+      context: context,
+      builder: (_) => CupertinoAlertDialog(
+        title: const Text('编辑单词本'),
+        content: Column(
+          children: [
+            const SizedBox(height: 8),
+            CupertinoTextField(
+              controller: nameController,
+              placeholder: '单词本名称',
+              autofocus: true,
+            ),
+            const SizedBox(height: 8),
+            CupertinoTextField(
+              controller: descController,
+              placeholder: '描述（可选）',
+            ),
+          ],
+        ),
+        actions: [
+          CupertinoDialogAction(
+            isDestructiveAction: true,
+            child: const Text('取消'),
+            onPressed: () => Navigator.pop(context),
+          ),
+          CupertinoDialogAction(
+            child: const Text('保存'),
+            onPressed: () async {
+              final name = nameController.text.trim();
+              if (name.isEmpty) return;
+              final success = await notifier.updateDeck(
+                deck.id,
+                name: name,
+                description: descController.text.trim(),
+              );
+              if (success && context.mounted) {
+                Navigator.pop(context);
+              }
+            },
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _confirmDelete(BuildContext context, DeckListNotifier notifier, DeckModel deck) {
+    showCupertinoDialog(
+      context: context,
+      builder: (_) => CupertinoAlertDialog(
+        title: const Text('删除单词本'),
+        content: Text('确定要删除「${deck.name}」吗？此操作不可恢复，单词本中的所有单词也将被删除。'),
+        actions: [
+          CupertinoDialogAction(
+            child: const Text('取消'),
+            onPressed: () => Navigator.pop(context),
+          ),
+          CupertinoDialogAction(
+            isDestructiveAction: true,
+            child: const Text('删除'),
+            onPressed: () async {
+              await notifier.deleteDeck(deck.id);
+              if (context.mounted) Navigator.pop(context);
+            },
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// 单词本卡片组件
+class _DeckCard extends StatelessWidget {
+  final DeckModel deck;
+  final bool isLight;
+  final VoidCallback onTap;
+  final VoidCallback onEdit;
+  final VoidCallback onDelete;
+
+  const _DeckCard({
+    required this.deck,
+    required this.isLight,
+    required this.onTap,
+    required this.onEdit,
+    required this.onDelete,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final accentColor = AppTheme.accentColors.values.elementAt(
+      deck.color % AppTheme.accentColors.length,
+    );
+
+    return Card(
+      margin: const EdgeInsets.only(bottom: 12),
+      elevation: 0,
+      color: isLight ? AppTheme.lightSurface : AppTheme.darkSurface,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(12),
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Row(
+            children: [
+              Container(
+                width: 48,
+                height: 48,
+                decoration: BoxDecoration(
+                  color: accentColor.withOpacity(0.15),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Icon(
+                  CupertinoIcons.folder_fill,
+                  color: accentColor,
+                  size: 24,
+                ),
+              ),
+              const SizedBox(width: 16),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      deck.name,
+                      style: const TextStyle(
+                        fontSize: 17,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    if (deck.description != null && deck.description!.isNotEmpty)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 4),
+                        child: Text(
+                          deck.description!,
+                          style: TextStyle(
+                            fontSize: 13,
+                            color: isLight
+                                ? AppTheme.lightTextSecondary
+                                : AppTheme.darkTextSecondary,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    const SizedBox(height: 4),
+                    Text(
+                      '${deck.wordCount} 个单词',
+                      style: TextStyle(
+                        fontSize: 13,
+                        color: isLight
+                            ? AppTheme.lightTextSecondary
+                            : AppTheme.darkTextSecondary,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              PopupMenuButton<String>(
+                icon: const Icon(CupertinoIcons.ellipsis_vertical),
+                onSelected: (value) {
+                  if (value == 'edit') onEdit();
+                  if (value == 'delete') onDelete();
+                },
+                itemBuilder: (_) => [
+                  const PopupMenuItem(value: 'edit', child: Text('编辑')),
+                  const PopupMenuItem(value: 'delete', child: Text('删除')),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

@@ -1,0 +1,72 @@
+/// 单词本数据模型
+class DeckModel {
+  final int id;
+  final String name;
+  final String? description;
+  final int color;
+  final bool isDefault;
+  final int wordCount;
+  final String? createTime;
+  final String? updateTime;
+
+  DeckModel({
+    required this.id,
+    required this.name,
+    this.description,
+    this.color = 0,
+    this.isDefault = false,
+    this.wordCount = 0,
+    this.createTime,
+    this.updateTime,
+  });
+
+  /// 从数据库 Map 转换
+  factory DeckModel.fromMap(Map<String, dynamic> map) {
+    return DeckModel(
+      id: map['id'] as int,
+      name: map['name'] as String,
+      description: map['description'] as String?,
+      color: map['color'] as int? ?? 0,
+      isDefault: (map['is_default'] as int? ?? 0) == 1,
+      wordCount: map['word_count'] as int? ?? 0,
+      createTime: map['create_time'] as String?,
+      updateTime: map['update_time'] as String?,
+    );
+  }
+
+  /// 转换为数据库 Map
+  Map<String, dynamic> toMap() {
+    return {
+      'id': id,
+      'name': name,
+      'description': description,
+      'color': color,
+      'is_default': isDefault ? 1 : 0,
+      'word_count': wordCount,
+      'create_time': createTime,
+      'update_time': updateTime,
+    };
+  }
+
+  DeckModel copyWith({
+    int? id,
+    String? name,
+    String? description,
+    int? color,
+    bool? isDefault,
+    int? wordCount,
+    String? createTime,
+    String? updateTime,
+  }) {
+    return DeckModel(
+      id: id ?? this.id,
+      name: name ?? this.name,
+      description: description ?? this.description,
+      color: color ?? this.color,
+      isDefault: isDefault ?? this.isDefault,
+      wordCount: wordCount ?? this.wordCount,
+      createTime: createTime ?? this.createTime,
+      updateTime: updateTime ?? this.updateTime,
+    );
+  }
+}
