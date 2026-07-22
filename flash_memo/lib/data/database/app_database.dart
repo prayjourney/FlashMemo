@@ -1,3 +1,6 @@
+import 'dart:convert';
+
+import 'package:flutter/services.dart';
 import 'package:sqflite/sqflite.dart';
 import '../../core/constants/app_constants.dart';
 import '../../core/constants/database_constants.dart';
@@ -131,7 +134,10 @@ class AppDatabase {
     await _insertDefaultSettings(db);
 
     // 插入默认单词本
-    await _insertDefaultDeck(db);
+    final defaultDeckId = await _insertDefaultDeck(db);
+
+    // 插入默认单词到默认单词本
+    await _insertDefaultWords(db, defaultDeckId);
 
     AppLogger.i('应用数据库表创建完成');
   }
@@ -143,7 +149,8 @@ class AppDatabase {
   }
 
   /// 数据库打开回调
-  /// 确保默认单词本始终存在（适用于数据库已存在但默认单词本被删除的情况）
+  /// 确保默认单词本始终存在且包含默认单词
+  /// （适用于数据库已存在但默认单词本被删除或单词数为0的情况）
   Future<void> _onOpen(Database db) async {
     final result = await db.query(
       DatabaseConstants.tableDecks,
@@ -152,8 +159,18 @@ class AppDatabase {
       limit: 1,
     );
     if (result.isEmpty) {
+      // 默认单词本不存在，创建并加载单词
       AppLogger.i('默认单词本不存在，自动创建...');
-      await _insertDefaultDeck(db);
+      final defaultDeckId = await _insertDefaultDeck(db);
+      await _insertDefaultWords(db, defaultDeckId);
+    } else {
+      // 默认单词本存在，检查是否已加载单词
+      final deckId = result.first[DatabaseFields.id] as int;
+      final wordCount = result.first[DatabaseFields.wordCount] as int? ?? 0;
+      if (wordCount == 0) {
+        AppLogger.i('默认单词本存在但单词数为0，补充加载默认单词...');
+        await _insertDefaultWords(db, deckId);
+      }
     }
   }
 
@@ -228,10 +245,11 @@ class AppDatabase {
   }
 
   /// 插入默认单词本
-  Future<void> _insertDefaultDeck(Database db) async {
+  /// 返回插入的单词本 ID
+  Future<int> _insertDefaultDeck(Database db) async {
     final now = DateTime.now().toIso8601String();
 
-    await db.insert(DatabaseConstants.tableDecks, {
+    final id = await db.insert(DatabaseConstants.tableDecks, {
       DatabaseFields.name: '默认单词本',
       DatabaseFields.description: '系统自动创建的默认单词本',
       DatabaseFields.color: 0,
@@ -241,7 +259,47 @@ class AppDatabase {
       DatabaseFields.updateTime: now,
     });
 
-    AppLogger.i('默认单词本创建完成');
+    AppLogger.i('默认单词本创建完成: id=$id');
+    return id;
+  }
+
+  /// 从 assets/data/default_words.json 读取默认单词并插入到指定单词本
+  Future<void> _insertDefaultWords(Database db, int deckId) async {
+    try {
+      AppLogger.i('开始加载默认单词数据...');
+      final jsonString = await rootBundle.loadString('assets/data/default_words.json');
+      final List<dynamic> words = jsonDecode(jsonString) as List<dynamic>;
+
+      final now = DateTime.now().toIso8601String();
+      var insertedCount = 0;
+
+      for (final word in words) {
+        final map = word as Map<String, dynamic>;
+        await db.insert(DatabaseConstants.tableWords, {
+          DatabaseFields.deckId: deckId,
+          DatabaseFields.term: map['term'] as String,
+          DatabaseFields.phonetic: map['phonetic'] as String?,
+          DatabaseFields.definition: map['definition'] as String,
+          DatabaseFields.exampleSentence: map['example_sentence'] as String?,
+          DatabaseFields.source: 1, // 1=从词典/数据文件导入
+          DatabaseFields.createTime: now,
+          DatabaseFields.updateTime: now,
+        });
+        insertedCount++;
+      }
+
+      // 更新默认单词本的单词数量
+      await db.update(
+        DatabaseConstants.tableDecks,
+        {DatabaseFields.wordCount: insertedCount},
+        where: '${DatabaseFields.id} = ?',
+        whereArgs: [deckId],
+      );
+
+      AppLogger.i('默认单词插入完成: 共 $insertedCount 个单词');
+    } catch (e, stackTrace) {
+      AppLogger.e('加载默认单词数据失败', error: e, stackTrace: stackTrace);
+    }
   }
 
   /// 关闭数据库
