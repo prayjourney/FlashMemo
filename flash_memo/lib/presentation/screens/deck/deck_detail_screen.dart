@@ -32,11 +32,19 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
   final WordRepository _wordRepository = WordRepository();
   List<WordModel> _words = [];
   bool _isLoading = true;
+  final TextEditingController _searchController = TextEditingController();
+  bool _isSearching = false;
 
   @override
   void initState() {
     super.initState();
     _loadWords();
+  }
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
   }
 
   Future<void> _loadWords() async {
@@ -50,6 +58,27 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
     } catch (e, stackTrace) {
       AppLogger.e('加载单词列表失败', error: e, stackTrace: stackTrace);
       setState(() => _isLoading = false);
+    }
+  }
+
+  Future<void> _performSearch(String keyword) async {
+    if (keyword.trim().isEmpty) {
+      await _loadWords();
+      return;
+    }
+    setState(() => _isSearching = true);
+    try {
+      final results = await _wordRepository.searchWordsInDeck(
+        widget.deck.id,
+        keyword.trim(),
+      );
+      setState(() {
+        _words = results;
+        _isSearching = false;
+      });
+    } catch (e, stackTrace) {
+      AppLogger.e('搜索单词失败', error: e, stackTrace: stackTrace);
+      setState(() => _isSearching = false);
     }
   }
 
@@ -199,12 +228,43 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
 
           const SizedBox(height: 16),
 
+          // 搜索框
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: TextField(
+              controller: _searchController,
+              decoration: InputDecoration(
+                hintText: '搜索单词...',
+                prefixIcon: const Icon(CupertinoIcons.search),
+                suffixIcon: _searchController.text.isNotEmpty
+                    ? IconButton(
+                        icon: const Icon(CupertinoIcons.clear_circled_solid),
+                        onPressed: () {
+                          _searchController.clear();
+                          _performSearch('');
+                        },
+                      )
+                    : null,
+                filled: true,
+                fillColor: isLight ? AppTheme.lightSurface : AppTheme.darkSurface,
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: BorderSide.none,
+                ),
+                contentPadding: const EdgeInsets.symmetric(vertical: 12),
+              ),
+              onChanged: _performSearch,
+            ),
+          ),
+
+          const SizedBox(height: 12),
+
           // 单词列表
           Expanded(
-            child: _isLoading
+            child: _isLoading || _isSearching
                 ? const Center(child: CircularProgressIndicator())
                 : _words.isEmpty
-                    ? _buildEmptyState(isLight)
+                    ? _buildEmptyState(isLight, _searchController.text.isNotEmpty)
                     : ListView.builder(
                         padding: const EdgeInsets.symmetric(horizontal: 16),
                         itemCount: _words.length,
@@ -238,19 +298,19 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
     );
   }
 
-  Widget _buildEmptyState(bool isLight) {
+  Widget _buildEmptyState(bool isLight, bool isSearching) {
     return Center(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Icon(
-            CupertinoIcons.doc_text,
+            isSearching ? CupertinoIcons.search : CupertinoIcons.doc_text,
             size: 48,
             color: Theme.of(context).colorScheme.primary.withOpacity(0.3),
           ),
           const SizedBox(height: 12),
           Text(
-            '还没有单词',
+            isSearching ? '未找到匹配单词' : '还没有单词',
             style: TextStyle(
               fontSize: 16,
               color: isLight
@@ -260,7 +320,7 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
           ),
           const SizedBox(height: 4),
           Text(
-            '点击右上角添加单词',
+            isSearching ? '尝试其他关键词' : '点击右上角添加单词',
             style: TextStyle(
               fontSize: 13,
               color: isLight
