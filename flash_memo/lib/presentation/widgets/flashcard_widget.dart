@@ -198,51 +198,69 @@ class _FlashcardWidgetState extends State<FlashcardWidget>
     final us = widget.word.phoneticUs;
 
     // 根据 TTS 语音配置决定显示内容
-    String? displayText;
-    String? secondaryText;
-
     switch (widget.ttsVoice) {
       case 'uk':
-        displayText = uk;
-        break;
+        return _buildPhoneticItem('UK', uk, theme, isPrimary: true);
       case 'us':
-        displayText = us ?? uk;
-        break;
+        return _buildPhoneticItem('US', us ?? uk, theme, isPrimary: true);
       case 'both':
       default:
-        displayText = uk;
-        secondaryText = (us != null && us.isNotEmpty && us != uk) ? us : null;
-        break;
-    }
-
-    return Column(
-      children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
+        final usDisplay = (us != null && us.isNotEmpty) ? us : uk;
+        return Column(
           children: [
-            if (displayText != null && displayText.isNotEmpty)
-              Text(
-                displayText,
-                style: theme.textTheme.bodyLarge?.copyWith(
-                  color: theme.colorScheme.primary,
-                  fontSize: 20,
-                ),
-              ),
-            if (widget.onSpeak != null)
-              IconButton(
-                icon: const Icon(Icons.volume_up, size: 24),
-                color: theme.colorScheme.primary,
-                onPressed: widget.onSpeak,
-              ),
+            _buildPhoneticItem('UK', uk, theme, isPrimary: true),
+            const SizedBox(height: 6),
+            _buildPhoneticItem('US', usDisplay, theme, isPrimary: false),
           ],
-        ),
-        if (secondaryText != null && secondaryText.isNotEmpty)
-          Text(
-            secondaryText,
-            style: theme.textTheme.bodyMedium?.copyWith(
-              color: theme.colorScheme.primary.withOpacity(0.7),
-              fontSize: 16,
+        );
+    }
+  }
+
+  Widget _buildPhoneticItem(
+    String label,
+    String? phonetic,
+    ThemeData theme, {
+    required bool isPrimary,
+  }) {
+    if (phonetic == null || phonetic.isEmpty) return const SizedBox.shrink();
+
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+          decoration: BoxDecoration(
+            color: isPrimary
+                ? theme.colorScheme.primary.withOpacity(0.12)
+                : theme.colorScheme.primary.withOpacity(0.06),
+            borderRadius: BorderRadius.circular(4),
+          ),
+          child: Text(
+            label,
+            style: TextStyle(
+              fontSize: isPrimary ? 12 : 11,
+              fontWeight: FontWeight.w600,
+              color: isPrimary
+                  ? theme.colorScheme.primary
+                  : theme.colorScheme.primary.withOpacity(0.7),
             ),
+          ),
+        ),
+        const SizedBox(width: 8),
+        Text(
+          phonetic,
+          style: theme.textTheme.bodyLarge?.copyWith(
+            color: isPrimary
+                ? theme.colorScheme.primary
+                : theme.colorScheme.primary.withOpacity(0.7),
+            fontSize: isPrimary ? 20 : 16,
+          ),
+        ),
+        if (widget.onSpeak != null && isPrimary)
+          IconButton(
+            icon: const Icon(Icons.volume_up, size: 24),
+            color: theme.colorScheme.primary,
+            onPressed: widget.onSpeak,
           ),
       ],
     );

@@ -8,6 +8,7 @@ import '../../../data/repositories/deck_repository.dart';
 import '../../../data/repositories/dictionary_repository.dart';
 import '../../../data/repositories/review_repository.dart';
 import '../../../data/repositories/word_repository.dart';
+import '../../../data/repositories/settings_repository.dart';
 import '../../../domain/services/tts_service.dart';
 import '../../../l10n/generated/app_localizations.dart';
 
@@ -30,8 +31,23 @@ class _WordDetailScreenState extends State<WordDetailScreen> {
   final WordRepository _wordRepository = WordRepository();
   final ReviewRepository _reviewRepository = ReviewRepository();
   final DictionaryRepository _dictionaryRepository = DictionaryRepository();
+  final SettingsRepository _settingsRepository = SettingsRepository();
 
   bool _isPlaying = false;
+  String _ttsVoice = 'both';
+
+  @override
+  void initState() {
+    super.initState();
+    _loadTtsVoice();
+  }
+
+  Future<void> _loadTtsVoice() async {
+    final voice = await _settingsRepository.getSettingWithDefault('tts_voice');
+    if (mounted) {
+      setState(() => _ttsVoice = voice.isNotEmpty ? voice : 'both');
+    }
+  }
 
   /// 朗读单词
   Future<void> _onSpeak() async {
@@ -237,6 +253,9 @@ class _WordDetailScreenState extends State<WordDetailScreen> {
 
   /// 单词标题栏（单词 + 音标 + 发音按钮）
   Widget _buildWordHeader(ThemeData theme, bool isLight) {
+    final uk = widget.entry.phonetic;
+    final us = widget.entry.phoneticUs;
+
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(20),
@@ -258,41 +277,95 @@ class _WordDetailScreenState extends State<WordDetailScreen> {
           const SizedBox(height: 12),
 
           // 音标 + 发音按钮
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              if (widget.entry.phonetic != null &&
-                  widget.entry.phonetic!.isNotEmpty)
-                Text(
-                  widget.entry.phonetic!,
-                  style: TextStyle(
-                    fontSize: 18,
-                    color: theme.colorScheme.primary,
-                    fontFamily: 'serif',
-                  ),
-                ),
-              const SizedBox(width: 12),
-              GestureDetector(
-                onTap: _onSpeak,
-                child: Container(
-                  padding: const EdgeInsets.all(8),
-                  decoration: BoxDecoration(
-                    color: theme.colorScheme.primary.withOpacity(0.1),
-                    shape: BoxShape.circle,
-                  ),
-                  child: Icon(
-                    _isPlaying
-                        ? CupertinoIcons.volume_up
-                        : CupertinoIcons.volume_down,
-                    size: 20,
-                    color: theme.colorScheme.primary,
-                  ),
-                ),
-              ),
-            ],
-          ),
+          _buildPhoneticSection(theme, uk, us),
         ],
       ),
+    );
+  }
+
+  Widget _buildPhoneticSection(ThemeData theme, String? uk, String? us) {
+    switch (_ttsVoice) {
+      case 'uk':
+        return _buildPhoneticRow('UK', uk, theme, showSpeakButton: true);
+      case 'us':
+        return _buildPhoneticRow('US', us ?? uk, theme, showSpeakButton: true);
+      case 'both':
+      default:
+        final usDisplay = (us != null && us.isNotEmpty) ? us : uk;
+        return Column(
+          children: [
+            _buildPhoneticRow('UK', uk, theme, showSpeakButton: true),
+            const SizedBox(height: 8),
+            _buildPhoneticRow('US', usDisplay, theme, showSpeakButton: false),
+          ],
+        );
+    }
+  }
+
+  Widget _buildPhoneticRow(
+    String label,
+    String? phonetic,
+    ThemeData theme, {
+    required bool showSpeakButton,
+  }) {
+    if (phonetic == null || phonetic.isEmpty) {
+      return const SizedBox.shrink();
+    }
+
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+          decoration: BoxDecoration(
+            color: label == 'UK'
+                ? theme.colorScheme.primary.withOpacity(0.12)
+                : theme.colorScheme.primary.withOpacity(0.06),
+            borderRadius: BorderRadius.circular(4),
+          ),
+          child: Text(
+            label,
+            style: TextStyle(
+              fontSize: label == 'UK' ? 12 : 11,
+              fontWeight: FontWeight.w600,
+              color: label == 'UK'
+                  ? theme.colorScheme.primary
+                  : theme.colorScheme.primary.withOpacity(0.7),
+            ),
+          ),
+        ),
+        const SizedBox(width: 10),
+        Text(
+          phonetic,
+          style: TextStyle(
+            fontSize: label == 'UK' ? 18 : 16,
+            color: label == 'UK'
+                ? theme.colorScheme.primary
+                : theme.colorScheme.primary.withOpacity(0.7),
+            fontFamily: 'serif',
+          ),
+        ),
+        if (showSpeakButton) ...[
+          const SizedBox(width: 12),
+          GestureDetector(
+            onTap: _onSpeak,
+            child: Container(
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                color: theme.colorScheme.primary.withOpacity(0.1),
+                shape: BoxShape.circle,
+              ),
+              child: Icon(
+                _isPlaying
+                    ? CupertinoIcons.volume_up
+                    : CupertinoIcons.volume_down,
+                size: 20,
+                color: theme.colorScheme.primary,
+              ),
+            ),
+          ),
+        ],
+      ],
     );
   }
 

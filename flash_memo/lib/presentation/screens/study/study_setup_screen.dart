@@ -37,6 +37,14 @@ class _StudySetupScreenState extends ConsumerState<StudySetupScreen> {
   int _reviewCount = 0;
   bool _isAutoStarting = false;
 
+  // 学习计划相关状态
+  bool _hasStudyPlan = false;
+  bool _isDictPlan = false;
+  DeckModel? _planDeck;
+  int _planDailyCount = 10;
+  int _planDueCount = 0;
+  int _planNewCount = 0;
+
   @override
   void initState() {
     super.initState();
@@ -48,56 +56,54 @@ class _StudySetupScreenState extends ConsumerState<StudySetupScreen> {
     }
   }
 
-  /// 检查是否有学习计划，有则自动开始学习
+  /// 检查是否有学习计划，有则加载计划信息（不自动跳转）
   Future<void> _checkStudyPlan() async {
     final deckIdStr = await _settingsRepository.getSettingWithDefault('study_plan_deck_id');
     if (deckIdStr.isEmpty) return;
 
     final dailyCountStr = await _settingsRepository.getSettingWithDefault('study_plan_daily_count');
-    var dailyCount = int.tryParse(dailyCountStr) ?? 10;
-
-    DeckModel? deck;
+    final dailyCount = int.tryParse(dailyCountStr) ?? 10;
 
     if (deckIdStr == 'dict') {
-      // 从内置词典学习模式
-      deck = await _prepareDictionaryStudy(dailyCount);
-      if (deck == null) return;
+      // 词典模式：获取默认单词本信息，暂不导入
+      final decks = await _deckRepository.getAllDecks();
+      final defaultDeck = decks.firstWhere(
+        (d) => d.isDefault,
+        orElse: () => decks.first,
+      );
+      final dueCount = await _reviewRepository.getDueCount(defaultDeck.id);
+      final newCount = await _reviewRepository.getNewWordCount(defaultDeck.id);
+
+      if (mounted) {
+        setState(() {
+          _hasStudyPlan = true;
+          _isDictPlan = true;
+          _planDeck = defaultDeck;
+          _planDailyCount = dailyCount;
+          _planDueCount = dueCount;
+          _planNewCount = newCount;
+        });
+      }
     } else {
       final deckId = int.tryParse(deckIdStr);
       if (deckId == null) return;
-      deck = await _deckRepository.getDeckById(deckId);
+      final deck = await _deckRepository.getDeckById(deckId);
       if (deck == null) return;
-    }
 
-    final dueCount = await _reviewRepository.getDueCount(deck.id);
-    final newCount = await _reviewRepository.getNewWordCount(deck.id);
+      final dueCount = await _reviewRepository.getDueCount(deck.id);
+      final newCount = await _reviewRepository.getNewWordCount(deck.id);
 
-    // 新词上限不超过实际新词数量和每日计划数量
-    if (dailyCount > newCount) {
-      dailyCount = newCount > 0 ? newCount : 0;
-    }
-
-    if (!mounted) return;
-
-    setState(() => _isAutoStarting = true);
-
-    // 延迟一帧后跳转，避免导航冲突
-    WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) {
-        Navigator.push(
-          context,
-          MaterialPageRoute(
-            builder: (_) => FlashcardScreen(
-              deck: deck!,
-              newWordCount: dailyCount,
-              reviewCount: dueCount,
-            ),
-          ),
-        ).then((_) {
-          if (mounted) setState(() => _isAutoStarting = false);
+        setState(() {
+          _hasStudyPlan = true;
+          _isDictPlan = false;
+          _planDeck = deck;
+          _planDailyCount = dailyCount;
+          _planDueCount = dueCount;
+          _planNewCount = newCount;
         });
       }
-    });
+    }
   }
 
   /// 从内置词典准备学习：将高频词导入默认单词本
@@ -168,19 +174,49 @@ class _StudySetupScreenState extends ConsumerState<StudySetupScreen> {
   }
 
   /// 开始学习
-  void _startStudy() {
-    if (_selectedDeck == null) {
-      _showSelectDeckHint();
-      return;
+  Future<void> _startStudy() async {
+    if (_hasStudyPlan) {
+      await _startPlanStudy();
+    } else {
+      if (_selectedDeck == null) {
+        _showSelectDeckHint();
+        return;
+      }
+      _navigateToStudy(_selectedDeck!, _newWordCount, _reviewCount);
+    }
+  }
+
+  /// 按计划开始学习
+  Future<void> _startPlanStudy() async {
+    DeckModel? deck = _planDeck;
+    int dailyCount = _planDailyCount;
+    int dueCount = _planDueCount;
+
+    if (_isDictPlan) {
+      setState(() => _isAutoStarting = true);
+      deck = await _prepareDictionaryStudy(dailyCount);
+      if (deck != null && mounted) {
+        dueCount = await _reviewRepository.getDueCount(deck.id);
+        final newCount = await _reviewRepository.getNewWordCount(deck.id);
+        if (dailyCount > newCount) {
+          dailyCount = newCount > 0 ? newCount : 0;
+        }
+      }
+      if (mounted) setState(() => _isAutoStarting = false);
+      if (deck == null || !mounted) return;
     }
 
+    _navigateToStudy(deck!, dailyCount, dueCount);
+  }
+
+  void _navigateToStudy(DeckModel deck, int newWordCount, int reviewCount) {
     Navigator.push(
       context,
       MaterialPageRoute(
         builder: (_) => FlashcardScreen(
-          deck: _selectedDeck!,
-          newWordCount: _newWordCount,
-          reviewCount: _reviewCount,
+          deck: deck,
+          newWordCount: newWordCount,
+          reviewCount: reviewCount,
         ),
       ),
     );
@@ -206,7 +242,6 @@ class _StudySetupScreenState extends ConsumerState<StudySetupScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isLight = theme.brightness == Brightness.light;
-    final deckState = ref.watch(deckListProvider);
 
     return Scaffold(
       appBar: AppBar(
@@ -216,63 +251,10 @@ class _StudySetupScreenState extends ConsumerState<StudySetupScreen> {
         children: [
           SingleChildScrollView(
             padding: const EdgeInsets.all(24),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // 标题
-                Text(
-                  '准备开始学习',
-                  style: theme.textTheme.displayMedium,
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  '选择单词本并设置今日学习目标',
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: isLight
-                        ? AppTheme.lightTextSecondary
-                        : AppTheme.darkTextSecondary,
-                  ),
-                ),
-                const SizedBox(height: 32),
-
-                // 学习计划提示卡片（未设置计划时显示）
-                if (_selectedDeck == null) ...[
-                  _buildPlanHintCard(theme, isLight),
-                  const SizedBox(height: 24),
-                ],
-
-                // 单词本选择
-                Text(
-                  '选择单词本',
-                  style: theme.textTheme.headlineLarge,
-                ),
-                const SizedBox(height: 12),
-                _buildDeckSelector(deckState.decks, isLight),
-                const SizedBox(height: 32),
-
-                // 学习目标设置
-                if (_selectedDeck != null) ...[
-                  Text(
-                    '今日目标',
-                    style: theme.textTheme.headlineLarge,
-                  ),
-                  const SizedBox(height: 12),
-                  _buildTargetSettings(theme, isLight),
-                  const SizedBox(height: 32),
-                ],
-
-                // 开始学习按钮
-                SizedBox(
-                  width: double.infinity,
-                  child: CupertinoButton.filled(
-                    onPressed: _startStudy,
-                    child: const Text('开始学习'),
-                  ),
-                ),
-              ],
-            ),
+            child: _hasStudyPlan
+                ? _buildPlanOverview(theme, isLight)
+                : _buildFreeSelectView(theme, isLight),
           ),
-          // 自动开始时的加载遮罩
           if (_isAutoStarting)
             Container(
               color: Colors.black.withOpacity(0.1),
@@ -282,6 +264,218 @@ class _StudySetupScreenState extends ConsumerState<StudySetupScreen> {
             ),
         ],
       ),
+    );
+  }
+
+  /// 有计划时的概览视图
+  Widget _buildPlanOverview(ThemeData theme, bool isLight) {
+    final sourceName = _isDictPlan
+        ? '内置词典'
+        : (_planDeck?.isDefault == true
+            ? (AppLocalizations.of(context)?.defaultDeck ?? _planDeck?.name ?? '')
+            : (_planDeck?.name ?? ''));
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          '今日学习计划',
+          style: theme.textTheme.displayMedium,
+        ),
+        const SizedBox(height: 8),
+        Text(
+          '你的每日学习目标已就绪，点击开始学习',
+          style: theme.textTheme.bodyMedium?.copyWith(
+            color: isLight
+                ? AppTheme.lightTextSecondary
+                : AppTheme.darkTextSecondary,
+          ),
+        ),
+        const SizedBox(height: 32),
+
+        // 计划概览卡片
+        Container(
+          padding: const EdgeInsets.all(20),
+          decoration: BoxDecoration(
+            color: isLight ? AppTheme.lightSurface : AppTheme.darkSurface,
+            borderRadius: BorderRadius.circular(16),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Container(
+                    width: 40,
+                    height: 40,
+                    decoration: BoxDecoration(
+                      color: theme.colorScheme.primary.withOpacity(0.1),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Icon(
+                      _isDictPlan
+                          ? CupertinoIcons.book_fill
+                          : CupertinoIcons.folder_fill,
+                      color: theme.colorScheme.primary,
+                      size: 20,
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          '学习来源',
+                          style: TextStyle(
+                            fontSize: 13,
+                            color: isLight
+                                ? AppTheme.lightTextSecondary
+                                : AppTheme.darkTextSecondary,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          sourceName,
+                          style: const TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              const Divider(height: 32),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceAround,
+                children: [
+                  _buildPlanStatItem('每日新词', '$_planDailyCount', theme),
+                  _buildPlanStatItem('待复习', '$_planDueCount', theme),
+                  _buildPlanStatItem('新词余量', '$_planNewCount', theme),
+                ],
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 32),
+
+        // 开始学习按钮
+        SizedBox(
+          width: double.infinity,
+          child: CupertinoButton.filled(
+            onPressed: _startStudy,
+            child: const Text('开始学习'),
+          ),
+        ),
+        const SizedBox(height: 12),
+
+        // 修改计划按钮
+        SizedBox(
+          width: double.infinity,
+          child: OutlinedButton(
+            onPressed: () async {
+              final result = await Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const StudyPlanScreen()),
+              );
+              if (result == true && mounted) {
+                setState(() {
+                  _hasStudyPlan = false;
+                  _planDeck = null;
+                });
+                await _checkStudyPlan();
+              }
+            },
+            child: const Text('修改计划'),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildPlanStatItem(String label, String value, ThemeData theme) {
+    final isLight = theme.brightness == Brightness.light;
+    return Column(
+      children: [
+        Text(
+          value,
+          style: theme.textTheme.headlineLarge?.copyWith(
+            color: theme.colorScheme.primary,
+            fontSize: 24,
+          ),
+        ),
+        const SizedBox(height: 4),
+        Text(
+          label,
+          style: TextStyle(
+            fontSize: 13,
+            color: isLight
+                ? AppTheme.lightTextSecondary
+                : AppTheme.darkTextSecondary,
+          ),
+        ),
+      ],
+    );
+  }
+
+  /// 无计划时的自由选择视图
+  Widget _buildFreeSelectView(ThemeData theme, bool isLight) {
+    final deckState = ref.watch(deckListProvider);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        // 标题
+        Text(
+          '准备开始学习',
+          style: theme.textTheme.displayMedium,
+        ),
+        const SizedBox(height: 8),
+        Text(
+          '选择单词本并设置今日学习目标',
+          style: theme.textTheme.bodyMedium?.copyWith(
+            color: isLight
+                ? AppTheme.lightTextSecondary
+                : AppTheme.darkTextSecondary,
+          ),
+        ),
+        const SizedBox(height: 32),
+
+        // 学习计划提示卡片
+        _buildPlanHintCard(theme, isLight),
+        const SizedBox(height: 24),
+
+        // 单词本选择
+        Text(
+          '选择单词本',
+          style: theme.textTheme.headlineLarge,
+        ),
+        const SizedBox(height: 12),
+        _buildDeckSelector(deckState.decks, isLight),
+        const SizedBox(height: 32),
+
+        // 学习目标设置
+        if (_selectedDeck != null) ...[
+          Text(
+            '今日目标',
+            style: theme.textTheme.headlineLarge,
+          ),
+          const SizedBox(height: 12),
+          _buildTargetSettings(theme, isLight),
+          const SizedBox(height: 32),
+        ],
+
+        // 开始学习按钮
+        SizedBox(
+          width: double.infinity,
+          child: CupertinoButton.filled(
+            onPressed: _startStudy,
+            child: const Text('开始学习'),
+          ),
+        ),
+      ],
     );
   }
 

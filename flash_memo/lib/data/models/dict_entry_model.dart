@@ -4,6 +4,7 @@ class DictEntryModel {
   final int id;
   final String word;
   final String? phonetic;
+  final String? phoneticUs;
   final String? definition;
   final String? translation;
   final String? example;
@@ -15,6 +16,7 @@ class DictEntryModel {
     required this.id,
     required this.word,
     this.phonetic,
+    this.phoneticUs,
     this.definition,
     this.translation,
     this.example,
@@ -28,6 +30,7 @@ class DictEntryModel {
       id: map['id'] as int,
       word: map['word'] as String,
       phonetic: map['phonetic'] as String?,
+      phoneticUs: map['phonetic_us'] as String?,
       definition: map['definition'] as String?,
       translation: map['translation'] as String?,
       example: map['example'] as String?,
@@ -42,6 +45,7 @@ class DictEntryModel {
       'id': id,
       'word': word,
       'phonetic': phonetic,
+      'phonetic_us': phoneticUs,
       'definition': definition,
       'translation': translation,
       'example': example,
