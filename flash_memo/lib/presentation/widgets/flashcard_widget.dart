@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import '../../core/theme/app_theme.dart';
 import '../../data/models/word_model.dart';
@@ -9,6 +10,7 @@ class FlashcardWidget extends StatefulWidget {
   final bool isFlipped;
   final VoidCallback onFlip;
   final VoidCallback? onSpeak;
+  final VoidCallback? onToggleStar;
   final String ttsVoice; // uk / us / both
 
   const FlashcardWidget({
@@ -17,6 +19,7 @@ class FlashcardWidget extends StatefulWidget {
     required this.isFlipped,
     required this.onFlip,
     this.onSpeak,
+    this.onToggleStar,
     this.ttsVoice = 'both',
   });
 
@@ -141,14 +144,36 @@ class _FlashcardWidgetState extends State<FlashcardWidget>
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Text(
-              widget.word.term,
-              style: theme.textTheme.headlineLarge?.copyWith(
-                color: isLight
-                    ? AppTheme.lightTextSecondary
-                    : AppTheme.darkTextSecondary,
-              ),
-              textAlign: TextAlign.center,
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text(
+                  widget.word.term,
+                  style: theme.textTheme.headlineLarge?.copyWith(
+                    color: isLight
+                        ? AppTheme.lightTextSecondary
+                        : AppTheme.darkTextSecondary,
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+                if (widget.onToggleStar != null) ...[
+                  const SizedBox(width: 12),
+                  IconButton(
+                    icon: Icon(
+                      widget.word.isStarred
+                          ? CupertinoIcons.star_fill
+                          : CupertinoIcons.star,
+                      color: widget.word.isStarred
+                          ? const Color(0xFFFF9500)
+                          : (isLight
+                              ? AppTheme.lightTextSecondary
+                              : AppTheme.darkTextSecondary),
+                    ),
+                    onPressed: widget.onToggleStar,
+                    tooltip: widget.word.isStarred ? '取消星标' : '标星',
+                  ),
+                ],
+              ],
             ),
             const SizedBox(height: 24),
             Text(

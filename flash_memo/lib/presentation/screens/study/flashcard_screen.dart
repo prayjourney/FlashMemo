@@ -224,6 +224,19 @@ class _FlashcardScreenState extends State<FlashcardScreen> {
     TtsService.instance.speak(word.term, overrideVoice: voice);
   }
 
+  /// 切换当前单词的标星状态
+  Future<void> _toggleStar() async {
+    if (_words.isEmpty) return;
+    final word = _words[_currentIndex];
+    final newState = !word.isStarred;
+    final success = await _wordRepository.toggleStar(word.id, newState);
+    if (success && mounted) {
+      setState(() {
+        _words[_currentIndex] = word.copyWith(isStarred: newState);
+      });
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -322,6 +335,7 @@ class _FlashcardScreenState extends State<FlashcardScreen> {
               isFlipped: _isFlipped,
               onFlip: _onFlip,
               onSpeak: _onSpeak,
+              onToggleStar: _toggleStar,
               ttsVoice: _ttsVoice,
             ),
           ),

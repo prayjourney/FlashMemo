@@ -138,6 +138,45 @@ class WordRepository {
     }
   }
 
+  /// 切换单词标星状态
+  Future<bool> toggleStar(int wordId, bool isStarred) async {
+    try {
+      final db = await _db;
+      final now = DateTime.now().toIso8601String();
+      final count = await db.update(
+        DatabaseConstants.tableWords,
+        {
+          DatabaseFields.isStarred: isStarred ? 1 : 0,
+          DatabaseFields.updateTime: now,
+        },
+        where: '${DatabaseFields.id} = ?',
+        whereArgs: [wordId],
+      );
+      AppLogger.i('标星状态更新: wordId=$wordId, isStarred=$isStarred');
+      return count > 0;
+    } catch (e, stackTrace) {
+      AppLogger.e('标星失败: wordId=$wordId', error: e, stackTrace: stackTrace);
+      return false;
+    }
+  }
+
+  /// 获取单词本中的标星单词
+  Future<List<WordModel>> getStarredWordsByDeckId(int deckId) async {
+    try {
+      final db = await _db;
+      final maps = await db.query(
+        DatabaseConstants.tableWords,
+        where: '${DatabaseFields.deckId} = ? AND ${DatabaseFields.isStarred} = ?',
+        whereArgs: [deckId, 1],
+        orderBy: '${DatabaseFields.updateTime} DESC',
+      );
+      return maps.map((map) => WordModel.fromMap(map)).toList();
+    } catch (e, stackTrace) {
+      AppLogger.e('获取标星单词失败: deckId=$deckId', error: e, stackTrace: stackTrace);
+      return [];
+    }
+  }
+
   /// 搜索单词本中的单词
   Future<List<WordModel>> searchWordsInDeck(int deckId, String keyword) async {
     try {

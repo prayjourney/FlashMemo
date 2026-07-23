@@ -8,6 +8,7 @@ class WordModel {
   final String definition;
   final String? exampleSentence;
   final int source; // 0=手动输入, 1=从词典导入
+  final bool isStarred;
   final String? createTime;
   final String? updateTime;
 
@@ -20,6 +21,7 @@ class WordModel {
     required this.definition,
     this.exampleSentence,
     this.source = 0,
+    this.isStarred = false,
     this.createTime,
     this.updateTime,
   });
@@ -34,6 +36,7 @@ class WordModel {
       definition: map['definition'] as String,
       exampleSentence: map['example_sentence'] as String?,
       source: map['source'] as int? ?? 0,
+      isStarred: (map['is_starred'] as int? ?? 0) == 1,
       createTime: map['create_time'] as String?,
       updateTime: map['update_time'] as String?,
     );
@@ -49,6 +52,7 @@ class WordModel {
       'definition': definition,
       'example_sentence': exampleSentence,
       'source': source,
+      'is_starred': isStarred ? 1 : 0,
       'create_time': createTime,
       'update_time': updateTime,
     };
@@ -63,6 +67,7 @@ class WordModel {
     String? definition,
     String? exampleSentence,
     int? source,
+    bool? isStarred,
     String? createTime,
     String? updateTime,
   }) {
@@ -75,6 +80,7 @@ class WordModel {
       definition: definition ?? this.definition,
       exampleSentence: exampleSentence ?? this.exampleSentence,
       source: source ?? this.source,
+      isStarred: isStarred ?? this.isStarred,
       createTime: createTime ?? this.createTime,
       updateTime: updateTime ?? this.updateTime,
     );

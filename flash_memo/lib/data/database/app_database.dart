@@ -66,6 +66,7 @@ class AppDatabase {
         ${DatabaseFields.definition} TEXT NOT NULL,
         ${DatabaseFields.exampleSentence} TEXT,
         ${DatabaseFields.source} INTEGER DEFAULT 0,
+        ${DatabaseFields.isStarred} INTEGER DEFAULT 0,
         ${DatabaseFields.createTime} TEXT,
         ${DatabaseFields.updateTime} TEXT,
         FOREIGN KEY (${DatabaseFields.deckId}) REFERENCES ${DatabaseConstants.tableDecks}(${DatabaseFields.id})
@@ -152,6 +153,13 @@ class AppDatabase {
         'ALTER TABLE ${DatabaseConstants.tableWords} ADD COLUMN ${DatabaseFields.phoneticUs} TEXT',
       );
       AppLogger.i('数据库升级: 已添加 phonetic_us 字段');
+    }
+    if (oldVersion < 3) {
+      // v2 -> v3: 添加 is_starred 字段到 words 表
+      await db.execute(
+        'ALTER TABLE ${DatabaseConstants.tableWords} ADD COLUMN ${DatabaseFields.isStarred} INTEGER DEFAULT 0',
+      );
+      AppLogger.i('数据库升级: 已添加 is_starred 字段');
     }
   }
 
@@ -298,6 +306,7 @@ class AppDatabase {
           DatabaseFields.definition: map['definition'] as String,
           DatabaseFields.exampleSentence: map['example_sentence'] as String?,
           DatabaseFields.source: 1, // 1=从词典/数据文件导入
+          DatabaseFields.isStarred: 0,
           DatabaseFields.createTime: now,
           DatabaseFields.updateTime: now,
         });

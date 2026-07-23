@@ -34,6 +34,7 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
   bool _isLoading = true;
   final TextEditingController _searchController = TextEditingController();
   bool _isSearching = false;
+  bool _showOnlyStarred = false;
 
   @override
   void initState() {
@@ -50,7 +51,12 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
   Future<void> _loadWords() async {
     setState(() => _isLoading = true);
     try {
-      final words = await _wordRepository.getWordsByDeckId(widget.deck.id);
+      List<WordModel> words;
+      if (_showOnlyStarred) {
+        words = await _wordRepository.getStarredWordsByDeckId(widget.deck.id);
+      } else {
+        words = await _wordRepository.getWordsByDeckId(widget.deck.id);
+      }
       setState(() {
         _words = words;
         _isLoading = false;
@@ -72,13 +78,34 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
         widget.deck.id,
         keyword.trim(),
       );
+      // 如果开启了只看星标，再过滤一次
+      final filtered = _showOnlyStarred
+          ? results.where((w) => w.isStarred).toList()
+          : results;
       setState(() {
-        _words = results;
+        _words = filtered;
         _isSearching = false;
       });
     } catch (e, stackTrace) {
       AppLogger.e('搜索单词失败', error: e, stackTrace: stackTrace);
       setState(() => _isSearching = false);
+    }
+  }
+
+  Future<void> _toggleStar(WordModel word) async {
+    final newState = !word.isStarred;
+    final success = await _wordRepository.toggleStar(word.id, newState);
+    if (success && mounted) {
+      setState(() {
+        final index = _words.indexWhere((w) => w.id == word.id);
+        if (index != -1) {
+          _words[index] = word.copyWith(isStarred: newState);
+        }
+        // 如果开启只看星标且取消星标，从列表移除
+        if (_showOnlyStarred && !newState) {
+          _words.removeWhere((w) => w.id == word.id);
+        }
+      });
     }
   }
 
@@ -259,12 +286,44 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
 
           const SizedBox(height: 12),
 
+          // 筛选栏
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    '${_words.length} 个单词',
+                    style: TextStyle(
+                      fontSize: 13,
+                      color: isLight
+                          ? AppTheme.lightTextSecondary
+                          : AppTheme.darkTextSecondary,
+                    ),
+                  ),
+                ),
+                FilterChip(
+                  label: const Text('只看星标'),
+                  selected: _showOnlyStarred,
+                  onSelected: (selected) {
+                    setState(() => _showOnlyStarred = selected);
+                    _performSearch(_searchController.text);
+                  },
+                  visualDensity: VisualDensity.compact,
+                  materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                ),
+              ],
+            ),
+          ),
+
+          const SizedBox(height: 8),
+
           // 单词列表
           Expanded(
             child: _isLoading || _isSearching
                 ? const Center(child: CircularProgressIndicator())
                 : _words.isEmpty
-                    ? _buildEmptyState(isLight, _searchController.text.isNotEmpty)
+                    ? _buildEmptyState(isLight, _searchController.text.isNotEmpty || _showOnlyStarred)
                     : ListView.builder(
                         padding: const EdgeInsets.symmetric(horizontal: 16),
                         itemCount: _words.length,
@@ -273,6 +332,7 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
                           return _WordListTile(
                             word: word,
                             isLight: isLight,
+                            onToggleStar: () => _toggleStar(word),
                             onEdit: () async {
                               final result = await Navigator.push<bool>(
                                 context,
@@ -494,12 +554,14 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
 class _WordListTile extends StatelessWidget {
   final WordModel word;
   final bool isLight;
+  final VoidCallback onToggleStar;
   final VoidCallback onEdit;
   final VoidCallback onDelete;
 
   const _WordListTile({
     required this.word,
     required this.isLight,
+    required this.onToggleStar,
     required this.onEdit,
     required this.onDelete,
   });
@@ -514,7 +576,15 @@ class _WordListTile extends StatelessWidget {
         borderRadius: BorderRadius.circular(10),
       ),
       child: ListTile(
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+        contentPadding: const EdgeInsets.only(left: 8, right: 16, top: 4, bottom: 4),
+        leading: IconButton(
+          icon: Icon(
+            word.isStarred ? CupertinoIcons.star_fill : CupertinoIcons.star,
+            color: word.isStarred ? const Color(0xFFFF9500) : null,
+          ),
+          onPressed: onToggleStar,
+          tooltip: word.isStarred ? '取消星标' : '标星',
+        ),
         title: Text(
           word.term,
           style: const TextStyle(fontWeight: FontWeight.w600),
