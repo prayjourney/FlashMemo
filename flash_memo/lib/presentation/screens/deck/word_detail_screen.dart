@@ -58,6 +58,17 @@ class _WordDetailScreenState extends State<WordDetailScreen> {
     if (mounted) setState(() => _isPlaying = false);
   }
 
+  /// 朗读例句
+  Future<void> _onSpeakExample() async {
+    final example = widget.entry.example;
+    if (example == null || example.isEmpty) return;
+    if (_isPlaying) return;
+    setState(() => _isPlaying = true);
+    await TtsService.instance.speak(example);
+    await Future.delayed(const Duration(milliseconds: 500));
+    if (mounted) setState(() => _isPlaying = false);
+  }
+
   /// 显示选择单词本对话框
   Future<void> _showAddToDeckDialog() async {
     final decks = await _deckRepository.getAllDecks();
@@ -221,15 +232,49 @@ class _WordDetailScreenState extends State<WordDetailScreen> {
                   color: isLight ? AppTheme.lightSurface : AppTheme.darkSurface,
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: Text(
-                  entry.example!,
-                  style: TextStyle(
-                    fontSize: 15,
-                    height: 1.6,
-                    color: isLight
-                        ? AppTheme.lightTextSecondary
-                        : AppTheme.darkTextSecondary,
-                  ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      entry.example!,
+                      style: TextStyle(
+                        fontSize: 15,
+                        height: 1.6,
+                        color: isLight
+                            ? AppTheme.lightTextSecondary
+                            : AppTheme.darkTextSecondary,
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    InkWell(
+                      onTap: _onSpeakExample,
+                      borderRadius: BorderRadius.circular(20),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 6,
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              CupertinoIcons.speaker_2_fill,
+                              size: 14,
+                              color: theme.colorScheme.primary,
+                            ),
+                            const SizedBox(width: 6),
+                            Text(
+                              '朗读例句',
+                              style: TextStyle(
+                                fontSize: 13,
+                                color: theme.colorScheme.primary,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ],

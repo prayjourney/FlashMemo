@@ -224,6 +224,15 @@ class _FlashcardScreenState extends State<FlashcardScreen> {
     TtsService.instance.speak(word.term, overrideVoice: voice);
   }
 
+  /// 朗读当前单词的例句
+  void _onSpeakExample() {
+    final word = _words[_currentIndex];
+    if (word.exampleSentence != null && word.exampleSentence!.isNotEmpty) {
+      final voice = _ttsVoice == 'both' ? 'uk' : _ttsVoice;
+      TtsService.instance.speak(word.exampleSentence!, overrideVoice: voice);
+    }
+  }
+
   /// 切换当前单词的标星状态
   Future<void> _toggleStar() async {
     if (_words.isEmpty) return;
@@ -335,6 +344,7 @@ class _FlashcardScreenState extends State<FlashcardScreen> {
               isFlipped: _isFlipped,
               onFlip: _onFlip,
               onSpeak: _onSpeak,
+              onSpeakExample: _onSpeakExample,
               onToggleStar: _toggleStar,
               ttsVoice: _ttsVoice,
             ),

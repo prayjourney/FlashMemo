@@ -10,6 +10,7 @@ class FlashcardWidget extends StatefulWidget {
   final bool isFlipped;
   final VoidCallback onFlip;
   final VoidCallback? onSpeak;
+  final VoidCallback? onSpeakExample;
   final VoidCallback? onToggleStar;
   final String ttsVoice; // uk / us / both
 
@@ -19,6 +20,7 @@ class FlashcardWidget extends StatefulWidget {
     required this.isFlipped,
     required this.onFlip,
     this.onSpeak,
+    this.onSpeakExample,
     this.onToggleStar,
     this.ttsVoice = 'both',
   });
@@ -193,13 +195,48 @@ class _FlashcardWidgetState extends State<FlashcardWidget>
                   color: theme.colorScheme.primary.withOpacity(0.1),
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: Text(
-                  widget.word.exampleSentence!,
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    fontStyle: FontStyle.italic,
-                    height: 1.5,
-                  ),
-                  textAlign: TextAlign.center,
+                child: Column(
+                  children: [
+                    Text(
+                      widget.word.exampleSentence!,
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        fontStyle: FontStyle.italic,
+                        height: 1.5,
+                      ),
+                      textAlign: TextAlign.center,
+                    ),
+                    if (widget.onSpeakExample != null) ...[
+                      const SizedBox(height: 8),
+                      InkWell(
+                        onTap: widget.onSpeakExample,
+                        borderRadius: BorderRadius.circular(20),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 6,
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                CupertinoIcons.speaker_2_fill,
+                                size: 14,
+                                color: theme.colorScheme.primary,
+                              ),
+                              const SizedBox(width: 4),
+                              Text(
+                                '朗读例句',
+                                style: theme.textTheme.bodySmall?.copyWith(
+                                  color: theme.colorScheme.primary,
+                                  fontSize: 12,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
+                  ],
                 ),
               ),
             ],
