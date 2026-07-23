@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/theme/theme_provider.dart';
 import '../../../data/repositories/settings_repository.dart';
+import 'study_plan_screen.dart';
 
 /// 设置页面
 /// 主题、动画风格、每日目标、通知等配置（持久化到数据库）
@@ -93,6 +94,16 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 
           // 学习
           _buildSectionHeader(context, '学习'),
+          _buildSettingTile(
+            context,
+            icon: CupertinoIcons.calendar_badge_plus,
+            title: '学习计划',
+            subtitle: '设置每日学习目标和单词本',
+            onTap: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const StudyPlanScreen()),
+            ),
+          ),
           _buildSettingTile(
             context,
             icon: CupertinoIcons.number,

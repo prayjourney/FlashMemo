@@ -1,0 +1,367 @@
+import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../core/theme/app_theme.dart';
+import '../../../core/utils/logger.dart';
+import '../../../data/models/deck_model.dart';
+import '../../../data/repositories/deck_repository.dart';
+import '../../../data/repositories/review_repository.dart';
+import '../../../data/repositories/settings_repository.dart';
+import '../../../domain/providers/deck_provider.dart';
+import '../../../l10n/generated/app_localizations.dart';
+import '../deck/dictionary_search_screen.dart';
+import '../study/flashcard_screen.dart';
+
+/// 学习计划设置页面
+/// 配置每日学习的单词本和学习数量
+class StudyPlanScreen extends ConsumerStatefulWidget {
+  const StudyPlanScreen({super.key});
+
+  @override
+  ConsumerState<StudyPlanScreen> createState() => _StudyPlanScreenState();
+}
+
+class _StudyPlanScreenState extends ConsumerState<StudyPlanScreen> {
+  final SettingsRepository _settingsRepository = SettingsRepository();
+  final DeckRepository _deckRepository = DeckRepository();
+  final ReviewRepository _reviewRepository = ReviewRepository();
+
+  DeckModel? _selectedDeck;
+  int _dailyCount = 10;
+  bool _isLoading = true;
+  bool _hasPlan = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadPlan();
+  }
+
+  /// 加载当前学习计划
+  Future<void> _loadPlan() async {
+    final deckIdStr = await _settingsRepository.getSettingWithDefault('study_plan_deck_id');
+    final dailyCountStr = await _settingsRepository.getSettingWithDefault('study_plan_daily_count');
+
+    if (deckIdStr.isNotEmpty) {
+      final deckId = int.tryParse(deckIdStr);
+      if (deckId != null) {
+        final deck = await _deckRepository.getDeckById(deckId);
+        if (deck != null) {
+          setState(() {
+            _selectedDeck = deck;
+            _hasPlan = true;
+          });
+        }
+      }
+    }
+
+    if (dailyCountStr.isNotEmpty) {
+      final count = int.tryParse(dailyCountStr);
+      if (count != null) {
+        setState(() => _dailyCount = count);
+      }
+    }
+
+    setState(() => _isLoading = false);
+  }
+
+  /// 保存学习计划
+  Future<void> _savePlan() async {
+    if (_selectedDeck == null) {
+      _showTip('请先选择一个单词本');
+      return;
+    }
+
+    await _settingsRepository.setSetting('study_plan_deck_id', '${_selectedDeck!.id}');
+    await _settingsRepository.setSetting('study_plan_daily_count', '$_dailyCount');
+
+    if (mounted) {
+      _showTip('学习计划已保存');
+      Navigator.pop(context, true);
+    }
+  }
+
+  /// 清除学习计划
+  Future<void> _clearPlan() async {
+    await _settingsRepository.setSetting('study_plan_deck_id', '');
+    await _settingsRepository.setSetting('study_plan_daily_count', '');
+
+    setState(() {
+      _selectedDeck = null;
+      _hasPlan = false;
+      _dailyCount = 10;
+    });
+
+    if (mounted) _showTip('学习计划已清除');
+  }
+
+  void _showTip(String message) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(message),
+        duration: const Duration(seconds: 2),
+        behavior: SnackBarBehavior.floating,
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isLight = theme.brightness == Brightness.light;
+    final deckState = ref.watch(deckListProvider);
+
+    if (_isLoading) {
+      return Scaffold(
+        appBar: AppBar(title: const Text('学习计划')),
+        body: const Center(child: CircularProgressIndicator()),
+      );
+    }
+
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('学习计划'),
+      ),
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // 说明文字
+            Text(
+              '设置你的每日学习目标，开启一键学习',
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: isLight
+                    ? AppTheme.lightTextSecondary
+                    : AppTheme.darkTextSecondary,
+              ),
+            ),
+            const SizedBox(height: 24),
+
+            // 单词本选择
+            _buildSectionTitle('选择单词本', theme),
+            const SizedBox(height: 8),
+            _buildDeckSelector(deckState.decks, isLight),
+            const SizedBox(height: 24),
+
+            // 每日学习数量
+            _buildSectionTitle('每日学习数量', theme),
+            const SizedBox(height: 8),
+            _buildDailyCountSelector(theme, isLight),
+            const SizedBox(height: 24),
+
+            // 从词典添加单词
+            _buildSectionTitle('扩充单词', theme),
+            const SizedBox(height: 8),
+            _buildAddFromDictButton(isLight),
+            const SizedBox(height: 32),
+
+            // 保存按钮
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton(
+                onPressed: _savePlan,
+                child: Text(_hasPlan ? '更新计划' : '保存计划'),
+              ),
+            ),
+            const SizedBox(height: 12),
+
+            // 清除按钮
+            if (_hasPlan)
+              SizedBox(
+                width: double.infinity,
+                child: OutlinedButton(
+                  onPressed: _clearPlan,
+                  child: const Text('清除计划'),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildSectionTitle(String title, ThemeData theme) {
+    return Text(
+      title,
+      style: TextStyle(
+        fontSize: 13,
+        fontWeight: FontWeight.w600,
+        color: theme.colorScheme.primary,
+      ),
+    );
+  }
+
+  /// 单词本选择器
+  Widget _buildDeckSelector(List<DeckModel> decks, bool isLight) {
+    if (decks.isEmpty) {
+      return Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: isLight ? AppTheme.lightSurface : AppTheme.darkSurface,
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Row(
+          children: [
+            Icon(
+              CupertinoIcons.exclamationmark_circle,
+              color: isLight
+                  ? AppTheme.lightTextSecondary
+                  : AppTheme.darkTextSecondary,
+            ),
+            const SizedBox(width: 12),
+            const Expanded(child: Text('暂无单词本，请先创建一个')),
+          ],
+        ),
+      );
+    }
+
+    return Container(
+      decoration: BoxDecoration(
+        color: isLight ? AppTheme.lightSurface : AppTheme.darkSurface,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Column(
+        children: decks.map((deck) {
+          final isSelected = _selectedDeck?.id == deck.id;
+          final accentColor = AppTheme.accentColors.values.elementAt(
+            deck.color % AppTheme.accentColors.length,
+          );
+
+          return InkWell(
+            onTap: () => setState(() => _selectedDeck = deck),
+            borderRadius: BorderRadius.circular(12),
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+              decoration: BoxDecoration(
+                border: Border(
+                  bottom: BorderSide(
+                    color: isLight
+                        ? Colors.black.withOpacity(0.05)
+                        : Colors.white.withOpacity(0.05),
+                  ),
+                ),
+              ),
+              child: Row(
+                children: [
+                  Container(
+                    width: 10,
+                    height: 10,
+                    decoration: BoxDecoration(
+                      color: accentColor,
+                      shape: BoxShape.circle,
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          deck.isDefault
+                              ? (AppLocalizations.of(context)?.defaultDeck ?? deck.name)
+                              : deck.name,
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
+                            color: isSelected
+                                ? accentColor
+                                : (isLight
+                                    ? AppTheme.lightTextPrimary
+                                    : AppTheme.darkTextPrimary),
+                          ),
+                        ),
+                        Text(
+                          '${deck.wordCount} 个单词',
+                          style: TextStyle(
+                            fontSize: 13,
+                            color: isLight
+                                ? AppTheme.lightTextSecondary
+                                : AppTheme.darkTextSecondary,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  if (isSelected)
+                    Icon(
+                      CupertinoIcons.checkmark,
+                      color: accentColor,
+                      size: 20,
+                    ),
+                ],
+              ),
+            ),
+          );
+        }).toList(),
+      ),
+    );
+  }
+
+  /// 每日数量选择器
+  Widget _buildDailyCountSelector(ThemeData theme, bool isLight) {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: isLight ? AppTheme.lightSurface : AppTheme.darkSurface,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Text(
+            '每天学习',
+            style: theme.textTheme.bodyLarge,
+          ),
+          Row(
+            children: [
+              IconButton(
+                icon: const Icon(CupertinoIcons.minus_circle),
+                onPressed: _dailyCount > 1
+                    ? () => setState(() => _dailyCount--)
+                    : null,
+                color: theme.colorScheme.primary,
+              ),
+              Text(
+                '$_dailyCount',
+                style: theme.textTheme.bodyLarge?.copyWith(
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              IconButton(
+                icon: const Icon(CupertinoIcons.plus_circle),
+                onPressed: () => setState(() => _dailyCount++),
+                color: theme.colorScheme.primary,
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// 从词典添加单词按钮
+  Widget _buildAddFromDictButton(bool isLight) {
+    return Container(
+      decoration: BoxDecoration(
+        color: isLight ? AppTheme.lightSurface : AppTheme.darkSurface,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: ListTile(
+        leading: Icon(
+          CupertinoIcons.search,
+          color: Theme.of(context).colorScheme.primary,
+        ),
+        title: const Text('从词典搜索添加'),
+        subtitle: const Text('搜索内置词典，添加单词到单词本'),
+        trailing: const Icon(CupertinoIcons.chevron_right, size: 18),
+        onTap: () {
+          Navigator.push(
+            context,
+            MaterialPageRoute(builder: (_) => const DictionarySearchScreen()),
+          );
+        },
+      ),
+    );
+  }
+}
