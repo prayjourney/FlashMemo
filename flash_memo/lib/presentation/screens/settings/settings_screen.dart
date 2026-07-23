@@ -19,6 +19,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   String _animationStyle = 'basic';
   String _dailyNewWords = '10';
   String _dailyReviewLimit = '50';
+  String _ttsVoice = 'both';
   bool _isLoading = true;
 
   @override
@@ -31,12 +32,14 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final animation = await _settingsRepository.getSettingWithDefault('animation_style');
     final newWords = await _settingsRepository.getSettingWithDefault('daily_new_words');
     final reviewLimit = await _settingsRepository.getSettingWithDefault('daily_review_limit');
+    final ttsVoice = await _settingsRepository.getSettingWithDefault('tts_voice');
 
     if (mounted) {
       setState(() {
         _animationStyle = animation;
         _dailyNewWords = newWords;
         _dailyReviewLimit = reviewLimit;
+        _ttsVoice = ttsVoice;
         _isLoading = false;
       });
     }
@@ -103,6 +106,16 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             title: '每日复习上限',
             subtitle: _dailyReviewLimit,
             onTap: () => _showNumberInput(context, '每日复习上限', 'daily_review_limit', _dailyReviewLimit),
+          ),
+
+          // 语音
+          _buildSectionHeader(context, '语音'),
+          _buildSettingTile(
+            context,
+            icon: CupertinoIcons.speaker_2_fill,
+            title: '发音偏好',
+            subtitle: _getTtsVoiceText(_ttsVoice),
+            onTap: () => _showTtsVoicePicker(context),
           ),
 
           // 通知
@@ -324,6 +337,51 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             child: const Text('确定'),
           ),
         ],
+      ),
+    );
+  }
+
+  String _getTtsVoiceText(String ttsVoice) {
+    switch (ttsVoice) {
+      case 'uk': return '英式';
+      case 'us': return '美式';
+      case 'both': return '两者';
+      default: return '两者';
+    }
+  }
+
+  void _showTtsVoicePicker(BuildContext context) {
+    showCupertinoModalPopup(
+      context: context,
+      builder: (_) => CupertinoActionSheet(
+        title: const Text('选择发音偏好'),
+        actions: [
+          CupertinoActionSheetAction(
+            onPressed: () {
+              _setSetting('tts_voice', 'uk');
+              Navigator.pop(context);
+            },
+            child: const Text('英式'),
+          ),
+          CupertinoActionSheetAction(
+            onPressed: () {
+              _setSetting('tts_voice', 'us');
+              Navigator.pop(context);
+            },
+            child: const Text('美式'),
+          ),
+          CupertinoActionSheetAction(
+            onPressed: () {
+              _setSetting('tts_voice', 'both');
+              Navigator.pop(context);
+            },
+            child: const Text('两者（同时显示）'),
+          ),
+        ],
+        cancelButton: CupertinoActionSheetAction(
+          onPressed: () => Navigator.pop(context),
+          child: const Text('取消'),
+        ),
       ),
     );
   }

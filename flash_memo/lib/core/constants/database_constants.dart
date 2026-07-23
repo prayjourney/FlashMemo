@@ -35,6 +35,7 @@ class DatabaseFields {
   static const String deckId = 'deck_id';
   static const String term = 'term';
   static const String phonetic = 'phonetic';
+  static const String phoneticUs = 'phonetic_us';
   static const String definition = 'definition';
   static const String exampleSentence = 'example_sentence';
   static const String source = 'source';

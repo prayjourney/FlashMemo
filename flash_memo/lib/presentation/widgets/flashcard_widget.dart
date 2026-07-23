@@ -9,6 +9,7 @@ class FlashcardWidget extends StatefulWidget {
   final bool isFlipped;
   final VoidCallback onFlip;
   final VoidCallback? onSpeak;
+  final String ttsVoice; // uk / us / both
 
   const FlashcardWidget({
     super.key,
@@ -16,6 +17,7 @@ class FlashcardWidget extends StatefulWidget {
     required this.isFlipped,
     required this.onFlip,
     this.onSpeak,
+    this.ttsVoice = 'both',
   });
 
   @override
@@ -111,24 +113,7 @@ class _FlashcardWidgetState extends State<FlashcardWidget>
             const SizedBox(height: 16),
             if (widget.word.phonetic != null &&
                 widget.word.phonetic!.isNotEmpty)
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Text(
-                    widget.word.phonetic!,
-                    style: theme.textTheme.bodyLarge?.copyWith(
-                      color: theme.colorScheme.primary,
-                      fontSize: 20,
-                    ),
-                  ),
-                  if (widget.onSpeak != null)
-                    IconButton(
-                      icon: const Icon(Icons.volume_up, size: 24),
-                      color: theme.colorScheme.primary,
-                      onPressed: widget.onSpeak,
-                    ),
-                ],
-              ),
+              _buildPhoneticRow(theme),
             const SizedBox(height: 32),
             Text(
               '点击翻转查看释义',
@@ -205,6 +190,61 @@ class _FlashcardWidgetState extends State<FlashcardWidget>
           ],
         ),
       ),
+    );
+  }
+
+  Widget _buildPhoneticRow(ThemeData theme) {
+    final uk = widget.word.phonetic;
+    final us = widget.word.phoneticUs;
+
+    // 根据 TTS 语音配置决定显示内容
+    String? displayText;
+    String? secondaryText;
+
+    switch (widget.ttsVoice) {
+      case 'uk':
+        displayText = uk;
+        break;
+      case 'us':
+        displayText = us ?? uk;
+        break;
+      case 'both':
+      default:
+        displayText = uk;
+        secondaryText = (us != null && us.isNotEmpty && us != uk) ? us : null;
+        break;
+    }
+
+    return Column(
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            if (displayText != null && displayText.isNotEmpty)
+              Text(
+                displayText,
+                style: theme.textTheme.bodyLarge?.copyWith(
+                  color: theme.colorScheme.primary,
+                  fontSize: 20,
+                ),
+              ),
+            if (widget.onSpeak != null)
+              IconButton(
+                icon: const Icon(Icons.volume_up, size: 24),
+                color: theme.colorScheme.primary,
+                onPressed: widget.onSpeak,
+              ),
+          ],
+        ),
+        if (secondaryText != null && secondaryText.isNotEmpty)
+          Text(
+            secondaryText,
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: theme.colorScheme.primary.withOpacity(0.7),
+              fontSize: 16,
+            ),
+          ),
+      ],
     );
   }
 }

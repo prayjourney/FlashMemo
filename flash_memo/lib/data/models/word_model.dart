@@ -4,6 +4,7 @@ class WordModel {
   final int deckId;
   final String term;
   final String? phonetic;
+  final String? phoneticUs;
   final String definition;
   final String? exampleSentence;
   final int source; // 0=手动输入, 1=从词典导入
@@ -15,6 +16,7 @@ class WordModel {
     required this.deckId,
     required this.term,
     this.phonetic,
+    this.phoneticUs,
     required this.definition,
     this.exampleSentence,
     this.source = 0,
@@ -28,6 +30,7 @@ class WordModel {
       deckId: map['deck_id'] as int,
       term: map['term'] as String,
       phonetic: map['phonetic'] as String?,
+      phoneticUs: map['phonetic_us'] as String?,
       definition: map['definition'] as String,
       exampleSentence: map['example_sentence'] as String?,
       source: map['source'] as int? ?? 0,
@@ -42,6 +45,7 @@ class WordModel {
       'deck_id': deckId,
       'term': term,
       'phonetic': phonetic,
+      'phonetic_us': phoneticUs,
       'definition': definition,
       'example_sentence': exampleSentence,
       'source': source,
@@ -55,6 +59,7 @@ class WordModel {
     int? deckId,
     String? term,
     String? phonetic,
+    String? phoneticUs,
     String? definition,
     String? exampleSentence,
     int? source,
@@ -66,6 +71,7 @@ class WordModel {
       deckId: deckId ?? this.deckId,
       term: term ?? this.term,
       phonetic: phonetic ?? this.phonetic,
+      phoneticUs: phoneticUs ?? this.phoneticUs,
       definition: definition ?? this.definition,
       exampleSentence: exampleSentence ?? this.exampleSentence,
       source: source ?? this.source,

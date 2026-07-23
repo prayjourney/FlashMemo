@@ -62,6 +62,7 @@ class AppDatabase {
         ${DatabaseFields.deckId} INTEGER NOT NULL,
         ${DatabaseFields.term} TEXT NOT NULL,
         ${DatabaseFields.phonetic} TEXT,
+        ${DatabaseFields.phoneticUs} TEXT,
         ${DatabaseFields.definition} TEXT NOT NULL,
         ${DatabaseFields.exampleSentence} TEXT,
         ${DatabaseFields.source} INTEGER DEFAULT 0,
@@ -145,7 +146,13 @@ class AppDatabase {
   /// 数据库升级回调
   Future<void> _onUpgrade(Database db, int oldVersion, int newVersion) async {
     AppLogger.i('数据库升级: $oldVersion -> $newVersion');
-    // 后续版本升级逻辑在此添加
+    if (oldVersion < 2) {
+      // v1 -> v2: 添加 phonetic_us 字段到 words 表
+      await db.execute(
+        'ALTER TABLE ${DatabaseConstants.tableWords} ADD COLUMN ${DatabaseFields.phoneticUs} TEXT',
+      );
+      AppLogger.i('数据库升级: 已添加 phonetic_us 字段');
+    }
   }
 
   /// 数据库打开回调
@@ -235,6 +242,14 @@ class AppDatabase {
         DatabaseFields.createTime: now,
         DatabaseFields.updateTime: now,
       },
+      {
+        DatabaseFields.settingKey: 'tts_voice',
+        DatabaseFields.settingValue: 'both',
+        DatabaseFields.defaultValue: 'both',
+        DatabaseFields.description: 'TTS语音：uk英式/us美式/both同时显示',
+        DatabaseFields.createTime: now,
+        DatabaseFields.updateTime: now,
+      },
     ];
 
     for (final setting in defaultSettings) {
@@ -279,6 +294,7 @@ class AppDatabase {
           DatabaseFields.deckId: deckId,
           DatabaseFields.term: map['term'] as String,
           DatabaseFields.phonetic: map['phonetic'] as String?,
+          DatabaseFields.phoneticUs: map['phonetic_us'] as String?,
           DatabaseFields.definition: map['definition'] as String,
           DatabaseFields.exampleSentence: map['example_sentence'] as String?,
           DatabaseFields.source: 1, // 1=从词典/数据文件导入

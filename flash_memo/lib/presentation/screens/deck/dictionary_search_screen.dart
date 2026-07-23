@@ -10,9 +10,10 @@ import '../../../data/repositories/dictionary_repository.dart';
 import '../../../data/repositories/word_repository.dart';
 import '../../../data/repositories/review_repository.dart';
 import '../../../l10n/generated/app_localizations.dart';
+import 'word_detail_screen.dart';
 
 /// 内置词典搜索页面
-/// 支持前缀模糊搜索，点击结果可添加到指定单词本
+/// 支持前缀模糊搜索，点击结果进入详情页，长按可添加到指定单词本
 class DictionarySearchScreen extends StatefulWidget {
   const DictionarySearchScreen({super.key});
 
@@ -263,7 +264,14 @@ class _DictionarySearchScreenState extends State<DictionarySearchScreen> {
         return _DictResultCard(
           entry: entry,
           isLight: isLight,
-          onTap: () => _showAddToDeckDialog(entry),
+          onTap: () {
+            Navigator.of(context).push(
+              MaterialPageRoute(
+                builder: (_) => WordDetailScreen(entry: entry),
+              ),
+            );
+          },
+          onLongPress: () => _showAddToDeckDialog(entry),
         );
       },
     );
@@ -307,11 +315,13 @@ class _DictResultCard extends StatelessWidget {
   final DictEntryModel entry;
   final bool isLight;
   final VoidCallback onTap;
+  final VoidCallback? onLongPress;
 
   const _DictResultCard({
     required this.entry,
     required this.isLight,
     required this.onTap,
+    this.onLongPress,
   });
 
   @override
@@ -325,6 +335,7 @@ class _DictResultCard extends StatelessWidget {
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
       child: InkWell(
         onTap: onTap,
+        onLongPress: onLongPress,
         borderRadius: BorderRadius.circular(10),
         child: Padding(
           padding: const EdgeInsets.all(14),

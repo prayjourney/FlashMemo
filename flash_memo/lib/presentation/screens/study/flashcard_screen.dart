@@ -7,8 +7,10 @@ import '../../../data/models/deck_model.dart';
 import '../../../data/models/review_model.dart';
 import '../../../data/models/word_model.dart';
 import '../../../data/repositories/review_repository.dart';
+import '../../../data/repositories/settings_repository.dart';
 import '../../../data/repositories/study_log_repository.dart';
 import '../../../data/repositories/word_repository.dart';
+import '../../../domain/services/tts_service.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../widgets/flashcard_widget.dart';
 import '../../widgets/rating_buttons.dart';
@@ -36,6 +38,7 @@ class _FlashcardScreenState extends State<FlashcardScreen> {
   final WordRepository _wordRepository = WordRepository();
   final ReviewRepository _reviewRepository = ReviewRepository();
   final StudyLogRepository _studyLogRepository = StudyLogRepository();
+  final SettingsRepository _settingsRepository = SettingsRepository();
   final Stopwatch _stopwatch = Stopwatch();
 
   List<WordModel> _words = [];
@@ -45,6 +48,7 @@ class _FlashcardScreenState extends State<FlashcardScreen> {
   bool _isFlipped = false;
   bool _isLoading = true;
   bool _isProcessing = false;
+  String _ttsVoice = 'both';
 
   @override
   void initState() {
@@ -55,6 +59,9 @@ class _FlashcardScreenState extends State<FlashcardScreen> {
   /// 加载今日学习单词：复习词 + 新词
   Future<void> _loadStudyWords() async {
     try {
+      // 加载 TTS 语音偏好
+      _ttsVoice = await _settingsRepository.getSettingWithDefault('tts_voice');
+
       // 获取今日到期复习单词
       final dueWordIds = await _reviewRepository.getDueWordIds(
         deckId: widget.deck.id,
@@ -210,9 +217,11 @@ class _FlashcardScreenState extends State<FlashcardScreen> {
     }
   }
 
-  /// 发音（TODO: 后续接入 TTS）
+  /// 发音：调用 TTS 朗读当前单词
   void _onSpeak() {
-    AppLogger.i('发音: ${_words[_currentIndex].term}');
+    final word = _words[_currentIndex];
+    final voice = _ttsVoice == 'both' ? 'uk' : _ttsVoice;
+    TtsService.instance.speak(word.term, overrideVoice: voice);
   }
 
   @override
@@ -313,6 +322,7 @@ class _FlashcardScreenState extends State<FlashcardScreen> {
               isFlipped: _isFlipped,
               onFlip: _onFlip,
               onSpeak: _onSpeak,
+              ttsVoice: _ttsVoice,
             ),
           ),
         ),

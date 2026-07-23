@@ -8,6 +8,7 @@ import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'app.dart';
 import 'core/utils/logger.dart';
 import 'data/database/database_helper.dart';
+import 'domain/services/tts_service.dart';
 
 /// 应用入口函数
 /// 初始化必要的系统配置和数据库
@@ -54,6 +55,9 @@ void main() async {
     //   const Size(AppConstants.minWindowWidth, AppConstants.minWindowHeight),
     // );
   }
+
+  // 初始化 TTS 服务
+  await TtsService.instance.initialize();
 
   runApp(
     const ProviderScope(
