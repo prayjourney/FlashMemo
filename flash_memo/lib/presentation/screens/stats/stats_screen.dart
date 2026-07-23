@@ -505,8 +505,8 @@ class _StatsScreenState extends State<StatsScreen> {
     final Color textColor;
 
     if (day.count == 0) {
-      bgColor = isLight ? const Color(0xFFE5E7EB) : const Color(0xFF2D2D2D);
-      textColor = isLight ? Colors.grey.shade500 : Colors.grey.shade600;
+      bgColor = isLight ? const Color(0xFFE5E7EB) : const Color(0xFF3A3A3C);
+      textColor = isLight ? Colors.grey.shade500 : Colors.grey.shade500;
     } else {
       bgColor = primaryColor.withOpacity(0.25 + intensity * 0.75);
       textColor = isLight ? Colors.white : Colors.black;
@@ -524,8 +524,16 @@ class _StatsScreenState extends State<StatsScreen> {
               color: bgColor,
               borderRadius: BorderRadius.circular(2),
               border: day.isToday
-                  ? Border.all(color: primaryColor, width: 2)
-                  : null,
+                  ? Border.all(
+                      color: const Color(0xFF34C759),
+                      width: 2,
+                    )
+                  : (!isLight && day.count == 0
+                      ? Border.all(
+                          color: Colors.white.withOpacity(0.08),
+                          width: 1,
+                        )
+                      : null),
             ),
             alignment: Alignment.center,
             child: Text(
