@@ -273,4 +273,51 @@ class StudyLogRepository {
   String _formatDate(DateTime date) {
     return '${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
   }
+
+  /// 获取最近N天的每日学习统计（自动补0）
+  /// 返回按日期升序排列的列表
+  Future<List<DailyStudyStat>> getDailyStats({required int days, int? deckId}) async {
+    try {
+      final logs = await getRecentLogs(days: days, deckId: deckId);
+      final logMap = {for (var log in logs) log.studyDate: log};
+
+      final List<DailyStudyStat> result = [];
+      final now = DateTime.now();
+      for (int i = days - 1; i >= 0; i--) {
+        final date = now.subtract(Duration(days: i));
+        final dateStr = _formatDate(date);
+        final log = logMap[dateStr];
+        result.add(DailyStudyStat(
+          date: dateStr,
+          label: '${date.month}/${date.day}',
+          wordsNew: log?.wordsNew ?? 0,
+          wordsReviewed: log?.wordsReviewed ?? 0,
+          durationSeconds: log?.durationSeconds ?? 0,
+        ));
+      }
+      return result;
+    } catch (e, stackTrace) {
+      AppLogger.e('获取每日统计失败', error: e, stackTrace: stackTrace);
+      return [];
+    }
+  }
+}
+
+/// 每日学习统计
+class DailyStudyStat {
+  final String date;
+  final String label;
+  final int wordsNew;
+  final int wordsReviewed;
+  final int durationSeconds;
+
+  DailyStudyStat({
+    required this.date,
+    required this.label,
+    required this.wordsNew,
+    required this.wordsReviewed,
+    required this.durationSeconds,
+  });
+
+  int get totalWords => wordsNew + wordsReviewed;
 }

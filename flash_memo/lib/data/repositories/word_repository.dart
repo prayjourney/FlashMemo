@@ -193,4 +193,22 @@ class WordRepository {
       return [];
     }
   }
+
+  /// 随机获取单词本中的单词
+  Future<List<WordModel>> getRandomWordsByDeckId(int deckId, {int limit = 20}) async {
+    try {
+      final db = await _db;
+      final maps = await db.query(
+        DatabaseConstants.tableWords,
+        where: '${DatabaseFields.deckId} = ?',
+        whereArgs: [deckId],
+        orderBy: 'RANDOM()',
+        limit: limit,
+      );
+      return maps.map((map) => WordModel.fromMap(map)).toList();
+    } catch (e, stackTrace) {
+      AppLogger.e('随机获取单词失败: deckId=$deckId', error: e, stackTrace: stackTrace);
+      return [];
+    }
+  }
 }

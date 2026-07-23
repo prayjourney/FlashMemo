@@ -245,4 +245,56 @@ class ReviewRepository {
       return 0;
     }
   }
+
+  /// 获取单词掌握度分布（按 review status 分组）
+  Future<Map<String, int>> getStatusDistribution() async {
+    try {
+      final db = await _db;
+      final results = await db.rawQuery('''
+        SELECT ${DatabaseFields.status}, COUNT(*) as count
+        FROM ${DatabaseConstants.tableReviews}
+        GROUP BY ${DatabaseFields.status}
+      ''');
+      final Map<String, int> distribution = {};
+      for (final row in results) {
+        final status = row[DatabaseFields.status] as String? ?? 'unknown';
+        final count = row['count'] as int? ?? 0;
+        distribution[status] = count;
+      }
+      return distribution;
+    } catch (e, stackTrace) {
+      AppLogger.e('获取掌握度分布失败', error: e, stackTrace: stackTrace);
+      return {};
+    }
+  }
+
+  /// 获取按 interval 分组的单词数量
+  Future<Map<String, int>> getIntervalDistribution() async {
+    try {
+      final db = await _db;
+      final results = await db.rawQuery('''
+        SELECT
+          CASE
+            WHEN ${DatabaseFields.interval} = 0 THEN 'new'
+            WHEN ${DatabaseFields.interval} <= 1 THEN '1d'
+            WHEN ${DatabaseFields.interval} <= 7 THEN '7d'
+            WHEN ${DatabaseFields.interval} <= 30 THEN '30d'
+            ELSE '30d+'
+          END as bucket,
+          COUNT(*) as count
+        FROM ${DatabaseConstants.tableReviews}
+        GROUP BY bucket
+      ''');
+      final Map<String, int> distribution = {};
+      for (final row in results) {
+        final bucket = row['bucket'] as String? ?? 'unknown';
+        final count = row['count'] as int? ?? 0;
+        distribution[bucket] = count;
+      }
+      return distribution;
+    } catch (e, stackTrace) {
+      AppLogger.e('获取间隔分布失败', error: e, stackTrace: stackTrace);
+      return {};
+    }
+  }
 }

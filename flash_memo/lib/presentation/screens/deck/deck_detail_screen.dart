@@ -14,6 +14,7 @@ import '../../../data/repositories/dictionary_repository.dart';
 import '../../../data/repositories/review_repository.dart';
 import '../../../data/repositories/word_repository.dart';
 import '../../../domain/providers/deck_provider.dart';
+import '../study/quick_review_screen.dart';
 import '../study/study_setup_screen.dart';
 import 'word_edit_screen.dart';
 
@@ -223,33 +224,61 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
             ),
           ),
 
-          // 开始学习按钮
+          // 学习按钮行
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: SizedBox(
-              width: double.infinity,
-              child: FilledButton.icon(
-                onPressed: _words.isEmpty
-                    ? null
-                    : () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) => StudySetupScreen(deck: widget.deck),
-                          ),
-                        );
-                      },
-                icon: const Icon(CupertinoIcons.play_fill),
-                label: const Text('开始学习'),
-                style: FilledButton.styleFrom(
-                  backgroundColor: accentColor,
-                  foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(vertical: 14),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
+            child: Row(
+              children: [
+                Expanded(
+                  child: FilledButton.icon(
+                    onPressed: _words.isEmpty
+                        ? null
+                        : () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) => StudySetupScreen(deck: widget.deck),
+                              ),
+                            );
+                          },
+                    icon: const Icon(CupertinoIcons.play_fill),
+                    label: const Text('开始学习'),
+                    style: FilledButton.styleFrom(
+                      backgroundColor: accentColor,
+                      foregroundColor: Colors.white,
+                      padding: const EdgeInsets.symmetric(vertical: 14),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
                   ),
                 ),
-              ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: OutlinedButton.icon(
+                    onPressed: _words.isEmpty
+                        ? null
+                        : () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) => QuickReviewScreen(deck: widget.deck),
+                              ),
+                            );
+                          },
+                    icon: const Icon(CupertinoIcons.shuffle),
+                    label: const Text('随机复习'),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: accentColor,
+                      padding: const EdgeInsets.symmetric(vertical: 14),
+                      side: BorderSide(color: accentColor),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
 

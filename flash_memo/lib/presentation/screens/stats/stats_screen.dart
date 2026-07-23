@@ -3,7 +3,11 @@ import 'package:flutter/material.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/logger.dart';
 import '../../../data/models/study_log_model.dart';
+import '../../../data/repositories/review_repository.dart';
 import '../../../data/repositories/study_log_repository.dart';
+import '../../widgets/charts/mastery_pie_chart.dart';
+import '../../widgets/charts/trend_line_chart.dart';
+import '../../widgets/charts/weekly_bar_chart.dart';
 
 /// 统计页面
 /// 展示学习数据统计：今日概况、打卡热力图、学习趋势
@@ -16,8 +20,12 @@ class StatsScreen extends StatefulWidget {
 
 class _StatsScreenState extends State<StatsScreen> {
   final StudyLogRepository _studyLogRepository = StudyLogRepository();
+  final ReviewRepository _reviewRepository = ReviewRepository();
 
   List<StudyLogModel> _recentLogs = [];
+  List<DailyStudyStat> _weeklyStats = [];
+  List<DailyStudyStat> _monthlyStats = [];
+  Map<String, int> _statusDistribution = {};
   int _totalWords = 0;
   int _streakDays = 0;
   int _totalStudyDays = 0;
@@ -35,10 +43,16 @@ class _StatsScreenState extends State<StatsScreen> {
       final totalWords = await _studyLogRepository.getTotalWordsStudied();
       final streak = await _studyLogRepository.getStreakDays();
       final totalDays = await _studyLogRepository.getTotalStudyDays();
+      final weeklyStats = await _studyLogRepository.getDailyStats(days: 7);
+      final monthlyStats = await _studyLogRepository.getDailyStats(days: 30);
+      final statusDistribution = await _reviewRepository.getStatusDistribution();
 
       if (mounted) {
         setState(() {
           _recentLogs = logs;
+          _weeklyStats = weeklyStats;
+          _monthlyStats = monthlyStats;
+          _statusDistribution = statusDistribution;
           _totalWords = totalWords;
           _streakDays = streak;
           _totalStudyDays = totalDays;
@@ -108,7 +122,19 @@ class _StatsScreenState extends State<StatsScreen> {
                     // 近 7 天趋势
                     _buildSectionTitle(theme, '近 7 天趋势'),
                     const SizedBox(height: 12),
-                    _buildTrendChart(theme, isLight),
+                    _buildWeeklyBarChart(theme, isLight),
+                    const SizedBox(height: 32),
+
+                    // 近 30 天趋势
+                    _buildSectionTitle(theme, '近 30 天趋势'),
+                    const SizedBox(height: 12),
+                    _buildMonthlyLineChart(theme, isLight),
+                    const SizedBox(height: 32),
+
+                    // 掌握度分布
+                    _buildSectionTitle(theme, '掌握度分布'),
+                    const SizedBox(height: 12),
+                    _buildMasteryPieChart(theme, isLight),
                     const SizedBox(height: 32),
 
                     // 打卡热力图
@@ -258,65 +284,77 @@ class _StatsScreenState extends State<StatsScreen> {
     );
   }
 
-  /// 近 7 天趋势柱状图
-  Widget _buildTrendChart(ThemeData theme, bool isLight) {
-    final now = DateTime.now();
-    final days = List.generate(7, (i) {
-      final date = now.subtract(Duration(days: 6 - i));
-      final dateStr = _formatDate(date);
-      final log = _recentLogs.firstWhere(
-        (l) => l.studyDate == dateStr,
-        orElse: () => StudyLogModel(id: 0, studyDate: dateStr),
-      );
-      return _DayData(
-        label: '${date.month}/${date.day}',
-        value: log.wordsNew + log.wordsReviewed,
-      );
-    });
-
-    final maxValue = days.map((d) => d.value).reduce((a, b) => a > b ? a : b);
-    final scale = maxValue > 0 ? maxValue : 1;
-
+  /// 近 7 天趋势柱状图（新学 vs 复习）
+  Widget _buildWeeklyBarChart(ThemeData theme, bool isLight) {
     return Container(
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.fromLTRB(8, 16, 16, 8),
       decoration: BoxDecoration(
         color: isLight ? AppTheme.lightSurface : AppTheme.darkSurface,
         borderRadius: BorderRadius.circular(16),
       ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.end,
-        children: days.map((day) {
-          final heightRatio = day.value / scale;
-          return Expanded(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 4),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    '${day.value}',
-                    style: theme.textTheme.bodySmall?.copyWith(fontSize: 10),
-                  ),
-                  const SizedBox(height: 4),
-                  Container(
-                    height: 80 * heightRatio,
-                    decoration: BoxDecoration(
-                      color: theme.colorScheme.primary.withOpacity(0.8),
-                      borderRadius: const BorderRadius.vertical(
-                        top: Radius.circular(4),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    day.label,
-                    style: theme.textTheme.bodySmall?.copyWith(fontSize: 10),
-                  ),
-                ],
-              ),
-            ),
-          );
-        }).toList(),
+      child: Column(
+        children: [
+          WeeklyBarChart(data: _weeklyStats, isLight: isLight),
+          const SizedBox(height: 8),
+          // 图例
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              _buildLegendItem(const Color(0xFF34C759), '新学'),
+              const SizedBox(width: 20),
+              _buildLegendItem(const Color(0xFF007AFF), '复习'),
+            ],
+          ),
+          const SizedBox(height: 8),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildLegendItem(Color color, String label) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          width: 10,
+          height: 10,
+          decoration: BoxDecoration(
+            color: color,
+            borderRadius: BorderRadius.circular(2),
+          ),
+        ),
+        const SizedBox(width: 6),
+        Text(
+          label,
+          style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 12),
+        ),
+      ],
+    );
+  }
+
+  /// 近 30 天趋势折线图
+  Widget _buildMonthlyLineChart(ThemeData theme, bool isLight) {
+    return Container(
+      padding: const EdgeInsets.fromLTRB(8, 16, 16, 8),
+      decoration: BoxDecoration(
+        color: isLight ? AppTheme.lightSurface : AppTheme.darkSurface,
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: TrendLineChart(data: _monthlyStats, isLight: isLight),
+    );
+  }
+
+  /// 掌握度分布饼图
+  Widget _buildMasteryPieChart(ThemeData theme, bool isLight) {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: isLight ? AppTheme.lightSurface : AppTheme.darkSurface,
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: MasteryPieChart(
+        distribution: _statusDistribution,
+        isLight: isLight,
       ),
     );
   }
@@ -331,7 +369,7 @@ class _StatsScreenState extends State<StatsScreen> {
         (l) => l.studyDate == dateStr,
         orElse: () => StudyLogModel(id: 0, studyDate: dateStr),
       );
-      return _DayData(
+      return (
         label: dateStr,
         value: log.wordsNew + log.wordsReviewed,
       );
@@ -373,11 +411,4 @@ class _StatsScreenState extends State<StatsScreen> {
       ),
     );
   }
-}
-
-class _DayData {
-  final String label;
-  final int value;
-
-  _DayData({required this.label, required this.value});
 }
