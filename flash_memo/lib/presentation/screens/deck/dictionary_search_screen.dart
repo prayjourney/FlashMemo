@@ -9,6 +9,7 @@ import '../../../data/repositories/deck_repository.dart';
 import '../../../data/repositories/dictionary_repository.dart';
 import '../../../data/repositories/word_repository.dart';
 import '../../../data/repositories/review_repository.dart';
+import '../../../data/repositories/search_history_repository.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import 'word_detail_screen.dart';
 
@@ -26,11 +27,13 @@ class _DictionarySearchScreenState extends State<DictionarySearchScreen> {
   final DeckRepository _deckRepository = DeckRepository();
   final WordRepository _wordRepository = WordRepository();
   final ReviewRepository _reviewRepository = ReviewRepository();
+  final SearchHistoryRepository _searchHistoryRepository = SearchHistoryRepository();
 
   final TextEditingController _searchController = TextEditingController();
   final FocusNode _focusNode = FocusNode();
 
   List<DictEntryModel> _results = [];
+  List<String> _history = [];
   bool _isLoading = false;
   String? _error;
   Timer? _debounceTimer;
@@ -39,6 +42,36 @@ class _DictionarySearchScreenState extends State<DictionarySearchScreen> {
   void initState() {
     super.initState();
     _focusNode.requestFocus();
+    _loadHistory();
+  }
+
+  /// 加载搜索历史
+  Future<void> _loadHistory() async {
+    final history = await _searchHistoryRepository.getHistory();
+    if (mounted) {
+      setState(() {
+        _history = history;
+      });
+    }
+  }
+
+  /// 点击历史记录进行搜索
+  void _onHistoryTap(String keyword) {
+    _searchController.text = keyword;
+    _searchController.selection = TextSelection.collapsed(offset: keyword.length);
+    _performSearch(keyword);
+  }
+
+  /// 删除单条历史记录
+  Future<void> _removeHistoryItem(String keyword) async {
+    await _searchHistoryRepository.remove(keyword);
+    await _loadHistory();
+  }
+
+  /// 清空搜索历史
+  Future<void> _clearHistory() async {
+    await _searchHistoryRepository.clear();
+    await _loadHistory();
   }
 
   @override
@@ -75,6 +108,9 @@ class _DictionarySearchScreenState extends State<DictionarySearchScreen> {
 
     try {
       final results = await _dictionaryRepository.search(trimmed, limit: 30);
+      // 保存搜索历史
+      await _searchHistoryRepository.add(trimmed);
+      await _loadHistory();
       if (mounted) {
         setState(() {
           _results = results;
@@ -239,6 +275,9 @@ class _DictionarySearchScreenState extends State<DictionarySearchScreen> {
     }
 
     if (_searchController.text.trim().isEmpty) {
+      if (_history.isNotEmpty) {
+        return _buildHistoryView(isLight);
+      }
       return _buildEmptyState(
         icon: CupertinoIcons.search,
         title: '搜索内置词典',
@@ -306,6 +345,56 @@ class _DictionarySearchScreenState extends State<DictionarySearchScreen> {
           ),
         ],
       ),
+    );
+  }
+
+  /// 构建搜索历史视图
+  Widget _buildHistoryView(bool isLight) {
+    return ListView(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      children: [
+        // 标题栏
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(
+              '最近搜索',
+              style: TextStyle(
+                fontSize: 15,
+                fontWeight: FontWeight.w600,
+                color: isLight
+                    ? AppTheme.lightTextPrimary
+                    : AppTheme.darkTextPrimary,
+              ),
+            ),
+            TextButton(
+              onPressed: _clearHistory,
+              child: const Text('清空'),
+            ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        // 历史标签
+        Wrap(
+          spacing: 10,
+          runSpacing: 10,
+          children: _history.map((item) {
+            return InputChip(
+              label: Text(item),
+              onPressed: () => _onHistoryTap(item),
+              deleteIcon: const Icon(CupertinoIcons.xmark, size: 16),
+              onDeleted: () => _removeHistoryItem(item),
+              visualDensity: VisualDensity.compact,
+              backgroundColor: isLight
+                  ? AppTheme.lightSurface
+                  : AppTheme.darkSurface,
+              side: BorderSide(
+                color: Theme.of(context).dividerColor,
+              ),
+            );
+          }).toList(),
+        ),
+      ],
     );
   }
 }
