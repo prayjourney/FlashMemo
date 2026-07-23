@@ -30,6 +30,7 @@ class _StudyPlanScreenState extends ConsumerState<StudyPlanScreen> {
   int _dailyCount = 10;
   bool _isLoading = true;
   bool _hasPlan = false;
+  bool _useDictionary = false;
 
   @override
   void initState() {
@@ -42,7 +43,12 @@ class _StudyPlanScreenState extends ConsumerState<StudyPlanScreen> {
     final deckIdStr = await _settingsRepository.getSettingWithDefault('study_plan_deck_id');
     final dailyCountStr = await _settingsRepository.getSettingWithDefault('study_plan_daily_count');
 
-    if (deckIdStr.isNotEmpty) {
+    if (deckIdStr == 'dict') {
+      setState(() {
+        _useDictionary = true;
+        _hasPlan = true;
+      });
+    } else if (deckIdStr.isNotEmpty) {
       final deckId = int.tryParse(deckIdStr);
       if (deckId != null) {
         final deck = await _deckRepository.getDeckById(deckId);
@@ -67,12 +73,13 @@ class _StudyPlanScreenState extends ConsumerState<StudyPlanScreen> {
 
   /// 保存学习计划
   Future<void> _savePlan() async {
-    if (_selectedDeck == null) {
-      _showTip('请先选择一个单词本');
+    if (!_useDictionary && _selectedDeck == null) {
+      _showTip('请先选择一个单词本或选择从内置词典学习');
       return;
     }
 
-    await _settingsRepository.setSetting('study_plan_deck_id', '${_selectedDeck!.id}');
+    final deckId = _useDictionary ? 'dict' : '${_selectedDeck!.id}';
+    await _settingsRepository.setSetting('study_plan_deck_id', deckId);
     await _settingsRepository.setSetting('study_plan_daily_count', '$_dailyCount');
 
     if (mounted) {
@@ -89,6 +96,7 @@ class _StudyPlanScreenState extends ConsumerState<StudyPlanScreen> {
     setState(() {
       _selectedDeck = null;
       _hasPlan = false;
+      _useDictionary = false;
       _dailyCount = 10;
     });
 
@@ -222,14 +230,13 @@ class _StudyPlanScreenState extends ConsumerState<StudyPlanScreen> {
         borderRadius: BorderRadius.circular(12),
       ),
       child: Column(
-        children: decks.map((deck) {
-          final isSelected = _selectedDeck?.id == deck.id;
-          final accentColor = AppTheme.accentColors.values.elementAt(
-            deck.color % AppTheme.accentColors.length,
-          );
-
-          return InkWell(
-            onTap: () => setState(() => _selectedDeck = deck),
+        children: [
+          // 从内置词典学习选项
+          InkWell(
+            onTap: () => setState(() {
+              _useDictionary = true;
+              _selectedDeck = null;
+            }),
             borderRadius: BorderRadius.circular(12),
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
@@ -248,7 +255,7 @@ class _StudyPlanScreenState extends ConsumerState<StudyPlanScreen> {
                     width: 10,
                     height: 10,
                     decoration: BoxDecoration(
-                      color: accentColor,
+                      color: Theme.of(context).colorScheme.primary,
                       shape: BoxShape.circle,
                     ),
                   ),
@@ -258,21 +265,19 @@ class _StudyPlanScreenState extends ConsumerState<StudyPlanScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          deck.isDefault
-                              ? (AppLocalizations.of(context)?.defaultDeck ?? deck.name)
-                              : deck.name,
+                          '从内置词典学习',
                           style: TextStyle(
                             fontSize: 16,
-                            fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
-                            color: isSelected
-                                ? accentColor
+                            fontWeight: _useDictionary ? FontWeight.w600 : FontWeight.normal,
+                            color: _useDictionary
+                                ? Theme.of(context).colorScheme.primary
                                 : (isLight
                                     ? AppTheme.lightTextPrimary
                                     : AppTheme.darkTextPrimary),
                           ),
                         ),
                         Text(
-                          '${deck.wordCount} 个单词',
+                          '每日自动从词典获取高频单词',
                           style: TextStyle(
                             fontSize: 13,
                             color: isLight
@@ -283,17 +288,92 @@ class _StudyPlanScreenState extends ConsumerState<StudyPlanScreen> {
                       ],
                     ),
                   ),
-                  if (isSelected)
+                  if (_useDictionary)
                     Icon(
                       CupertinoIcons.checkmark,
-                      color: accentColor,
+                      color: Theme.of(context).colorScheme.primary,
                       size: 20,
                     ),
                 ],
               ),
             ),
-          );
-        }).toList(),
+          ),
+          ...decks.map((deck) {
+            final isSelected = !_useDictionary && _selectedDeck?.id == deck.id;
+            final accentColor = AppTheme.accentColors.values.elementAt(
+              deck.color % AppTheme.accentColors.length,
+            );
+
+            return InkWell(
+              onTap: () => setState(() {
+                _selectedDeck = deck;
+                _useDictionary = false;
+              }),
+              borderRadius: BorderRadius.circular(12),
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                decoration: BoxDecoration(
+                  border: Border(
+                    bottom: BorderSide(
+                      color: isLight
+                          ? Colors.black.withOpacity(0.05)
+                          : Colors.white.withOpacity(0.05),
+                    ),
+                  ),
+                ),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 10,
+                      height: 10,
+                      decoration: BoxDecoration(
+                        color: accentColor,
+                        shape: BoxShape.circle,
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            deck.isDefault
+                                ? (AppLocalizations.of(context)?.defaultDeck ?? deck.name)
+                                : deck.name,
+                            style: TextStyle(
+                              fontSize: 16,
+                              fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
+                              color: isSelected
+                                  ? accentColor
+                                  : (isLight
+                                      ? AppTheme.lightTextPrimary
+                                      : AppTheme.darkTextPrimary),
+                            ),
+                          ),
+                          Text(
+                            '${deck.wordCount} 个单词',
+                            style: TextStyle(
+                              fontSize: 13,
+                              color: isLight
+                                  ? AppTheme.lightTextSecondary
+                                  : AppTheme.darkTextSecondary,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    if (isSelected)
+                      Icon(
+                        CupertinoIcons.checkmark,
+                        color: accentColor,
+                        size: 20,
+                      ),
+                  ],
+                ),
+              ),
+            );
+          }).toList(),
+        ],
       ),
     );
   }

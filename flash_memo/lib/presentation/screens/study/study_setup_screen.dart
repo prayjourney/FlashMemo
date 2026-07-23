@@ -2,10 +2,13 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/utils/logger.dart';
 import '../../../data/models/deck_model.dart';
 import '../../../data/repositories/deck_repository.dart';
+import '../../../data/repositories/dictionary_repository.dart';
 import '../../../data/repositories/review_repository.dart';
 import '../../../data/repositories/settings_repository.dart';
+import '../../../data/repositories/word_repository.dart';
 import '../../../domain/providers/deck_provider.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../settings/study_plan_screen.dart';
@@ -26,6 +29,8 @@ class _StudySetupScreenState extends ConsumerState<StudySetupScreen> {
   final ReviewRepository _reviewRepository = ReviewRepository();
   final SettingsRepository _settingsRepository = SettingsRepository();
   final DeckRepository _deckRepository = DeckRepository();
+  final DictionaryRepository _dictionaryRepository = DictionaryRepository();
+  final WordRepository _wordRepository = WordRepository();
 
   DeckModel? _selectedDeck;
   int _newWordCount = 10;
@@ -48,14 +53,21 @@ class _StudySetupScreenState extends ConsumerState<StudySetupScreen> {
     final deckIdStr = await _settingsRepository.getSettingWithDefault('study_plan_deck_id');
     if (deckIdStr.isEmpty) return;
 
-    final deckId = int.tryParse(deckIdStr);
-    if (deckId == null) return;
-
-    final deck = await _deckRepository.getDeckById(deckId);
-    if (deck == null) return;
-
     final dailyCountStr = await _settingsRepository.getSettingWithDefault('study_plan_daily_count');
     var dailyCount = int.tryParse(dailyCountStr) ?? 10;
+
+    DeckModel? deck;
+
+    if (deckIdStr == 'dict') {
+      // 从内置词典学习模式
+      deck = await _prepareDictionaryStudy(dailyCount);
+      if (deck == null) return;
+    } else {
+      final deckId = int.tryParse(deckIdStr);
+      if (deckId == null) return;
+      deck = await _deckRepository.getDeckById(deckId);
+      if (deck == null) return;
+    }
 
     final dueCount = await _reviewRepository.getDueCount(deck.id);
     final newCount = await _reviewRepository.getNewWordCount(deck.id);
@@ -76,7 +88,7 @@ class _StudySetupScreenState extends ConsumerState<StudySetupScreen> {
           context,
           MaterialPageRoute(
             builder: (_) => FlashcardScreen(
-              deck: deck,
+              deck: deck!,
               newWordCount: dailyCount,
               reviewCount: dueCount,
             ),
@@ -86,6 +98,57 @@ class _StudySetupScreenState extends ConsumerState<StudySetupScreen> {
         });
       }
     });
+  }
+
+  /// 从内置词典准备学习：将高频词导入默认单词本
+  Future<DeckModel?> _prepareDictionaryStudy(int dailyCount) async {
+    try {
+      // 获取默认单词本
+      final decks = await _deckRepository.getAllDecks();
+      final defaultDeck = decks.firstWhere(
+        (d) => d.isDefault,
+        orElse: () => decks.first,
+      );
+
+      // 获取默认单词本已有单词
+      final existingWords = await _wordRepository.getWordsByDeckId(defaultDeck.id);
+      final existingTerms = existingWords.map((w) => w.term.toLowerCase()).toSet();
+
+      // 从词典取高频词（多取一些，过滤后可能不足）
+      final dictWords = await _dictionaryRepository.getTopWords(dailyCount * 2);
+
+      // 过滤掉已存在的，取前 dailyCount 个
+      final newEntries = dictWords
+          .where((e) => !existingTerms.contains(e.word.toLowerCase()))
+          .take(dailyCount)
+          .toList();
+
+      // 导入新单词到默认单词本
+      for (final entry in newEntries) {
+        final wordId = await _wordRepository.createWord(
+          deckId: defaultDeck.id,
+          term: entry.word,
+          phonetic: entry.phonetic,
+          definition: entry.translation ?? entry.definition ?? '',
+          exampleSentence: entry.example,
+          source: 1,
+        );
+        if (wordId > 0) {
+          await _reviewRepository.createReview(wordId);
+        }
+      }
+
+      // 更新默认单词本数量
+      await _deckRepository.updateWordCount(defaultDeck.id);
+
+      AppLogger.i('词典学习准备完成: 导入 ${newEntries.length} 个新词到默认单词本');
+
+      // 重新获取默认单词本（更新后的数量）
+      return await _deckRepository.getDeckById(defaultDeck.id);
+    } catch (e, stackTrace) {
+      AppLogger.e('词典学习准备失败', error: e, stackTrace: stackTrace);
+      return null;
+    }
   }
 
   /// 加载选中单词本的待复习数量

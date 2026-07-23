@@ -50,6 +50,17 @@ class DictionaryRepository {
     return result;
   }
 
+  /// 按词频获取前 N 个高频单词
+  Future<List<DictEntryModel>> getTopWords(int limit) async {
+    try {
+      final results = await _dictDatabase.getTopWords(limit);
+      return results.map((map) => DictEntryModel.fromMap(map)).toList();
+    } catch (e, stackTrace) {
+      AppLogger.e('获取高频词失败', error: e, stackTrace: stackTrace);
+      return [];
+    }
+  }
+
   /// 获取单词的音标和释义（快速查询）
   Future<Map<String, String?>> getQuickInfo(String word) async {
     final entry = await lookup(word);

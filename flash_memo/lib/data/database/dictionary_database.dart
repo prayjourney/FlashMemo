@@ -72,6 +72,22 @@ class DictionaryDatabase {
     }
   }
 
+  /// 按词频取前 N 个高频单词
+  Future<List<Map<String, dynamic>>> getTopWords(int limit) async {
+    try {
+      final db = await database;
+      final results = await db.query(
+        DatabaseConstants.tableDict,
+        orderBy: '${DatabaseFields.frequency} ASC',
+        limit: limit,
+      );
+      return results;
+    } catch (e, stackTrace) {
+      AppLogger.e('获取高频词失败', error: e, stackTrace: stackTrace);
+      return [];
+    }
+  }
+
   /// 关闭数据库
   Future<void> close() async {
     if (_database != null) {

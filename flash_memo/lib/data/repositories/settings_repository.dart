@@ -54,7 +54,7 @@ class SettingsRepository {
     }
   }
 
-  /// 更新设置值
+  /// 更新设置值（不存在则插入）
   Future<bool> setSetting(String key, String value) async {
     try {
       final db = await _db;
@@ -72,7 +72,17 @@ class SettingsRepository {
         AppLogger.i('更新设置成功: key=$key, value=$value');
         return true;
       }
-      return false;
+      // key 不存在，插入新记录
+      await db.insert(DatabaseConstants.tableSettings, {
+        DatabaseFields.settingKey: key,
+        DatabaseFields.settingValue: value,
+        DatabaseFields.defaultValue: value,
+        DatabaseFields.description: '',
+        DatabaseFields.createTime: now,
+        DatabaseFields.updateTime: now,
+      });
+      AppLogger.i('插入设置成功: key=$key, value=$value');
+      return true;
     } catch (e, stackTrace) {
       AppLogger.e('更新设置失败: key=$key', error: e, stackTrace: stackTrace);
       return false;
