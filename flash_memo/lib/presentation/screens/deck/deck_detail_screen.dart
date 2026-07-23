@@ -16,6 +16,7 @@ import '../../../data/repositories/word_repository.dart';
 import '../../../domain/providers/deck_provider.dart';
 import '../study/quick_review_screen.dart';
 import '../study/study_setup_screen.dart';
+import 'batch_add_words_screen.dart';
 import 'word_edit_screen.dart';
 
 /// 单词本详情页面
@@ -137,6 +138,22 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
                 ),
               );
               if (result == true) {
+                await _loadWords();
+                ref.read(deckListProvider.notifier).refreshWordCount(widget.deck.id);
+              }
+            },
+          ),
+          IconButton(
+            icon: const Icon(CupertinoIcons.add_circled),
+            tooltip: '批量添加',
+            onPressed: () async {
+              final result = await Navigator.push<bool>(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => BatchAddWordsScreen(deck: widget.deck),
+                ),
+              );
+              if (result == true || result == null) {
                 await _loadWords();
                 ref.read(deckListProvider.notifier).refreshWordCount(widget.deck.id);
               }
