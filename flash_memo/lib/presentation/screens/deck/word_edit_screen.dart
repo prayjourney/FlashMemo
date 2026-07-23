@@ -1,16 +1,20 @@
+import 'dart:async';
+
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/logger.dart';
 import '../../../data/models/deck_model.dart';
+import '../../../data/models/dict_entry_model.dart';
 import '../../../data/models/word_model.dart';
 import '../../../data/repositories/dictionary_repository.dart';
-import '../../../data/repositories/word_repository.dart';
 import '../../../data/repositories/review_repository.dart';
+import '../../../data/repositories/word_repository.dart';
 
 /// 单词编辑页面
 /// 支持添加新单词和编辑已有单词
-/// 输入单词后自动从词典补全音标和释义
+/// 音标、释义和例句自动从内置词典补全，不可手动编辑
+/// 用户仅需输入单词，以及可选的笔记
 class WordEditScreen extends StatefulWidget {
   final DeckModel deck;
   final WordModel? word; // 为 null 时表示添加模式
@@ -31,12 +35,13 @@ class _WordEditScreenState extends State<WordEditScreen> {
   final ReviewRepository _reviewRepository = ReviewRepository();
 
   final _termController = TextEditingController();
-  final _phoneticController = TextEditingController();
-  final _definitionController = TextEditingController();
-  final _exampleController = TextEditingController();
+  final _noteController = TextEditingController();
 
+  DictEntryModel? _dictEntry;
   bool _isSaving = false;
   bool _isLookupLoading = false;
+  bool _lookupFailed = false;
+  Timer? _debounceTimer;
 
   bool get _isEditMode => widget.word != null;
 
@@ -45,42 +50,58 @@ class _WordEditScreenState extends State<WordEditScreen> {
     super.initState();
     if (_isEditMode) {
       _termController.text = widget.word!.term;
-      _phoneticController.text = widget.word!.phonetic ?? '';
-      _definitionController.text = widget.word!.definition;
-      _exampleController.text = widget.word!.exampleSentence ?? '';
+      _noteController.text = widget.word!.note ?? '';
     }
   }
 
   @override
   void dispose() {
     _termController.dispose();
-    _phoneticController.dispose();
-    _definitionController.dispose();
-    _exampleController.dispose();
+    _noteController.dispose();
+    _debounceTimer?.cancel();
     super.dispose();
   }
 
-  /// 从词典自动补全
-  Future<void> _autoFillFromDictionary() async {
+  /// 输入变化时触发词典查询（带 debounce）
+  void _onTermChanged(String value) {
+    _debounceTimer?.cancel();
+    if (value.trim().isEmpty) {
+      setState(() {
+        _dictEntry = null;
+        _lookupFailed = false;
+      });
+      return;
+    }
+    _debounceTimer = Timer(const Duration(milliseconds: 600), _lookupDictionary);
+  }
+
+  /// 从词典查询单词信息
+  Future<void> _lookupDictionary() async {
     final term = _termController.text.trim();
     if (term.isEmpty) return;
 
-    setState(() => _isLookupLoading = true);
+    setState(() {
+      _isLookupLoading = true;
+      _lookupFailed = false;
+    });
+
     try {
-      final info = await _dictionaryRepository.getQuickInfo(term);
+      final entry = await _dictionaryRepository.lookup(term);
       if (mounted) {
-        if (info['phonetic'] != null && _phoneticController.text.isEmpty) {
-          _phoneticController.text = info['phonetic']!;
-        }
-        if (info['definition'] != null && _definitionController.text.isEmpty) {
-          _definitionController.text = info['definition']!;
-        }
-        if (info['example'] != null && _exampleController.text.isEmpty) {
-          _exampleController.text = info['example']!;
-        }
+        setState(() {
+          _dictEntry = entry;
+          _lookupFailed = entry == null;
+          // 若词典有例句且用户未输入笔记，不自动填充笔记
+          if (entry?.example != null && entry!.example!.isNotEmpty) {
+            // 例句由词典自动提供，不预填充到笔记
+          }
+        });
       }
     } catch (e, stackTrace) {
-      AppLogger.e('词典补全失败: term=$term', error: e, stackTrace: stackTrace);
+      AppLogger.e('词典查询失败: term=$term', error: e, stackTrace: stackTrace);
+      if (mounted) {
+        setState(() => _lookupFailed = true);
+      }
     } finally {
       if (mounted) setState(() => _isLookupLoading = false);
     }
@@ -88,10 +109,15 @@ class _WordEditScreenState extends State<WordEditScreen> {
 
   Future<void> _save() async {
     final term = _termController.text.trim();
-    final definition = _definitionController.text.trim();
+    final note = _noteController.text.trim();
 
-    if (term.isEmpty || definition.isEmpty) {
-      _showTip('单词和释义不能为空');
+    if (term.isEmpty) {
+      _showTip('单词不能为空');
+      return;
+    }
+
+    if (!_isEditMode && _dictEntry == null) {
+      _showTip('词典中未找到该单词，无法添加');
       return;
     }
 
@@ -99,19 +125,16 @@ class _WordEditScreenState extends State<WordEditScreen> {
 
     try {
       if (_isEditMode) {
-        // 编辑模式
-        final success = await _wordRepository.updateWord(
+        // 编辑模式：仅更新笔记
+        final success = await _wordRepository.updateNote(
           widget.word!.id,
-          term: term,
-          phonetic: _phoneticController.text.trim(),
-          definition: definition,
-          exampleSentence: _exampleController.text.trim(),
+          note.isEmpty ? null : note,
         );
         if (success && mounted) {
           Navigator.pop(context, true);
         }
       } else {
-        // 添加模式：检查重复
+        // 添加模式
         final existing = await _wordRepository.getWordsByDeckId(widget.deck.id);
         final isDuplicate = existing.any(
           (w) => w.term.toLowerCase() == term.toLowerCase(),
@@ -122,18 +145,28 @@ class _WordEditScreenState extends State<WordEditScreen> {
           return;
         }
 
+        final entry = _dictEntry!;
+        final phonetic = entry.phoneticUs != null && entry.phoneticUs!.isNotEmpty
+            ? '${entry.phonetic ?? ''} / ${entry.phoneticUs}'
+            : (entry.phonetic ?? '');
+        final definition = entry.definition ?? entry.translation ?? '';
+        final example = entry.example ?? '';
+
         final wordId = await _wordRepository.createWord(
           deckId: widget.deck.id,
           term: term,
-          phonetic: _phoneticController.text.trim(),
+          phonetic: phonetic.isNotEmpty ? phonetic : null,
           definition: definition,
-          exampleSentence: _exampleController.text.trim(),
+          exampleSentence: example.isNotEmpty ? example : null,
           source: 0, // 手动输入
         );
 
         if (wordId > 0) {
-          // 创建复习记录
           await _reviewRepository.createReview(wordId);
+          // 若用户填写了笔记，更新笔记
+          if (note.isNotEmpty) {
+            await _wordRepository.updateNote(wordId, note);
+          }
         }
 
         if (mounted) {
@@ -198,37 +231,65 @@ class _WordEditScreenState extends State<WordEditScreen> {
             controller: _termController,
             placeholder: '例如：apple',
             autofocus: !_isEditMode,
-            enabled: !_isEditMode, // 编辑模式下不允许修改单词
-            onEditingComplete: _autoFillFromDictionary,
+            enabled: !_isEditMode,
+            onChanged: _onTermChanged,
+            onEditingComplete: _lookupDictionary,
             style: TextStyle(
               color: isLight ? Colors.black : Colors.white,
             ),
           ),
           if (!_isEditMode)
             Padding(
-              padding: const EdgeInsets.only(top: 4),
+              padding: const EdgeInsets.only(top: 6),
               child: Row(
                 children: [
                   if (_isLookupLoading)
-                    const SizedBox(
-                      width: 12,
-                      height: 12,
-                      child: CircularProgressIndicator(strokeWidth: 2),
+                    SizedBox(
+                      width: 14,
+                      height: 14,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: theme.colorScheme.primary,
+                      ),
+                    )
+                  else if (_dictEntry != null)
+                    Icon(
+                      CupertinoIcons.checkmark_circle_fill,
+                      size: 14,
+                      color: const Color(0xFF34C759),
+                    )
+                  else if (_lookupFailed)
+                    Icon(
+                      CupertinoIcons.xmark_circle_fill,
+                      size: 14,
+                      color: const Color(0xFFFF3B30),
                     )
                   else
                     Icon(
-                      CupertinoIcons.sparkles,
-                      size: 12,
-                      color: theme.colorScheme.primary,
+                      CupertinoIcons.search,
+                      size: 14,
+                      color: theme.colorScheme.primary.withOpacity(0.6),
                     ),
                   const SizedBox(width: 6),
                   Text(
-                    '输入完成后按回车可自动补全音标释义',
+                    _isLookupLoading
+                        ? '正在查询词典…'
+                        : _dictEntry != null
+                            ? '已从词典自动获取音标和释义'
+                            : _lookupFailed
+                                ? '词典中未找到该单词'
+                                : '输入单词后自动查询词典',
                     style: TextStyle(
                       fontSize: 12,
-                      color: isLight
-                          ? AppTheme.lightTextSecondary
-                          : AppTheme.darkTextSecondary,
+                      color: _isLookupLoading
+                          ? theme.colorScheme.primary
+                          : _dictEntry != null
+                              ? const Color(0xFF34C759)
+                              : _lookupFailed
+                                  ? const Color(0xFFFF3B30)
+                                  : isLight
+                                      ? AppTheme.lightTextSecondary
+                                      : AppTheme.darkTextSecondary,
                     ),
                   ),
                 ],
@@ -237,41 +298,196 @@ class _WordEditScreenState extends State<WordEditScreen> {
 
           const SizedBox(height: 20),
 
-          // 音标
-          _buildLabel('音标'),
-          CupertinoTextField(
-            controller: _phoneticController,
-            placeholder: '例如：/ˈæp.əl/',
-            style: TextStyle(
-              color: isLight ? Colors.black : Colors.white,
-            ),
-          ),
+          // 词典信息预览卡片（音标 + 释义）
+          _buildDictPreview(theme, isLight),
 
           const SizedBox(height: 20),
 
-          // 释义
-          _buildLabel('释义'),
-          CupertinoTextField(
-            controller: _definitionController,
-            placeholder: '输入中文或英文释义',
-            maxLines: 3,
-            style: TextStyle(
-              color: isLight ? Colors.black : Colors.white,
-            ),
-          ),
+          // 词典信息预览卡片（音标 + 释义 + 例句）
+          _buildDictPreview(theme, isLight),
 
           const SizedBox(height: 20),
 
-          // 例句
-          _buildLabel('例句'),
+          // 笔记（可选）
+          _buildLabel('笔记（可选）'),
           CupertinoTextField(
-            controller: _exampleController,
-            placeholder: '可选，输入例句帮助记忆',
-            maxLines: 3,
+            controller: _noteController,
+            placeholder: '记录记忆技巧、同义词辨析、个人理解...',
+            maxLines: 4,
             style: TextStyle(
               color: isLight ? Colors.black : Colors.white,
             ),
           ),
+        ],
+      ),
+    );
+  }
+
+  /// 构建词典信息预览卡片
+  Widget _buildDictPreview(ThemeData theme, bool isLight) {
+    if (_isEditMode) {
+      // 编辑模式：显示当前单词的音标、释义和例句（只读）
+      return _buildPreviewCard(
+        theme: theme,
+        isLight: isLight,
+        phonetic: widget.word!.phonetic,
+        definition: widget.word!.definition,
+        exampleSentence: widget.word!.exampleSentence,
+        label: '当前单词信息',
+      );
+    }
+
+    if (_dictEntry == null) {
+      // 添加模式且未查询到：显示占位提示
+      return Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: isLight ? AppTheme.lightSurface : AppTheme.darkSurface,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(
+            color: isLight
+                ? AppTheme.lightTextSecondary.withOpacity(0.12)
+                : AppTheme.darkTextSecondary.withOpacity(0.12),
+          ),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              '音标、释义与例句',
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+                color: isLight
+                    ? AppTheme.lightTextSecondary
+                    : AppTheme.darkTextSecondary,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              _lookupFailed
+                  ? '词典中未找到该单词，无法自动获取信息。请检查拼写，或使用批量添加功能添加多个单词。'
+                  : '输入单词后将自动从内置词典获取音标、释义和例句',
+              style: TextStyle(
+                fontSize: 14,
+                color: _lookupFailed
+                    ? const Color(0xFFFF3B30)
+                    : isLight
+                        ? AppTheme.lightTextSecondary
+                        : AppTheme.darkTextSecondary,
+                height: 1.5,
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    // 添加模式且已查询到：显示词典数据
+    final entry = _dictEntry!;
+    final phonetic = entry.phoneticUs != null && entry.phoneticUs!.isNotEmpty
+        ? 'UK: ${entry.phonetic ?? '-'}   US: ${entry.phoneticUs}'
+        : (entry.phonetic ?? '-');
+    return _buildPreviewCard(
+      theme: theme,
+      isLight: isLight,
+      phonetic: phonetic,
+      definition: entry.definition ?? entry.translation ?? '-',
+      exampleSentence: entry.example,
+      label: '自动获取的信息',
+    );
+  }
+
+  Widget _buildPreviewCard({
+    required ThemeData theme,
+    required bool isLight,
+    required String? phonetic,
+    required String definition,
+    String? exampleSentence,
+    required String label,
+  }) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: isLight ? AppTheme.lightSurface : AppTheme.darkSurface,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(
+          color: isLight
+              ? AppTheme.lightTextSecondary.withOpacity(0.12)
+              : AppTheme.darkTextSecondary.withOpacity(0.12),
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Text(
+                label,
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                  color: isLight
+                      ? AppTheme.lightTextSecondary
+                      : AppTheme.darkTextSecondary,
+                ),
+              ),
+              const SizedBox(width: 6),
+              Icon(
+                CupertinoIcons.lock_fill,
+                size: 10,
+                color: isLight
+                    ? AppTheme.lightTextSecondary.withOpacity(0.5)
+                    : AppTheme.darkTextSecondary.withOpacity(0.5),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          if (phonetic != null && phonetic.isNotEmpty) ...[
+            Text(
+              phonetic,
+              style: TextStyle(
+                fontSize: 15,
+                fontFamily: 'SF Pro',
+                color: theme.colorScheme.primary,
+              ),
+            ),
+            const SizedBox(height: 8),
+          ],
+          Text(
+            definition,
+            style: TextStyle(
+              fontSize: 15,
+              height: 1.5,
+              color: isLight
+                  ? AppTheme.lightTextPrimary
+                  : AppTheme.darkTextPrimary,
+            ),
+          ),
+          if (exampleSentence != null && exampleSentence.isNotEmpty) ...[
+            const SizedBox(height: 12),
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: theme.colorScheme.primary.withOpacity(0.06),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Text(
+                exampleSentence,
+                style: TextStyle(
+                  fontSize: 14,
+                  fontStyle: FontStyle.italic,
+                  height: 1.5,
+                  color: isLight
+                      ? AppTheme.lightTextSecondary
+                      : AppTheme.darkTextSecondary,
+                ),
+              ),
+            ),
+          ],
         ],
       ),
     );

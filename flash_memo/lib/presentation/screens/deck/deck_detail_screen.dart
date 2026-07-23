@@ -14,10 +14,13 @@ import '../../../data/repositories/dictionary_repository.dart';
 import '../../../data/repositories/review_repository.dart';
 import '../../../data/repositories/word_repository.dart';
 import '../../../domain/providers/deck_provider.dart';
+import '../../../domain/services/tts_service.dart';
 import '../study/quick_review_screen.dart';
 import '../study/study_setup_screen.dart';
 import 'batch_add_words_screen.dart';
 import 'word_edit_screen.dart';
+import 'word_note_screen.dart';
+import 'package:share_plus/share_plus.dart';
 
 /// 单词本详情页面
 /// 展示单词本信息和单词列表
@@ -395,6 +398,19 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
                               }
                             },
                             onDelete: () => _deleteWord(word.id),
+                            onPreview: () => _showPreviewSheet(word, isLight),
+                            onShare: () => _shareWord(word),
+                            onNote: () async {
+                              final result = await Navigator.push<bool>(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (_) => WordNoteScreen(word: word),
+                                ),
+                              );
+                              if (result == true) {
+                                await _loadWords();
+                              }
+                            },
                           );
                         },
                       ),
@@ -594,6 +610,152 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
       ref.read(deckListProvider.notifier).refreshWordCount(widget.deck.id);
     }
   }
+
+  /// 预览单词：底部弹出面板
+  void _showPreviewSheet(WordModel word, bool isLight) {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (context) {
+        return DraggableScrollableSheet(
+          initialChildSize: 0.55,
+          minChildSize: 0.3,
+          maxChildSize: 0.85,
+          expand: false,
+          builder: (_, scrollController) {
+            return Container(
+              decoration: BoxDecoration(
+                color: Theme.of(context).scaffoldBackgroundColor,
+                borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+              ),
+              child: Column(
+                children: [
+                  // 顶部指示条
+                  Container(
+                    margin: const EdgeInsets.only(top: 8),
+                    width: 36,
+                    height: 4,
+                    decoration: BoxDecoration(
+                      color: isLight
+                          ? AppTheme.lightTextSecondary.withOpacity(0.3)
+                          : AppTheme.darkTextSecondary.withOpacity(0.3),
+                      borderRadius: BorderRadius.circular(2),
+                    ),
+                  ),
+                  Expanded(
+                    child: ListView(
+                      controller: scrollController,
+                      padding: const EdgeInsets.all(20),
+                      children: [
+                        // 单词标题行
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                word.term,
+                                style: const TextStyle(
+                                  fontSize: 28,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            ),
+                            IconButton(
+                              icon: const Icon(CupertinoIcons.speaker_2_fill),
+                              onPressed: () => TtsService.instance.speak(word.term),
+                              tooltip: '发音',
+                            ),
+                          ],
+                        ),
+                        // 音标
+                        if (word.phonetic != null && word.phonetic!.isNotEmpty)
+                          Padding(
+                            padding: const EdgeInsets.only(top: 4),
+                            child: Text(
+                              word.phonetic!,
+                              style: TextStyle(
+                                fontSize: 16,
+                                color: isLight
+                                    ? AppTheme.lightTextSecondary
+                                    : AppTheme.darkTextSecondary,
+                              ),
+                            ),
+                          ),
+                        const SizedBox(height: 20),
+                        // 释义
+                        _buildPreviewSection('释义', word.definition, isLight),
+                        // 例句
+                        if (word.exampleSentence != null && word.exampleSentence!.isNotEmpty)
+                          _buildPreviewSection('例句', word.exampleSentence!, isLight),
+                        // 笔记
+                        if (word.note != null && word.note!.isNotEmpty)
+                          _buildPreviewSection('笔记', word.note!, isLight,
+                              accentColor: const Color(0xFFFF9500)),
+                        const SizedBox(height: 20),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
+
+  Widget _buildPreviewSection(String title, String content, bool isLight, {Color? accentColor}) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          title,
+          style: TextStyle(
+            fontSize: 13,
+            fontWeight: FontWeight.w600,
+            color: accentColor ?? (isLight ? AppTheme.lightTextSecondary : AppTheme.darkTextSecondary),
+          ),
+        ),
+        const SizedBox(height: 6),
+        Container(
+          width: double.infinity,
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(
+            color: isLight ? AppTheme.lightSurface : AppTheme.darkSurface,
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: Text(
+            content,
+            style: TextStyle(
+              fontSize: 15,
+              height: 1.5,
+              color: isLight ? AppTheme.lightTextPrimary : AppTheme.darkTextPrimary,
+            ),
+          ),
+        ),
+        const SizedBox(height: 16),
+      ],
+    );
+  }
+
+  /// 分享单词
+  void _shareWord(WordModel word) {
+    final buffer = StringBuffer();
+    buffer.writeln('📖 ${word.term}');
+    if (word.phonetic != null && word.phonetic!.isNotEmpty) {
+      buffer.writeln('🔊 ${word.phonetic}');
+    }
+    buffer.writeln('📝 ${word.definition}');
+    if (word.exampleSentence != null && word.exampleSentence!.isNotEmpty) {
+      buffer.writeln('💬 ${word.exampleSentence}');
+    }
+    if (word.note != null && word.note!.isNotEmpty) {
+      buffer.writeln('✏️ 笔记：${word.note}');
+    }
+    buffer.writeln('\n— 来自 FlashMemo');
+
+    Share.share(buffer.toString(), subject: 'FlashMemo: ${word.term}');
+  }
 }
 
 /// 单词列表项组件
@@ -603,6 +765,9 @@ class _WordListTile extends StatelessWidget {
   final VoidCallback onToggleStar;
   final VoidCallback onEdit;
   final VoidCallback onDelete;
+  final VoidCallback onPreview;
+  final VoidCallback onShare;
+  final VoidCallback onNote;
 
   const _WordListTile({
     required this.word,
@@ -610,6 +775,9 @@ class _WordListTile extends StatelessWidget {
     required this.onToggleStar,
     required this.onEdit,
     required this.onDelete,
+    required this.onPreview,
+    required this.onShare,
+    required this.onNote,
   });
 
   @override
@@ -664,12 +832,64 @@ class _WordListTile extends StatelessWidget {
         trailing: PopupMenuButton<String>(
           icon: const Icon(CupertinoIcons.ellipsis_vertical, size: 18),
           onSelected: (value) {
+            if (value == 'preview') onPreview();
+            if (value == 'share') onShare();
+            if (value == 'note') onNote();
             if (value == 'edit') onEdit();
             if (value == 'delete') onDelete();
           },
           itemBuilder: (_) => [
-            const PopupMenuItem(value: 'edit', child: Text('编辑')),
-            const PopupMenuItem(value: 'delete', child: Text('删除')),
+            const PopupMenuItem(
+              value: 'preview',
+              child: Row(
+                children: [
+                  Icon(CupertinoIcons.eye, size: 18),
+                  SizedBox(width: 12),
+                  Text('预览'),
+                ],
+              ),
+            ),
+            const PopupMenuItem(
+              value: 'share',
+              child: Row(
+                children: [
+                  Icon(CupertinoIcons.share, size: 18),
+                  SizedBox(width: 12),
+                  Text('分享'),
+                ],
+              ),
+            ),
+            const PopupMenuItem(
+              value: 'note',
+              child: Row(
+                children: [
+                  Icon(CupertinoIcons.doc_text, size: 18),
+                  SizedBox(width: 12),
+                  Text('笔记'),
+                ],
+              ),
+            ),
+            const PopupMenuDivider(),
+            const PopupMenuItem(
+              value: 'edit',
+              child: Row(
+                children: [
+                  Icon(CupertinoIcons.pencil, size: 18),
+                  SizedBox(width: 12),
+                  Text('编辑'),
+                ],
+              ),
+            ),
+            const PopupMenuItem(
+              value: 'delete',
+              child: Row(
+                children: [
+                  Icon(CupertinoIcons.delete, size: 18, color: Colors.red),
+                  SizedBox(width: 12),
+                  Text('删除', style: TextStyle(color: Colors.red)),
+                ],
+              ),
+            ),
           ],
         ),
       ),

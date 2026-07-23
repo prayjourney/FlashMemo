@@ -40,6 +40,7 @@ class DatabaseFields {
   static const String exampleSentence = 'example_sentence';
   static const String source = 'source';
   static const String isStarred = 'is_starred';
+  static const String note = 'note';
 
   // reviews 表字段
   static const String wordId = 'word_id';

@@ -138,6 +138,28 @@ class WordRepository {
     }
   }
 
+  /// 更新单词笔记
+  Future<bool> updateNote(int wordId, String? note) async {
+    try {
+      final db = await _db;
+      final now = DateTime.now().toIso8601String();
+      final count = await db.update(
+        DatabaseConstants.tableWords,
+        {
+          DatabaseFields.note: note,
+          DatabaseFields.updateTime: now,
+        },
+        where: '${DatabaseFields.id} = ?',
+        whereArgs: [wordId],
+      );
+      AppLogger.i('更新笔记成功: wordId=$wordId');
+      return count > 0;
+    } catch (e, stackTrace) {
+      AppLogger.e('更新笔记失败: wordId=$wordId', error: e, stackTrace: stackTrace);
+      return false;
+    }
+  }
+
   /// 切换单词标星状态
   Future<bool> toggleStar(int wordId, bool isStarred) async {
     try {

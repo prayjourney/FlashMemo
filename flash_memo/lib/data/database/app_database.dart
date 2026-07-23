@@ -67,6 +67,7 @@ class AppDatabase {
         ${DatabaseFields.exampleSentence} TEXT,
         ${DatabaseFields.source} INTEGER DEFAULT 0,
         ${DatabaseFields.isStarred} INTEGER DEFAULT 0,
+        ${DatabaseFields.note} TEXT,
         ${DatabaseFields.createTime} TEXT,
         ${DatabaseFields.updateTime} TEXT,
         FOREIGN KEY (${DatabaseFields.deckId}) REFERENCES ${DatabaseConstants.tableDecks}(${DatabaseFields.id})
@@ -160,6 +161,13 @@ class AppDatabase {
         'ALTER TABLE ${DatabaseConstants.tableWords} ADD COLUMN ${DatabaseFields.isStarred} INTEGER DEFAULT 0',
       );
       AppLogger.i('数据库升级: 已添加 is_starred 字段');
+    }
+    if (oldVersion < 4) {
+      // v3 -> v4: 添加 note 字段到 words 表
+      await db.execute(
+        'ALTER TABLE ${DatabaseConstants.tableWords} ADD COLUMN ${DatabaseFields.note} TEXT',
+      );
+      AppLogger.i('数据库升级: 已添加 note 字段');
     }
   }
 
@@ -307,6 +315,7 @@ class AppDatabase {
           DatabaseFields.exampleSentence: map['example_sentence'] as String?,
           DatabaseFields.source: 1, // 1=从词典/数据文件导入
           DatabaseFields.isStarred: 0,
+          DatabaseFields.note: map['note'] as String?,
           DatabaseFields.createTime: now,
           DatabaseFields.updateTime: now,
         });

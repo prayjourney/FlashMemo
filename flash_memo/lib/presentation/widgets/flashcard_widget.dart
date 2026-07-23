@@ -240,6 +240,43 @@ class _FlashcardWidgetState extends State<FlashcardWidget>
                 ),
               ),
             ],
+            // 笔记
+            if (widget.word.note != null && widget.word.note!.isNotEmpty) ...[
+              const SizedBox(height: 20),
+              Container(
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFFF9500).withOpacity(0.08),
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(
+                    color: const Color(0xFFFF9500).withOpacity(0.2),
+                  ),
+                ),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Icon(
+                      CupertinoIcons.doc_text,
+                      size: 16,
+                      color: Color(0xFFFF9500),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        widget.word.note!,
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          fontSize: 14,
+                          height: 1.5,
+                          color: isLight
+                              ? AppTheme.lightTextPrimary
+                              : AppTheme.darkTextPrimary,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
             const SizedBox(height: 16),
             Text(
               '点击翻回正面',
