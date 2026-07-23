@@ -298,11 +298,6 @@ class _WordEditScreenState extends State<WordEditScreen> {
 
           const SizedBox(height: 20),
 
-          // 词典信息预览卡片（音标 + 释义）
-          _buildDictPreview(theme, isLight),
-
-          const SizedBox(height: 20),
-
           // 词典信息预览卡片（音标 + 释义 + 例句）
           _buildDictPreview(theme, isLight),
 
