@@ -257,7 +257,7 @@ class _StudySetupScreenState extends ConsumerState<StudySetupScreen> {
           ),
           if (_isAutoStarting)
             Container(
-              color: Colors.black.withOpacity(0.1),
+              color: Theme.of(context).colorScheme.onSurface.withOpacity(0.2),
               child: const Center(
                 child: CircularProgressIndicator(),
               ),

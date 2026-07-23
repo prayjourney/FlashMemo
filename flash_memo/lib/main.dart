@@ -24,11 +24,13 @@ void main() async {
     DeviceOrientation.portraitDown,
   ]);
 
-  // 设置系统UI样式
+  // 设置系统UI样式（状态栏透明，图标亮度由运行时主题决定）
   SystemChrome.setSystemUIOverlayStyle(
-    const SystemUiOverlayStyle(
+    SystemUiOverlayStyle(
       statusBarColor: Colors.transparent,
-      statusBarIconBrightness: Brightness.dark,
+      statusBarIconBrightness: WidgetsBinding.instance.platformDispatcher.platformBrightness == Brightness.dark
+          ? Brightness.light
+          : Brightness.dark,
     ),
   );
 

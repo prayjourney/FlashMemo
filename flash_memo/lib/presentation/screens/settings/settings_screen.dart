@@ -210,23 +210,23 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         title: const Text('选择主题模式'),
         actions: [
           CupertinoActionSheetAction(
-            onPressed: () {
-              ref.read(themeProvider.notifier).setThemeMode(AppThemeMode.light);
-              Navigator.pop(context);
+            onPressed: () async {
+              await ref.read(themeProvider.notifier).setThemeMode(AppThemeMode.light);
+              if (context.mounted) Navigator.pop(context);
             },
             child: const Text('明亮'),
           ),
           CupertinoActionSheetAction(
-            onPressed: () {
-              ref.read(themeProvider.notifier).setThemeMode(AppThemeMode.dark);
-              Navigator.pop(context);
+            onPressed: () async {
+              await ref.read(themeProvider.notifier).setThemeMode(AppThemeMode.dark);
+              if (context.mounted) Navigator.pop(context);
             },
             child: const Text('暗黑'),
           ),
           CupertinoActionSheetAction(
-            onPressed: () {
-              ref.read(themeProvider.notifier).setThemeMode(AppThemeMode.system);
-              Navigator.pop(context);
+            onPressed: () async {
+              await ref.read(themeProvider.notifier).setThemeMode(AppThemeMode.system);
+              if (context.mounted) Navigator.pop(context);
             },
             child: const Text('跟随系统'),
           ),
@@ -267,9 +267,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     Color color,
   ) {
     return CupertinoActionSheetAction(
-      onPressed: () {
-        ref.read(themeProvider.notifier).setAccentColor(colorKey);
-        Navigator.pop(context);
+      onPressed: () async {
+        await ref.read(themeProvider.notifier).setAccentColor(colorKey);
+        if (context.mounted) Navigator.pop(context);
       },
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,

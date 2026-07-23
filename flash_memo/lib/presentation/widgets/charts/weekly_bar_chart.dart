@@ -39,8 +39,8 @@ class WeeklyBarChart extends StatelessWidget {
                 final value = rodIndex == 0 ? stat.wordsNew : stat.wordsReviewed;
                 return BarTooltipItem(
                   '$label: $value',
-                  const TextStyle(
-                    color: Colors.white,
+                  TextStyle(
+                    color: isLight ? Colors.white : Colors.black,
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
                   ),
@@ -107,7 +107,7 @@ class WeeklyBarChart extends StatelessWidget {
                 ),
                 BarChartRodData(
                   toY: stat.wordsReviewed.toDouble(),
-                  color: const Color(0xFF007AFF),
+                  color: theme.colorScheme.primary,
                   width: 8,
                   borderRadius: const BorderRadius.vertical(top: Radius.circular(2)),
                 ),

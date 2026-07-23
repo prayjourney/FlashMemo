@@ -44,8 +44,8 @@ class TrendLineChart extends StatelessWidget {
                   final stat = data[spot.x.toInt()];
                   return LineTooltipItem(
                     '${stat.label}\n总量: ${stat.totalWords}',
-                    const TextStyle(
-                      color: Colors.white,
+                    TextStyle(
+                      color: isLight ? Colors.white : Colors.black,
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
                     ),

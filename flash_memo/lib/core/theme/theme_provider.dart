@@ -1,6 +1,8 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../data/repositories/settings_repository.dart';
+import '../../core/utils/logger.dart';
 import 'app_theme.dart';
 
 /// 主题模式状态
@@ -29,16 +31,61 @@ class ThemeState {
 
 /// 主题状态管理器
 class ThemeNotifier extends StateNotifier<ThemeState> {
-  ThemeNotifier() : super(const ThemeState());
+  final SettingsRepository _settingsRepository = SettingsRepository();
+
+  ThemeNotifier() : super(const ThemeState()) {
+    _loadSavedTheme();
+  }
+
+  /// 从数据库加载保存的主题设置
+  Future<void> _loadSavedTheme() async {
+    try {
+      final modeStr = await _settingsRepository.getSetting('app_theme_mode');
+      final accentStr = await _settingsRepository.getSetting('app_accent_color');
+
+      AppThemeMode? loadedMode;
+      if (modeStr != null) {
+        switch (modeStr) {
+          case 'light':
+            loadedMode = AppThemeMode.light;
+            break;
+          case 'dark':
+            loadedMode = AppThemeMode.dark;
+            break;
+          case 'system':
+            loadedMode = AppThemeMode.system;
+            break;
+        }
+      }
+
+      final loadedAccent = accentStr;
+
+      if (loadedMode != null || loadedAccent != null) {
+        state = ThemeState(
+          themeMode: loadedMode ?? state.themeMode,
+          accentColor: loadedAccent ?? state.accentColor,
+        );
+      }
+    } catch (e, stackTrace) {
+      AppLogger.e('加载主题设置失败', error: e, stackTrace: stackTrace);
+    }
+  }
 
   /// 切换主题模式
-  void setThemeMode(AppThemeMode mode) {
+  Future<void> setThemeMode(AppThemeMode mode) async {
     state = state.copyWith(themeMode: mode);
+    final modeStr = switch (mode) {
+      AppThemeMode.light => 'light',
+      AppThemeMode.dark => 'dark',
+      AppThemeMode.system => 'system',
+    };
+    await _settingsRepository.setSetting('app_theme_mode', modeStr);
   }
 
   /// 切换强调色
-  void setAccentColor(String color) {
+  Future<void> setAccentColor(String color) async {
     state = state.copyWith(accentColor: color);
+    await _settingsRepository.setSetting('app_accent_color', color);
   }
 
   /// 获取当前 Brightness
