@@ -107,6 +107,12 @@ class _StatsScreenState extends State<StatsScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    // 打卡日历
+                    _buildSectionTitle(theme, '打卡日历'),
+                    const SizedBox(height: 12),
+                    _buildHeatmap(theme, isLight),
+                    const SizedBox(height: 32),
+
                     // 今日概况
                     _buildSectionTitle(theme, '今日学习'),
                     const SizedBox(height: 12),
@@ -135,12 +141,6 @@ class _StatsScreenState extends State<StatsScreen> {
                     _buildSectionTitle(theme, '掌握度分布'),
                     const SizedBox(height: 12),
                     _buildMasteryPieChart(theme, isLight),
-                    const SizedBox(height: 32),
-
-                    // 打卡热力图
-                    _buildSectionTitle(theme, '打卡热力图'),
-                    const SizedBox(height: 12),
-                    _buildHeatmap(theme, isLight),
                     const SizedBox(height: 32),
                   ],
                 ),
@@ -359,23 +359,36 @@ class _StatsScreenState extends State<StatsScreen> {
     );
   }
 
-  /// 打卡热力图（近 30 天）
+  /// 月视图打卡热力图（日历风格，每行两周并排）
   Widget _buildHeatmap(ThemeData theme, bool isLight) {
     final now = DateTime.now();
-    final days = List.generate(30, (i) {
-      final date = now.subtract(Duration(days: 29 - i));
+    final year = now.year;
+    final month = now.month;
+    final daysInMonth = DateTime(year, month + 1, 0).day;
+    final firstWeekday = DateTime(year, month, 1).weekday; // 1=周一
+
+    // 构建当月所有日期的数据
+    final List<_CalendarDay> days = [];
+    for (int d = 1; d <= daysInMonth; d++) {
+      final date = DateTime(year, month, d);
       final dateStr = _formatDate(date);
       final log = _recentLogs.firstWhere(
         (l) => l.studyDate == dateStr,
         orElse: () => StudyLogModel(id: 0, studyDate: dateStr),
       );
-      return (
-        label: dateStr,
-        value: log.wordsNew + log.wordsReviewed,
-      );
-    });
+      days.add(_CalendarDay(
+        date: date,
+        dateStr: dateStr,
+        count: log.wordsNew + log.wordsReviewed,
+        isToday: date.year == now.year && date.month == now.month && date.day == now.day,
+      ));
+    }
 
-    final maxValue = days.map((d) => d.value).reduce((a, b) => a > b ? a : b);
+    // 计算最大学习量（用于颜色深浅）
+    final maxValue = days.isEmpty
+        ? 1
+        : days.map((d) => d.count).reduce((a, b) => a > b ? a : b);
+    final primaryColor = theme.colorScheme.primary;
 
     return Container(
       padding: const EdgeInsets.all(16),
@@ -383,32 +396,164 @@ class _StatsScreenState extends State<StatsScreen> {
         color: isLight ? AppTheme.lightSurface : AppTheme.darkSurface,
         borderRadius: BorderRadius.circular(16),
       ),
-      child: Wrap(
-        spacing: 4,
-        runSpacing: 4,
-        children: days.map((day) {
-          final intensity = maxValue > 0 ? day.value / maxValue : 0.0;
-          Color color;
-          if (day.value == 0) {
-            color = isLight
-                ? AppTheme.lightBackground
-                : AppTheme.darkBackground;
-          } else {
-            color = theme.colorScheme.primary.withOpacity(
-              0.2 + intensity * 0.8,
-            );
-          }
-
-          return Container(
-            width: 28,
-            height: 28,
-            decoration: BoxDecoration(
-              color: color,
-              borderRadius: BorderRadius.circular(4),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // 月份标题
+          Text(
+            '$year年$month月 ${daysInMonth}天',
+            style: theme.textTheme.bodySmall?.copyWith(
+              fontSize: 13,
+              fontWeight: FontWeight.w600,
+              color: theme.textTheme.bodySmall?.color?.withOpacity(0.7),
             ),
-          );
-        }).toList(),
+          ),
+          const SizedBox(height: 12),
+          // 星期头行：1 2 3 4 5 6 7  1 2 3 4 5 6 7（两周）
+          Row(
+            children: List.generate(14, (index) {
+              return Expanded(
+                child: Container(
+                  alignment: Alignment.center,
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: Text(
+                    '${(index % 7) + 1}',
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      color: theme.textTheme.bodySmall?.color?.withOpacity(0.5),
+                    ),
+                  ),
+                ),
+              );
+            }),
+          ),
+          // 日历网格（每行14天 = 两周）
+          Column(
+            children: _buildCalendarRows(days, firstWeekday, maxValue, primaryColor, isLight, theme),
+          ),
+        ],
       ),
     );
   }
+
+  /// 构建日历的行（每行14天 = 两周并排）
+  List<Widget> _buildCalendarRows(
+    List<_CalendarDay> days,
+    int firstWeekday,
+    int maxValue,
+    Color primaryColor,
+    bool isLight,
+    ThemeData theme,
+  ) {
+    final List<Widget> rows = [];
+    final List<Widget?> currentRow = List.filled(14, null);
+
+    // 月初前的空白
+    int col = firstWeekday - 1; // 0-based column index
+
+    for (final day in days) {
+      currentRow[col] = _buildCalendarCell(day, maxValue, primaryColor, isLight);
+      col++;
+      if (col >= 14) {
+        rows.add(
+          Row(
+            children: currentRow.map((cell) => Expanded(
+              child: cell ?? _buildEmptyCell(),
+            )).toList(),
+          ),
+        );
+        for (int i = 0; i < 14; i++) currentRow[i] = null;
+        col = 0;
+      }
+    }
+
+    // 月末后的空白
+    if (col > 0) {
+      rows.add(
+        Row(
+          children: currentRow.map((cell) => Expanded(
+            child: cell ?? _buildEmptyCell(),
+          )).toList(),
+        ),
+      );
+    }
+
+    return rows;
+  }
+
+  /// 空白占位（透明，不显示方块，仅保持布局对齐）
+  Widget _buildEmptyCell() {
+    return const Padding(
+      padding: EdgeInsets.all(1.5),
+      child: AspectRatio(
+        aspectRatio: 1,
+        child: SizedBox.shrink(),
+      ),
+    );
+  }
+
+  /// 构建单个日历格子（GitHub 风格正方形小块 + 日期数字）
+  Widget _buildCalendarCell(
+    _CalendarDay day,
+    int maxValue,
+    Color primaryColor,
+    bool isLight,
+  ) {
+    final intensity = maxValue > 0 ? day.count / maxValue : 0.0;
+    final Color bgColor;
+    final Color textColor;
+
+    if (day.count == 0) {
+      bgColor = isLight ? const Color(0xFFE5E7EB) : const Color(0xFF2D2D2D);
+      textColor = isLight ? Colors.grey.shade500 : Colors.grey.shade600;
+    } else {
+      bgColor = primaryColor.withOpacity(0.25 + intensity * 0.75);
+      textColor = isLight ? Colors.white : Colors.black;
+    }
+
+    return Tooltip(
+      message: '${day.date.month}月${day.date.day}日 · ${day.count}个单词',
+      preferBelow: true,
+      child: Padding(
+        padding: const EdgeInsets.all(1.5),
+        child: AspectRatio(
+          aspectRatio: 1,
+          child: Container(
+            decoration: BoxDecoration(
+              color: bgColor,
+              borderRadius: BorderRadius.circular(2),
+              border: day.isToday
+                  ? Border.all(color: primaryColor, width: 2)
+                  : null,
+            ),
+            alignment: Alignment.center,
+            child: Text(
+              '${day.date.day}',
+              style: TextStyle(
+                fontSize: 10,
+                fontWeight: day.count > 0 ? FontWeight.w600 : FontWeight.normal,
+                color: textColor,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// 日历单日数据
+class _CalendarDay {
+  final DateTime date;
+  final String dateStr;
+  final int count;
+  final bool isToday;
+
+  _CalendarDay({
+    required this.date,
+    required this.dateStr,
+    required this.count,
+    required this.isToday,
+  });
 }
