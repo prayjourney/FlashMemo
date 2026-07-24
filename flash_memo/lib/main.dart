@@ -65,6 +65,9 @@ void main() async {
   // 初始化本地通知
   await NotificationService().initialize();
 
+  // 根据设置刷新通知调度（Windows 端依赖启动时重新调度）
+  await NotificationService().refreshNotification();
+
   runApp(
     const ProviderScope(
       child: FlashMemoApp(),
