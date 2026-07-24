@@ -8,6 +8,7 @@ import '../../../data/repositories/deck_repository.dart';
 import '../../../data/repositories/dictionary_repository.dart';
 import '../../../data/repositories/review_repository.dart';
 import '../../../data/repositories/settings_repository.dart';
+import '../../../data/repositories/study_log_repository.dart';
 import '../../../data/repositories/word_repository.dart';
 import '../../../domain/providers/deck_provider.dart';
 import '../../../l10n/generated/app_localizations.dart';
@@ -31,11 +32,14 @@ class _StudySetupScreenState extends ConsumerState<StudySetupScreen> {
   final DeckRepository _deckRepository = DeckRepository();
   final DictionaryRepository _dictionaryRepository = DictionaryRepository();
   final WordRepository _wordRepository = WordRepository();
+  final StudyLogRepository _studyLogRepository = StudyLogRepository();
 
   DeckModel? _selectedDeck;
   int _newWordCount = 10;
   int _reviewCount = 0;
   bool _isAutoStarting = false;
+  int _streakDays = 0;
+  bool _hasStudiedToday = false;
 
   // 学习计划相关状态
   bool _hasStudyPlan = false;
@@ -49,11 +53,155 @@ class _StudySetupScreenState extends ConsumerState<StudySetupScreen> {
   void initState() {
     super.initState();
     _selectedDeck = widget.deck;
+    _loadStreak();
     if (_selectedDeck != null) {
       _loadDueCount();
     } else {
       _checkStudyPlan();
     }
+  }
+
+  /// 加载连续打卡天数和今日学习状态
+  Future<void> _loadStreak() async {
+    try {
+      final streak = await _studyLogRepository.getStreakDays();
+      final hasStudied = await _studyLogRepository.hasStudiedToday();
+      if (mounted) {
+        setState(() {
+          _streakDays = streak;
+          _hasStudiedToday = hasStudied;
+        });
+      }
+    } catch (e, stackTrace) {
+      AppLogger.e('加载连续打卡数据失败', error: e, stackTrace: stackTrace);
+    }
+  }
+
+  /// 构建连续打卡徽章
+  Widget _buildStreakBadge(bool isLight) {
+    final isActive = _streakDays > 0;
+    final flameColor = _hasStudiedToday
+        ? const Color(0xFFFF3B30)
+        : (isLight ? AppTheme.lightTextSecondary : AppTheme.darkTextSecondary);
+    return GestureDetector(
+      onTap: () {
+        // 点击跳转到统计页
+      },
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+        decoration: BoxDecoration(
+          color: isActive
+              ? const Color(0xFFFF3B30).withOpacity(0.1)
+              : (isLight ? AppTheme.lightBackground : AppTheme.darkBackground),
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(
+            color: isActive
+                ? const Color(0xFFFF3B30).withOpacity(0.2)
+                : (isLight
+                    ? AppTheme.lightTextSecondary.withOpacity(0.1)
+                    : Colors.white.withOpacity(0.08)),
+            width: 0.5,
+          ),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              CupertinoIcons.flame_fill,
+              size: 14,
+              color: flameColor,
+            ),
+            const SizedBox(width: 4),
+            Text(
+              '$_streakDays',
+              style: TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
+                color: isActive
+                    ? const Color(0xFFFF3B30)
+                    : (isLight
+                        ? AppTheme.lightTextSecondary
+                        : AppTheme.darkTextSecondary),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// 构建连续打卡断掉的提示卡片
+  Widget _buildStreakBreakBanner(bool isLight) {
+    if (_streakDays > 0 || _hasStudiedToday) return const SizedBox.shrink();
+    // 判断是否有学习记录（是否是新用户）
+    return FutureBuilder<bool>(
+      future: _studyLogRepository.getTotalStudyDays().then((d) => d > 0),
+      builder: (context, snapshot) {
+        if (snapshot.data != true) return const SizedBox.shrink();
+        return Container(
+          margin: const EdgeInsets.only(bottom: 20),
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: isLight ? AppTheme.lightSurface : AppTheme.darkSurface,
+            borderRadius: BorderRadius.circular(16),
+            border: isLight
+                ? Border.all(
+                    color: AppTheme.lightTextSecondary.withOpacity(0.08),
+                    width: 0.5,
+                  )
+                : Border.all(
+                    color: Colors.white.withOpacity(0.06),
+                    width: 0.5,
+                  ),
+          ),
+          child: Row(
+            children: [
+              Container(
+                width: 36,
+                height: 36,
+                decoration: BoxDecoration(
+                  color: const Color(0xFFFF9500).withOpacity(0.12),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: const Icon(
+                  CupertinoIcons.bolt_fill,
+                  color: Color(0xFFFF9500),
+                  size: 18,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      '重新开始',
+                      style: TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w600,
+                        color: isLight
+                            ? AppTheme.lightTextPrimary
+                            : AppTheme.darkTextPrimary,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      '连续打卡中断了，今天开始学习就能重新点燃！',
+                      style: TextStyle(
+                        fontSize: 13,
+                        color: isLight
+                            ? AppTheme.lightTextSecondary
+                            : AppTheme.darkTextSecondary,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
   }
 
   /// 检查是否有学习计划，有则加载计划信息（不自动跳转）
@@ -278,9 +426,16 @@ class _StudySetupScreenState extends ConsumerState<StudySetupScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          '今日学习计划',
-          style: theme.textTheme.displayMedium,
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            Text(
+              '今日学习计划',
+              style: theme.textTheme.displayMedium,
+            ),
+            _buildStreakBadge(isLight),
+          ],
         ),
         const SizedBox(height: 8),
         Text(
@@ -427,10 +582,19 @@ class _StudySetupScreenState extends ConsumerState<StudySetupScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        _buildStreakBreakBanner(isLight),
+
         // 标题
-        Text(
-          '准备开始学习',
-          style: theme.textTheme.displayMedium,
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            Text(
+              '准备开始学习',
+              style: theme.textTheme.displayMedium,
+            ),
+            _buildStreakBadge(isLight),
+          ],
         ),
         const SizedBox(height: 8),
         Text(

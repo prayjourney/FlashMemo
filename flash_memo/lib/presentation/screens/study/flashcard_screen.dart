@@ -186,6 +186,9 @@ class _FlashcardScreenState extends State<FlashcardScreen> {
       }
     }
 
+    // 记录学习前是否已学习（用于判断连续打卡是否+1）
+    final hadStudiedToday = await _studyLogRepository.hasStudiedToday();
+
     final today = DateTime.now();
     final studyDate =
         '${today.year}-${today.month.toString().padLeft(2, '0')}-${today.day.toString().padLeft(2, '0')}';
@@ -198,7 +201,10 @@ class _FlashcardScreenState extends State<FlashcardScreen> {
       durationSeconds: durationSeconds,
     );
 
-    AppLogger.i('学习完成: new=$wordsNew, reviewed=$wordsReviewed, duration=${durationSeconds}s');
+    // 获取更新后的连续打卡天数
+    final streakDays = await _studyLogRepository.getStreakDays();
+
+    AppLogger.i('学习完成: new=$wordsNew, reviewed=$wordsReviewed, duration=${durationSeconds}s, streak=$streakDays');
 
     if (mounted) {
       Navigator.pushReplacement(
@@ -211,6 +217,8 @@ class _FlashcardScreenState extends State<FlashcardScreen> {
             wordsNew: wordsNew,
             wordsReviewed: wordsReviewed,
             durationSeconds: durationSeconds,
+            streakDays: streakDays,
+            isFirstStudyToday: !hadStudiedToday,
           ),
         ),
       );

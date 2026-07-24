@@ -1,8 +1,6 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import '../../../core/theme/app_theme.dart';
-import '../../../core/utils/logger.dart';
-import '../../../data/repositories/study_log_repository.dart';
 
 /// 学习完成页面
 /// 展示本次学习成果：学习时长、新学单词数、复习单词数、连续打卡天数
@@ -11,6 +9,8 @@ class StudyCompleteScreen extends StatefulWidget {
   final int wordsNew;
   final int wordsReviewed;
   final int durationSeconds;
+  final int streakDays;
+  final bool isFirstStudyToday;
 
   const StudyCompleteScreen({
     super.key,
@@ -18,33 +18,53 @@ class StudyCompleteScreen extends StatefulWidget {
     required this.wordsNew,
     required this.wordsReviewed,
     required this.durationSeconds,
+    required this.streakDays,
+    required this.isFirstStudyToday,
   });
 
   @override
   State<StudyCompleteScreen> createState() => _StudyCompleteScreenState();
 }
 
-class _StudyCompleteScreenState extends State<StudyCompleteScreen> {
-  final StudyLogRepository _studyLogRepository = StudyLogRepository();
-  int _streakDays = 0;
+class _StudyCompleteScreenState extends State<StudyCompleteScreen>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _streakAnimController;
+  late final Animation<double> _streakScaleAnim;
 
   @override
   void initState() {
     super.initState();
-    _loadStreak();
+    _streakAnimController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 600),
+    );
+    _streakScaleAnim = CurvedAnimation(
+      parent: _streakAnimController,
+      curve: Curves.elasticOut,
+    );
+    if (widget.isFirstStudyToday) {
+      Future.delayed(const Duration(milliseconds: 300), () {
+        if (mounted) _streakAnimController.forward();
+      });
+    }
   }
 
-  Future<void> _loadStreak() async {
-    try {
-      final streak = await _studyLogRepository.getStreakDays();
-      if (mounted) {
-        setState(() {
-          _streakDays = streak;
-        });
-      }
-    } catch (e, stackTrace) {
-      AppLogger.e('加载连续打卡天数失败', error: e, stackTrace: stackTrace);
-    }
+  @override
+  void dispose() {
+    _streakAnimController.dispose();
+    super.dispose();
+  }
+
+  /// 检测是否达到里程碑天数
+  String? _getMilestoneText() {
+    final streak = widget.streakDays;
+    if (streak == 7) return '坚持一周了，太棒了！';
+    if (streak == 14) return '两周不间断，毅力惊人！';
+    if (streak == 30) return '连续一个月，你做到了！';
+    if (streak == 60) return '两个月坚持，习惯已成！';
+    if (streak == 100) return '百天大关，令人敬佩！';
+    if (streak == 365) return '整整一年，你是传奇！';
+    return null;
   }
 
   /// 格式化时长为 mm:ss
@@ -58,6 +78,7 @@ class _StudyCompleteScreenState extends State<StudyCompleteScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isLight = theme.brightness == Brightness.light;
+    final milestone = _getMilestoneText();
 
     return Scaffold(
       appBar: AppBar(
@@ -103,6 +124,15 @@ class _StudyCompleteScreenState extends State<StudyCompleteScreen> {
                 decoration: BoxDecoration(
                   color: isLight ? AppTheme.lightSurface : AppTheme.darkSurface,
                   borderRadius: BorderRadius.circular(20),
+                  border: isLight
+                      ? Border.all(
+                          color: AppTheme.lightTextSecondary.withOpacity(0.08),
+                          width: 0.5,
+                        )
+                      : Border.all(
+                          color: Colors.white.withOpacity(0.06),
+                          width: 0.5,
+                        ),
                 ),
                 child: Column(
                   children: [
@@ -137,28 +167,15 @@ class _StudyCompleteScreenState extends State<StudyCompleteScreen> {
                       ],
                     ),
                     const Divider(height: 32),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        const Icon(
-                          CupertinoIcons.flame_fill,
-                          color: Color(0xFFFF3B30),
-                          size: 24,
-                        ),
-                        const SizedBox(width: 8),
-                        Text(
-                          '连续打卡',
-                          style: theme.textTheme.bodyLarge,
-                        ),
-                        const SizedBox(width: 8),
-                        Text(
-                          '$_streakDays 天',
-                          style: theme.textTheme.headlineLarge?.copyWith(
-                            color: const Color(0xFFFF3B30),
-                          ),
-                        ),
-                      ],
-                    ),
+
+                    // 连续打卡区域
+                    if (widget.isFirstStudyToday)
+                      ScaleTransition(
+                        scale: _streakScaleAnim,
+                        child: _buildStreakContent(theme, isLight, milestone),
+                      )
+                    else
+                      _buildStreakContent(theme, isLight, milestone),
                   ],
                 ),
               ),
@@ -179,6 +196,104 @@ class _StudyCompleteScreenState extends State<StudyCompleteScreen> {
           ),
         ),
       ),
+    );
+  }
+
+  Widget _buildStreakContent(
+    ThemeData theme,
+    bool isLight,
+    String? milestone,
+  ) {
+    return Column(
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Container(
+              width: 40,
+              height: 40,
+              decoration: BoxDecoration(
+                color: const Color(0xFFFF3B30).withOpacity(0.12),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: const Icon(
+                CupertinoIcons.flame_fill,
+                color: Color(0xFFFF3B30),
+                size: 22,
+              ),
+            ),
+            const SizedBox(width: 12),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  '连续打卡',
+                  style: theme.textTheme.bodyLarge?.copyWith(
+                    color: isLight
+                        ? AppTheme.lightTextSecondary
+                        : AppTheme.darkTextSecondary,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.baseline,
+                  textBaseline: TextBaseline.alphabetic,
+                  children: [
+                    Text(
+                      '${widget.streakDays}',
+                      style: theme.textTheme.displayMedium?.copyWith(
+                        color: const Color(0xFFFF3B30),
+                        fontSize: 28,
+                        height: 1.2,
+                      ),
+                    ),
+                    const SizedBox(width: 4),
+                    Text(
+                      '天',
+                      style: TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w500,
+                        color: isLight
+                            ? AppTheme.lightTextSecondary
+                            : AppTheme.darkTextSecondary,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ],
+        ),
+        if (widget.isFirstStudyToday) ...[
+          const SizedBox(height: 8),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+            decoration: BoxDecoration(
+              color: const Color(0xFFFF3B30).withOpacity(0.1),
+              borderRadius: BorderRadius.circular(20),
+            ),
+            child: Text(
+              '今日打卡成功 +1',
+              style: TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
+                color: const Color(0xFFFF3B30).withOpacity(0.9),
+              ),
+            ),
+          ),
+        ],
+        if (milestone != null) ...[
+          const SizedBox(height: 10),
+          Text(
+            milestone,
+            style: TextStyle(
+              fontSize: 15,
+              fontWeight: FontWeight.w600,
+              color: theme.colorScheme.primary,
+            ),
+          ),
+        ],
+      ],
     );
   }
 
