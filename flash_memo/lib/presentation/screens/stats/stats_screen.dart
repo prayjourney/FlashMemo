@@ -5,6 +5,7 @@ import '../../../core/utils/logger.dart';
 import '../../../data/models/study_log_model.dart';
 import '../../../data/repositories/review_repository.dart';
 import '../../../data/repositories/study_log_repository.dart';
+import '../../widgets/charts/duration_bar_chart.dart';
 import '../../widgets/charts/mastery_pie_chart.dart';
 import '../../widgets/charts/trend_line_chart.dart';
 import '../../widgets/charts/weekly_bar_chart.dart';
@@ -27,6 +28,7 @@ class _StatsScreenState extends State<StatsScreen> {
   List<DailyStudyStat> _monthlyStats = [];
   Map<String, int> _statusDistribution = {};
   int _totalWords = 0;
+  int _totalDurationSeconds = 0;
   int _streakDays = 0;
   int _totalStudyDays = 0;
   bool _isLoading = true;
@@ -41,6 +43,7 @@ class _StatsScreenState extends State<StatsScreen> {
     try {
       final logs = await _studyLogRepository.getRecentLogs(days: 30);
       final totalWords = await _studyLogRepository.getTotalWordsStudied();
+      final totalDuration = await _studyLogRepository.getTotalStudyDuration();
       final streak = await _studyLogRepository.getStreakDays();
       final totalDays = await _studyLogRepository.getTotalStudyDays();
       final weeklyStats = await _studyLogRepository.getDailyStats(days: 7);
@@ -54,6 +57,7 @@ class _StatsScreenState extends State<StatsScreen> {
           _monthlyStats = monthlyStats;
           _statusDistribution = statusDistribution;
           _totalWords = totalWords;
+          _totalDurationSeconds = totalDuration;
           _streakDays = streak;
           _totalStudyDays = totalDays;
           _isLoading = false;
@@ -85,6 +89,16 @@ class _StatsScreenState extends State<StatsScreen> {
     final m = (seconds ~/ 60).toString().padLeft(2, '0');
     final s = (seconds % 60).toString().padLeft(2, '0');
     return '$m:$s';
+  }
+
+  /// 将总秒数格式化为"X小时Y分"或"Y分钟"
+  String _formatTotalDuration(int seconds) {
+    final hours = seconds ~/ 3600;
+    final minutes = (seconds % 3600) ~/ 60;
+    if (hours > 0) {
+      return '${hours}小时${minutes}分';
+    }
+    return '${minutes}分钟';
   }
 
   @override
@@ -129,6 +143,12 @@ class _StatsScreenState extends State<StatsScreen> {
                     _buildSectionTitle(theme, '近 7 天趋势'),
                     const SizedBox(height: 12),
                     _buildWeeklyBarChart(theme, isLight),
+                    const SizedBox(height: 32),
+
+                    // 近 7 天学习时长
+                    _buildSectionTitle(theme, '近 7 天学习时长'),
+                    const SizedBox(height: 12),
+                    _buildDurationChart(theme, isLight),
                     const SizedBox(height: 32),
 
                     // 近 30 天趋势
@@ -236,7 +256,7 @@ class _StatsScreenState extends State<StatsScreen> {
   /// 累计数据网格
   Widget _buildSummaryGrid(ThemeData theme, bool isLight) {
     return Container(
-      padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 16),
+      padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 12),
       decoration: BoxDecoration(
         color: isLight ? AppTheme.lightSurface : AppTheme.darkSurface,
         borderRadius: BorderRadius.circular(16),
@@ -248,6 +268,12 @@ class _StatsScreenState extends State<StatsScreen> {
             label: '累计学习',
             value: '$_totalWords',
             unit: '词',
+          ),
+          _buildSummaryItem(
+            theme,
+            label: '总时长',
+            value: _formatTotalDuration(_totalDurationSeconds),
+            unit: '',
           ),
           _buildSummaryItem(
             theme,
@@ -337,6 +363,18 @@ class _StatsScreenState extends State<StatsScreen> {
           const SizedBox(height: 8),
         ],
       ),
+    );
+  }
+
+  /// 近 7 天学习时长柱状图
+  Widget _buildDurationChart(ThemeData theme, bool isLight) {
+    return Container(
+      padding: const EdgeInsets.fromLTRB(8, 16, 16, 8),
+      decoration: BoxDecoration(
+        color: isLight ? AppTheme.lightSurface : AppTheme.darkSurface,
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: DurationBarChart(data: _weeklyStats, isLight: isLight),
     );
   }
 

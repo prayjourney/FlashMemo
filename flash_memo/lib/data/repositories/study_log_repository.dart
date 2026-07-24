@@ -251,6 +251,21 @@ class StudyLogRepository {
     return log != null && (log.wordsNew > 0 || log.wordsReviewed > 0);
   }
 
+  /// 获取总学习时长（秒）
+  Future<int> getTotalStudyDuration() async {
+    try {
+      final db = await _db;
+      final results = await db.rawQuery('''
+        SELECT SUM(${DatabaseFields.durationSeconds}) as total
+        FROM ${DatabaseConstants.tableStudyLogs}
+      ''');
+      return (results.first['total'] as int?) ?? 0;
+    } catch (e, stackTrace) {
+      AppLogger.e('获取总学习时长失败', error: e, stackTrace: stackTrace);
+      return 0;
+    }
+  }
+
   /// 获取总学习单词数
   Future<int> getTotalWordsStudied() async {
     try {
