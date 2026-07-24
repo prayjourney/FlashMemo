@@ -70,6 +70,9 @@ dependencies:
   # 分享
   share_plus: ^10.0.0
 
+  # Widget 截图
+  screenshot: ^3.0.0
+
   # Google Fonts（思源黑体）
   google_fonts: ^6.2.1
 
