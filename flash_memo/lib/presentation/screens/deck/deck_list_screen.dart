@@ -279,34 +279,42 @@ class _DeckCard extends StatelessWidget {
       deck.color % AppTheme.accentColors.length,
     );
 
-    return Card(
-      margin: const EdgeInsets.only(bottom: 12),
-      elevation: 0,
-      color: isLight ? AppTheme.lightSurface : AppTheme.darkSurface,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
+    return Container(
+      margin: const EdgeInsets.only(bottom: 10),
+      decoration: BoxDecoration(
+        color: isLight ? AppTheme.lightSurface : AppTheme.darkSurface,
+        borderRadius: BorderRadius.circular(16),
+        border: isLight
+            ? Border.all(
+                color: AppTheme.lightTextSecondary.withOpacity(0.08),
+                width: 0.5,
+              )
+            : Border.all(
+                color: Colors.white.withOpacity(0.06),
+                width: 0.5,
+              ),
       ),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(16),
         child: Padding(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(14),
           child: Row(
             children: [
               Container(
-                width: 48,
-                height: 48,
+                width: 44,
+                height: 44,
                 decoration: BoxDecoration(
-                  color: accentColor.withOpacity(0.15),
+                  color: accentColor.withOpacity(0.12),
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Icon(
                   CupertinoIcons.folder_fill,
                   color: accentColor,
-                  size: 24,
+                  size: 20,
                 ),
               ),
-              const SizedBox(width: 16),
+              const SizedBox(width: 14),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -316,13 +324,14 @@ class _DeckCard extends StatelessWidget {
                           ? (AppLocalizations.of(context)?.defaultDeck ?? deck.name)
                           : deck.name,
                       style: const TextStyle(
-                        fontSize: 17,
+                        fontSize: 16,
                         fontWeight: FontWeight.w600,
+                        letterSpacing: -0.01,
                       ),
                     ),
                     if (deck.description != null && deck.description!.isNotEmpty)
                       Padding(
-                        padding: const EdgeInsets.only(top: 4),
+                        padding: const EdgeInsets.only(top: 2),
                         child: Text(
                           deck.description!,
                           style: TextStyle(
@@ -330,26 +339,34 @@ class _DeckCard extends StatelessWidget {
                             color: isLight
                                 ? AppTheme.lightTextSecondary
                                 : AppTheme.darkTextSecondary,
+                            height: 1.3,
                           ),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                         ),
                       ),
-                    const SizedBox(height: 4),
+                    const SizedBox(height: 2),
                     Text(
                       '${deck.wordCount} 个单词',
                       style: TextStyle(
-                        fontSize: 13,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w500,
                         color: isLight
-                            ? AppTheme.lightTextSecondary
-                            : AppTheme.darkTextSecondary,
+                            ? AppTheme.lightTextTertiary
+                            : AppTheme.darkTextTertiary,
                       ),
                     ),
                   ],
                 ),
               ),
               PopupMenuButton<String>(
-                icon: const Icon(CupertinoIcons.ellipsis_vertical),
+                icon: Icon(
+                  CupertinoIcons.ellipsis_vertical,
+                  color: isLight
+                      ? AppTheme.lightTextTertiary
+                      : AppTheme.darkTextTertiary,
+                  size: 18,
+                ),
                 onSelected: (value) {
                   if (value == 'edit') onEdit();
                   if (value == 'delete') onDelete();

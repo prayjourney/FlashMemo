@@ -1,6 +1,9 @@
+import 'dart:ui';
+
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../core/theme/app_theme.dart';
 import '../../core/theme/theme_provider.dart';
 import 'deck/deck_list_screen.dart';
 import 'settings/settings_screen.dart';
@@ -47,35 +50,77 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     final themeNotifier = ref.read(themeProvider.notifier);
     final brightness = themeNotifier.getBrightness(context);
     final isLight = brightness == Brightness.light;
 
     return Scaffold(
       body: _screens[_currentIndex],
-      bottomNavigationBar: Container(
-        decoration: BoxDecoration(
-          color: isLight
-              ? Colors.white.withOpacity(0.8)
-              : const Color(0xFF2C2C2E).withOpacity(0.8),
-          border: Border(
-            top: BorderSide(
+      bottomNavigationBar: ClipRRect(
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+          child: Container(
+            decoration: BoxDecoration(
               color: isLight
-                  ? Colors.black.withOpacity(0.05)
-                  : Colors.white.withOpacity(0.05),
-              width: 0.5,
+                  ? AppTheme.lightSurface.withOpacity(0.75)
+                  : AppTheme.darkSurface.withOpacity(0.75),
+              border: Border(
+                top: BorderSide(
+                  color: isLight
+                      ? Colors.black.withOpacity(0.06)
+                      : Colors.white.withOpacity(0.06),
+                  width: 0.5,
+                ),
+              ),
+            ),
+            child: SafeArea(
+              child: SizedBox(
+                height: 56,
+                child: Row(
+                  children: List.generate(_items.length, (index) {
+                    final isSelected = _currentIndex == index;
+                    final item = _items[index];
+                    return Expanded(
+                      child: GestureDetector(
+                        behavior: HitTestBehavior.opaque,
+                        onTap: () => setState(() => _currentIndex = index),
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Icon(
+                              (item.icon as Icon).icon,
+                              size: isSelected ? 22 : 20,
+                              color: isSelected
+                                  ? theme.colorScheme.primary
+                                  : (isLight
+                                      ? AppTheme.lightTextSecondary
+                                      : AppTheme.darkTextSecondary),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              item.label!,
+                              style: TextStyle(
+                                fontSize: 10,
+                                fontWeight: isSelected
+                                    ? FontWeight.w600
+                                    : FontWeight.w500,
+                                color: isSelected
+                                    ? theme.colorScheme.primary
+                                    : (isLight
+                                        ? AppTheme.lightTextSecondary
+                                        : AppTheme.darkTextSecondary),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    );
+                  }),
+                ),
+              ),
             ),
           ),
-        ),
-        child: BottomNavigationBar(
-          currentIndex: _currentIndex,
-          onTap: (index) => setState(() => _currentIndex = index),
-          items: _items,
-          type: BottomNavigationBarType.fixed,
-          backgroundColor: Colors.transparent,
-          elevation: 0,
-          selectedFontSize: 11,
-          unselectedFontSize: 11,
         ),
       ),
     );

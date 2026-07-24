@@ -17,16 +17,18 @@ class AppTheme {
   };
 
   // 明亮模式基础色
-  static const Color lightBackground = Color(0xFFF2F2F7);
+  static const Color lightBackground = Color(0xFFF5F5F7);
   static const Color lightSurface = Color(0xFFFFFFFF);
-  static const Color lightTextPrimary = Color(0xFF000000);
-  static const Color lightTextSecondary = Color(0xFF8E8E93);
+  static const Color lightTextPrimary = Color(0xFF1D1D1F);
+  static const Color lightTextSecondary = Color(0xFF86868B);
+  static const Color lightTextTertiary = Color(0xFFABABAB);
 
   // 暗黑模式基础色（深灰背景，非纯黑）
-  static const Color darkBackground = Color(0xFF1C1C1E);
-  static const Color darkSurface = Color(0xFF2C2C2E);
-  static const Color darkTextPrimary = Color(0xFFFFFFFF);
+  static const Color darkBackground = Color(0xFF121214);
+  static const Color darkSurface = Color(0xFF1E1E20);
+  static const Color darkTextPrimary = Color(0xFFF5F5F7);
   static const Color darkTextSecondary = Color(0xFF8E8E93);
+  static const Color darkTextTertiary = Color(0xFF636366);
 
   /// 获取明亮模式主题
   static ThemeData lightTheme(String accentColorKey) {
@@ -109,9 +111,9 @@ class AppTheme {
       cardTheme: CardTheme(
         elevation: 0,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(16),
         ),
-        margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+        margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         color: lightSurface,
       ),
       inputDecorationTheme: InputDecorationTheme(
@@ -144,7 +146,7 @@ class AppTheme {
         ),
       ),
       dividerTheme: DividerThemeData(
-        color: lightTextSecondary.withOpacity(0.12),
+        color: lightTextSecondary.withOpacity(0.15),
         thickness: 0.5,
         space: 1,
       ),
@@ -238,9 +240,9 @@ class AppTheme {
       cardTheme: CardTheme(
         elevation: 0,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(16),
         ),
-        margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+        margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         color: darkSurface,
       ),
       inputDecorationTheme: InputDecorationTheme(
@@ -273,7 +275,7 @@ class AppTheme {
         ),
       ),
       dividerTheme: DividerThemeData(
-        color: darkTextSecondary.withOpacity(0.12),
+        color: darkTextSecondary.withOpacity(0.15),
         thickness: 0.5,
         space: 1,
       ),
@@ -295,25 +297,25 @@ class AppTheme {
 
     return TextTheme(
       displayLarge: TextStyle(
-        fontSize: 34,
-        fontWeight: FontWeight.bold,
-        color: color,
-        letterSpacing: -0.02,
-        height: 1.05,
-      ),
-      displayMedium: TextStyle(
-        fontSize: 28,
-        fontWeight: FontWeight.bold,
+        fontSize: 32,
+        fontWeight: FontWeight.w600,
         color: color,
         letterSpacing: -0.02,
         height: 1.1,
       ),
+      displayMedium: TextStyle(
+        fontSize: 26,
+        fontWeight: FontWeight.w600,
+        color: color,
+        letterSpacing: -0.02,
+        height: 1.15,
+      ),
       headlineLarge: TextStyle(
-        fontSize: 22,
+        fontSize: 20,
         fontWeight: FontWeight.w600,
         color: color,
         letterSpacing: -0.01,
-        height: 1.2,
+        height: 1.25,
       ),
       bodyLarge: TextStyle(
         fontSize: 17,

@@ -202,18 +202,31 @@ class _StatsScreenState extends State<StatsScreen> {
     return Expanded(
       child: Column(
         children: [
-          Icon(icon, color: color, size: 24),
-          const SizedBox(height: 8),
+          Container(
+            width: 36,
+            height: 36,
+            decoration: BoxDecoration(
+              color: color.withOpacity(0.12),
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: Icon(icon, color: color, size: 18),
+          ),
+          const SizedBox(height: 10),
           Text(
             value,
             style: theme.textTheme.headlineLarge?.copyWith(
-              fontWeight: FontWeight.bold,
+              fontWeight: FontWeight.w600,
+              fontSize: 22,
+              height: 1.2,
             ),
           ),
           const SizedBox(height: 4),
           Text(
             label,
-            style: theme.textTheme.bodySmall,
+            style: TextStyle(
+              fontSize: 13,
+              color: theme.textTheme.bodySmall?.color?.withOpacity(0.7),
+            ),
           ),
         ],
       ),
@@ -223,7 +236,7 @@ class _StatsScreenState extends State<StatsScreen> {
   /// 累计数据网格
   Widget _buildSummaryGrid(ThemeData theme, bool isLight) {
     return Container(
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 16),
       decoration: BoxDecoration(
         color: isLight ? AppTheme.lightSurface : AppTheme.darkSurface,
         borderRadius: BorderRadius.circular(16),
@@ -263,21 +276,37 @@ class _StatsScreenState extends State<StatsScreen> {
       child: Column(
         children: [
           Text(
-            value,
-            style: theme.textTheme.displayMedium?.copyWith(
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-          Text(
-            unit,
-            style: theme.textTheme.bodySmall,
-          ),
-          const SizedBox(height: 4),
-          Text(
             label,
-            style: theme.textTheme.bodySmall?.copyWith(
-              color: theme.textTheme.bodySmall?.color?.withOpacity(0.7),
+            style: TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w500,
+              color: theme.textTheme.bodySmall?.color?.withOpacity(0.6),
             ),
+          ),
+          const SizedBox(height: 8),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.baseline,
+            textBaseline: TextBaseline.alphabetic,
+            children: [
+              Text(
+                value,
+                style: theme.textTheme.displayMedium?.copyWith(
+                  fontWeight: FontWeight.w600,
+                  fontSize: 24,
+                  height: 1.1,
+                ),
+              ),
+              const SizedBox(width: 2),
+              Text(
+                unit,
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w500,
+                  color: theme.textTheme.bodySmall?.color?.withOpacity(0.7),
+                ),
+              ),
+            ],
           ),
         ],
       ),
@@ -525,7 +554,7 @@ class _StatsScreenState extends State<StatsScreen> {
               borderRadius: BorderRadius.circular(2),
               border: day.isToday
                   ? Border.all(
-                      color: const Color(0xFF34C759),
+                      color: primaryColor,
                       width: 2,
                     )
                   : (!isLight && day.count == 0
