@@ -339,7 +339,7 @@ class _DeckCard extends StatelessWidget {
                             color: isLight
                                 ? AppTheme.lightTextSecondary
                                 : AppTheme.darkTextSecondary,
-                            height: 1.3,
+                            height: 1.5,
                           ),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,

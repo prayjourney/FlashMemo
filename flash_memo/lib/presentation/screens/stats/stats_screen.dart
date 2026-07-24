@@ -217,7 +217,7 @@ class _StatsScreenState extends State<StatsScreen> {
             style: theme.textTheme.headlineLarge?.copyWith(
               fontWeight: FontWeight.w600,
               fontSize: 22,
-              height: 1.2,
+              height: 1.5,
             ),
           ),
           const SizedBox(height: 4),
@@ -294,7 +294,7 @@ class _StatsScreenState extends State<StatsScreen> {
                 style: theme.textTheme.displayMedium?.copyWith(
                   fontWeight: FontWeight.w600,
                   fontSize: 24,
-                  height: 1.1,
+                  height: 1.5,
                 ),
               ),
               const SizedBox(width: 2),

@@ -70,6 +70,12 @@ dependencies:
   # 分享
   share_plus: ^10.0.0
 
+  # Google Fonts（思源黑体）
+  google_fonts: ^6.2.1
+
+  # 时区处理（本地通知用）
+  timezone: ^0.9.4
+
 dev_dependencies:
   flutter_test:
     sdk: flutter

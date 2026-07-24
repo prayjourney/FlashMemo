@@ -47,7 +47,7 @@ class AboutScreen extends StatelessWidget {
                 'FlashMemo',
                 style: TextStyle(
                   fontSize: 22,
-                  fontWeight: FontWeight.bold,
+                  fontWeight: FontWeight.w600,
                   color: isLight
                       ? AppTheme.lightTextPrimary
                       : AppTheme.darkTextPrimary,

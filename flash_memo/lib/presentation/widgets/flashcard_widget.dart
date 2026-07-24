@@ -97,10 +97,20 @@ class _FlashcardWidgetState extends State<FlashcardWidget>
 
   /// 卡片正面：单词 + 音标
   Widget _buildFront(ThemeData theme, bool isLight) {
-    return Card(
-      elevation: 4,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-      color: isLight ? AppTheme.lightSurface : AppTheme.darkSurface,
+    return Container(
+      decoration: BoxDecoration(
+        color: isLight ? AppTheme.lightSurface : AppTheme.darkSurface,
+        borderRadius: BorderRadius.circular(20),
+        border: isLight
+            ? Border.all(
+                color: AppTheme.lightTextSecondary.withOpacity(0.1),
+                width: 0.5,
+              )
+            : Border.all(
+                color: Colors.white.withOpacity(0.06),
+                width: 0.5,
+              ),
+      ),
       child: Container(
         width: double.infinity,
         padding: const EdgeInsets.all(32),
@@ -111,7 +121,7 @@ class _FlashcardWidgetState extends State<FlashcardWidget>
               widget.word.term,
               style: theme.textTheme.displayMedium?.copyWith(
                 fontSize: 36,
-                fontWeight: FontWeight.bold,
+                fontWeight: FontWeight.w600,
               ),
               textAlign: TextAlign.center,
             ),
@@ -136,10 +146,20 @@ class _FlashcardWidgetState extends State<FlashcardWidget>
 
   /// 卡片背面：释义 + 例句
   Widget _buildBack(ThemeData theme, bool isLight) {
-    return Card(
-      elevation: 4,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-      color: isLight ? AppTheme.lightSurface : AppTheme.darkSurface,
+    return Container(
+      decoration: BoxDecoration(
+        color: isLight ? AppTheme.lightSurface : AppTheme.darkSurface,
+        borderRadius: BorderRadius.circular(20),
+        border: isLight
+            ? Border.all(
+                color: AppTheme.lightTextSecondary.withOpacity(0.1),
+                width: 0.5,
+              )
+            : Border.all(
+                color: Colors.white.withOpacity(0.06),
+                width: 0.5,
+              ),
+      ),
       child: Container(
         width: double.infinity,
         padding: const EdgeInsets.all(32),
@@ -357,7 +377,7 @@ class _FlashcardWidgetState extends State<FlashcardWidget>
         ),
         if (widget.onSpeak != null && isPrimary)
           IconButton(
-            icon: const Icon(Icons.volume_up, size: 24),
+            icon: const Icon(CupertinoIcons.speaker_2_fill, size: 20),
             color: theme.colorScheme.primary,
             onPressed: widget.onSpeak,
           ),

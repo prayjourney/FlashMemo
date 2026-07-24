@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/theme_provider.dart';
 import '../../../data/repositories/settings_repository.dart';
+import '../../../domain/services/notification_service.dart';
 import 'about_screen.dart';
 import 'study_plan_screen.dart';
 
@@ -23,6 +24,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   String _dailyNewWords = '10';
   String _dailyReviewLimit = '50';
   String _ttsVoice = 'both';
+  bool _notificationEnabled = true;
+  String _notificationTime = '20:00';
   bool _isLoading = true;
 
   @override
@@ -36,6 +39,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final newWords = await _settingsRepository.getSettingWithDefault('daily_new_words');
     final reviewLimit = await _settingsRepository.getSettingWithDefault('daily_review_limit');
     final ttsVoice = await _settingsRepository.getSettingWithDefault('tts_voice');
+    final notificationEnabled = await _settingsRepository.getSettingWithDefault('notification_enabled');
+    final notificationTime = await _settingsRepository.getSettingWithDefault('notification_time');
 
     if (mounted) {
       setState(() {
@@ -43,6 +48,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         _dailyNewWords = newWords;
         _dailyReviewLimit = reviewLimit;
         _ttsVoice = ttsVoice;
+        _notificationEnabled = notificationEnabled == '1';
+        _notificationTime = notificationTime;
         _isLoading = false;
       });
     }
@@ -185,17 +192,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             title: '通知',
             isLight: isLight,
             children: [
-              _buildSettingItem(
-                context,
-                icon: CupertinoIcons.bell_fill,
-                iconColor: const Color(0xFFFF9500),
-                iconBgColor: const Color(0xFFFF9500).withOpacity(0.12),
-                title: '学习提醒',
-                value: '开发中',
-                onTap: () {},
-                isFirst: true,
-                showArrow: false,
-              ),
+              _buildNotificationItem(context, isLight),
             ],
           ),
 
@@ -347,7 +344,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       color: isLight
                           ? AppTheme.lightTextPrimary
                           : AppTheme.darkTextPrimary,
-                      height: 1.3,
+                      height: 1.6,
                     ),
                   ),
                   if (value.isNotEmpty)
@@ -358,7 +355,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                         color: isLight
                             ? AppTheme.lightTextSecondary
                             : AppTheme.darkTextSecondary,
-                        height: 1.3,
+                        height: 1.6,
                       ),
                     ),
                 ],
@@ -387,6 +384,163 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         color: isLight
             ? AppTheme.lightTextSecondary.withOpacity(0.1)
             : Colors.white.withOpacity(0.08),
+      ),
+    );
+  }
+
+  Widget _buildNotificationItem(BuildContext context, bool isLight) {
+    return InkWell(
+      onTap: _notificationEnabled
+          ? () => _showNotificationTimePicker(context, isLight)
+          : null,
+      borderRadius: const BorderRadius.vertical(top: Radius.circular(12)),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        child: Row(
+          children: [
+            Container(
+              width: 32,
+              height: 32,
+              decoration: BoxDecoration(
+                color: const Color(0xFFFF9500).withOpacity(0.12),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: const Icon(
+                CupertinoIcons.bell_fill,
+                color: Color(0xFFFF9500),
+                size: 18,
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    '学习提醒',
+                    style: TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w500,
+                      color: isLight
+                          ? AppTheme.lightTextPrimary
+                          : AppTheme.darkTextPrimary,
+                      height: 1.6,
+                    ),
+                  ),
+                  Text(
+                    _notificationEnabled ? _notificationTime : '已关闭',
+                    style: TextStyle(
+                      fontSize: 13,
+                      color: isLight
+                          ? AppTheme.lightTextSecondary
+                          : AppTheme.darkTextSecondary,
+                      height: 1.6,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            CupertinoSwitch(
+              value: _notificationEnabled,
+              activeColor: Theme.of(context).colorScheme.primary,
+              onChanged: (value) async {
+                setState(() => _notificationEnabled = value);
+                await _settingsRepository.setSetting(
+                  'notification_enabled',
+                  value ? '1' : '0',
+                );
+                if (value) {
+                  final granted =
+                      await NotificationService().requestPermission();
+                  if (granted) {
+                    await NotificationService()
+                        .scheduleDailyNotification(_notificationTime);
+                  }
+                } else {
+                  await NotificationService().cancelAll();
+                }
+              },
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  void _showNotificationTimePicker(BuildContext context, bool isLight) {
+    final parts = _notificationTime.split(':');
+    var selectedHour = int.tryParse(parts[0]) ?? 20;
+    var selectedMinute = int.tryParse(parts[1]) ?? 0;
+
+    showCupertinoModalPopup(
+      context: context,
+      builder: (_) => Container(
+        height: 260,
+        decoration: BoxDecoration(
+          color: isLight ? AppTheme.lightSurface : AppTheme.darkSurface,
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
+        ),
+        child: SafeArea(
+          child: Column(
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  CupertinoButton(
+                    child: Text(
+                      '取消',
+                      style: TextStyle(
+                        color: isLight
+                            ? AppTheme.lightTextSecondary
+                            : AppTheme.darkTextSecondary,
+                      ),
+                    ),
+                    onPressed: () => Navigator.pop(context),
+                  ),
+                  CupertinoButton(
+                    child: Text(
+                      '完成',
+                      style: TextStyle(
+                        color: Theme.of(context).colorScheme.primary,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    onPressed: () async {
+                      final timeStr =
+                          '${selectedHour.toString().padLeft(2, '0')}:${selectedMinute.toString().padLeft(2, '0')}';
+                      Navigator.pop(context);
+                      await _settingsRepository.setSetting(
+                        'notification_time',
+                        timeStr,
+                      );
+                      setState(() => _notificationTime = timeStr);
+                      if (_notificationEnabled) {
+                        await NotificationService()
+                            .scheduleDailyNotification(timeStr);
+                      }
+                    },
+                  ),
+                ],
+              ),
+              Expanded(
+                child: CupertinoDatePicker(
+                  mode: CupertinoDatePickerMode.time,
+                  initialDateTime: DateTime(
+                    2000,
+                    1,
+                    1,
+                    selectedHour,
+                    selectedMinute,
+                  ),
+                  onDateTimeChanged: (dateTime) {
+                    selectedHour = dateTime.hour;
+                    selectedMinute = dateTime.minute;
+                  },
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }

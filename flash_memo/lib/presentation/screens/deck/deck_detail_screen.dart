@@ -211,7 +211,8 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
                             : widget.deck.name,
                         style: const TextStyle(
                           fontSize: 20,
-                          fontWeight: FontWeight.bold,
+                          fontWeight: FontWeight.w600,
+                          letterSpacing: -0.01,
                         ),
                       ),
                       if (widget.deck.description != null &&
@@ -268,7 +269,7 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
                       foregroundColor: Colors.white,
                       padding: const EdgeInsets.symmetric(vertical: 14),
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(16),
                       ),
                     ),
                   ),
@@ -293,7 +294,7 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
                       padding: const EdgeInsets.symmetric(vertical: 14),
                       side: BorderSide(color: accentColor),
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(16),
                       ),
                     ),
                   ),
@@ -324,7 +325,7 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
                 filled: true,
                 fillColor: isLight ? AppTheme.lightSurface : AppTheme.darkSurface,
                 border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(16),
                   borderSide: BorderSide.none,
                 ),
                 contentPadding: const EdgeInsets.symmetric(vertical: 12),
@@ -656,7 +657,8 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
                                 word.term,
                                 style: const TextStyle(
                                   fontSize: 28,
-                                  fontWeight: FontWeight.bold,
+                                  fontWeight: FontWeight.w600,
+                                  letterSpacing: -0.02,
                                 ),
                               ),
                             ),
@@ -722,7 +724,7 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
           padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
             color: isLight ? AppTheme.lightSurface : AppTheme.darkSurface,
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(16),
           ),
           child: Text(
             content,
@@ -782,115 +784,157 @@ class _WordListTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Card(
+    return Container(
       margin: const EdgeInsets.only(bottom: 8),
-      elevation: 0,
-      color: isLight ? AppTheme.lightSurface : AppTheme.darkSurface,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(10),
+      decoration: BoxDecoration(
+        color: isLight ? AppTheme.lightSurface : AppTheme.darkSurface,
+        borderRadius: BorderRadius.circular(16),
+        border: isLight
+            ? Border.all(
+                color: AppTheme.lightTextSecondary.withOpacity(0.08),
+                width: 0.5,
+              )
+            : Border.all(
+                color: Colors.white.withOpacity(0.06),
+                width: 0.5,
+              ),
       ),
-      child: ListTile(
-        contentPadding: const EdgeInsets.only(left: 8, right: 16, top: 4, bottom: 4),
-        leading: IconButton(
-          icon: Icon(
-            word.isStarred ? CupertinoIcons.star_fill : CupertinoIcons.star,
-            color: word.isStarred ? const Color(0xFFFF9500) : null,
-          ),
-          onPressed: onToggleStar,
-          tooltip: word.isStarred ? '取消星标' : '标星',
-        ),
-        title: Text(
-          word.term,
-          style: const TextStyle(fontWeight: FontWeight.w600),
-        ),
-        subtitle: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            if (word.phonetic != null && word.phonetic!.isNotEmpty)
-              Text(
-                word.phonetic!,
-                style: TextStyle(
-                  fontSize: 13,
-                  color: isLight
-                      ? AppTheme.lightTextSecondary
-                      : AppTheme.darkTextSecondary,
+      child: InkWell(
+        onTap: onPreview,
+        borderRadius: BorderRadius.circular(16),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(8, 10, 12, 10),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              // 星标按钮
+              IconButton(
+                icon: Icon(
+                  word.isStarred ? CupertinoIcons.star_fill : CupertinoIcons.star,
+                  color: word.isStarred
+                      ? const Color(0xFFFF9500)
+                      : (isLight
+                          ? AppTheme.lightTextTertiary
+                          : AppTheme.darkTextTertiary),
+                  size: 20,
+                ),
+                onPressed: onToggleStar,
+                tooltip: word.isStarred ? '取消星标' : '标星',
+                visualDensity: VisualDensity.compact,
+              ),
+              const SizedBox(width: 4),
+              // 单词信息
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      word.term,
+                      style: const TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w600,
+                        letterSpacing: -0.01,
+                      ),
+                    ),
+                    if (word.phonetic != null && word.phonetic!.isNotEmpty)
+                      Text(
+                        word.phonetic!,
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: isLight
+                              ? AppTheme.lightTextSecondary
+                              : AppTheme.darkTextSecondary,
+                          height: 1.4,
+                        ),
+                      ),
+                    Text(
+                      word.definition,
+                      style: TextStyle(
+                        fontSize: 13,
+                        color: isLight
+                            ? AppTheme.lightTextSecondary
+                            : AppTheme.darkTextSecondary,
+                        height: 1.4,
+                      ),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ],
                 ),
               ),
-            Text(
-              word.definition,
-              style: TextStyle(
-                fontSize: 14,
-                color: isLight
-                    ? AppTheme.lightTextSecondary
-                    : AppTheme.darkTextSecondary,
-              ),
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-            ),
-          ],
-        ),
-        trailing: PopupMenuButton<String>(
-          icon: const Icon(CupertinoIcons.ellipsis_vertical, size: 18),
-          onSelected: (value) {
-            if (value == 'preview') onPreview();
-            if (value == 'share') onShare();
-            if (value == 'note') onNote();
-            if (value == 'edit') onEdit();
-            if (value == 'delete') onDelete();
-          },
-          itemBuilder: (_) => [
-            const PopupMenuItem(
-              value: 'preview',
-              child: Row(
-                children: [
-                  Icon(CupertinoIcons.eye, size: 18),
-                  SizedBox(width: 12),
-                  Text('预览'),
+              const SizedBox(width: 4),
+              // 更多菜单
+              PopupMenuButton<String>(
+                icon: Icon(
+                  CupertinoIcons.ellipsis_vertical,
+                  size: 18,
+                  color: isLight
+                      ? AppTheme.lightTextTertiary
+                      : AppTheme.darkTextTertiary,
+                ),
+                onSelected: (value) {
+                  if (value == 'preview') onPreview();
+                  if (value == 'share') onShare();
+                  if (value == 'note') onNote();
+                  if (value == 'edit') onEdit();
+                  if (value == 'delete') onDelete();
+                },
+                itemBuilder: (_) => [
+                  const PopupMenuItem(
+                    value: 'preview',
+                    child: Row(
+                      children: [
+                        Icon(CupertinoIcons.eye, size: 18),
+                        SizedBox(width: 12),
+                        Text('预览'),
+                      ],
+                    ),
+                  ),
+                  const PopupMenuItem(
+                    value: 'share',
+                    child: Row(
+                      children: [
+                        Icon(CupertinoIcons.share, size: 18),
+                        SizedBox(width: 12),
+                        Text('分享'),
+                      ],
+                    ),
+                  ),
+                  const PopupMenuItem(
+                    value: 'note',
+                    child: Row(
+                      children: [
+                        Icon(CupertinoIcons.doc_text, size: 18),
+                        SizedBox(width: 12),
+                        Text('笔记'),
+                      ],
+                    ),
+                  ),
+                  const PopupMenuDivider(),
+                  const PopupMenuItem(
+                    value: 'edit',
+                    child: Row(
+                      children: [
+                        Icon(CupertinoIcons.pencil, size: 18),
+                        SizedBox(width: 12),
+                        Text('编辑'),
+                      ],
+                    ),
+                  ),
+                  const PopupMenuItem(
+                    value: 'delete',
+                    child: Row(
+                      children: [
+                        Icon(CupertinoIcons.delete, size: 18, color: Colors.red),
+                        SizedBox(width: 12),
+                        Text('删除', style: TextStyle(color: Colors.red)),
+                      ],
+                    ),
+                  ),
                 ],
               ),
-            ),
-            const PopupMenuItem(
-              value: 'share',
-              child: Row(
-                children: [
-                  Icon(CupertinoIcons.share, size: 18),
-                  SizedBox(width: 12),
-                  Text('分享'),
-                ],
-              ),
-            ),
-            const PopupMenuItem(
-              value: 'note',
-              child: Row(
-                children: [
-                  Icon(CupertinoIcons.doc_text, size: 18),
-                  SizedBox(width: 12),
-                  Text('笔记'),
-                ],
-              ),
-            ),
-            const PopupMenuDivider(),
-            const PopupMenuItem(
-              value: 'edit',
-              child: Row(
-                children: [
-                  Icon(CupertinoIcons.pencil, size: 18),
-                  SizedBox(width: 12),
-                  Text('编辑'),
-                ],
-              ),
-            ),
-            const PopupMenuItem(
-              value: 'delete',
-              child: Row(
-                children: [
-                  Icon(CupertinoIcons.delete, size: 18, color: Colors.red),
-                  SizedBox(width: 12),
-                  Text('删除', style: TextStyle(color: Colors.red)),
-                ],
-              ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

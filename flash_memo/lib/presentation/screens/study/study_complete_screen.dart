@@ -193,19 +193,31 @@ class _StudyCompleteScreenState extends State<StudyCompleteScreen> {
     return Expanded(
       child: Column(
         children: [
-          Icon(icon, color: color, size: 28),
-          const SizedBox(height: 8),
+          Container(
+            width: 36,
+            height: 36,
+            decoration: BoxDecoration(
+              color: color.withOpacity(0.12),
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: Icon(icon, color: color, size: 18),
+          ),
+          const SizedBox(height: 10),
           Text(
             value,
             style: theme.textTheme.headlineLarge?.copyWith(
-              fontWeight: FontWeight.bold,
+              fontWeight: FontWeight.w600,
+              fontSize: 22,
               color: color,
             ),
           ),
           const SizedBox(height: 4),
           Text(
             label,
-            style: theme.textTheme.bodySmall,
+            style: TextStyle(
+              fontSize: 13,
+              color: theme.textTheme.bodySmall?.color?.withOpacity(0.7),
+            ),
           ),
         ],
       ),

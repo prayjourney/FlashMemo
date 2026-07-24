@@ -485,7 +485,7 @@ class _StudySetupScreenState extends ConsumerState<StudySetupScreen> {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: theme.colorScheme.primary.withOpacity(0.08),
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(16),
         border: Border.all(
           color: theme.colorScheme.primary.withOpacity(0.2),
           width: 1,
@@ -547,7 +547,7 @@ class _StudySetupScreenState extends ConsumerState<StudySetupScreen> {
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
           color: isLight ? AppTheme.lightSurface : AppTheme.darkSurface,
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(16),
         ),
         child: Row(
           children: [
@@ -567,7 +567,16 @@ class _StudySetupScreenState extends ConsumerState<StudySetupScreen> {
     return Container(
       decoration: BoxDecoration(
         color: isLight ? AppTheme.lightSurface : AppTheme.darkSurface,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(16),
+        border: isLight
+            ? Border.all(
+                color: AppTheme.lightTextSecondary.withOpacity(0.08),
+                width: 0.5,
+              )
+            : Border.all(
+                color: Colors.white.withOpacity(0.06),
+                width: 0.5,
+              ),
       ),
       child: Column(
         children: decks.map((deck) {
@@ -583,7 +592,7 @@ class _StudySetupScreenState extends ConsumerState<StudySetupScreen> {
               });
               _loadDueCount();
             },
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(16),
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
               decoration: BoxDecoration(
@@ -661,7 +670,16 @@ class _StudySetupScreenState extends ConsumerState<StudySetupScreen> {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: isLight ? AppTheme.lightSurface : AppTheme.darkSurface,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(16),
+        border: isLight
+            ? Border.all(
+                color: AppTheme.lightTextSecondary.withOpacity(0.08),
+                width: 0.5,
+              )
+            : Border.all(
+                color: Colors.white.withOpacity(0.06),
+                width: 0.5,
+              ),
       ),
       child: Column(
         children: [

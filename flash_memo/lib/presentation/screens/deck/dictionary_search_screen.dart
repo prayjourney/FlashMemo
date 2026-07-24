@@ -417,15 +417,25 @@ class _DictResultCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final definition = entry.translation ?? entry.definition ?? '暂无释义';
 
-    return Card(
+    return Container(
       margin: const EdgeInsets.only(bottom: 8),
-      elevation: 0,
-      color: isLight ? AppTheme.lightSurface : AppTheme.darkSurface,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+      decoration: BoxDecoration(
+        color: isLight ? AppTheme.lightSurface : AppTheme.darkSurface,
+        borderRadius: BorderRadius.circular(16),
+        border: isLight
+            ? Border.all(
+                color: AppTheme.lightTextSecondary.withOpacity(0.08),
+                width: 0.5,
+              )
+            : Border.all(
+                color: Colors.white.withOpacity(0.06),
+                width: 0.5,
+              ),
+      ),
       child: InkWell(
         onTap: onTap,
         onLongPress: onLongPress,
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(16),
         child: Padding(
           padding: const EdgeInsets.all(14),
           child: Column(
@@ -437,8 +447,9 @@ class _DictResultCard extends StatelessWidget {
                     child: Text(
                       entry.word,
                       style: const TextStyle(
-                        fontSize: 17,
+                        fontSize: 16,
                         fontWeight: FontWeight.w600,
+                        letterSpacing: -0.01,
                       ),
                     ),
                   ),
@@ -453,7 +464,7 @@ class _DictResultCard extends StatelessWidget {
                     ),
                 ],
               ),
-              const SizedBox(height: 6),
+              const SizedBox(height: 4),
               Text(
                 definition,
                 style: TextStyle(

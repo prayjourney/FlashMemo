@@ -8,6 +8,7 @@ import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'app.dart';
 import 'core/utils/logger.dart';
 import 'data/database/database_helper.dart';
+import 'domain/services/notification_service.dart';
 import 'domain/services/tts_service.dart';
 
 /// 应用入口函数
@@ -60,6 +61,9 @@ void main() async {
 
   // 初始化 TTS 服务
   await TtsService.instance.initialize();
+
+  // 初始化本地通知
+  await NotificationService().initialize();
 
   runApp(
     const ProviderScope(

@@ -1,5 +1,8 @@
+import 'dart:io';
+
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 /// 应用主题配置
 /// 提供明亮/暗黑模式主题，支持自定义强调色
@@ -15,6 +18,16 @@ class AppTheme {
     'pink': Color(0xFFFF2D55),
     'purple': Color(0xFFAF52DE),
   };
+
+  /// 获取跨平台中文字体族
+  /// iOS / macOS 使用系统默认字体（PingFang SC / .SF）
+  /// Android / Windows 使用思源黑体（Noto Sans SC）
+  static String? _getFontFamily() {
+    if (Platform.isIOS || Platform.isMacOS) {
+      return null;
+    }
+    return GoogleFonts.notoSansSc().fontFamily;
+  }
 
   // 明亮模式基础色
   static const Color lightBackground = Color(0xFFF5F5F7);
@@ -36,6 +49,7 @@ class AppTheme {
 
     return ThemeData(
       useMaterial3: true,
+      fontFamily: _getFontFamily(),
       brightness: Brightness.light,
       colorScheme: ColorScheme.light(
         primary: accentColor,
@@ -165,6 +179,7 @@ class AppTheme {
 
     return ThemeData(
       useMaterial3: true,
+      fontFamily: _getFontFamily(),
       brightness: Brightness.dark,
       colorScheme: ColorScheme.dark(
         primary: accentColor,
@@ -301,14 +316,14 @@ class AppTheme {
         fontWeight: FontWeight.w600,
         color: color,
         letterSpacing: -0.02,
-        height: 1.1,
+        height: 1.3,
       ),
       displayMedium: TextStyle(
         fontSize: 26,
         fontWeight: FontWeight.w600,
         color: color,
         letterSpacing: -0.02,
-        height: 1.15,
+        height: 1.35,
       ),
       headlineLarge: TextStyle(
         fontSize: 20,

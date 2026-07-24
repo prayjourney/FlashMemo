@@ -339,7 +339,7 @@ class _WordEditScreenState extends State<WordEditScreen> {
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
           color: isLight ? AppTheme.lightSurface : AppTheme.darkSurface,
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(16),
           border: Border.all(
             color: isLight
                 ? AppTheme.lightTextSecondary.withOpacity(0.12)
@@ -468,7 +468,7 @@ class _WordEditScreenState extends State<WordEditScreen> {
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
                 color: theme.colorScheme.primary.withOpacity(0.06),
-                borderRadius: BorderRadius.circular(8),
+                borderRadius: BorderRadius.circular(12),
               ),
               child: Text(
                 exampleSentence,
