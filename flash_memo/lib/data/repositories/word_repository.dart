@@ -57,6 +57,8 @@ class WordRepository {
     required String definition,
     String? exampleSentence,
     int source = 0,
+    String? tag,
+    int difficulty = 0,
   }) async {
     try {
       final db = await _db;
@@ -69,6 +71,8 @@ class WordRepository {
         DatabaseFields.definition: definition,
         DatabaseFields.exampleSentence: exampleSentence,
         DatabaseFields.source: source,
+        DatabaseFields.tag: tag,
+        DatabaseFields.difficulty: difficulty,
         DatabaseFields.createTime: now,
         DatabaseFields.updateTime: now,
       });
@@ -86,6 +90,8 @@ class WordRepository {
     String? phonetic,
     String? definition,
     String? exampleSentence,
+    String? tag,
+    int? difficulty,
   }) async {
     try {
       final db = await _db;
@@ -99,6 +105,8 @@ class WordRepository {
       if (exampleSentence != null) {
         updateData[DatabaseFields.exampleSentence] = exampleSentence;
       }
+      if (tag != null) updateData[DatabaseFields.tag] = tag;
+      if (difficulty != null) updateData[DatabaseFields.difficulty] = difficulty;
 
       final count = await db.update(
         DatabaseConstants.tableWords,

@@ -41,6 +41,8 @@ class DatabaseFields {
   static const String source = 'source';
   static const String isStarred = 'is_starred';
   static const String note = 'note';
+  static const String tag = 'tag';
+  static const String difficulty = 'difficulty';
 
   // reviews 表字段
   static const String wordId = 'word_id';

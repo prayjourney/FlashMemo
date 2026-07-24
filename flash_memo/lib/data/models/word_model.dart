@@ -10,6 +10,8 @@ class WordModel {
   final int source; // 0=手动输入, 1=从词典导入
   final bool isStarred;
   final String? note;
+  final String? tag;
+  final int difficulty; // 0=未设置, 1=简单, 2=中等, 3=困难
   final String? createTime;
   final String? updateTime;
 
@@ -24,6 +26,8 @@ class WordModel {
     this.source = 0,
     this.isStarred = false,
     this.note,
+    this.tag,
+    this.difficulty = 0,
     this.createTime,
     this.updateTime,
   });
@@ -40,6 +44,8 @@ class WordModel {
       source: map['source'] as int? ?? 0,
       isStarred: (map['is_starred'] as int? ?? 0) == 1,
       note: map['note'] as String?,
+      tag: map['tag'] as String?,
+      difficulty: map['difficulty'] as int? ?? 0,
       createTime: map['create_time'] as String?,
       updateTime: map['update_time'] as String?,
     );
@@ -57,6 +63,8 @@ class WordModel {
       'source': source,
       'is_starred': isStarred ? 1 : 0,
       'note': note,
+      'tag': tag,
+      'difficulty': difficulty,
       'create_time': createTime,
       'update_time': updateTime,
     };
@@ -73,6 +81,8 @@ class WordModel {
     int? source,
     bool? isStarred,
     String? note,
+    String? tag,
+    int? difficulty,
     String? createTime,
     String? updateTime,
   }) {
@@ -87,6 +97,8 @@ class WordModel {
       source: source ?? this.source,
       isStarred: isStarred ?? this.isStarred,
       note: note ?? this.note,
+      tag: tag ?? this.tag,
+      difficulty: difficulty ?? this.difficulty,
       createTime: createTime ?? this.createTime,
       updateTime: updateTime ?? this.updateTime,
     );

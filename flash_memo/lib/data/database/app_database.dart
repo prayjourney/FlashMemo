@@ -68,6 +68,8 @@ class AppDatabase {
         ${DatabaseFields.source} INTEGER DEFAULT 0,
         ${DatabaseFields.isStarred} INTEGER DEFAULT 0,
         ${DatabaseFields.note} TEXT,
+        ${DatabaseFields.tag} TEXT,
+        ${DatabaseFields.difficulty} INTEGER DEFAULT 0,
         ${DatabaseFields.createTime} TEXT,
         ${DatabaseFields.updateTime} TEXT,
         FOREIGN KEY (${DatabaseFields.deckId}) REFERENCES ${DatabaseConstants.tableDecks}(${DatabaseFields.id})
@@ -168,6 +170,16 @@ class AppDatabase {
         'ALTER TABLE ${DatabaseConstants.tableWords} ADD COLUMN ${DatabaseFields.note} TEXT',
       );
       AppLogger.i('数据库升级: 已添加 note 字段');
+    }
+    if (oldVersion < 5) {
+      // v4 -> v5: 添加 tag 和 difficulty 字段到 words 表
+      await db.execute(
+        'ALTER TABLE ${DatabaseConstants.tableWords} ADD COLUMN ${DatabaseFields.tag} TEXT',
+      );
+      await db.execute(
+        'ALTER TABLE ${DatabaseConstants.tableWords} ADD COLUMN ${DatabaseFields.difficulty} INTEGER DEFAULT 0',
+      );
+      AppLogger.i('数据库升级: 已添加 tag 和 difficulty 字段');
     }
   }
 

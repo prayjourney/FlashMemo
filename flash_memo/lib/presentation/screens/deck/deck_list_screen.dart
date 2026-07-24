@@ -1,10 +1,11 @@
-import 'package:flutter/cupertino.dart';
+﻿import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../data/models/deck_model.dart';
 import '../../../domain/providers/deck_provider.dart';
 import '../../../l10n/generated/app_localizations.dart';
+import '../../widgets/empty_state_widget.dart';
 import 'deck_detail_screen.dart';
 import 'dictionary_search_screen.dart';
 
@@ -46,7 +47,7 @@ class DeckListScreen extends ConsumerWidget {
       body: deckState.isLoading
           ? const Center(child: CircularProgressIndicator())
           : deckState.decks.isEmpty
-              ? _buildEmptyState(context)
+              ? _buildEmptyState(context, deckNotifier)
               : ListView.builder(
                   padding: const EdgeInsets.all(16),
                   itemCount: deckState.decks.length,
@@ -72,29 +73,17 @@ class DeckListScreen extends ConsumerWidget {
     );
   }
 
-  Widget _buildEmptyState(BuildContext context) {
-    return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(
-            CupertinoIcons.folder_fill,
-            size: 64,
-            color: Theme.of(context).colorScheme.primary.withOpacity(0.5),
-          ),
-          const SizedBox(height: 16),
-          Text(
-            '还没有单词本',
-            style: Theme.of(context).textTheme.headlineSmall,
-          ),
-          const SizedBox(height: 8),
-          Text(
-            '点击右上角创建你的第一个单词本',
-            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: AppTheme.lightTextSecondary,
-                ),
-          ),
-        ],
+  Widget _buildEmptyState(BuildContext context, DeckListNotifier notifier) {
+    return EmptyStateWidget(
+      icon: CupertinoIcons.folder_fill,
+      title: '还没有单词本',
+      description: '创建你的第一个单词本，开始学习之旅',
+      iconColor: const Color(0xFF007AFF),
+      action: CupertinoButton.filled(
+        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+        borderRadius: BorderRadius.circular(12),
+        onPressed: () => _showCreateDeckDialog(context, notifier),
+        child: const Text('创建单词本'),
       ),
     );
   }

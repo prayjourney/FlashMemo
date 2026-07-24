@@ -36,12 +36,14 @@ class _WordEditScreenState extends State<WordEditScreen> {
 
   final _termController = TextEditingController();
   final _noteController = TextEditingController();
+  final _tagController = TextEditingController();
 
   DictEntryModel? _dictEntry;
   bool _isSaving = false;
   bool _isLookupLoading = false;
   bool _lookupFailed = false;
   Timer? _debounceTimer;
+  int _difficulty = 0; // 0=未设置, 1=简单, 2=中等, 3=困难
 
   bool get _isEditMode => widget.word != null;
 
@@ -51,6 +53,8 @@ class _WordEditScreenState extends State<WordEditScreen> {
     if (_isEditMode) {
       _termController.text = widget.word!.term;
       _noteController.text = widget.word!.note ?? '';
+      _tagController.text = widget.word!.tag ?? '';
+      _difficulty = widget.word!.difficulty;
     }
   }
 
@@ -58,6 +62,7 @@ class _WordEditScreenState extends State<WordEditScreen> {
   void dispose() {
     _termController.dispose();
     _noteController.dispose();
+    _tagController.dispose();
     _debounceTimer?.cancel();
     super.dispose();
   }
@@ -110,6 +115,7 @@ class _WordEditScreenState extends State<WordEditScreen> {
   Future<void> _save() async {
     final term = _termController.text.trim();
     final note = _noteController.text.trim();
+    final tag = _tagController.text.trim();
 
     if (term.isEmpty) {
       _showTip('单词不能为空');
@@ -125,11 +131,18 @@ class _WordEditScreenState extends State<WordEditScreen> {
 
     try {
       if (_isEditMode) {
-        // 编辑模式：仅更新笔记
-        final success = await _wordRepository.updateNote(
+        // 编辑模式：更新笔记、标签和难度
+        final success = await _wordRepository.updateWord(
           widget.word!.id,
-          note.isEmpty ? null : note,
+          tag: tag.isEmpty ? null : tag,
+          difficulty: _difficulty,
         );
+        if (success && note != (widget.word!.note ?? '')) {
+          await _wordRepository.updateNote(
+            widget.word!.id,
+            note.isEmpty ? null : note,
+          );
+        }
         if (success && mounted) {
           Navigator.pop(context, true);
         }
@@ -159,6 +172,8 @@ class _WordEditScreenState extends State<WordEditScreen> {
           definition: definition,
           exampleSentence: example.isNotEmpty ? example : null,
           source: 0, // 手动输入
+          tag: tag.isNotEmpty ? tag : null,
+          difficulty: _difficulty,
         );
 
         if (wordId > 0) {
@@ -253,16 +268,16 @@ class _WordEditScreenState extends State<WordEditScreen> {
                       ),
                     )
                   else if (_dictEntry != null)
-                    Icon(
+                    const Icon(
                       CupertinoIcons.checkmark_circle_fill,
                       size: 14,
-                      color: const Color(0xFF34C759),
+                      color: Color(0xFF34C759),
                     )
                   else if (_lookupFailed)
-                    Icon(
+                    const Icon(
                       CupertinoIcons.xmark_circle_fill,
                       size: 14,
-                      color: const Color(0xFFFF3B30),
+                      color: Color(0xFFFF3B30),
                     )
                   else
                     Icon(
@@ -313,8 +328,84 @@ class _WordEditScreenState extends State<WordEditScreen> {
               color: isLight ? Colors.black : Colors.white,
             ),
           ),
+
+          const SizedBox(height: 20),
+
+          // 标签（可选）
+          _buildLabel('标签（可选）'),
+          CupertinoTextField(
+            controller: _tagController,
+            placeholder: '例如：高频、GRE、口语',
+            style: TextStyle(
+              color: isLight ? Colors.black : Colors.white,
+            ),
+          ),
+
+          const SizedBox(height: 20),
+
+          // 难度标记
+          _buildLabel('难度'),
+          _buildDifficultySelector(isLight),
         ],
       ),
+    );
+  }
+
+  /// 难度选择器（1-3星）
+  Widget _buildDifficultySelector(bool isLight) {
+    return Row(
+      children: [
+        for (int i = 0; i <= 3; i++) ...[
+          if (i > 0)
+            InkWell(
+              onTap: () => setState(() => _difficulty = i),
+              borderRadius: BorderRadius.circular(20),
+              child: Padding(
+                padding: const EdgeInsets.all(8),
+                child: Icon(
+                  i <= _difficulty
+                      ? CupertinoIcons.star_fill
+                      : CupertinoIcons.star,
+                  size: 22,
+                  color: i <= _difficulty && _difficulty > 0
+                      ? const Color(0xFFFF9500)
+                      : (isLight
+                          ? AppTheme.lightTextTertiary
+                          : AppTheme.darkTextTertiary),
+                ),
+              ),
+            )
+          else
+            InkWell(
+              onTap: () => setState(() => _difficulty = 0),
+              borderRadius: BorderRadius.circular(8),
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                decoration: BoxDecoration(
+                  color: _difficulty == 0
+                      ? (isLight
+                          ? AppTheme.lightTextSecondary.withOpacity(0.12)
+                          : AppTheme.darkTextSecondary.withOpacity(0.12))
+                      : Colors.transparent,
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Text(
+                  '未设置',
+                  style: TextStyle(
+                    fontSize: 13,
+                    color: _difficulty == 0
+                        ? (isLight
+                            ? AppTheme.lightTextPrimary
+                            : AppTheme.darkTextPrimary)
+                        : (isLight
+                            ? AppTheme.lightTextTertiary
+                            : AppTheme.darkTextTertiary),
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ],
     );
   }
 

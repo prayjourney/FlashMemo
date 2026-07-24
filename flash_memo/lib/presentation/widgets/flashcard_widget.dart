@@ -197,6 +197,46 @@ class _FlashcardWidgetState extends State<FlashcardWidget>
                 ],
               ],
             ),
+            // 标签和难度
+            if (widget.word.tag != null && widget.word.tag!.isNotEmpty || widget.word.difficulty > 0)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 16),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    if (widget.word.tag != null && widget.word.tag!.isNotEmpty)
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFF007AFF).withOpacity(0.1),
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: Text(
+                          widget.word.tag!,
+                          style: const TextStyle(
+                            fontSize: 12,
+                            color: Color(0xFF007AFF),
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                      ),
+                    if (widget.word.tag != null && widget.word.tag!.isNotEmpty && widget.word.difficulty > 0)
+                      const SizedBox(width: 8),
+                    if (widget.word.difficulty > 0)
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: List.generate(
+                          widget.word.difficulty,
+                          (_) => const Icon(
+                            CupertinoIcons.star_fill,
+                            size: 14,
+                            color: Color(0xFFFF9500),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
             const SizedBox(height: 24),
             Text(
               widget.word.definition,

@@ -12,6 +12,7 @@ import '../../../data/repositories/study_log_repository.dart';
 import '../../../data/repositories/word_repository.dart';
 import '../../../domain/services/tts_service.dart';
 import '../../../l10n/generated/app_localizations.dart';
+import '../../widgets/empty_state_widget.dart';
 import '../../widgets/flashcard_widget.dart';
 import '../../widgets/rating_buttons.dart';
 import 'study_complete_screen.dart';
@@ -294,35 +295,16 @@ class _FlashcardScreenState extends State<FlashcardScreen> {
 
   /// 空状态：没有需要学习的单词
   Widget _buildEmptyState(ThemeData theme, bool isLight) {
-    return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(
-            CupertinoIcons.checkmark_circle_fill,
-            size: 64,
-            color: theme.colorScheme.primary.withOpacity(0.5),
-          ),
-          const SizedBox(height: 16),
-          Text(
-            '今日学习已完成',
-            style: theme.textTheme.headlineSmall,
-          ),
-          const SizedBox(height: 8),
-          Text(
-            '该单词本暂时没有需要复习或学习的单词',
-            style: theme.textTheme.bodyMedium?.copyWith(
-              color: isLight
-                  ? AppTheme.lightTextSecondary
-                  : AppTheme.darkTextSecondary,
-            ),
-          ),
-          const SizedBox(height: 24),
-          CupertinoButton.filled(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('返回'),
-          ),
-        ],
+    return EmptyStateWidget(
+      icon: CupertinoIcons.checkmark_circle_fill,
+      title: '今日学习已完成',
+      description: '该单词本暂时没有需要复习或学习的单词',
+      iconColor: const Color(0xFF34C759),
+      action: CupertinoButton.filled(
+        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+        borderRadius: BorderRadius.circular(12),
+        onPressed: () => Navigator.pop(context),
+        child: const Text('返回'),
       ),
     );
   }

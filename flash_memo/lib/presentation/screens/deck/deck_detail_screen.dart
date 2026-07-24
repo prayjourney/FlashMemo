@@ -684,6 +684,45 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
                             ),
                           ),
                         const SizedBox(height: 20),
+                        // 标签和难度
+                        if (word.tag != null && word.tag!.isNotEmpty || word.difficulty > 0)
+                          Padding(
+                            padding: const EdgeInsets.only(bottom: 16),
+                            child: Row(
+                              children: [
+                                if (word.tag != null && word.tag!.isNotEmpty)
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                                    decoration: BoxDecoration(
+                                      color: const Color(0xFF007AFF).withOpacity(0.1),
+                                      borderRadius: BorderRadius.circular(8),
+                                    ),
+                                    child: Text(
+                                      word.tag!,
+                                      style: const TextStyle(
+                                        fontSize: 13,
+                                        color: Color(0xFF007AFF),
+                                        fontWeight: FontWeight.w500,
+                                      ),
+                                    ),
+                                  ),
+                                if (word.tag != null && word.tag!.isNotEmpty && word.difficulty > 0)
+                                  const SizedBox(width: 8),
+                                if (word.difficulty > 0)
+                                  Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: List.generate(
+                                      word.difficulty,
+                                      (_) => const Icon(
+                                        CupertinoIcons.star_fill,
+                                        size: 14,
+                                        color: Color(0xFFFF9500),
+                                      ),
+                                    ),
+                                  ),
+                              ],
+                            ),
+                          ),
                         // 释义
                         _buildPreviewSection('释义', word.definition, isLight),
                         // 例句
@@ -859,6 +898,45 @@ class _WordListTile extends StatelessWidget {
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                     ),
+                    // 标签和难度
+                    if (word.tag != null && word.tag!.isNotEmpty || word.difficulty > 0)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 4),
+                        child: Row(
+                          children: [
+                            if (word.tag != null && word.tag!.isNotEmpty)
+                              Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFF007AFF).withOpacity(0.1),
+                                  borderRadius: BorderRadius.circular(6),
+                                ),
+                                child: Text(
+                                  word.tag!,
+                                  style: const TextStyle(
+                                    fontSize: 11,
+                                    color: Color(0xFF007AFF),
+                                    fontWeight: FontWeight.w500,
+                                  ),
+                                ),
+                              ),
+                            if (word.tag != null && word.tag!.isNotEmpty && word.difficulty > 0)
+                              const SizedBox(width: 6),
+                            if (word.difficulty > 0)
+                              Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: List.generate(
+                                  word.difficulty,
+                                  (_) => const Icon(
+                                    CupertinoIcons.star_fill,
+                                    size: 12,
+                                    color: Color(0xFFFF9500),
+                                  ),
+                                ),
+                              ),
+                          ],
+                        ),
+                      ),
                   ],
                 ),
               ),

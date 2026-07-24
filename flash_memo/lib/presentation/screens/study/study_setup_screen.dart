@@ -1,4 +1,4 @@
-import 'package:flutter/cupertino.dart';
+﻿import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/theme/app_theme.dart';
@@ -12,7 +12,9 @@ import '../../../data/repositories/study_log_repository.dart';
 import '../../../data/repositories/word_repository.dart';
 import '../../../domain/providers/deck_provider.dart';
 import '../../../l10n/generated/app_localizations.dart';
+import '../../widgets/empty_state_widget.dart';
 import '../settings/study_plan_screen.dart';
+import '../deck/deck_list_screen.dart';
 import 'flashcard_screen.dart';
 
 /// 学习设置页面
@@ -707,23 +709,19 @@ class _StudySetupScreenState extends ConsumerState<StudySetupScreen> {
   /// 单词本选择器
   Widget _buildDeckSelector(List<DeckModel> decks, bool isLight) {
     if (decks.isEmpty) {
-      return Container(
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: isLight ? AppTheme.lightSurface : AppTheme.darkSurface,
-          borderRadius: BorderRadius.circular(16),
-        ),
-        child: Row(
-          children: [
-            Icon(
-              CupertinoIcons.exclamationmark_circle,
-              color: isLight
-                  ? AppTheme.lightTextSecondary
-                  : AppTheme.darkTextSecondary,
-            ),
-            const SizedBox(width: 12),
-            const Expanded(child: Text('暂无单词本，请先创建一个')),
-          ],
+      return EmptyStateWidget(
+        icon: CupertinoIcons.folder_badge_plus,
+        title: '暂无单词本',
+        description: '请先创建一个单词本，再开始学习',
+        iconColor: const Color(0xFFFF9500),
+        action: CupertinoButton.filled(
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+          borderRadius: BorderRadius.circular(12),
+          onPressed: () => Navigator.push(
+            context,
+            MaterialPageRoute(builder: (_) => const DeckListScreen()),
+          ),
+          child: const Text('创建单词本'),
         ),
       );
     }
