@@ -1,5 +1,6 @@
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
+import '../../../core/theme/app_theme.dart';
 import '../../../data/repositories/study_log_repository.dart';
 
 /// 近30天学习趋势折线图
@@ -60,7 +61,9 @@ class TrendLineChart extends StatelessWidget {
             horizontalInterval: topY > 10 ? (topY ~/ 4).toDouble() : 1,
             getDrawingHorizontalLine: (value) {
               return FlLine(
-                color: theme.dividerColor.withOpacity(0.3),
+                color: value == 0
+                    ? theme.dividerColor.withOpacity(0.12)
+                    : theme.dividerColor.withOpacity(0.3),
                 strokeWidth: 1,
               );
             },
@@ -74,7 +77,12 @@ class TrendLineChart extends StatelessWidget {
                 getTitlesWidget: (value, meta) {
                   return Text(
                     value.toInt().toString(),
-                    style: theme.textTheme.bodySmall?.copyWith(fontSize: 10),
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      fontSize: 10,
+                      color: value == 0
+                          ? (isLight ? AppTheme.lightTextTertiary : AppTheme.darkTextTertiary)
+                          : null,
+                    ),
                   );
                 },
               ),

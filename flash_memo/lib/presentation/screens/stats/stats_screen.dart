@@ -9,6 +9,7 @@ import '../../widgets/charts/duration_bar_chart.dart';
 import '../../widgets/charts/mastery_pie_chart.dart';
 import '../../widgets/charts/trend_line_chart.dart';
 import '../../widgets/charts/weekly_bar_chart.dart';
+import '../../widgets/study_report_card.dart';
 import '../../../domain/services/share_report_service.dart';
 
 /// 统计页面
@@ -670,7 +671,7 @@ class _StatsScreenState extends State<StatsScreen> {
                 subtitle: '近7天学习数据',
                 onTap: () {
                   Navigator.pop(context);
-                  _shareWeeklyReport();
+                  _previewWeeklyReport();
                 },
               ),
               const SizedBox(height: 12),
@@ -680,7 +681,7 @@ class _StatsScreenState extends State<StatsScreen> {
                 subtitle: '近30天学习数据',
                 onTap: () {
                   Navigator.pop(context);
-                  _shareMonthlyReport();
+                  _previewMonthlyReport();
                 },
               ),
               const SizedBox(height: 12),
@@ -762,8 +763,8 @@ class _StatsScreenState extends State<StatsScreen> {
     );
   }
 
-  /// 分享本周报告
-  Future<void> _shareWeeklyReport() async {
+  /// 预览本周报告
+  Future<void> _previewWeeklyReport() async {
     final weeklyWords = _weeklyStats.fold<int>(
       0,
       (sum, s) => sum + s.totalWords,
@@ -775,8 +776,7 @@ class _StatsScreenState extends State<StatsScreen> {
     final weeklyStudyDays = _weeklyStats.where((s) => s.totalWords > 0).length;
     final weeklyData = _weeklyStats.map((s) => s.totalWords).toList();
 
-    await _shareService.shareReport(
-      context: context,
+    await _showReportPreview(
       periodLabel: '本周学习报告',
       totalWords: weeklyWords,
       durationSeconds: weeklyDuration,
@@ -786,8 +786,8 @@ class _StatsScreenState extends State<StatsScreen> {
     );
   }
 
-  /// 分享本月报告
-  Future<void> _shareMonthlyReport() async {
+  /// 预览本月报告
+  Future<void> _previewMonthlyReport() async {
     final monthlyWords = _monthlyStats.fold<int>(
       0,
       (sum, s) => sum + s.totalWords,
@@ -797,20 +797,140 @@ class _StatsScreenState extends State<StatsScreen> {
       (sum, s) => sum + s.durationSeconds,
     );
     final monthlyStudyDays = _monthlyStats.where((s) => s.totalWords > 0).length;
-    // 取本月最近7天数据用于图表展示
     final recent7Data = _monthlyStats.length >= 7
         ? _monthlyStats.sublist(_monthlyStats.length - 7)
         : _monthlyStats;
     final weeklyData = recent7Data.map((s) => s.totalWords).toList();
 
-    await _shareService.shareReport(
-      context: context,
+    await _showReportPreview(
       periodLabel: '本月学习报告',
       totalWords: monthlyWords,
       durationSeconds: monthlyDuration,
       streakDays: _streakDays,
       studyDays: monthlyStudyDays,
       weeklyData: weeklyData,
+    );
+  }
+
+  /// 显示报告预览弹窗
+  Future<void> _showReportPreview({
+    required String periodLabel,
+    required int totalWords,
+    required int durationSeconds,
+    required int streakDays,
+    required int studyDays,
+    required List<int> weeklyData,
+  }) async {
+    await showDialog(
+      context: context,
+      barrierColor: Colors.black.withOpacity(0.7),
+      builder: (context) {
+        final theme = Theme.of(context);
+        final isLight = theme.brightness == Brightness.light;
+
+        return Dialog(
+          backgroundColor: Colors.transparent,
+          insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              // 预览卡片（缩放适配）
+              Flexible(
+                child: FittedBox(
+                  fit: BoxFit.contain,
+                  child: StudyReportCard(
+                    periodLabel: periodLabel,
+                    totalWords: totalWords,
+                    durationSeconds: durationSeconds,
+                    streakDays: streakDays,
+                    studyDays: studyDays,
+                    weeklyData: weeklyData,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 20),
+              // 操作按钮
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  // 保存按钮
+                  ElevatedButton.icon(
+                    onPressed: () async {
+                      final path = await _shareService.saveReport(
+                        context: context,
+                        periodLabel: periodLabel,
+                        totalWords: totalWords,
+                        durationSeconds: durationSeconds,
+                        streakDays: streakDays,
+                        studyDays: studyDays,
+                        weeklyData: weeklyData,
+                      );
+                      if (path != null && context.mounted) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text('已保存到: $path'),
+                            behavior: SnackBarBehavior.floating,
+                            duration: const Duration(seconds: 3),
+                          ),
+                        );
+                      }
+                    },
+                    icon: const Icon(CupertinoIcons.arrow_down_doc, size: 18),
+                    label: const Text('保存图片'),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: isLight ? Colors.white : AppTheme.darkSurface,
+                      foregroundColor: theme.colorScheme.primary,
+                      elevation: 0,
+                      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 16),
+                  // 分享按钮
+                  ElevatedButton.icon(
+                    onPressed: () async {
+                      await _shareService.shareReport(
+                        context: context,
+                        periodLabel: periodLabel,
+                        totalWords: totalWords,
+                        durationSeconds: durationSeconds,
+                        streakDays: streakDays,
+                        studyDays: studyDays,
+                        weeklyData: weeklyData,
+                      );
+                    },
+                    icon: const Icon(CupertinoIcons.share, size: 18),
+                    label: const Text('分享'),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: theme.colorScheme.primary,
+                      foregroundColor: Colors.white,
+                      elevation: 0,
+                      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 8),
+              // 关闭按钮
+              TextButton(
+                onPressed: () => Navigator.pop(context),
+                child: Text(
+                  '关闭',
+                  style: TextStyle(
+                    color: Colors.white.withOpacity(0.7),
+                    fontSize: 14,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        );
+      },
     );
   }
 }
