@@ -776,8 +776,12 @@ class _StatsScreenState extends State<StatsScreen> {
     final weeklyStudyDays = _weeklyStats.where((s) => s.totalWords > 0).length;
     final weeklyData = _weeklyStats.map((s) => s.totalWords).toList();
 
+    final now = DateTime.now();
+    final start = now.subtract(const Duration(days: 6));
+    final rangeLabel = '${start.month}月${start.day}日-${now.month}月${now.day}日';
+
     await _showReportPreview(
-      periodLabel: '本周学习报告',
+      periodLabel: '$rangeLabel 学习报告',
       totalWords: weeklyWords,
       durationSeconds: weeklyDuration,
       streakDays: _streakDays,
@@ -797,18 +801,19 @@ class _StatsScreenState extends State<StatsScreen> {
       (sum, s) => sum + s.durationSeconds,
     );
     final monthlyStudyDays = _monthlyStats.where((s) => s.totalWords > 0).length;
-    final recent7Data = _monthlyStats.length >= 7
-        ? _monthlyStats.sublist(_monthlyStats.length - 7)
-        : _monthlyStats;
-    final weeklyData = recent7Data.map((s) => s.totalWords).toList();
+    final monthlyData = _monthlyStats.map((s) => s.totalWords).toList();
+
+    final now = DateTime.now();
+    final start = now.subtract(const Duration(days: 29));
+    final rangeLabel = '${start.month}月${start.day}日-${now.month}月${now.day}日';
 
     await _showReportPreview(
-      periodLabel: '本月学习报告',
+      periodLabel: '$rangeLabel 学习报告',
       totalWords: monthlyWords,
       durationSeconds: monthlyDuration,
       streakDays: _streakDays,
       studyDays: monthlyStudyDays,
-      weeklyData: weeklyData,
+      weeklyData: monthlyData,
     );
   }
 

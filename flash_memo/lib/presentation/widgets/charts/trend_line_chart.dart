@@ -62,8 +62,8 @@ class TrendLineChart extends StatelessWidget {
             getDrawingHorizontalLine: (value) {
               return FlLine(
                 color: value == 0
-                    ? theme.dividerColor.withOpacity(0.12)
-                    : theme.dividerColor.withOpacity(0.3),
+                    ? (isLight ? const Color(0xFFE5E5EA) : const Color(0xFF48484A))
+                    : theme.dividerColor.withOpacity(0.25),
                 strokeWidth: 1,
               );
             },

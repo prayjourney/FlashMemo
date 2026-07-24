@@ -81,8 +81,8 @@ class StudyReportCard extends StatelessWidget {
                 // 主数据大字
                 _buildMainStats(),
                 const SizedBox(height: 40),
-                // 周趋势迷你柱状图
-                _buildWeeklyChart(),
+                // 学习趋势迷你柱状图
+                _buildTrendChart(),
                 const Spacer(),
                 // 底部 Slogan
                 _buildFooter(),
@@ -253,24 +253,35 @@ class StudyReportCard extends StatelessWidget {
     );
   }
 
-  Widget _buildWeeklyChart() {
+  Widget _buildTrendChart() {
     if (weeklyData.isEmpty) return const SizedBox.shrink();
 
     final maxValue = weeklyData.reduce((a, b) => a > b ? a : b);
     final safeMax = maxValue < 1 ? 1 : maxValue;
+    final count = weeklyData.length;
+    final isCompact = count > 7;
 
-    // 生成近7天的星期标签
+    // 生成日期标签
     final now = DateTime.now();
-    final labels = List.generate(7, (i) {
-      final d = now.subtract(Duration(days: 6 - i));
+    final labels = List.generate(count, (i) {
+      final d = now.subtract(Duration(days: count - 1 - i));
+      if (isCompact) {
+        // 30天模式：每5天显示一个日期号
+        return i % 5 == 0 ? '${d.day}' : '';
+      }
+      // 7天模式：显示星期
       return _weekdayLabel(d.weekday);
     });
+
+    // 根据数据量调整柱子尺寸
+    final barWidth = isCompact ? 3.0 : 6.0;
+    final itemWidth = isCompact ? 8.0 : 24.0;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          '近7天学习趋势',
+          isCompact ? '近30天学习趋势' : '近7天学习趋势',
           style: TextStyle(
             fontSize: 12,
             fontWeight: FontWeight.w500,
@@ -280,46 +291,57 @@ class StudyReportCard extends StatelessWidget {
         const SizedBox(height: 16),
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: List.generate(7, (index) {
+          children: List.generate(count, (index) {
             final value = index < weeklyData.length ? weeklyData[index] : 0;
             final ratio = value / safeMax;
-            return Column(
-              children: [
-                // 柱状条
-                Container(
-                  width: 24,
-                  height: 60,
-                  alignment: Alignment.bottomCenter,
-                  child: Container(
-                    width: 6,
-                    height: 8 + ratio * 52, // 最小8，最大60
-                    decoration: BoxDecoration(
-                      color: value > 0
-                          ? const Color(0xFF34C759).withOpacity(0.7 + ratio * 0.3)
-                          : Colors.white.withOpacity(0.1),
-                      borderRadius: BorderRadius.circular(3),
+            return SizedBox(
+              width: itemWidth,
+              child: Column(
+                children: [
+                  // 柱状条
+                  Container(
+                    width: itemWidth,
+                    height: 60,
+                    alignment: Alignment.bottomCenter,
+                    child: Container(
+                      width: barWidth,
+                      height: 8 + ratio * 52,
+                      decoration: BoxDecoration(
+                        color: value > 0
+                            ? const Color(0xFF34C759).withOpacity(0.7 + ratio * 0.3)
+                            : Colors.white.withOpacity(0.1),
+                        borderRadius: BorderRadius.circular(3),
+                      ),
                     ),
                   ),
-                ),
-                const SizedBox(height: 8),
-                // 星期标签
-                Text(
-                  labels[index],
-                  style: TextStyle(
-                    fontSize: 10,
-                    color: Colors.white.withOpacity(0.45),
+                  const SizedBox(height: 8),
+                  // 标签
+                  SizedBox(
+                    height: 10,
+                    child: labels[index].isNotEmpty
+                        ? Text(
+                            labels[index],
+                            style: TextStyle(
+                              fontSize: isCompact ? 8 : 10,
+                              color: Colors.white.withOpacity(0.45),
+                            ),
+                          )
+                        : null,
                   ),
-                ),
-                // 数值
-                Text(
-                  '$value',
-                  style: TextStyle(
-                    fontSize: 10,
-                    fontWeight: FontWeight.w500,
-                    color: Colors.white.withOpacity(value > 0 ? 0.7 : 0.3),
-                  ),
-                ),
-              ],
+                  // 数值（仅7天模式显示）
+                  if (!isCompact)
+                    Text(
+                      '$value',
+                      style: TextStyle(
+                        fontSize: 10,
+                        fontWeight: FontWeight.w500,
+                        color: Colors.white.withOpacity(value > 0 ? 0.7 : 0.3),
+                      ),
+                    )
+                  else
+                    const SizedBox(height: 10),
+                ],
+              ),
             );
           }),
         ),
