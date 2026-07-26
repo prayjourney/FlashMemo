@@ -5,6 +5,7 @@ import '../../../core/utils/logger.dart';
 import '../../../core/utils/sm2_algorithm.dart';
 import '../../../data/models/deck_model.dart';
 import '../../../data/models/review_model.dart';
+import '../../../data/models/study_session_pause.dart';
 import '../../../data/models/word_model.dart';
 import '../../../data/repositories/review_repository.dart';
 import '../../../data/repositories/settings_repository.dart';
@@ -23,12 +24,14 @@ class FlashcardScreen extends StatefulWidget {
   final DeckModel deck;
   final int newWordCount;
   final int reviewCount;
+  final StudySessionPauseModel? resumeData;
 
   const FlashcardScreen({
     super.key,
     required this.deck,
     required this.newWordCount,
     required this.reviewCount,
+    this.resumeData,
   });
 
   @override
@@ -50,6 +53,9 @@ class _FlashcardScreenState extends State<FlashcardScreen> {
   bool _isLoading = true;
   bool _isProcessing = false;
   String _ttsVoice = 'both';
+  bool _isStudyFinished = false;
+
+  static const String _pauseKey = 'study_session_pause';
 
   @override
   void initState() {
@@ -58,12 +64,36 @@ class _FlashcardScreenState extends State<FlashcardScreen> {
   }
 
   /// 加载今日学习单词：复习词 + 新词
+  /// 如果有恢复数据，直接使用保存的单词列表
   Future<void> _loadStudyWords() async {
     try {
       // 加载 TTS 语音偏好
       _ttsVoice = await _settingsRepository.getSettingWithDefault('tts_voice');
 
-      // 获取今日到期复习单词
+      if (widget.resumeData != null) {
+        // 恢复模式：按保存的 wordIds 加载
+        final resume = widget.resumeData!;
+        final words = <WordModel>[];
+        for (final id in resume.wordIds) {
+          final word = await _wordRepository.getWordById(id);
+          if (word != null) words.add(word);
+        }
+
+        if (mounted) {
+          setState(() {
+            _words = words;
+            _currentIndex = resume.currentIndex;
+            _dueWordIds = [];
+            _newWordIds = [];
+            _isLoading = false;
+          });
+        }
+        _stopwatch.start();
+        AppLogger.i('恢复学习进度: count=${words.length}, currentIndex=${resume.currentIndex}, remaining=${resume.remainingCount}');
+        return;
+      }
+
+      // 正常模式：获取今日到期复习单词
       final dueWordIds = await _reviewRepository.getDueWordIds(
         deckId: widget.deck.id,
         limit: widget.reviewCount,
@@ -98,6 +128,25 @@ class _FlashcardScreenState extends State<FlashcardScreen> {
         setState(() => _isLoading = false);
       }
     }
+  }
+
+  /// 保存当前学习进度到设置
+  Future<void> _savePauseState(int index) async {
+    if (_words.isEmpty) return;
+    final pauseData = StudySessionPauseModel(
+      deckId: widget.deck.id,
+      wordIds: _words.map((w) => w.id).toList(),
+      currentIndex: index,
+      startTime: DateTime.now(),
+      newWordCount: widget.newWordCount,
+      reviewCount: widget.reviewCount,
+    );
+    await _settingsRepository.setSetting(_pauseKey, pauseData.toJsonString());
+  }
+
+  /// 清除暂停状态
+  Future<void> _clearPauseState() async {
+    await _settingsRepository.setSetting(_pauseKey, '');
   }
 
   /// 翻转卡片
@@ -153,13 +202,17 @@ class _FlashcardScreenState extends State<FlashcardScreen> {
       // 切换到下一张卡片或完成学习
       if (mounted) {
         if (_currentIndex < _words.length - 1) {
+          // 先保存下一张的进度，再更新状态
+          await _savePauseState(_currentIndex + 1);
           setState(() {
             _currentIndex++;
             _isFlipped = false;
             _isProcessing = false;
           });
         } else {
-          // 学习完成，记录日志并跳转完成页
+          // 学习完成，清除暂停状态并跳转完成页
+          await _clearPauseState();
+          _isStudyFinished = true;
           await _finishStudy();
         }
       }
@@ -185,6 +238,10 @@ class _FlashcardScreenState extends State<FlashcardScreen> {
       } else if (_dueWordIds.contains(word.id)) {
         wordsReviewed++;
       }
+    }
+    // 恢复模式下无法区分新词/复习词，按全部计为复习
+    if (widget.resumeData != null && _dueWordIds.isEmpty && _newWordIds.isEmpty) {
+      wordsReviewed = _words.length;
     }
 
     // 记录学习前是否已学习（用于判断连续打卡是否+1）
@@ -253,6 +310,16 @@ class _FlashcardScreenState extends State<FlashcardScreen> {
         _words[_currentIndex] = word.copyWith(isStarred: newState);
       });
     }
+  }
+
+  @override
+  void dispose() {
+    // 如果学习未完成，保存当前进度
+    if (!_isStudyFinished && _words.isNotEmpty && _currentIndex < _words.length) {
+      _savePauseState(_currentIndex);
+      AppLogger.i('学习中断，已保存进度: currentIndex=$_currentIndex, total=${_words.length}');
+    }
+    super.dispose();
   }
 
   @override

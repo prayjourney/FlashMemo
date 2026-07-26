@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/logger.dart';
 import '../../../data/models/deck_model.dart';
+import '../../../data/models/study_session_pause.dart';
 import '../../../data/repositories/deck_repository.dart';
 import '../../../data/repositories/dictionary_repository.dart';
 import '../../../data/repositories/review_repository.dart';
@@ -61,6 +62,7 @@ class _StudySetupScreenState extends ConsumerState<StudySetupScreen> {
     } else {
       _checkStudyPlan();
     }
+    _checkPausedSession();
   }
 
   /// 加载连续打卡天数和今日学习状态
@@ -77,6 +79,102 @@ class _StudySetupScreenState extends ConsumerState<StudySetupScreen> {
     } catch (e, stackTrace) {
       AppLogger.e('加载连续打卡数据失败', error: e, stackTrace: stackTrace);
     }
+  }
+
+  /// 检查是否有暂停的学习会话
+  Future<void> _checkPausedSession() async {
+    try {
+      final pauseJson = await _settingsRepository.getSetting('study_session_pause');
+      if (pauseJson == null || pauseJson.isEmpty) return;
+
+      final pauseData = StudySessionPauseModel.fromJsonString(pauseJson);
+
+      // 暂停已过期（超过24小时）则清除
+      if (pauseData.isExpired) {
+        await _settingsRepository.setSetting('study_session_pause', '');
+        return;
+      }
+
+      // 暂停已完成（没有剩余单词）则清除
+      if (pauseData.remainingCount <= 0) {
+        await _settingsRepository.setSetting('study_session_pause', '');
+        return;
+      }
+
+      if (!mounted) return;
+      _showResumeDialog(pauseData);
+    } catch (e, stackTrace) {
+      AppLogger.e('检查暂停会话失败', error: e, stackTrace: stackTrace);
+    }
+  }
+
+  /// 显示恢复学习弹窗
+  void _showResumeDialog(StudySessionPauseModel pauseData) {
+    final theme = Theme.of(context);
+    final isLight = theme.brightness == Brightness.light;
+    final percent = (pauseData.progress * 100).round();
+
+    showCupertinoDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => CupertinoAlertDialog(
+        title: const Text('继续上次学习？'),
+        content: Padding(
+          padding: const EdgeInsets.only(top: 12),
+          child: Column(
+            children: [
+              Text(
+                '上次学习完成了 $percent%，还剩 ${pauseData.remainingCount} 个单词',
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 8),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(4),
+                child: LinearProgressIndicator(
+                  value: pauseData.progress,
+                  backgroundColor: isLight
+                      ? AppTheme.lightBackground
+                      : AppTheme.darkBackground,
+                  valueColor: AlwaysStoppedAnimation<Color>(theme.colorScheme.primary),
+                  minHeight: 6,
+                ),
+              ),
+            ],
+          ),
+        ),
+        actions: [
+          CupertinoDialogAction(
+            onPressed: () async {
+              Navigator.pop(context);
+              await _settingsRepository.setSetting('study_session_pause', '');
+            },
+            isDestructiveAction: true,
+            child: const Text('重新开始'),
+          ),
+          CupertinoDialogAction(
+            onPressed: () async {
+              Navigator.pop(context);
+              final deck = await _deckRepository.getDeckById(pauseData.deckId);
+              if (deck != null && mounted) {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => FlashcardScreen(
+                      deck: deck,
+                      newWordCount: pauseData.newWordCount,
+                      reviewCount: pauseData.reviewCount,
+                      resumeData: pauseData,
+                    ),
+                  ),
+                );
+              }
+            },
+            isDefaultAction: true,
+            child: const Text('继续学习'),
+          ),
+        ],
+      ),
+    );
   }
 
   /// 构建连续打卡徽章
