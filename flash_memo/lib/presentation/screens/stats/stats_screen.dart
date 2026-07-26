@@ -576,30 +576,60 @@ class _StatsScreenState extends State<StatsScreen> {
     );
   }
 
-  /// 构建单个日历格子（圆角空心边框风格）
+  /// 计算热力等级（0-4）
+  int _getHeatLevel(int count, int maxValue) {
+    if (count == 0) return 0;
+    if (maxValue <= 1) return 4;
+    final ratio = count / maxValue;
+    if (ratio <= 0.25) return 1;
+    if (ratio <= 0.5) return 2;
+    if (ratio <= 0.75) return 3;
+    return 4;
+  }
+
+  /// 构建单个日历格子（带数字 + 颜色深浅热力图）
   Widget _buildCalendarCell(
     _CalendarDay day,
     int maxValue,
     Color primaryColor,
     bool isLight,
   ) {
-    final bool hasStudy = day.count > 0;
+    final level = _getHeatLevel(day.count, maxValue);
 
-    // 当天：蓝色填充+白色文字
-    // 其他：透明背景+灰色文字
+    // 5级颜色：从背景灰到主色深
     final Color bgColor;
-    final Color textColor;
-    final Color borderColor;
-
-    if (day.isToday) {
-      bgColor = primaryColor;
-      textColor = Colors.white;
-      borderColor = primaryColor;
-    } else {
-      bgColor = Colors.transparent;
-      textColor = isLight ? Colors.grey.shade600 : Colors.grey.shade400;
-      borderColor = isLight ? Colors.grey.shade300 : Colors.grey.shade700;
+    switch (level) {
+      case 0:
+        bgColor = isLight ? const Color(0xFFF0F0F0) : const Color(0xFF2D2D2D);
+        break;
+      case 1:
+        bgColor = primaryColor.withOpacity(0.25);
+        break;
+      case 2:
+        bgColor = primaryColor.withOpacity(0.45);
+        break;
+      case 3:
+        bgColor = primaryColor.withOpacity(0.7);
+        break;
+      case 4:
+        bgColor = primaryColor.withOpacity(0.9);
+        break;
+      default:
+        bgColor = isLight ? const Color(0xFFF0F0F0) : const Color(0xFF2D2D2D);
     }
+
+    // 有学习：白色文字；无学习：灰色文字
+    final Color textColor = day.count > 0
+        ? Colors.white
+        : (isLight ? Colors.grey.shade600 : Colors.grey.shade400);
+
+    // 当天加白色边框高亮
+    final BoxBorder? border = day.isToday
+        ? Border.all(
+            color: isLight ? Colors.white : Colors.white70,
+            width: 2,
+          )
+        : null;
 
     return Tooltip(
       message: '${day.date.month}月${day.date.day}日 · ${day.count}个单词',
@@ -612,17 +642,14 @@ class _StatsScreenState extends State<StatsScreen> {
             decoration: BoxDecoration(
               color: bgColor,
               borderRadius: BorderRadius.circular(8),
-              border: Border.all(
-                color: borderColor,
-                width: 1,
-              ),
+              border: border,
             ),
             alignment: Alignment.center,
             child: Text(
               '${day.date.day}',
               style: TextStyle(
                 fontSize: 13,
-                fontWeight: hasStudy ? FontWeight.w600 : FontWeight.normal,
+                fontWeight: day.count > 0 ? FontWeight.w600 : FontWeight.normal,
                 color: textColor,
               ),
             ),
