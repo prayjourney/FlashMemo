@@ -1,6 +1,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../core/theme/animation_config_provider.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/theme_provider.dart';
 import '../../../data/repositories/settings_repository.dart';
@@ -59,6 +60,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   Future<void> _setSetting(String key, String value) async {
     await _settingsRepository.setSetting(key, value);
     await _loadSettings();
+    // 刷新动画配置 Provider
+    if (key == 'animation_style' && mounted) {
+      ref.read(animationConfigProvider.notifier).refresh();
+    }
   }
 
   @override

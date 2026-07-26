@@ -1,11 +1,13 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../core/theme/animation_config_provider.dart';
 import '../../core/theme/app_theme.dart';
 import '../../data/models/word_model.dart';
 
 /// 闪卡组件
 /// 支持 3D 翻转动画，正面显示单词+音标，背面显示释义+例句
-class FlashcardWidget extends StatefulWidget {
+class FlashcardWidget extends ConsumerStatefulWidget {
   final WordModel word;
   final bool isFlipped;
   final VoidCallback onFlip;
@@ -26,10 +28,10 @@ class FlashcardWidget extends StatefulWidget {
   });
 
   @override
-  State<FlashcardWidget> createState() => _FlashcardWidgetState();
+  ConsumerState<FlashcardWidget> createState() => _FlashcardWidgetState();
 }
 
-class _FlashcardWidgetState extends State<FlashcardWidget>
+class _FlashcardWidgetState extends ConsumerState<FlashcardWidget>
     with SingleTickerProviderStateMixin {
   late AnimationController _controller;
   late Animation<double> _animation;
@@ -37,18 +39,27 @@ class _FlashcardWidgetState extends State<FlashcardWidget>
   @override
   void initState() {
     super.initState();
+    final config = ref.read(animationConfigProvider).config;
     _controller = AnimationController(
-      duration: const Duration(milliseconds: 400),
+      duration: config.cardFlipDuration,
       vsync: this,
     );
     _animation = Tween<double>(begin: 0, end: 1).animate(
-      CurvedAnimation(parent: _controller, curve: Curves.easeInOut),
+      CurvedAnimation(parent: _controller, curve: config.cardFlipCurve),
     );
   }
 
   @override
   void didUpdateWidget(covariant FlashcardWidget oldWidget) {
     super.didUpdateWidget(oldWidget);
+    // 同步动画配置变化
+    final config = ref.read(animationConfigProvider).config;
+    if (_controller.duration != config.cardFlipDuration) {
+      _controller.duration = config.cardFlipDuration;
+      _animation = Tween<double>(begin: 0, end: 1).animate(
+        CurvedAnimation(parent: _controller, curve: config.cardFlipCurve),
+      );
+    }
     if (widget.isFlipped != oldWidget.isFlipped) {
       if (widget.isFlipped) {
         _controller.forward();

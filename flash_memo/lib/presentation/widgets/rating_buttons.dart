@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../core/theme/animation_config_provider.dart';
 import '../../core/theme/app_theme.dart';
 
 /// 答案评级按钮组
 /// 4 档评级：完全不会 / 模糊 / 记得 / 完美掌握
 /// 对应 SM-2 quality: 1 / 2 / 4 / 5
-class RatingButtons extends StatelessWidget {
+class RatingButtons extends ConsumerWidget {
   final bool isVisible;
   final ValueChanged<String>? onRating;
 
@@ -42,13 +44,14 @@ class RatingButtons extends StatelessWidget {
   ];
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final isLight = theme.brightness == Brightness.light;
+    final config = ref.watch(animationConfigProvider).config;
 
     return AnimatedOpacity(
       opacity: isVisible ? 1.0 : 0.0,
-      duration: const Duration(milliseconds: 200),
+      duration: config.ratingFadeDuration,
       child: IgnorePointer(
         ignoring: !isVisible,
         child: Container(
@@ -68,8 +71,9 @@ class RatingButtons extends StatelessWidget {
           ),
           child: SafeArea(
             child: Row(
-              children: _ratings.map((rating) {
-                return Expanded(
+              children: _ratings.asMap().entries.map((entry) {
+                final rating = entry.value;
+                final child = Expanded(
                   child: Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 4),
                     child: _RatingButton(
@@ -79,6 +83,16 @@ class RatingButtons extends StatelessWidget {
                     ),
                   ),
                 );
+                // 华丽模式下添加交错延迟
+                if (config.isFancy && isVisible) {
+                  return AnimatedOpacity(
+                    opacity: isVisible ? 1.0 : 0.0,
+                    duration: config.ratingFadeDuration,
+                    curve: config.ratingPressCurve,
+                    child: child,
+                  );
+                }
+                return child;
               }).toList(),
             ),
           ),
@@ -89,7 +103,7 @@ class RatingButtons extends StatelessWidget {
 }
 
 /// 单个评级按钮
-class _RatingButton extends StatefulWidget {
+class _RatingButton extends ConsumerStatefulWidget {
   final String label;
   final Color color;
   final VoidCallback? onTap;
@@ -101,10 +115,10 @@ class _RatingButton extends StatefulWidget {
   });
 
   @override
-  State<_RatingButton> createState() => _RatingButtonState();
+  ConsumerState<_RatingButton> createState() => _RatingButtonState();
 }
 
-class _RatingButtonState extends State<_RatingButton>
+class _RatingButtonState extends ConsumerState<_RatingButton>
     with SingleTickerProviderStateMixin {
   late AnimationController _controller;
   late Animation<double> _scaleAnimation;
@@ -112,13 +126,33 @@ class _RatingButtonState extends State<_RatingButton>
   @override
   void initState() {
     super.initState();
+    final config = ref.read(animationConfigProvider).config;
     _controller = AnimationController(
-      duration: const Duration(milliseconds: 100),
+      duration: config.ratingPressDuration,
       vsync: this,
     );
-    _scaleAnimation = Tween<double>(begin: 1.0, end: 0.95).animate(
-      CurvedAnimation(parent: _controller, curve: Curves.easeInOut),
+    _scaleAnimation = Tween<double>(
+      begin: 1.0,
+      end: config.ratingPressScale,
+    ).animate(
+      CurvedAnimation(parent: _controller, curve: config.ratingPressCurve),
     );
+  }
+
+  @override
+  void didUpdateWidget(covariant _RatingButton oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // 同步动画配置变化
+    final config = ref.read(animationConfigProvider).config;
+    if (_controller.duration != config.ratingPressDuration) {
+      _controller.duration = config.ratingPressDuration;
+      _scaleAnimation = Tween<double>(
+        begin: 1.0,
+        end: config.ratingPressScale,
+      ).animate(
+        CurvedAnimation(parent: _controller, curve: config.ratingPressCurve),
+      );
+    }
   }
 
   @override

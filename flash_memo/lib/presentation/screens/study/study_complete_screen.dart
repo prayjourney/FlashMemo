@@ -1,10 +1,12 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../core/theme/animation_config_provider.dart';
 import '../../../core/theme/app_theme.dart';
 
 /// 学习完成页面
 /// 展示本次学习成果：学习时长、新学单词数、复习单词数、连续打卡天数
-class StudyCompleteScreen extends StatefulWidget {
+class StudyCompleteScreen extends ConsumerStatefulWidget {
   final String deckName;
   final int wordsNew;
   final int wordsReviewed;
@@ -23,10 +25,10 @@ class StudyCompleteScreen extends StatefulWidget {
   });
 
   @override
-  State<StudyCompleteScreen> createState() => _StudyCompleteScreenState();
+  ConsumerState<StudyCompleteScreen> createState() => _StudyCompleteScreenState();
 }
 
-class _StudyCompleteScreenState extends State<StudyCompleteScreen>
+class _StudyCompleteScreenState extends ConsumerState<StudyCompleteScreen>
     with SingleTickerProviderStateMixin {
   late final AnimationController _streakAnimController;
   late final Animation<double> _streakScaleAnim;
@@ -34,16 +36,17 @@ class _StudyCompleteScreenState extends State<StudyCompleteScreen>
   @override
   void initState() {
     super.initState();
+    final config = ref.read(animationConfigProvider).config;
     _streakAnimController = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 600),
+      duration: config.streakScaleDuration,
     );
     _streakScaleAnim = CurvedAnimation(
       parent: _streakAnimController,
-      curve: Curves.elasticOut,
+      curve: config.streakScaleCurve,
     );
     if (widget.isFirstStudyToday) {
-      Future.delayed(const Duration(milliseconds: 300), () {
+      Future.delayed(config.completeElementDelay + const Duration(milliseconds: 300), () {
         if (mounted) _streakAnimController.forward();
       });
     }

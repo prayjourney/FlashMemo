@@ -297,4 +297,46 @@ class ReviewRepository {
       return {};
     }
   }
+
+  /// 获取所有复习记录（带单词信息）
+  Future<List<Map<String, dynamic>>> getAllReviewsWithWords() async {
+    try {
+      final db = await _db;
+      final results = await db.rawQuery('''
+        SELECT r.*, w.${DatabaseFields.term}, w.${DatabaseFields.deckId}
+        FROM ${DatabaseConstants.tableReviews} r
+        INNER JOIN ${DatabaseConstants.tableWords} w
+          ON r.${DatabaseFields.wordId} = w.${DatabaseFields.id}
+        ORDER BY r.${DatabaseFields.interval} DESC
+      ''');
+      return results;
+    } catch (e, stackTrace) {
+      AppLogger.e('获取复习记录失败', error: e, stackTrace: stackTrace);
+      return [];
+    }
+  }
+
+  /// 获取复习统计数据
+  Future<Map<String, dynamic>> getReviewStats() async {
+    try {
+      final db = await _db;
+      final results = await db.rawQuery('''
+        SELECT
+          COUNT(*) as total_words,
+          AVG(${DatabaseFields.easeFactor}) as avg_ease_factor,
+          AVG(${DatabaseFields.interval}) as avg_interval,
+          AVG(${DatabaseFields.repetitions}) as avg_repetitions,
+          MAX(${DatabaseFields.interval}) as max_interval,
+          SUM(CASE WHEN ${DatabaseFields.status} = 'review' THEN 1 ELSE 0 END) as mature_words
+        FROM ${DatabaseConstants.tableReviews}
+      ''');
+      if (results.isNotEmpty) {
+        return results.first;
+      }
+      return {};
+    } catch (e, stackTrace) {
+      AppLogger.e('获取复习统计失败', error: e, stackTrace: stackTrace);
+      return {};
+    }
+  }
 }
