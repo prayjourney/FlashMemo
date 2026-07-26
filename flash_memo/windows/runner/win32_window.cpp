@@ -199,13 +199,13 @@ Win32Window::MessageHandler(HWND hwnd,
     }
     case WM_GETMINMAXINFO: {
       auto* minmax_info = reinterpret_cast<MINMAXINFO*>(lparam);
-      // 最小窗口尺寸：390 x 715（保持 9:16.5 竖屏比例，类似手机尺寸）
+      // 最小窗口尺寸：420 x 780（竖屏比例，类似手机尺寸）
       // 使用 GetDpiForWindow 获取当前窗口 DPI 计算缩放因子
       UINT dpi = GetDpiForWindow(hwnd);
       if (dpi == 0) dpi = 96;
       double scale_factor = dpi / 96.0;
-      minmax_info->ptMinTrackSize.x = Scale(390, scale_factor);
-      minmax_info->ptMinTrackSize.y = Scale(715, scale_factor);
+      minmax_info->ptMinTrackSize.x = Scale(420, scale_factor);
+      minmax_info->ptMinTrackSize.y = Scale(780, scale_factor);
       return 0;
     }
 

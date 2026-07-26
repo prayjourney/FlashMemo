@@ -26,8 +26,8 @@ int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
 
   FlutterWindow window(project);
   Win32Window::Point origin(10, 10);
-  // 初始尺寸 390 x 715（9:16.5 竖屏比例，类似手机尺寸）
-  Win32Window::Size size(390, 715);
+  // 初始尺寸 420 x 780（竖屏比例，类似手机尺寸）
+  Win32Window::Size size(420, 780);
   if (!window.Create(L"flash_memo", origin, size)) {
     return EXIT_FAILURE;
   }
