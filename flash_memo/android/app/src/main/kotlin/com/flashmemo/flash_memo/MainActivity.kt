@@ -1,4 +1,4 @@
-package com.flashmemo.flash_memo
+package com.zgy.flashmemo
 
 import io.flutter.embedding.android.FlutterActivity
 

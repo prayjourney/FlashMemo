@@ -8,7 +8,7 @@
 PRODUCT_NAME = flash_memo
 
 // The application's bundle identifier
-PRODUCT_BUNDLE_IDENTIFIER = com.flashmemo.flashMemo
+PRODUCT_BUNDLE_IDENTIFIER = com.zgy.flashmemo
 
 // The copyright displayed in application information
-PRODUCT_COPYRIGHT = Copyright © 2026 com.flashmemo. All rights reserved.
+PRODUCT_COPYRIGHT = Copyright © 2026 com.zgy. All rights reserved.
