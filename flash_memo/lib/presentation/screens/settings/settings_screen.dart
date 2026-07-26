@@ -6,6 +6,7 @@ import '../../../core/theme/theme_provider.dart';
 import '../../../data/repositories/settings_repository.dart';
 import '../../../domain/services/notification_service.dart';
 import 'about_screen.dart';
+import 'achievement_screen.dart';
 import 'study_plan_screen.dart';
 
 /// 设置页面
@@ -139,6 +140,19 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   MaterialPageRoute(builder: (_) => const StudyPlanScreen()),
                 ),
                 isFirst: true,
+              ),
+              _buildDivider(isLight),
+              _buildSettingItem(
+                context,
+                icon: CupertinoIcons.star_fill,
+                iconColor: const Color(0xFFFF9500),
+                iconBgColor: const Color(0xFFFF9500).withOpacity(0.12),
+                title: '我的成就',
+                value: '查看学习成就和进度',
+                onTap: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => const AchievementScreen()),
+                ),
               ),
               _buildDivider(isLight),
               _buildSettingItem(

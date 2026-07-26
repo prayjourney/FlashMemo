@@ -107,7 +107,7 @@ class DurationBarChart extends StatelessWidget {
             getDrawingHorizontalLine: (value) {
               return FlLine(
                 color: value == 0
-                    ? (isLight ? const Color(0xFFE5E5EA) : const Color(0xFF48484A))
+                    ? const Color(0xFF007AFF)
                     : theme.dividerColor.withOpacity(0.25),
                 strokeWidth: 1,
               );
