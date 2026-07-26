@@ -86,113 +86,124 @@ class _StudyCompleteScreenState extends State<StudyCompleteScreen>
         automaticallyImplyLeading: false,
       ),
       body: SafeArea(
-        child: Padding(
+        child: SingleChildScrollView(
           padding: const EdgeInsets.all(24),
-          child: Column(
-            children: [
-              const SizedBox(height: 32),
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              minHeight: MediaQuery.of(context).size.height -
+                  kToolbarHeight -
+                  MediaQuery.of(context).padding.top -
+                  MediaQuery.of(context).padding.bottom -
+                  48,
+            ),
+            child: IntrinsicHeight(
+              child: Column(
+                children: [
+                  const SizedBox(height: 32),
 
-              // 完成图标
-              Icon(
-                CupertinoIcons.checkmark_seal_fill,
-                size: 80,
-                color: theme.colorScheme.primary,
-              ),
-              const SizedBox(height: 24),
+                  // 完成图标
+                  Icon(
+                    CupertinoIcons.checkmark_seal_fill,
+                    size: 80,
+                    color: theme.colorScheme.primary,
+                  ),
+                  const SizedBox(height: 24),
 
-              // 标题
-              Text(
-                '太棒了！',
-                style: theme.textTheme.displayMedium?.copyWith(
-                  color: theme.colorScheme.primary,
-                ),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                '今日学习已完成',
-                style: theme.textTheme.bodyLarge?.copyWith(
-                  color: isLight
-                      ? AppTheme.lightTextSecondary
-                      : AppTheme.darkTextSecondary,
-                ),
-              ),
-              const SizedBox(height: 40),
-
-              // 统计卡片
-              Container(
-                padding: const EdgeInsets.all(24),
-                decoration: BoxDecoration(
-                  color: isLight ? AppTheme.lightSurface : AppTheme.darkSurface,
-                  borderRadius: BorderRadius.circular(20),
-                  border: isLight
-                      ? Border.all(
-                          color: AppTheme.lightTextSecondary.withOpacity(0.08),
-                          width: 0.5,
-                        )
-                      : Border.all(
-                          color: Colors.white.withOpacity(0.06),
-                          width: 0.5,
-                        ),
-                ),
-                child: Column(
-                  children: [
-                    Text(
-                      widget.deckName,
-                      style: theme.textTheme.headlineLarge,
+                  // 标题
+                  Text(
+                    '太棒了！',
+                    style: theme.textTheme.displayMedium?.copyWith(
+                      color: theme.colorScheme.primary,
                     ),
-                    const SizedBox(height: 24),
-                    Row(
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    '今日学习已完成',
+                    style: theme.textTheme.bodyLarge?.copyWith(
+                      color: isLight
+                          ? AppTheme.lightTextSecondary
+                          : AppTheme.darkTextSecondary,
+                    ),
+                  ),
+                  const SizedBox(height: 40),
+
+                  // 统计卡片
+                  Container(
+                    padding: const EdgeInsets.all(24),
+                    decoration: BoxDecoration(
+                      color: isLight ? AppTheme.lightSurface : AppTheme.darkSurface,
+                      borderRadius: BorderRadius.circular(20),
+                      border: isLight
+                          ? Border.all(
+                              color: AppTheme.lightTextSecondary.withOpacity(0.08),
+                              width: 0.5,
+                            )
+                          : Border.all(
+                              color: Colors.white.withOpacity(0.06),
+                              width: 0.5,
+                            ),
+                    ),
+                    child: Column(
                       children: [
-                        _buildStatItem(
-                          theme: theme,
-                          icon: CupertinoIcons.book,
-                          label: '新学单词',
-                          value: '${widget.wordsNew}',
-                          color: const Color(0xFF34C759),
+                        Text(
+                          widget.deckName,
+                          style: theme.textTheme.headlineLarge,
                         ),
-                        _buildStatItem(
-                          theme: theme,
-                          icon: CupertinoIcons.arrow_2_circlepath,
-                          label: '复习单词',
-                          value: '${widget.wordsReviewed}',
-                          color: const Color(0xFF007AFF),
+                        const SizedBox(height: 24),
+                        Row(
+                          children: [
+                            _buildStatItem(
+                              theme: theme,
+                              icon: CupertinoIcons.book,
+                              label: '新学单词',
+                              value: '${widget.wordsNew}',
+                              color: const Color(0xFF34C759),
+                            ),
+                            _buildStatItem(
+                              theme: theme,
+                              icon: CupertinoIcons.arrow_2_circlepath,
+                              label: '复习单词',
+                              value: '${widget.wordsReviewed}',
+                              color: const Color(0xFF007AFF),
+                            ),
+                            _buildStatItem(
+                              theme: theme,
+                              icon: CupertinoIcons.time,
+                              label: '学习时长',
+                              value: _formatDuration(widget.durationSeconds),
+                              color: const Color(0xFFFF9500),
+                            ),
+                          ],
                         ),
-                        _buildStatItem(
-                          theme: theme,
-                          icon: CupertinoIcons.time,
-                          label: '学习时长',
-                          value: _formatDuration(widget.durationSeconds),
-                          color: const Color(0xFFFF9500),
-                        ),
+                        const Divider(height: 32),
+
+                        // 连续打卡区域
+                        if (widget.isFirstStudyToday)
+                          ScaleTransition(
+                            scale: _streakScaleAnim,
+                            child: _buildStreakContent(theme, isLight, milestone),
+                          )
+                        else
+                          _buildStreakContent(theme, isLight, milestone),
                       ],
                     ),
-                    const Divider(height: 32),
+                  ),
 
-                    // 连续打卡区域
-                    if (widget.isFirstStudyToday)
-                      ScaleTransition(
-                        scale: _streakScaleAnim,
-                        child: _buildStreakContent(theme, isLight, milestone),
-                      )
-                    else
-                      _buildStreakContent(theme, isLight, milestone),
-                  ],
-                ),
+                  const Spacer(),
+
+                  // 返回按钮
+                  SizedBox(
+                    width: double.infinity,
+                    child: CupertinoButton.filled(
+                      onPressed: () {
+                        Navigator.pop(context);
+                      },
+                      child: const Text('返回首页'),
+                    ),
+                  ),
+                ],
               ),
-
-              const Spacer(),
-
-              // 返回按钮
-              SizedBox(
-                width: double.infinity,
-                child: CupertinoButton.filled(
-                  onPressed: () {
-                    Navigator.pop(context);
-                  },
-                  child: const Text('返回首页'),
-                ),
-              ),
-            ],
+            ),
           ),
         ),
       ),

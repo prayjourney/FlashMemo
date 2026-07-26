@@ -245,8 +245,8 @@ class _StatsScreenState extends State<StatsScreen> {
             value,
             style: theme.textTheme.headlineLarge?.copyWith(
               fontWeight: FontWeight.w600,
-              fontSize: 22,
-              height: 1.5,
+              fontSize: 18,
+              height: 1.4,
             ),
           ),
           const SizedBox(height: 4),
@@ -328,8 +328,8 @@ class _StatsScreenState extends State<StatsScreen> {
                 value,
                 style: theme.textTheme.displayMedium?.copyWith(
                   fontWeight: FontWeight.w600,
-                  fontSize: 24,
-                  height: 1.5,
+                  fontSize: 18,
+                  height: 1.4,
                 ),
               ),
               const SizedBox(width: 2),
@@ -569,23 +569,29 @@ class _StatsScreenState extends State<StatsScreen> {
     );
   }
 
-  /// 构建单个日历格子（GitHub 风格正方形小块 + 日期数字）
+  /// 构建单个日历格子（圆角空心边框风格）
   Widget _buildCalendarCell(
     _CalendarDay day,
     int maxValue,
     Color primaryColor,
     bool isLight,
   ) {
-    final intensity = maxValue > 0 ? day.count / maxValue : 0.0;
+    final bool hasStudy = day.count > 0;
+
+    // 当天：蓝色填充+白色文字
+    // 其他：透明背景+灰色文字
     final Color bgColor;
     final Color textColor;
+    final Color borderColor;
 
-    if (day.count == 0) {
-      bgColor = isLight ? const Color(0xFFE5E7EB) : const Color(0xFF3A3A3C);
-      textColor = isLight ? Colors.grey.shade500 : Colors.grey.shade500;
+    if (day.isToday) {
+      bgColor = primaryColor;
+      textColor = Colors.white;
+      borderColor = primaryColor;
     } else {
-      bgColor = primaryColor.withOpacity(0.25 + intensity * 0.75);
-      textColor = isLight ? Colors.white : Colors.black;
+      bgColor = Colors.transparent;
+      textColor = isLight ? Colors.grey.shade600 : Colors.grey.shade400;
+      borderColor = isLight ? Colors.grey.shade300 : Colors.grey.shade700;
     }
 
     return Tooltip(
@@ -598,25 +604,18 @@ class _StatsScreenState extends State<StatsScreen> {
           child: Container(
             decoration: BoxDecoration(
               color: bgColor,
-              borderRadius: BorderRadius.circular(2),
-              border: day.isToday
-                  ? Border.all(
-                      color: primaryColor,
-                      width: 2,
-                    )
-                  : (!isLight && day.count == 0
-                      ? Border.all(
-                          color: Colors.white.withOpacity(0.08),
-                          width: 1,
-                        )
-                      : null),
+              borderRadius: BorderRadius.circular(8),
+              border: Border.all(
+                color: borderColor,
+                width: 1,
+              ),
             ),
             alignment: Alignment.center,
             child: Text(
               '${day.date.day}',
               style: TextStyle(
-                fontSize: 10,
-                fontWeight: day.count > 0 ? FontWeight.w600 : FontWeight.normal,
+                fontSize: 13,
+                fontWeight: hasStudy ? FontWeight.w600 : FontWeight.normal,
                 color: textColor,
               ),
             ),
