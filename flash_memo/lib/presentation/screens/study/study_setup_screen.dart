@@ -320,7 +320,7 @@ class _StudySetupScreenState extends ConsumerState<StudySetupScreen> {
         orElse: () => decks.first,
       );
       final dueCount = await _reviewRepository.getDueCount(defaultDeck.id);
-      final newCount = await _reviewRepository.getNewWordCount(defaultDeck.id);
+      final newCount = await _getFilteredNewWordCount(defaultDeck.id);
 
       if (mounted) {
         setState(() {
@@ -339,7 +339,7 @@ class _StudySetupScreenState extends ConsumerState<StudySetupScreen> {
       if (deck == null) return;
 
       final dueCount = await _reviewRepository.getDueCount(deck.id);
-      final newCount = await _reviewRepository.getNewWordCount(deck.id);
+      final newCount = await _getFilteredNewWordCount(deck.id);
 
       if (mounted) {
         setState(() {
@@ -409,7 +409,7 @@ class _StudySetupScreenState extends ConsumerState<StudySetupScreen> {
   Future<void> _loadDueCount() async {
     if (_selectedDeck == null) return;
     final dueCount = await _reviewRepository.getDueCount(_selectedDeck!.id);
-    final newCount = await _reviewRepository.getNewWordCount(_selectedDeck!.id);
+    final newCount = await _getFilteredNewWordCount(_selectedDeck!.id);
     if (mounted) {
       setState(() {
         _reviewCount = dueCount;
@@ -419,6 +419,19 @@ class _StudySetupScreenState extends ConsumerState<StudySetupScreen> {
         }
       });
     }
+  }
+
+  /// 获取按当前难度设置过滤后的新词数量
+  Future<int> _getFilteredNewWordCount(int deckId) async {
+    final difficultySetting = await _settingsRepository.getSettingWithDefault('word_difficulty_level');
+    final level = int.tryParse(difficultySetting) ?? 1;
+    final (minCefr, maxCefr) = switch (level) {
+      1 => (1, 2),
+      2 => (3, 4),
+      3 => (5, 6),
+      _ => (1, 2),
+    };
+    return await _reviewRepository.getNewWordCount(deckId, minCefr: minCefr, maxCefr: maxCefr);
   }
 
   /// 开始学习
@@ -445,7 +458,7 @@ class _StudySetupScreenState extends ConsumerState<StudySetupScreen> {
       deck = await _prepareDictionaryStudy(dailyCount);
       if (deck != null && mounted) {
         dueCount = await _reviewRepository.getDueCount(deck.id);
-        final newCount = await _reviewRepository.getNewWordCount(deck.id);
+        final newCount = await _getFilteredNewWordCount(deck.id);
         if (dailyCount > newCount) {
           dailyCount = newCount > 0 ? newCount : 0;
         }

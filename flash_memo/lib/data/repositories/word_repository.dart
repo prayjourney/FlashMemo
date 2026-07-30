@@ -207,6 +207,34 @@ class WordRepository {
     }
   }
 
+  /// 按 CEFR 等级范围获取单词本中的单词
+  Future<List<WordModel>> getWordsByCefrRange(
+    int deckId, {
+    required int minCefr,
+    required int maxCefr,
+    int? limit,
+  }) async {
+    try {
+      final db = await _db;
+      final maps = await db.query(
+        DatabaseConstants.tableWords,
+        where:
+            '${DatabaseFields.deckId} = ? AND ${DatabaseFields.wordDifficulty} >= ? AND ${DatabaseFields.wordDifficulty} <= ?',
+        whereArgs: [deckId, minCefr, maxCefr],
+        orderBy: DatabaseFields.createTime,
+        limit: limit,
+      );
+      return maps.map((map) => WordModel.fromMap(map)).toList();
+    } catch (e, stackTrace) {
+      AppLogger.e(
+        '获取分级单词失败: deckId=$deckId, cefr=$minCefr-$maxCefr',
+        error: e,
+        stackTrace: stackTrace,
+      );
+      return [];
+    }
+  }
+
   /// 搜索单词本中的单词
   Future<List<WordModel>> searchWordsInDeck(int deckId, String keyword) async {
     try {

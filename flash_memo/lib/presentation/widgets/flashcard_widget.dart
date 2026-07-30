@@ -9,6 +9,7 @@ import '../../data/models/word_model.dart';
 /// 支持 3D 翻转动画，正面显示单词+音标，背面显示释义+例句
 class FlashcardWidget extends ConsumerStatefulWidget {
   final WordModel word;
+  final int difficultyLevel; // 1=初级, 2=中级, 3=高级
   final bool isFlipped;
   final VoidCallback onFlip;
   final VoidCallback? onSpeak;
@@ -19,6 +20,7 @@ class FlashcardWidget extends ConsumerStatefulWidget {
   const FlashcardWidget({
     super.key,
     required this.word,
+    this.difficultyLevel = 1,
     required this.isFlipped,
     required this.onFlip,
     this.onSpeak,
@@ -208,57 +210,60 @@ class _FlashcardWidgetState extends ConsumerState<FlashcardWidget>
                 ],
               ],
             ),
-            // 标签和难度
-            if (widget.word.tag != null && widget.word.tag!.isNotEmpty || widget.word.difficulty > 0)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 16),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    if (widget.word.tag != null && widget.word.tag!.isNotEmpty)
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFF007AFF).withOpacity(0.1),
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: Text(
-                          widget.word.tag!,
-                          style: const TextStyle(
-                            fontSize: 12,
-                            color: Color(0xFF007AFF),
-                            fontWeight: FontWeight.w500,
-                          ),
+            // CEFR 等级标签 + 原有标签和复习难度
+            Padding(
+              padding: const EdgeInsets.only(bottom: 16),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  // CEFR 标签
+                  _buildCefrTag(widget.word.wordDifficulty),
+                  if (widget.word.tag != null && widget.word.tag!.isNotEmpty) ...[
+                    const SizedBox(width: 8),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF007AFF).withOpacity(0.1),
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Text(
+                        widget.word.tag!,
+                        style: const TextStyle(
+                          fontSize: 12,
+                          color: Color(0xFF007AFF),
+                          fontWeight: FontWeight.w500,
                         ),
                       ),
-                    if (widget.word.tag != null && widget.word.tag!.isNotEmpty && widget.word.difficulty > 0)
-                      const SizedBox(width: 8),
-                    if (widget.word.difficulty > 0)
-                      Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: List.generate(
-                          widget.word.difficulty,
-                          (_) => const Icon(
-                            CupertinoIcons.star_fill,
-                            size: 14,
-                            color: Color(0xFFFF9500),
-                          ),
-                        ),
-                      ),
+                    ),
                   ],
-                ),
+                  if (widget.word.difficulty > 0) ...[
+                    const SizedBox(width: 8),
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: List.generate(
+                        widget.word.difficulty,
+                        (_) => const Icon(
+                          CupertinoIcons.star_fill,
+                          size: 14,
+                          color: Color(0xFFFF9500),
+                        ),
+                      ),
+                    ),
+                  ],
+                ],
               ),
+            ),
             const SizedBox(height: 24),
+            // 根据难度等级显示对应释义
             Text(
-              widget.word.definition,
+              _getDefinitionByLevel(),
               style: theme.textTheme.bodyLarge?.copyWith(
                 fontSize: 20,
                 height: 1.6,
               ),
               textAlign: TextAlign.center,
             ),
-            if (widget.word.exampleSentence != null &&
-                widget.word.exampleSentence!.isNotEmpty) ...[
+            if (_getExampleByLevel() != null) ...[
               const SizedBox(height: 24),
               Container(
                 padding: const EdgeInsets.all(16),
@@ -269,7 +274,7 @@ class _FlashcardWidgetState extends ConsumerState<FlashcardWidget>
                 child: Column(
                   children: [
                     Text(
-                      widget.word.exampleSentence!,
+                      _getExampleByLevel()!,
                       style: theme.textTheme.bodyMedium?.copyWith(
                         fontStyle: FontStyle.italic,
                         height: 1.5,
@@ -358,6 +363,55 @@ class _FlashcardWidgetState extends ConsumerState<FlashcardWidget>
               ),
             ),
           ],
+        ),
+      ),
+    );
+  }
+
+  /// 根据难度等级获取释义
+  String _getDefinitionByLevel() {
+    return switch (widget.difficultyLevel) {
+      1 => widget.word.definitionEasy ?? widget.word.definition,
+      2 => widget.word.definition,
+      3 => widget.word.definitionHard ?? widget.word.definition,
+      _ => widget.word.definition,
+    };
+  }
+
+  /// 根据难度等级获取例句
+  String? _getExampleByLevel() {
+    final example = switch (widget.difficultyLevel) {
+      1 => widget.word.exampleEasy ?? widget.word.exampleSentence,
+      2 => widget.word.exampleSentence,
+      3 => widget.word.exampleHard ?? widget.word.exampleSentence,
+      _ => widget.word.exampleSentence,
+    };
+    return example;
+  }
+
+  /// CEFR 等级标签
+  Widget _buildCefrTag(int level) {
+    final (label, color) = switch (level) {
+      1 => ('A1', const Color(0xFF34C759)),
+      2 => ('A2', const Color(0xFF34C759)),
+      3 => ('B1', const Color(0xFFFF9500)),
+      4 => ('B2', const Color(0xFFFF9500)),
+      5 => ('C1', const Color(0xFFFF3B30)),
+      6 => ('C2', const Color(0xFFFF3B30)),
+      _ => ('A1', const Color(0xFF34C759)),
+    };
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      decoration: BoxDecoration(
+        color: color.withOpacity(0.12),
+        borderRadius: BorderRadius.circular(6),
+      ),
+      child: Text(
+        label,
+        style: TextStyle(
+          fontSize: 12,
+          fontWeight: FontWeight.w700,
+          color: color,
         ),
       ),
     );

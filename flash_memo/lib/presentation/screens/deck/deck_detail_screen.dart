@@ -684,45 +684,47 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
                             ),
                           ),
                         const SizedBox(height: 20),
-                        // 标签和难度
-                        if (word.tag != null && word.tag!.isNotEmpty || word.difficulty > 0)
-                          Padding(
-                            padding: const EdgeInsets.only(bottom: 16),
-                            child: Row(
-                              children: [
-                                if (word.tag != null && word.tag!.isNotEmpty)
-                                  Container(
-                                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                                    decoration: BoxDecoration(
-                                      color: const Color(0xFF007AFF).withOpacity(0.1),
-                                      borderRadius: BorderRadius.circular(8),
-                                    ),
-                                    child: Text(
-                                      word.tag!,
-                                      style: const TextStyle(
-                                        fontSize: 13,
-                                        color: Color(0xFF007AFF),
-                                        fontWeight: FontWeight.w500,
-                                      ),
+                        // CEFR 标签 + 标签和难度
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 16),
+                          child: Row(
+                            children: [
+                              _buildCefrTag(word.wordDifficulty),
+                              if (word.tag != null && word.tag!.isNotEmpty) ...[
+                                const SizedBox(width: 8),
+                                Container(
+                                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                                  decoration: BoxDecoration(
+                                    color: const Color(0xFF007AFF).withOpacity(0.1),
+                                    borderRadius: BorderRadius.circular(8),
+                                  ),
+                                  child: Text(
+                                    word.tag!,
+                                    style: const TextStyle(
+                                      fontSize: 13,
+                                      color: Color(0xFF007AFF),
+                                      fontWeight: FontWeight.w500,
                                     ),
                                   ),
-                                if (word.tag != null && word.tag!.isNotEmpty && word.difficulty > 0)
-                                  const SizedBox(width: 8),
-                                if (word.difficulty > 0)
-                                  Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: List.generate(
-                                      word.difficulty,
-                                      (_) => const Icon(
-                                        CupertinoIcons.star_fill,
-                                        size: 14,
-                                        color: Color(0xFFFF9500),
-                                      ),
-                                    ),
-                                  ),
+                                ),
                               ],
-                            ),
+                              if (word.difficulty > 0) ...[
+                                const SizedBox(width: 8),
+                                Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: List.generate(
+                                    word.difficulty,
+                                    (_) => const Icon(
+                                      CupertinoIcons.star_fill,
+                                      size: 14,
+                                      color: Color(0xFFFF9500),
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ],
                           ),
+                        ),
                         // 释义
                         _buildPreviewSection('释义', word.definition, isLight),
                         // 例句
@@ -797,6 +799,34 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
 
     Share.share(buffer.toString(), subject: 'FlashMemo: ${word.term}');
   }
+}
+
+/// CEFR 等级标签（顶级函数，供 DeckDetailScreen 和 _WordListTile 共用）
+Widget _buildCefrTag(int level) {
+  final (label, color) = switch (level) {
+    1 => ('A1', const Color(0xFF34C759)),
+    2 => ('A2', const Color(0xFF34C759)),
+    3 => ('B1', const Color(0xFFFF9500)),
+    4 => ('B2', const Color(0xFFFF9500)),
+    5 => ('C1', const Color(0xFFFF3B30)),
+    6 => ('C2', const Color(0xFFFF3B30)),
+    _ => ('A1', const Color(0xFF34C759)),
+  };
+  return Container(
+    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+    decoration: BoxDecoration(
+      color: color.withOpacity(0.12),
+      borderRadius: BorderRadius.circular(5),
+    ),
+    child: Text(
+      label,
+      style: TextStyle(
+        fontSize: 11,
+        fontWeight: FontWeight.w700,
+        color: color,
+      ),
+    ),
+  );
 }
 
 /// 单词列表项组件
@@ -898,45 +928,47 @@ class _WordListTile extends StatelessWidget {
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                     ),
-                    // 标签和难度
-                    if (word.tag != null && word.tag!.isNotEmpty || word.difficulty > 0)
-                      Padding(
-                        padding: const EdgeInsets.only(top: 4),
-                        child: Row(
-                          children: [
-                            if (word.tag != null && word.tag!.isNotEmpty)
-                              Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                                decoration: BoxDecoration(
-                                  color: const Color(0xFF007AFF).withOpacity(0.1),
-                                  borderRadius: BorderRadius.circular(6),
-                                ),
-                                child: Text(
-                                  word.tag!,
-                                  style: const TextStyle(
-                                    fontSize: 11,
-                                    color: Color(0xFF007AFF),
-                                    fontWeight: FontWeight.w500,
-                                  ),
+                    // CEFR 标签 + 标签和难度
+                    Padding(
+                      padding: const EdgeInsets.only(top: 4),
+                      child: Row(
+                        children: [
+                          _buildCefrTag(word.wordDifficulty),
+                          if (word.tag != null && word.tag!.isNotEmpty) ...[
+                            const SizedBox(width: 6),
+                            Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                              decoration: BoxDecoration(
+                                color: const Color(0xFF007AFF).withOpacity(0.1),
+                                borderRadius: BorderRadius.circular(6),
+                              ),
+                              child: Text(
+                                word.tag!,
+                                style: const TextStyle(
+                                  fontSize: 11,
+                                  color: Color(0xFF007AFF),
+                                  fontWeight: FontWeight.w500,
                                 ),
                               ),
-                            if (word.tag != null && word.tag!.isNotEmpty && word.difficulty > 0)
-                              const SizedBox(width: 6),
-                            if (word.difficulty > 0)
-                              Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: List.generate(
-                                  word.difficulty,
-                                  (_) => const Icon(
-                                    CupertinoIcons.star_fill,
-                                    size: 12,
-                                    color: Color(0xFFFF9500),
-                                  ),
-                                ),
-                              ),
+                            ),
                           ],
-                        ),
+                          if (word.difficulty > 0) ...[
+                            const SizedBox(width: 6),
+                            Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: List.generate(
+                                word.difficulty,
+                                (_) => const Icon(
+                                  CupertinoIcons.star_fill,
+                                  size: 12,
+                                  color: Color(0xFFFF9500),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ],
                       ),
+                    ),
                   ],
                 ),
               ),

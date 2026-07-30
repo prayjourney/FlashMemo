@@ -168,19 +168,37 @@ class ReviewRepository {
   }
 
   /// 获取新词（没有复习记录的单词）
-  Future<List<int>> getNewWordIds(int deckId, {int limit = 10}) async {
+  /// 支持按 CEFR 等级范围过滤
+  Future<List<int>> getNewWordIds(
+    int deckId, {
+    int limit = 10,
+    int? minCefr,
+    int? maxCefr,
+  }) async {
     try {
       final db = await _db;
+
+      String whereClause = 'w.${DatabaseFields.deckId} = ? AND r.${DatabaseFields.id} IS NULL';
+      List<dynamic> whereArgs = [deckId];
+
+      if (minCefr != null) {
+        whereClause += ' AND w.${DatabaseFields.wordDifficulty} >= ?';
+        whereArgs.add(minCefr);
+      }
+      if (maxCefr != null) {
+        whereClause += ' AND w.${DatabaseFields.wordDifficulty} <= ?';
+        whereArgs.add(maxCefr);
+      }
+
       final results = await db.rawQuery('''
         SELECT w.${DatabaseFields.id}
         FROM ${DatabaseConstants.tableWords} w
         LEFT JOIN ${DatabaseConstants.tableReviews} r
           ON w.${DatabaseFields.id} = r.${DatabaseFields.wordId}
-        WHERE w.${DatabaseFields.deckId} = ?
-          AND r.${DatabaseFields.id} IS NULL
+        WHERE $whereClause
         ORDER BY w.${DatabaseFields.createTime} ASC
         LIMIT ?
-      ''', [deckId, limit]);
+      ''', [...whereArgs, limit]);
       return results.map((r) => r[DatabaseFields.id] as int).toList();
     } catch (e, stackTrace) {
       AppLogger.e('获取新词失败: deckId=$deckId', error: e, stackTrace: stackTrace);
@@ -228,17 +246,34 @@ class ReviewRepository {
   }
 
   /// 获取某单词本的新词数量（无复习记录）
-  Future<int> getNewWordCount(int deckId) async {
+  /// 支持按 CEFR 等级范围过滤
+  Future<int> getNewWordCount(
+    int deckId, {
+    int? minCefr,
+    int? maxCefr,
+  }) async {
     try {
       final db = await _db;
+
+      String whereClause = 'w.${DatabaseFields.deckId} = ? AND r.${DatabaseFields.id} IS NULL';
+      List<dynamic> whereArgs = [deckId];
+
+      if (minCefr != null) {
+        whereClause += ' AND w.${DatabaseFields.wordDifficulty} >= ?';
+        whereArgs.add(minCefr);
+      }
+      if (maxCefr != null) {
+        whereClause += ' AND w.${DatabaseFields.wordDifficulty} <= ?';
+        whereArgs.add(maxCefr);
+      }
+
       final results = await db.rawQuery('''
         SELECT COUNT(*) as count
         FROM ${DatabaseConstants.tableWords} w
         LEFT JOIN ${DatabaseConstants.tableReviews} r
           ON w.${DatabaseFields.id} = r.${DatabaseFields.wordId}
-        WHERE w.${DatabaseFields.deckId} = ?
-          AND r.${DatabaseFields.id} IS NULL
-      ''', [deckId]);
+        WHERE $whereClause
+      ''', whereArgs);
       return (results.first['count'] as int?) ?? 0;
     } catch (e, stackTrace) {
       AppLogger.e('获取新词数量失败: deckId=$deckId', error: e, stackTrace: stackTrace);

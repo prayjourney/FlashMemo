@@ -70,6 +70,11 @@ class AppDatabase {
         ${DatabaseFields.note} TEXT,
         ${DatabaseFields.tag} TEXT,
         ${DatabaseFields.difficulty} INTEGER DEFAULT 0,
+        ${DatabaseFields.wordDifficulty} INTEGER DEFAULT 2,
+        ${DatabaseFields.definitionEasy} TEXT,
+        ${DatabaseFields.definitionHard} TEXT,
+        ${DatabaseFields.exampleEasy} TEXT,
+        ${DatabaseFields.exampleHard} TEXT,
         ${DatabaseFields.createTime} TEXT,
         ${DatabaseFields.updateTime} TEXT,
         FOREIGN KEY (${DatabaseFields.deckId}) REFERENCES ${DatabaseConstants.tableDecks}(${DatabaseFields.id})
@@ -181,6 +186,115 @@ class AppDatabase {
       );
       AppLogger.i('数据库升级: 已添加 tag 和 difficulty 字段');
     }
+    if (oldVersion < 6) {
+      // v5 -> v6: 添加词库分级相关字段到 words 表
+      await db.execute(
+        'ALTER TABLE ${DatabaseConstants.tableWords} ADD COLUMN ${DatabaseFields.wordDifficulty} INTEGER DEFAULT 2',
+      );
+      await db.execute(
+        'ALTER TABLE ${DatabaseConstants.tableWords} ADD COLUMN ${DatabaseFields.definitionEasy} TEXT',
+      );
+      await db.execute(
+        'ALTER TABLE ${DatabaseConstants.tableWords} ADD COLUMN ${DatabaseFields.definitionHard} TEXT',
+      );
+      await db.execute(
+        'ALTER TABLE ${DatabaseConstants.tableWords} ADD COLUMN ${DatabaseFields.exampleEasy} TEXT',
+      );
+      await db.execute(
+        'ALTER TABLE ${DatabaseConstants.tableWords} ADD COLUMN ${DatabaseFields.exampleHard} TEXT',
+      );
+      AppLogger.i('数据库升级: 已添加词库分级字段');
+    }
+    if (oldVersion < 7) {
+      // v6 -> v7: 清空默认单词本的旧单词，重新导入新格式数据
+      final deckResult = await db.query(
+        DatabaseConstants.tableDecks,
+        where: '${DatabaseFields.isDefault} = ?',
+        whereArgs: [1],
+        limit: 1,
+      );
+      if (deckResult.isNotEmpty) {
+        final deckId = deckResult.first[DatabaseFields.id] as int;
+
+        // 删除默认单词本中所有旧单词对应的复习记录
+        await db.execute(
+          'DELETE FROM ${DatabaseConstants.tableReviews} WHERE ${DatabaseFields.wordId} IN (SELECT ${DatabaseFields.id} FROM ${DatabaseConstants.tableWords} WHERE ${DatabaseFields.deckId} = ?)',
+          [deckId],
+        );
+
+        // 删除默认单词本中的所有旧单词
+        await db.delete(
+          DatabaseConstants.tableWords,
+          where: '${DatabaseFields.deckId} = ?',
+          whereArgs: [deckId],
+        );
+
+        AppLogger.i('数据库升级: 已清空默认单词本旧单词');
+
+        // 重新导入新格式默认单词
+        await _insertDefaultWords(db, deckId);
+
+        // 更新默认单词本计数
+        final countResult = await db.rawQuery(
+          'SELECT COUNT(*) as count FROM ${DatabaseConstants.tableWords} WHERE ${DatabaseFields.deckId} = ?',
+          [deckId],
+        );
+        final newCount = Sqflite.firstIntValue(countResult) ?? 0;
+        await db.update(
+          DatabaseConstants.tableDecks,
+          {DatabaseFields.wordCount: newCount},
+          where: '${DatabaseFields.id} = ?',
+          whereArgs: [deckId],
+        );
+
+        AppLogger.i('数据库升级: 默认单词本已重新导入 $newCount 个单词');
+      }
+    }
+    if (oldVersion < 8) {
+      // v7 -> v8: 重新导入 Oxford 3000 词库
+      final deckResult = await db.query(
+        DatabaseConstants.tableDecks,
+        where: '${DatabaseFields.isDefault} = ?',
+        whereArgs: [1],
+        limit: 1,
+      );
+      if (deckResult.isNotEmpty) {
+        final deckId = deckResult.first[DatabaseFields.id] as int;
+
+        // 删除默认单词本中所有旧单词对应的复习记录
+        await db.execute(
+          'DELETE FROM ${DatabaseConstants.tableReviews} WHERE ${DatabaseFields.wordId} IN (SELECT ${DatabaseFields.id} FROM ${DatabaseConstants.tableWords} WHERE ${DatabaseFields.deckId} = ?)',
+          [deckId],
+        );
+
+        // 删除默认单词本中的所有旧单词
+        await db.delete(
+          DatabaseConstants.tableWords,
+          where: '${DatabaseFields.deckId} = ?',
+          whereArgs: [deckId],
+        );
+
+        AppLogger.i('数据库升级: 已清空默认单词本旧单词(v8)');
+
+        // 重新导入 Oxford 3000 默认单词
+        await _insertDefaultWords(db, deckId);
+
+        // 更新默认单词本计数
+        final countResult = await db.rawQuery(
+          'SELECT COUNT(*) as count FROM ${DatabaseConstants.tableWords} WHERE ${DatabaseFields.deckId} = ?',
+          [deckId],
+        );
+        final newCount = Sqflite.firstIntValue(countResult) ?? 0;
+        await db.update(
+          DatabaseConstants.tableDecks,
+          {DatabaseFields.wordCount: newCount},
+          where: '${DatabaseFields.id} = ?',
+          whereArgs: [deckId],
+        );
+
+        AppLogger.i('数据库升级: 默认单词本已重新导入 $newCount 个单词(v8)');
+      }
+    }
   }
 
   /// 数据库打开回调
@@ -255,6 +369,14 @@ class AppDatabase {
         DatabaseFields.updateTime: now,
       },
       {
+        DatabaseFields.settingKey: 'word_difficulty_level',
+        DatabaseFields.settingValue: '1',
+        DatabaseFields.defaultValue: '1',
+        DatabaseFields.description: '学习难度：1=初级(A1-A2), 2=中级(B1-B2), 3=高级(C1-C2)',
+        DatabaseFields.createTime: now,
+        DatabaseFields.updateTime: now,
+      },
+      {
         DatabaseFields.settingKey: 'notification_time',
         DatabaseFields.settingValue: AppConstants.defaultNotificationTime,
         DatabaseFields.defaultValue: AppConstants.defaultNotificationTime,
@@ -307,6 +429,7 @@ class AppDatabase {
   }
 
   /// 从 assets/data/default_words.json 读取默认单词并插入到指定单词本
+  /// 使用批量事务插入，支持大词库导入不卡死
   Future<void> _insertDefaultWords(Database db, int deckId) async {
     try {
       AppLogger.i('开始加载默认单词数据...');
@@ -316,23 +439,34 @@ class AppDatabase {
       final now = DateTime.now().toIso8601String();
       var insertedCount = 0;
 
-      for (final word in words) {
-        final map = word as Map<String, dynamic>;
-        await db.insert(DatabaseConstants.tableWords, {
-          DatabaseFields.deckId: deckId,
-          DatabaseFields.term: map['term'] as String,
-          DatabaseFields.phonetic: map['phonetic'] as String?,
-          DatabaseFields.phoneticUs: map['phonetic_us'] as String?,
-          DatabaseFields.definition: map['definition'] as String,
-          DatabaseFields.exampleSentence: map['example_sentence'] as String?,
-          DatabaseFields.source: 1, // 1=从词典/数据文件导入
-          DatabaseFields.isStarred: 0,
-          DatabaseFields.note: map['note'] as String?,
-          DatabaseFields.createTime: now,
-          DatabaseFields.updateTime: now,
-        });
-        insertedCount++;
-      }
+      await db.transaction((txn) async {
+        final batch = txn.batch();
+
+        for (final word in words) {
+          final map = word as Map<String, dynamic>;
+          batch.insert(DatabaseConstants.tableWords, {
+            DatabaseFields.deckId: deckId,
+            DatabaseFields.term: map['term'] as String,
+            DatabaseFields.phonetic: map['phonetic'] as String?,
+            DatabaseFields.phoneticUs: map['phonetic_us'] as String?,
+            DatabaseFields.definition: map['definition'] as String,
+            DatabaseFields.exampleSentence: map['example_sentence'] as String?,
+            DatabaseFields.source: 1, // 1=从词典/数据文件导入
+            DatabaseFields.isStarred: 0,
+            DatabaseFields.note: map['note'] as String?,
+            DatabaseFields.wordDifficulty: map['word_difficulty'] as int? ?? 2,
+            DatabaseFields.definitionEasy: map['definition_easy'] as String?,
+            DatabaseFields.definitionHard: map['definition_hard'] as String?,
+            DatabaseFields.exampleEasy: map['example_easy'] as String?,
+            DatabaseFields.exampleHard: map['example_hard'] as String?,
+            DatabaseFields.createTime: now,
+            DatabaseFields.updateTime: now,
+          });
+          insertedCount++;
+        }
+
+        await batch.commit(noResult: true);
+      });
 
       // 更新默认单词本的单词数量
       await db.update(

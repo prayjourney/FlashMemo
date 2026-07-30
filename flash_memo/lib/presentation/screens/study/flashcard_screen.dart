@@ -53,6 +53,7 @@ class _FlashcardScreenState extends State<FlashcardScreen> {
   bool _isLoading = true;
   bool _isProcessing = false;
   String _ttsVoice = 'both';
+  int _difficultyLevel = 1; // 1=初级, 2=中级, 3=高级
   bool _isStudyFinished = false;
 
   static const String _pauseKey = 'study_session_pause';
@@ -67,8 +68,18 @@ class _FlashcardScreenState extends State<FlashcardScreen> {
   /// 如果有恢复数据，直接使用保存的单词列表
   Future<void> _loadStudyWords() async {
     try {
-      // 加载 TTS 语音偏好
+      // 加载 TTS 语音偏好和学习难度
       _ttsVoice = await _settingsRepository.getSettingWithDefault('tts_voice');
+      final difficultySetting = await _settingsRepository.getSettingWithDefault('word_difficulty_level');
+      _difficultyLevel = int.tryParse(difficultySetting) ?? 1;
+
+      // CEFR 范围映射
+      final (minCefr, maxCefr) = switch (_difficultyLevel) {
+        1 => (1, 2),
+        2 => (3, 4),
+        3 => (5, 6),
+        _ => (1, 2),
+      };
 
       if (widget.resumeData != null) {
         // 恢复模式：按保存的 wordIds 加载
@@ -99,10 +110,12 @@ class _FlashcardScreenState extends State<FlashcardScreen> {
         limit: widget.reviewCount,
       );
 
-      // 获取新词（无复习记录）
+      // 获取新词（无复习记录），按 CEFR 等级过滤
       final newWordIds = await _reviewRepository.getNewWordIds(
         widget.deck.id,
         limit: widget.newWordCount,
+        minCefr: minCefr,
+        maxCefr: maxCefr,
       );
 
       final allIds = <int>[...dueWordIds, ...newWordIds];
@@ -398,6 +411,7 @@ class _FlashcardScreenState extends State<FlashcardScreen> {
             padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
             child: FlashcardWidget(
               word: currentWord,
+              difficultyLevel: _difficultyLevel,
               isFlipped: _isFlipped,
               onFlip: _onFlip,
               onSpeak: _onSpeak,
