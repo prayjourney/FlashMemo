@@ -65,12 +65,17 @@ void main() async {
   // 初始化本地通知
   await NotificationService().initialize();
 
-  // 根据设置刷新通知调度（Windows 端依赖启动时重新调度）
-  await NotificationService().refreshNotification();
-
   runApp(
     const ProviderScope(
       child: FlashMemoApp(),
     ),
   );
+
+  // 根据设置刷新通知调度（Windows 端依赖启动时重新调度）
+  // 放在 runApp 之后，避免精确闹钟权限异常阻塞 UI 渲染
+  try {
+    await NotificationService().refreshNotification();
+  } catch (e, stackTrace) {
+    AppLogger.e('刷新通知调度失败', error: e, stackTrace: stackTrace);
+  }
 }

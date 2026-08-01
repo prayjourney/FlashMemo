@@ -44,6 +44,10 @@ class _StudySetupScreenState extends ConsumerState<StudySetupScreen> {
   int _streakDays = 0;
   bool _hasStudiedToday = false;
 
+  // 学习难度
+  int _difficultyLevel = 1;
+  String _difficultyLabel = '初级 (A1-A2)';
+
   // 学习计划相关状态
   bool _hasStudyPlan = false;
   bool _isDictPlan = false;
@@ -306,6 +310,10 @@ class _StudySetupScreenState extends ConsumerState<StudySetupScreen> {
 
   /// 检查是否有学习计划，有则加载计划信息（不自动跳转）
   Future<void> _checkStudyPlan() async {
+    final difficultySetting = await _settingsRepository.getSettingWithDefault('word_difficulty_level');
+    _difficultyLevel = int.tryParse(difficultySetting) ?? 1;
+    _difficultyLabel = _getDifficultyLabel(_difficultyLevel);
+
     final deckIdStr = await _settingsRepository.getSettingWithDefault('study_plan_deck_id');
     if (deckIdStr.isEmpty) return;
 
@@ -408,6 +416,9 @@ class _StudySetupScreenState extends ConsumerState<StudySetupScreen> {
   /// 加载选中单词本的待复习数量
   Future<void> _loadDueCount() async {
     if (_selectedDeck == null) return;
+    final difficultySetting = await _settingsRepository.getSettingWithDefault('word_difficulty_level');
+    _difficultyLevel = int.tryParse(difficultySetting) ?? 1;
+    _difficultyLabel = _getDifficultyLabel(_difficultyLevel);
     final dueCount = await _reviewRepository.getDueCount(_selectedDeck!.id);
     final newCount = await _getFilteredNewWordCount(_selectedDeck!.id);
     if (mounted) {
@@ -432,6 +443,24 @@ class _StudySetupScreenState extends ConsumerState<StudySetupScreen> {
       _ => (1, 2),
     };
     return await _reviewRepository.getNewWordCount(deckId, minCefr: minCefr, maxCefr: maxCefr);
+  }
+
+  String _getDifficultyLabel(int level) {
+    return switch (level) {
+      1 => '初级 (A1-A2)',
+      2 => '中级 (B1-B2)',
+      3 => '高级 (C1-C2)',
+      _ => '初级 (A1-A2)',
+    };
+  }
+
+  Color _getDifficultyColor(int level) {
+    return switch (level) {
+      1 => const Color(0xFF34C759),
+      2 => const Color(0xFFFF9500),
+      3 => const Color(0xFFFF3B30),
+      _ => const Color(0xFF34C759),
+    };
   }
 
   /// 开始学习
@@ -610,6 +639,22 @@ class _StudySetupScreenState extends ConsumerState<StudySetupScreen> {
                             fontWeight: FontWeight.w600,
                           ),
                         ),
+                        const SizedBox(height: 8),
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                          decoration: BoxDecoration(
+                            color: _getDifficultyColor(_difficultyLevel).withOpacity(0.12),
+                            borderRadius: BorderRadius.circular(6),
+                          ),
+                          child: Text(
+                            _difficultyLabel,
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                              color: _getDifficultyColor(_difficultyLevel),
+                            ),
+                          ),
+                        ),
                       ],
                     ),
                   ),
@@ -735,9 +780,29 @@ class _StudySetupScreenState extends ConsumerState<StudySetupScreen> {
 
         // 学习目标设置
         if (_selectedDeck != null) ...[
-          Text(
-            '今日目标',
-            style: theme.textTheme.headlineLarge,
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                '今日目标',
+                style: theme.textTheme.headlineLarge,
+              ),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                decoration: BoxDecoration(
+                  color: _getDifficultyColor(_difficultyLevel).withOpacity(0.12),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Text(
+                  _difficultyLabel,
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    color: _getDifficultyColor(_difficultyLevel),
+                  ),
+                ),
+              ),
+            ],
           ),
           const SizedBox(height: 12),
           _buildTargetSettings(theme, isLight),
