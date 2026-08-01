@@ -370,22 +370,29 @@ class _FlashcardWidgetState extends ConsumerState<FlashcardWidget>
 
   /// 根据难度等级获取释义
   String _getDefinitionByLevel() {
+    final easy = widget.word.definitionEasy;
+    final hard = widget.word.definitionHard;
     return switch (widget.difficultyLevel) {
-      1 => widget.word.definitionEasy ?? widget.word.definition,
+      1 => (easy != null && easy.isNotEmpty) ? easy : widget.word.definition,
       2 => widget.word.definition,
-      3 => widget.word.definitionHard ?? widget.word.definition,
+      3 => (hard != null && hard.isNotEmpty) ? hard : widget.word.definition,
       _ => widget.word.definition,
     };
   }
 
   /// 根据难度等级获取例句
   String? _getExampleByLevel() {
+    final easy = widget.word.exampleEasy;
+    final hard = widget.word.exampleHard;
+    final sentence = widget.word.exampleSentence;
     final example = switch (widget.difficultyLevel) {
-      1 => widget.word.exampleEasy ?? widget.word.exampleSentence,
-      2 => widget.word.exampleSentence,
-      3 => widget.word.exampleHard ?? widget.word.exampleSentence,
-      _ => widget.word.exampleSentence,
+      1 => (easy != null && easy.isNotEmpty) ? easy : sentence,
+      2 => sentence,
+      3 => (hard != null && hard.isNotEmpty) ? hard : sentence,
+      _ => sentence,
     };
+    // 空字符串视为无例句
+    if (example == null || example.isEmpty) return null;
     return example;
   }
 

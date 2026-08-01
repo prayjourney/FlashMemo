@@ -295,6 +295,95 @@ class AppDatabase {
         AppLogger.i('数据库升级: 默认单词本已重新导入 $newCount 个单词(v8)');
       }
     }
+    if (oldVersion < 9) {
+      // v8 -> v9: 更新默认单词本中的例句字段，保留复习进度
+      final deckResult = await db.query(
+        DatabaseConstants.tableDecks,
+        where: '${DatabaseFields.isDefault} = ?',
+        whereArgs: [1],
+        limit: 1,
+      );
+      if (deckResult.isNotEmpty) {
+        final deckId = deckResult.first[DatabaseFields.id] as int;
+
+        AppLogger.i('数据库升级: 开始更新默认单词本例句(v9)...');
+
+        // 读取最新的 default_words.json
+        final jsonString = await rootBundle.loadString('assets/data/default_words.json');
+        final List<dynamic> words = jsonDecode(jsonString) as List<dynamic>;
+
+        var updatedCount = 0;
+        var insertedCount = 0;
+        final now = DateTime.now().toIso8601String();
+
+        await db.transaction((txn) async {
+          final batch = txn.batch();
+
+          for (final word in words) {
+            final map = word as Map<String, dynamic>;
+            final term = map['term'] as String;
+            final exampleSentence = map['example_sentence'] as String?;
+            final exampleEasy = map['example_easy'] as String?;
+            final exampleHard = map['example_hard'] as String?;
+
+            // 先尝试更新已存在的单词
+            final updateResult = await txn.update(
+              DatabaseConstants.tableWords,
+              {
+                DatabaseFields.exampleSentence: exampleSentence,
+                DatabaseFields.exampleEasy: exampleEasy,
+                DatabaseFields.exampleHard: exampleHard,
+                DatabaseFields.updateTime: now,
+              },
+              where: '${DatabaseFields.deckId} = ? AND ${DatabaseFields.term} = ?',
+              whereArgs: [deckId, term],
+            );
+
+            if (updateResult > 0) {
+              updatedCount++;
+            } else {
+              // 不存在则插入新单词
+              batch.insert(DatabaseConstants.tableWords, {
+                DatabaseFields.deckId: deckId,
+                DatabaseFields.term: term,
+                DatabaseFields.phonetic: map['phonetic'] as String?,
+                DatabaseFields.phoneticUs: map['phonetic_us'] as String?,
+                DatabaseFields.definition: map['definition'] as String,
+                DatabaseFields.exampleSentence: exampleSentence,
+                DatabaseFields.source: 1,
+                DatabaseFields.isStarred: 0,
+                DatabaseFields.note: map['note'] as String?,
+                DatabaseFields.wordDifficulty: map['word_difficulty'] as int? ?? 2,
+                DatabaseFields.definitionEasy: map['definition_easy'] as String?,
+                DatabaseFields.definitionHard: map['definition_hard'] as String?,
+                DatabaseFields.exampleEasy: exampleEasy,
+                DatabaseFields.exampleHard: exampleHard,
+                DatabaseFields.createTime: now,
+                DatabaseFields.updateTime: now,
+              });
+              insertedCount++;
+            }
+          }
+
+          await batch.commit(noResult: true);
+        });
+
+        // 更新单词本计数
+        final countResult = await db.rawQuery(
+          'SELECT COUNT(*) as count FROM ${DatabaseConstants.tableWords} WHERE ${DatabaseFields.deckId} = ?',
+          [deckId],
+        );
+        final newCount = Sqflite.firstIntValue(countResult) ?? 0;
+        await db.update(
+          DatabaseConstants.tableDecks,
+          {DatabaseFields.wordCount: newCount},
+          where: '${DatabaseFields.id} = ?',
+          whereArgs: [deckId],
+        );
+
+        AppLogger.i('数据库升级: 例句更新完成(v9)，更新 $updatedCount 个，新增 $insertedCount 个，总计 $newCount 个单词');
+      }
+    }
   }
 
   /// 数据库打开回调

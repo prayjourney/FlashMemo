@@ -38,6 +38,8 @@ class TtsService {
   /// 朗读文本
   /// [text] 要朗读的文本
   /// [overrideVoice] 临时覆盖当前语音偏好（uk/us）
+  ///
+  /// 如果文本包含换行符（如例句带中文翻译），只朗读换行符前的英文部分
   Future<void> speak(String text, {String? overrideVoice}) async {
     if (!_isInitialized) {
       await initialize();
@@ -46,12 +48,15 @@ class TtsService {
     final voice = overrideVoice ?? _voice;
     final language = voice == 'us' ? 'en-US' : 'en-GB';
 
+    // 例句可能包含英文+换行+中文翻译，只取英文部分朗读
+    final speakText = text.contains('\n') ? text.split('\n').first.trim() : text;
+
     try {
       await _flutterTts.setLanguage(language);
-      await _flutterTts.speak(text);
-      AppLogger.i('TTS 朗读: $text, 语言: $language');
+      await _flutterTts.speak(speakText);
+      AppLogger.i('TTS 朗读: $speakText, 语言: $language');
     } catch (e, stackTrace) {
-      AppLogger.e('TTS 朗读失败: $text', error: e, stackTrace: stackTrace);
+      AppLogger.e('TTS 朗读失败: $speakText', error: e, stackTrace: stackTrace);
     }
   }
 

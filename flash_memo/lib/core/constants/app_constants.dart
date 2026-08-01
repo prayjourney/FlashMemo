@@ -7,7 +7,7 @@ class AppConstants {
   static const String appName = 'FlashMemo';
 
   /// 数据库版本号
-  static const int databaseVersion = 8;
+  static const int databaseVersion = 9;
 
   /// 词典数据库文件名
   static const String dictionaryDbName = 'dictionary.db';

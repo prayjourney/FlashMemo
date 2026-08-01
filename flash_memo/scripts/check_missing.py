@@ -1,20 +1,23 @@
-import sqlite3
-conn = sqlite3.connect('../assets/dictionary.db')
-cursor = conn.cursor()
+import json
 
-missing = ['a','accuse','advertise','annoy','attach','biscuit','careless','carrot','cheerful','circumstance','cite','confuse','cooker','criterion','criticize','cupboard','curly','decorate','disadvantage','dishonest','downstairs','downwards','eighty','emphasize','enquiry','fashionable','fasten','feather','firstly','folding','frighten','frightened','frightening','glove','govern','grandparent','greet','humorous','i','illustrate','impatient','indoors','ingredient','injure','insect','interrupt','invent','jewellery','kilometre','listener','lorry','maths','multiply','nineteen','ninety','noisy','offend','organizer','outdoors','petrol','poisonous','policeman','practise','pronounce','quotation','recycle','remark','revise','similarity','sock','stair','statistic','summarize','symptom','thirsty','tidy','traveller','trousers','tyre','upwards','waiter','whisper']
+words = ['cake', 'correct', 'decide', 'the', 'golf', 'herself', 'lab', 'lady', 'noisy', 'ship', 'skin', 'prisoner', 'seed', 'union', 'scream']
+with open('assets/data/default_words.json', 'r', encoding='utf-8') as f:
+    data = json.load(f)
+word_map = {w['term'].lower(): w for w in data}
+for w in words:
+    entry = word_map.get(w.lower(), {})
+    ex = entry.get('example_sentence', '')
+    easy = entry.get('example_easy', '')
+    hard = entry.get('example_hard', '')
+    status = f"sentence={'有' if ex else '无'}, easy={'有' if easy else '无'}, hard={'有' if hard else '无'}"
+    print(f"{w}: {status}")
 
-for w in missing:
-    cursor.execute('SELECT word FROM dict WHERE word = ? COLLATE NOCASE', (w,))
-    row = cursor.fetchone()
-    if row:
-        print(f'FOUND: {w} -> {row[0]}')
-    else:
-        cursor.execute('SELECT word FROM dict WHERE word LIKE ?', (w + '%',))
-        rows = cursor.fetchall()
-        if rows:
-            print(f'MISSING: {w} -> similar: {[r[0] for r in rows[:3]]}')
-        else:
-            print(f'MISSING: {w}')
-
-conn.close()
+# 统计当前example_hard覆盖率
+total = len(data)
+has_hard = sum(1 for w in data if w.get('example_hard', '').strip())
+has_easy = sum(1 for w in data if w.get('example_easy', '').strip())
+has_sentence = sum(1 for w in data if w.get('example_sentence', '').strip())
+print(f"\n总计: {total}")
+print(f"example_sentence: {has_sentence} ({has_sentence/total*100:.1f}%)")
+print(f"example_easy: {has_easy} ({has_easy/total*100:.1f}%)")
+print(f"example_hard: {has_hard} ({has_hard/total*100:.1f}%)")
