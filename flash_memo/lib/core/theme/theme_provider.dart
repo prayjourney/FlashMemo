@@ -6,7 +6,7 @@ import '../../core/utils/logger.dart';
 import 'app_theme.dart';
 
 /// 主题模式状态
-enum AppThemeMode { light, dark, system }
+enum AppThemeMode { light, dark, system, minimal }
 
 /// 主题状态类
 class ThemeState {
@@ -55,6 +55,9 @@ class ThemeNotifier extends StateNotifier<ThemeState> {
           case 'system':
             loadedMode = AppThemeMode.system;
             break;
+          case 'minimal':
+            loadedMode = AppThemeMode.minimal;
+            break;
         }
       }
 
@@ -78,6 +81,7 @@ class ThemeNotifier extends StateNotifier<ThemeState> {
       AppThemeMode.light => 'light',
       AppThemeMode.dark => 'dark',
       AppThemeMode.system => 'system',
+      AppThemeMode.minimal => 'minimal',
     };
     await _settingsRepository.setSetting('app_theme_mode', modeStr);
   }
@@ -97,6 +101,8 @@ class ThemeNotifier extends StateNotifier<ThemeState> {
         return Brightness.dark;
       case AppThemeMode.system:
         return MediaQuery.platformBrightnessOf(context);
+      case AppThemeMode.minimal:
+        return Brightness.light;
     }
   }
 

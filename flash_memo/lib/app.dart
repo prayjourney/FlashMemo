@@ -68,6 +68,8 @@ class FlashMemoApp extends ConsumerWidget {
         return ThemeMode.dark;
       case AppThemeMode.system:
         return ThemeMode.system;
+      case AppThemeMode.minimal:
+        return ThemeMode.light;
     }
   }
 }

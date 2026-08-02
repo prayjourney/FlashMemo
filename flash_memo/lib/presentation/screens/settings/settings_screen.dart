@@ -383,6 +383,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       case AppThemeMode.light: return '明亮';
       case AppThemeMode.dark: return '暗黑';
       case AppThemeMode.system: return '跟随系统';
+      case AppThemeMode.minimal: return '简约';
     }
   }
 
@@ -403,6 +404,13 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       builder: (_) => CupertinoActionSheet(
         title: const Text('选择主题模式'),
         actions: [
+          CupertinoActionSheetAction(
+            onPressed: () async {
+              await ref.read(themeProvider.notifier).setThemeMode(AppThemeMode.minimal);
+              if (context.mounted) Navigator.pop(context);
+            },
+            child: const Text('简约'),
+          ),
           CupertinoActionSheetAction(
             onPressed: () async {
               await ref.read(themeProvider.notifier).setThemeMode(AppThemeMode.light);

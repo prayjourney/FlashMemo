@@ -1,7 +1,9 @@
 import 'dart:async';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/theme/theme_provider.dart';
 import '../../../core/utils/logger.dart';
 import '../../../data/models/deck_model.dart';
 import '../../../data/models/dict_entry_model.dart';
@@ -16,14 +18,14 @@ import 'word_detail_screen.dart';
 
 /// 内置词典搜索页面
 /// 支持前缀模糊搜索，点击结果进入详情页，长按可添加到指定单词本
-class DictionarySearchScreen extends StatefulWidget {
+class DictionarySearchScreen extends ConsumerStatefulWidget {
   const DictionarySearchScreen({super.key});
 
   @override
-  State<DictionarySearchScreen> createState() => _DictionarySearchScreenState();
+  ConsumerState<DictionarySearchScreen> createState() => _DictionarySearchScreenState();
 }
 
-class _DictionarySearchScreenState extends State<DictionarySearchScreen> {
+class _DictionarySearchScreenState extends ConsumerState<DictionarySearchScreen> {
   final DictionaryRepository _dictionaryRepository = DictionaryRepository();
   final DeckRepository _deckRepository = DeckRepository();
   final WordRepository _wordRepository = WordRepository();
@@ -218,6 +220,7 @@ class _DictionarySearchScreenState extends State<DictionarySearchScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isLight = theme.brightness == Brightness.light;
+    final isMinimal = ref.watch(themeProvider).themeMode == AppThemeMode.minimal;
 
     return Scaffold(
       body: SafeArea(
@@ -238,7 +241,7 @@ class _DictionarySearchScreenState extends State<DictionarySearchScreen> {
                       Text(
                         '查词',
                         style: theme.textTheme.displayMedium?.copyWith(
-                          color: theme.colorScheme.primary,
+                          color: isMinimal ? null : theme.colorScheme.primary,
                         ),
                       ),
                     ],

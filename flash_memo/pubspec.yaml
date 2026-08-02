@@ -108,7 +108,6 @@ flutter:
 
   assets:
     - assets/dictionary.db
-    - assets/sounds/
     - assets/data/
 
   # An image asset can refer to one or more resolution-specific "variants", see

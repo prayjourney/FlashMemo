@@ -2,6 +2,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/theme/theme_provider.dart';
 import '../../../core/utils/logger.dart';
 import '../../../data/models/deck_model.dart';
 import '../../../data/models/study_session_pause.dart';
@@ -566,6 +567,7 @@ class _StudySetupScreenState extends ConsumerState<StudySetupScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isLight = theme.brightness == Brightness.light;
+    final isMinimal = ref.watch(themeProvider).themeMode == AppThemeMode.minimal;
 
     return Scaffold(
       body: Stack(
@@ -573,8 +575,8 @@ class _StudySetupScreenState extends ConsumerState<StudySetupScreen> {
           SingleChildScrollView(
             padding: const EdgeInsets.fromLTRB(16, 24, 16, 24),
             child: _hasStudyPlan
-                ? _buildPlanOverview(theme, isLight)
-                : _buildFreeSelectView(theme, isLight),
+                ? _buildPlanOverview(theme, isLight, isMinimal)
+                : _buildFreeSelectView(theme, isLight, isMinimal),
           ),
           if (_isAutoStarting)
             Container(
@@ -589,7 +591,7 @@ class _StudySetupScreenState extends ConsumerState<StudySetupScreen> {
   }
 
   /// 有计划时的概览视图
-  Widget _buildPlanOverview(ThemeData theme, bool isLight) {
+  Widget _buildPlanOverview(ThemeData theme, bool isLight, bool isMinimal) {
     final sourceName = _isExpansionPlan
         ? '扩展单词本'
         : (_planDeck?.isDefault == true
@@ -606,7 +608,7 @@ class _StudySetupScreenState extends ConsumerState<StudySetupScreen> {
             Text(
               '今日学习计划',
               style: theme.textTheme.displayMedium?.copyWith(
-                color: theme.colorScheme.primary,
+                color: isMinimal ? null : theme.colorScheme.primary,
               ),
             ),
             _buildStreakBadge(isLight),
@@ -769,7 +771,7 @@ class _StudySetupScreenState extends ConsumerState<StudySetupScreen> {
   }
 
   /// 无计划时的自由选择视图
-  Widget _buildFreeSelectView(ThemeData theme, bool isLight) {
+  Widget _buildFreeSelectView(ThemeData theme, bool isLight, bool isMinimal) {
     final deckState = ref.watch(deckListProvider);
 
     return Column(
@@ -785,7 +787,7 @@ class _StudySetupScreenState extends ConsumerState<StudySetupScreen> {
             Text(
               '准备开始学习',
               style: theme.textTheme.displayMedium?.copyWith(
-                color: theme.colorScheme.primary,
+                color: isMinimal ? null : theme.colorScheme.primary,
               ),
             ),
             _buildStreakBadge(isLight),

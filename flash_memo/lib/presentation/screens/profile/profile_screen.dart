@@ -1,6 +1,8 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/theme/theme_provider.dart';
 import '../settings/about_screen.dart';
 import '../settings/achievement_screen.dart';
 import '../settings/settings_screen.dart';
@@ -10,12 +12,13 @@ import '../stats/stats_screen.dart';
 
 /// 我的页面
 /// 个人中心，包含统计、学习计划、成就、设置等入口
-class ProfileScreen extends StatelessWidget {
+class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
+    final isMinimal = ref.watch(themeProvider).themeMode == AppThemeMode.minimal;
 
     return Scaffold(
       body: ListView(
@@ -32,7 +35,7 @@ class ProfileScreen extends StatelessWidget {
                     fontSize: 28,
                     fontWeight: FontWeight.w700,
                     letterSpacing: -0.5,
-                    color: theme.colorScheme.primary,
+                    color: isMinimal ? null : theme.colorScheme.primary,
                   ),
                 ),
                 const SizedBox(height: 4),

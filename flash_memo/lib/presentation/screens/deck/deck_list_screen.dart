@@ -2,6 +2,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/theme/theme_provider.dart';
 import '../../../data/models/deck_model.dart';
 import '../../../domain/providers/deck_provider.dart';
 import '../../../l10n/generated/app_localizations.dart';
@@ -20,6 +21,7 @@ class DeckListScreen extends ConsumerWidget {
     final deckNotifier = ref.read(deckListProvider.notifier);
     final theme = Theme.of(context);
     final isLight = theme.brightness == Brightness.light;
+    final isMinimal = ref.watch(themeProvider).themeMode == AppThemeMode.minimal;
 
     return Scaffold(
       body: deckState.isLoading
@@ -31,7 +33,7 @@ class DeckListScreen extends ConsumerWidget {
                   itemCount: deckState.decks.length + 1,
                   itemBuilder: (context, index) {
                     if (index == 0) {
-                      return _buildHeader(context, deckState, isLight);
+                      return _buildHeader(context, deckState, isLight, isMinimal);
                     }
                     final deck = deckState.decks[index - 1];
                     return _DeckCard(
@@ -72,7 +74,7 @@ class DeckListScreen extends ConsumerWidget {
     );
   }
 
-  Widget _buildHeader(BuildContext context, DeckListState deckState, bool isLight) {
+  Widget _buildHeader(BuildContext context, DeckListState deckState, bool isLight, bool isMinimal) {
     final totalWords = deckState.decks.fold<int>(0, (sum, d) => sum + d.wordCount);
     return Padding(
       padding: const EdgeInsets.fromLTRB(0, 8, 0, 16),
@@ -85,7 +87,7 @@ class DeckListScreen extends ConsumerWidget {
               fontSize: 28,
               fontWeight: FontWeight.w700,
               letterSpacing: -0.5,
-              color: Theme.of(context).colorScheme.primary,
+              color: isMinimal ? null : Theme.of(context).colorScheme.primary,
             ),
           ),
           const SizedBox(height: 4),
