@@ -303,6 +303,7 @@ class _DeckCard extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.all(14),
           child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Container(
                 width: 44,
@@ -321,6 +322,7 @@ class _DeckCard extends StatelessWidget {
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
                       deck.isDefault
@@ -348,18 +350,20 @@ class _DeckCard extends StatelessWidget {
                           overflow: TextOverflow.ellipsis,
                         ),
                       ),
-                    const SizedBox(height: 2),
-                    Text(
-                      '${deck.wordCount} 个单词',
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w500,
-                        color: isLight
-                            ? AppTheme.lightTextTertiary
-                            : AppTheme.darkTextTertiary,
-                      ),
-                    ),
                   ],
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.only(left: 8),
+                child: Text(
+                  '${deck.wordCount} 个单词',
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w500,
+                    color: isLight
+                        ? AppTheme.lightTextTertiary
+                        : AppTheme.darkTextTertiary,
+                  ),
                 ),
               ),
             ],
