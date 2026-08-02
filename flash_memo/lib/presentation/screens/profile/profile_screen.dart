@@ -51,6 +51,8 @@ class ProfileScreen extends StatelessWidget {
           _buildMenuItem(
             context,
             icon: CupertinoIcons.chart_bar_fill,
+            iconColor: const Color(0xFF34C759),
+            iconBgColor: const Color(0xFF34C759).withOpacity(0.12),
             title: '统计',
             subtitle: '学习数据与打卡记录',
             onTap: () => _navigate(context, const StatsScreen()),
@@ -58,6 +60,8 @@ class ProfileScreen extends StatelessWidget {
           _buildMenuItem(
             context,
             icon: CupertinoIcons.doc_text_fill,
+            iconColor: const Color(0xFF007AFF),
+            iconBgColor: const Color(0xFF007AFF).withOpacity(0.12),
             title: '学习计划',
             subtitle: '配置每日学习目标',
             onTap: () => _navigate(context, const StudyPlanScreen()),
@@ -65,6 +69,8 @@ class ProfileScreen extends StatelessWidget {
           _buildMenuItem(
             context,
             icon: CupertinoIcons.star_fill,
+            iconColor: const Color(0xFFFF9500),
+            iconBgColor: const Color(0xFFFF9500).withOpacity(0.12),
             title: '成就',
             subtitle: '学习成就与里程碑',
             onTap: () => _navigate(context, const AchievementScreen()),
@@ -72,6 +78,8 @@ class ProfileScreen extends StatelessWidget {
           _buildMenuItem(
             context,
             icon: CupertinoIcons.graph_circle,
+            iconColor: const Color(0xFFAF52DE),
+            iconBgColor: const Color(0xFFAF52DE).withOpacity(0.12),
             title: '记忆科学',
             subtitle: '遗忘曲线与记忆规律',
             onTap: () => _navigate(context, const ForgettingCurveScreen()),
@@ -81,6 +89,8 @@ class ProfileScreen extends StatelessWidget {
           _buildMenuItem(
             context,
             icon: CupertinoIcons.gear_alt_fill,
+            iconColor: const Color(0xFF5856D6),
+            iconBgColor: const Color(0xFF5856D6).withOpacity(0.12),
             title: '设置',
             subtitle: '主题、通知与偏好',
             onTap: () => _navigate(context, const SettingsScreen()),
@@ -88,6 +98,8 @@ class ProfileScreen extends StatelessWidget {
           _buildMenuItem(
             context,
             icon: CupertinoIcons.arrow_up_doc_fill,
+            iconColor: const Color(0xFF5AC8FA),
+            iconBgColor: const Color(0xFF5AC8FA).withOpacity(0.12),
             title: '数据管理',
             subtitle: '导出与备份（即将上线）',
             onTap: () {},
@@ -95,6 +107,8 @@ class ProfileScreen extends StatelessWidget {
           _buildMenuItem(
             context,
             icon: CupertinoIcons.info_circle_fill,
+            iconColor: const Color(0xFF8E8E93),
+            iconBgColor: const Color(0xFF8E8E93).withOpacity(0.12),
             title: '关于',
             subtitle: 'FlashMemo v1.0',
             onTap: () => _navigate(context, const AboutScreen()),
@@ -121,6 +135,8 @@ class ProfileScreen extends StatelessWidget {
   Widget _buildMenuItem(
     BuildContext context, {
     required IconData icon,
+    required Color iconColor,
+    required Color iconBgColor,
     required String title,
     required String subtitle,
     required VoidCallback onTap,
@@ -135,10 +151,18 @@ class ProfileScreen extends StatelessWidget {
         borderRadius: BorderRadius.circular(12),
       ),
       child: ListTile(
-        leading: Icon(
-          icon,
-          color: theme.colorScheme.primary,
-          size: 22,
+        leading: Container(
+          width: 32,
+          height: 32,
+          decoration: BoxDecoration(
+            color: iconBgColor,
+            borderRadius: BorderRadius.circular(8),
+          ),
+          child: Icon(
+            icon,
+            color: iconColor,
+            size: 18,
+          ),
         ),
         title: Text(title),
         subtitle: Text(
