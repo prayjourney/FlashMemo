@@ -605,7 +605,9 @@ class _StudySetupScreenState extends ConsumerState<StudySetupScreen> {
           children: [
             Text(
               '今日学习计划',
-              style: theme.textTheme.displayMedium,
+              style: theme.textTheme.displayMedium?.copyWith(
+                color: theme.colorScheme.primary,
+              ),
             ),
             _buildStreakBadge(isLight),
           ],
@@ -782,7 +784,9 @@ class _StudySetupScreenState extends ConsumerState<StudySetupScreen> {
           children: [
             Text(
               '准备开始学习',
-              style: theme.textTheme.displayMedium,
+              style: theme.textTheme.displayMedium?.copyWith(
+                color: theme.colorScheme.primary,
+              ),
             ),
             _buildStreakBadge(isLight),
           ],

@@ -237,7 +237,9 @@ class _DictionarySearchScreenState extends State<DictionarySearchScreen> {
                     children: [
                       Text(
                         '查词',
-                        style: theme.textTheme.displayMedium,
+                        style: theme.textTheme.displayMedium?.copyWith(
+                          color: theme.colorScheme.primary,
+                        ),
                       ),
                     ],
                   ),
