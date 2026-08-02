@@ -97,7 +97,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 icon: CupertinoIcons.paintbrush_fill,
                 iconColor: const Color(0xFFAF52DE),
                 iconBgColor: const Color(0xFFAF52DE).withOpacity(0.12),
-                title: '强调色',
+                title: '主题色',
                 value: _getAccentColorText(themeState.accentColor),
                 onTap: () => _showAccentColorPicker(context, ref),
               ),
@@ -437,7 +437,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     showCupertinoModalPopup(
       context: context,
       builder: (_) => CupertinoActionSheet(
-        title: const Text('选择强调色'),
+        title: const Text('选择主题色'),
         actions: [
           _buildColorAction(context, ref, '蓝色', 'blue', Colors.blue),
           _buildColorAction(context, ref, '绿色', 'green', Colors.green),
