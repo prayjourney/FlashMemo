@@ -76,6 +76,7 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
       final results = await _wordRepository.searchWordsInDeck(
         widget.deck.id,
         keyword.trim(),
+        limit: 30,
       );
       // 如果开启了只看星标，再过滤一次
       final filtered = _showOnlyStarred

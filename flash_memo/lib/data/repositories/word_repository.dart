@@ -240,7 +240,7 @@ class WordRepository {
   }
 
   /// 搜索单词本中的单词
-  Future<List<WordModel>> searchWordsInDeck(int deckId, String keyword) async {
+  Future<List<WordModel>> searchWordsInDeck(int deckId, String keyword, {int? limit}) async {
     try {
       final db = await _db;
       final maps = await db.query(
@@ -248,6 +248,7 @@ class WordRepository {
         where: '${DatabaseFields.deckId} = ? AND ${DatabaseFields.term} LIKE ?',
         whereArgs: [deckId, '%$keyword%'],
         orderBy: DatabaseFields.term,
+        limit: limit,
       );
       return maps.map((map) => WordModel.fromMap(map)).toList();
     } catch (e, stackTrace) {
