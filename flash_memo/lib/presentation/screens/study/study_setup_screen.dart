@@ -739,6 +739,12 @@ class _StudySetupScreenState extends ConsumerState<StudySetupScreen> {
               }
             },
             child: const Text('修改计划'),
+            style: OutlinedButton.styleFrom(
+              padding: const EdgeInsets.symmetric(vertical: 14),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(999),
+              ),
+            ),
           ),
         ),
       ],

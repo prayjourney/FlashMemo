@@ -289,7 +289,7 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
                       padding: const EdgeInsets.symmetric(vertical: 14),
                       side: BorderSide(color: accentColor),
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(16),
+                        borderRadius: BorderRadius.circular(999),
                       ),
                     ),
                   ),
@@ -320,7 +320,7 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
                 filled: true,
                 fillColor: isLight ? AppTheme.lightSurface : AppTheme.darkSurface,
                 border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius: BorderRadius.circular(999),
                   borderSide: BorderSide.none,
                 ),
                 contentPadding: const EdgeInsets.symmetric(vertical: 12),
