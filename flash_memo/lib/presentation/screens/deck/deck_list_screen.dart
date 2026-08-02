@@ -22,18 +22,18 @@ class DeckListScreen extends ConsumerWidget {
     final isLight = theme.brightness == Brightness.light;
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('单词本'),
-      ),
       body: deckState.isLoading
           ? const Center(child: CircularProgressIndicator())
           : deckState.decks.isEmpty
               ? _buildEmptyState(context, deckNotifier)
               : ListView.builder(
                   padding: const EdgeInsets.all(16),
-                  itemCount: deckState.decks.length,
+                  itemCount: deckState.decks.length + 1,
                   itemBuilder: (context, index) {
-                    final deck = deckState.decks[index];
+                    if (index == 0) {
+                      return _buildHeader(context, deckState, isLight);
+                    }
+                    final deck = deckState.decks[index - 1];
                     return _DeckCard(
                       deck: deck,
                       isLight: isLight,
@@ -68,6 +68,36 @@ class DeckListScreen extends ConsumerWidget {
         borderRadius: BorderRadius.circular(12),
         onPressed: () => _showCreateDeckDialog(context, notifier),
         child: const Text('创建单词本'),
+      ),
+    );
+  }
+
+  Widget _buildHeader(BuildContext context, DeckListState deckState, bool isLight) {
+    final totalWords = deckState.decks.fold<int>(0, (sum, d) => sum + d.wordCount);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(4, 8, 4, 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            '单词本',
+            style: TextStyle(
+              fontSize: 28,
+              fontWeight: FontWeight.w700,
+              letterSpacing: -0.5,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            '${deckState.decks.length} 个单词本 · $totalWords 个单词',
+            style: TextStyle(
+              fontSize: 14,
+              color: isLight
+                  ? AppTheme.lightTextSecondary
+                  : AppTheme.darkTextSecondary,
+            ),
+          ),
+        ],
       ),
     );
   }

@@ -219,17 +219,34 @@ class _DictionarySearchScreenState extends State<DictionarySearchScreen> {
     final isLight = theme.brightness == Brightness.light;
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('词典搜索'),
-        leading: Navigator.canPop(context)
-            ? IconButton(
-                icon: const Icon(CupertinoIcons.back),
-                onPressed: () => Navigator.pop(context),
-              )
-            : null,
-      ),
       body: Column(
         children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  '查词',
+                  style: TextStyle(
+                    fontSize: 28,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: -0.5,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  '搜索内置词典，长按可添加到单词本',
+                  style: TextStyle(
+                    fontSize: 14,
+                    color: isLight
+                        ? AppTheme.lightTextSecondary
+                        : AppTheme.darkTextSecondary,
+                  ),
+                ),
+              ],
+            ),
+          ),
           // 搜索框
           Padding(
             padding: const EdgeInsets.all(12),

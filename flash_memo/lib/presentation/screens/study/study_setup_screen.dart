@@ -568,9 +568,6 @@ class _StudySetupScreenState extends ConsumerState<StudySetupScreen> {
     final isLight = theme.brightness == Brightness.light;
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('学习'),
-      ),
       body: Stack(
         children: [
           SingleChildScrollView(

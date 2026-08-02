@@ -18,12 +18,35 @@ class ProfileScreen extends StatelessWidget {
     final theme = Theme.of(context);
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('我的'),
-      ),
       body: ListView(
         padding: const EdgeInsets.symmetric(vertical: 16),
         children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  '我的',
+                  style: TextStyle(
+                    fontSize: 28,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: -0.5,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  '学习数据与个性化设置',
+                  style: TextStyle(
+                    fontSize: 14,
+                    color: theme.brightness == Brightness.light
+                        ? AppTheme.lightTextSecondary
+                        : AppTheme.darkTextSecondary,
+                  ),
+                ),
+              ],
+            ),
+          ),
           _buildSectionHeader(theme, '学习'),
           _buildMenuItem(
             context,
