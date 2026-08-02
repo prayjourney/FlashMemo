@@ -571,7 +571,7 @@ class _StudySetupScreenState extends ConsumerState<StudySetupScreen> {
       body: Stack(
         children: [
           SingleChildScrollView(
-            padding: const EdgeInsets.all(24),
+            padding: const EdgeInsets.fromLTRB(16, 24, 16, 24),
             child: _hasStudyPlan
                 ? _buildPlanOverview(theme, isLight)
                 : _buildFreeSelectView(theme, isLight),

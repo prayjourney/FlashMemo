@@ -249,7 +249,7 @@ class _DictionarySearchScreenState extends State<DictionarySearchScreen> {
           ),
           // 搜索框
           Padding(
-            padding: const EdgeInsets.all(12),
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
             child: CupertinoSearchTextField(
               controller: _searchController,
               focusNode: _focusNode,
@@ -315,7 +315,7 @@ class _DictionarySearchScreenState extends State<DictionarySearchScreen> {
     }
 
     return ListView.builder(
-      padding: const EdgeInsets.symmetric(horizontal: 12),
+      padding: const EdgeInsets.symmetric(horizontal: 16),
       itemCount: _results.length,
       itemBuilder: (context, index) {
         final entry = _results[index];
