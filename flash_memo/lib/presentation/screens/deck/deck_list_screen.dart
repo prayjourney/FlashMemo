@@ -24,13 +24,6 @@ class DeckListScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(
         title: const Text('单词本'),
-        actions: [
-          IconButton(
-            icon: const Icon(CupertinoIcons.add),
-            tooltip: '新建单词本',
-            onPressed: () => _showCreateDeckDialog(context, deckNotifier),
-          ),
-        ],
       ),
       body: deckState.isLoading
           ? const Center(child: CircularProgressIndicator())
@@ -58,6 +51,9 @@ class DeckListScreen extends ConsumerWidget {
                     );
                   },
                 ),
+      floatingActionButton: _AnimatedFab(
+        onTap: () => _showCreateDeckDialog(context, deckNotifier),
+      ),
     );
   }
 
@@ -367,6 +363,72 @@ class _DeckCard extends StatelessWidget {
         ],
       ),
       child: card,
+    );
+  }
+}
+
+/// 带动画的悬浮添加按钮
+/// 鼠标悬停时加号持续快速顺时针旋转
+class _AnimatedFab extends StatefulWidget {
+  final VoidCallback onTap;
+
+  const _AnimatedFab({required this.onTap});
+
+  @override
+  State<_AnimatedFab> createState() => _AnimatedFabState();
+}
+
+class _AnimatedFabState extends State<_AnimatedFab>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 600),
+    );
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 80),
+      child: MouseRegion(
+        onEnter: (_) => _controller.repeat(),
+        onExit: (_) {
+          _controller.stop();
+          _controller.reset();
+        },
+        child: Material(
+          color: const Color(0xFFB3D9FF),
+          shape: const CircleBorder(),
+          child: InkWell(
+            onTap: widget.onTap,
+            customBorder: const CircleBorder(),
+            child: Container(
+              width: 36,
+              height: 36,
+              alignment: Alignment.center,
+              child: RotationTransition(
+                turns: _controller,
+                child: const Icon(
+                  CupertinoIcons.add,
+                  color: Color(0xFF007AFF),
+                  size: 18,
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }
