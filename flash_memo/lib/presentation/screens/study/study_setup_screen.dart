@@ -14,6 +14,7 @@ import '../../../data/repositories/word_repository.dart';
 import '../../../domain/providers/deck_provider.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../widgets/empty_state_widget.dart';
+import '../settings/settings_screen.dart';
 import '../settings/study_plan_screen.dart';
 import '../deck/deck_list_screen.dart';
 import 'flashcard_screen.dart';
@@ -570,6 +571,20 @@ class _StudySetupScreenState extends ConsumerState<StudySetupScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('学习'),
+        actions: [
+          IconButton(
+            icon: const Icon(CupertinoIcons.settings),
+            tooltip: '设置',
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => const SettingsScreen(),
+                ),
+              );
+            },
+          ),
+        ],
       ),
       body: Stack(
         children: [

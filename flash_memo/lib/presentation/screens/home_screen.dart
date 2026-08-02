@@ -6,7 +6,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/theme/theme_provider.dart';
 import 'deck/deck_list_screen.dart';
-import 'settings/settings_screen.dart';
 import 'stats/stats_screen.dart';
 import 'study/study_setup_screen.dart';
 
@@ -26,7 +25,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     StudySetupScreen(),
     DeckListScreen(),
     StatsScreen(),
-    SettingsScreen(),
   ];
 
   final List<BottomNavigationBarItem> _items = const [
@@ -41,10 +39,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     BottomNavigationBarItem(
       icon: Icon(CupertinoIcons.chart_bar_fill),
       label: '统计',
-    ),
-    BottomNavigationBarItem(
-      icon: Icon(CupertinoIcons.settings),
-      label: '设置',
     ),
   ];
 

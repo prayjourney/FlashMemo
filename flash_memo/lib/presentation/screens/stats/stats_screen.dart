@@ -11,6 +11,7 @@ import '../../widgets/charts/trend_line_chart.dart';
 import '../../widgets/charts/weekly_bar_chart.dart';
 import '../../widgets/study_report_card.dart';
 import '../../../domain/services/share_report_service.dart';
+import '../settings/settings_screen.dart';
 import 'forgetting_curve_screen.dart';
 
 /// 统计页面
@@ -118,6 +119,18 @@ class _StatsScreenState extends State<StatsScreen> {
           IconButton(
             icon: const Icon(CupertinoIcons.share),
             onPressed: _isLoading ? null : _showShareOptions,
+          ),
+          IconButton(
+            icon: const Icon(CupertinoIcons.settings),
+            tooltip: '设置',
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => const SettingsScreen(),
+                ),
+              );
+            },
           ),
         ],
       ),
