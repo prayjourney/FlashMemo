@@ -91,9 +91,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 title: '主题模式',
                 value: _getThemeModeText(themeState.themeMode),
                 onTap: () => _showThemeModePicker(context, ref),
-                isFirst: true,
               ),
-              _buildDivider(isLight),
               _buildSettingItem(
                 context,
                 icon: CupertinoIcons.paintbrush_fill,
@@ -103,7 +101,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 value: _getAccentColorText(themeState.accentColor),
                 onTap: () => _showAccentColorPicker(context, ref),
               ),
-              _buildDivider(isLight),
               _buildSettingItem(
                 context,
                 icon: CupertinoIcons.wand_stars,
@@ -132,7 +129,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 title: '发音偏好',
                 value: _getTtsVoiceText(_ttsVoice),
                 onTap: () => _showTtsVoicePicker(context),
-                isFirst: true,
               ),
             ],
           ),
@@ -161,39 +157,41 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     required bool isLight,
     required List<Widget> children,
   }) {
-    return Container(
-      decoration: BoxDecoration(
-        color: isLight ? AppTheme.lightSurface : AppTheme.darkSurface,
-        borderRadius: BorderRadius.circular(16),
-        border: isLight
-            ? Border.all(
-                color: AppTheme.lightTextSecondary.withOpacity(0.08),
-                width: 0.5,
-              )
-            : Border.all(
-                color: Colors.white.withOpacity(0.06),
-                width: 0.5,
-              ),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 14, 16, 6),
-            child: Text(
-              title,
-              style: TextStyle(
-                fontSize: 13,
-                fontWeight: FontWeight.w600,
-                color: Theme.of(context).colorScheme.primary,
-                letterSpacing: -0.01,
-              ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(0, 8, 0, 8),
+          child: Text(
+            title,
+            style: TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w600,
+              color: Theme.of(context).colorScheme.primary,
             ),
           ),
-          ...children,
-          const SizedBox(height: 6),
-        ],
-      ),
+        ),
+        ...children.asMap().entries.map((entry) {
+          final isLast = entry.key == children.length - 1;
+          return Container(
+            margin: EdgeInsets.only(bottom: isLast ? 0 : 8),
+            decoration: BoxDecoration(
+              color: isLight ? AppTheme.lightSurface : AppTheme.darkSurface,
+              borderRadius: BorderRadius.circular(12),
+              border: isLight
+                  ? Border.all(
+                      color: AppTheme.lightTextSecondary.withOpacity(0.08),
+                      width: 0.5,
+                    )
+                  : Border.all(
+                      color: Colors.white.withOpacity(0.06),
+                      width: 0.5,
+                    ),
+            ),
+            child: entry.value,
+          );
+        }),
+      ],
     );
   }
 
@@ -294,7 +292,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       onTap: _notificationEnabled
           ? () => _showNotificationTimePicker(context, isLight)
           : null,
-      borderRadius: const BorderRadius.vertical(top: Radius.circular(12)),
+      borderRadius: BorderRadius.circular(12),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         child: Row(
