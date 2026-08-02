@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/theme/theme_provider.dart';
 import 'deck/deck_list_screen.dart';
+import 'deck/dictionary_search_screen.dart';
 import 'stats/stats_screen.dart';
 import 'study/study_setup_screen.dart';
 
@@ -24,6 +25,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   final List<Widget> _screens = const [
     StudySetupScreen(),
     DeckListScreen(),
+    DictionarySearchScreen(),
     StatsScreen(),
   ];
 
@@ -35,6 +37,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     BottomNavigationBarItem(
       icon: Icon(CupertinoIcons.folder_fill),
       label: '单词本',
+    ),
+    BottomNavigationBarItem(
+      icon: Icon(CupertinoIcons.search),
+      label: '查词',
     ),
     BottomNavigationBarItem(
       icon: Icon(CupertinoIcons.chart_bar_fill),

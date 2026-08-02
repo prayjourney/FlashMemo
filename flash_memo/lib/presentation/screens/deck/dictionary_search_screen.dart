@@ -221,10 +221,12 @@ class _DictionarySearchScreenState extends State<DictionarySearchScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('词典搜索'),
-        leading: IconButton(
-          icon: const Icon(CupertinoIcons.back),
-          onPressed: () => Navigator.pop(context),
-        ),
+        leading: Navigator.canPop(context)
+            ? IconButton(
+                icon: const Icon(CupertinoIcons.back),
+                onPressed: () => Navigator.pop(context),
+              )
+            : null,
       ),
       body: Column(
         children: [

@@ -7,7 +7,6 @@ import '../../../domain/providers/deck_provider.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../widgets/empty_state_widget.dart';
 import 'deck_detail_screen.dart';
-import 'dictionary_search_screen.dart';
 import '../settings/settings_screen.dart';
 
 /// 单词本列表页面
@@ -26,18 +25,6 @@ class DeckListScreen extends ConsumerWidget {
       appBar: AppBar(
         title: const Text('单词本'),
         actions: [
-          IconButton(
-            icon: const Icon(CupertinoIcons.search),
-            tooltip: '词典搜索',
-            onPressed: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (_) => const DictionarySearchScreen(),
-                ),
-              );
-            },
-          ),
           IconButton(
             icon: const Icon(CupertinoIcons.add),
             tooltip: '新建单词本',

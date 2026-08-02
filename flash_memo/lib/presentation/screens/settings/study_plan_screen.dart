@@ -7,7 +7,6 @@ import '../../../data/repositories/deck_repository.dart';
 import '../../../data/repositories/settings_repository.dart';
 import '../../../domain/providers/deck_provider.dart';
 import '../../../l10n/generated/app_localizations.dart';
-import '../deck/dictionary_search_screen.dart';
 
 /// 学习计划设置页面
 /// 配置每日学习的单词本和学习数量
@@ -181,12 +180,6 @@ class _StudyPlanScreenState extends ConsumerState<StudyPlanScreen> {
             const SizedBox(height: 8),
             _buildDailyCountSelector(theme, isLight),
             const SizedBox(height: 24),
-
-            // 从词典添加单词
-            _buildSectionTitle('扩充单词', theme),
-            const SizedBox(height: 8),
-            _buildAddFromDictButton(isLight),
-            const SizedBox(height: 32),
 
             // 保存按钮
             SizedBox(
@@ -589,28 +582,4 @@ class _StudyPlanScreenState extends ConsumerState<StudyPlanScreen> {
     );
   }
 
-  /// 从词典添加单词按钮
-  Widget _buildAddFromDictButton(bool isLight) {
-    return Container(
-      decoration: BoxDecoration(
-        color: isLight ? AppTheme.lightSurface : AppTheme.darkSurface,
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: ListTile(
-        leading: Icon(
-          CupertinoIcons.search,
-          color: Theme.of(context).colorScheme.primary,
-        ),
-        title: const Text('从词典搜索添加'),
-        subtitle: const Text('搜索内置词典，添加单词到单词本'),
-        trailing: const Icon(CupertinoIcons.chevron_right, size: 18),
-        onTap: () {
-          Navigator.push(
-            context,
-            MaterialPageRoute(builder: (_) => const DictionarySearchScreen()),
-          );
-        },
-      ),
-    );
-  }
 }
