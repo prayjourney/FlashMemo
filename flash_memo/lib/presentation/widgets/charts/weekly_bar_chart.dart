@@ -56,6 +56,9 @@ class WeeklyBarChart extends StatelessWidget {
                 reservedSize: 28,
                 interval: topY > 10 ? (topY ~/ 4).toDouble() : 1,
                 getTitlesWidget: (value, meta) {
+                  if (value >= meta.max - 0.001) {
+                    return const SizedBox();
+                  }
                   return Text(
                     value.toInt().toString(),
                     style: theme.textTheme.bodySmall?.copyWith(
