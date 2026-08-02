@@ -75,7 +75,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         title: const Text('设置'),
       ),
       body: ListView(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        padding: const EdgeInsets.symmetric(vertical: 16),
         children: [
           // 外观
           _buildSectionCard(
@@ -161,7 +161,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(0, 8, 0, 8),
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
           child: Text(
             title,
             style: TextStyle(
@@ -171,26 +171,14 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             ),
           ),
         ),
-        ...children.asMap().entries.map((entry) {
-          final isLast = entry.key == children.length - 1;
-          return Container(
-            margin: EdgeInsets.only(bottom: isLast ? 0 : 8),
-            decoration: BoxDecoration(
-              color: isLight ? AppTheme.lightSurface : AppTheme.darkSurface,
-              borderRadius: BorderRadius.circular(12),
-              border: isLight
-                  ? Border.all(
-                      color: AppTheme.lightTextSecondary.withOpacity(0.08),
-                      width: 0.5,
-                    )
-                  : Border.all(
-                      color: Colors.white.withOpacity(0.06),
-                      width: 0.5,
-                    ),
-            ),
-            child: entry.value,
-          );
-        }),
+        ...children.map((child) => Container(
+          margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+          decoration: BoxDecoration(
+            color: isLight ? AppTheme.lightSurface : AppTheme.darkSurface,
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: child,
+        )),
       ],
     );
   }
@@ -203,74 +191,47 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     required String title,
     required String value,
     required VoidCallback onTap,
-    bool isFirst = false,
     bool showArrow = true,
   }) {
-    final isLight = Theme.of(context).brightness == Brightness.light;
+    final theme = Theme.of(context);
+    final isLight = theme.brightness == Brightness.light;
 
-    return InkWell(
-      onTap: onTap,
-      borderRadius: isFirst
-          ? const BorderRadius.vertical(top: Radius.circular(12))
-          : null,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-        child: Row(
-          children: [
-            Container(
-              width: 32,
-              height: 32,
-              decoration: BoxDecoration(
-                color: iconBgColor,
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: Icon(
-                icon,
-                color: iconColor,
-                size: 18,
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    style: TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w500,
-                      color: isLight
-                          ? AppTheme.lightTextPrimary
-                          : AppTheme.darkTextPrimary,
-                      height: 1.6,
-                    ),
-                  ),
-                  if (value.isNotEmpty)
-                    Text(
-                      value,
-                      style: TextStyle(
-                        fontSize: 13,
-                        color: isLight
-                            ? AppTheme.lightTextSecondary
-                            : AppTheme.darkTextSecondary,
-                        height: 1.6,
-                      ),
-                    ),
-                ],
-              ),
-            ),
-            if (showArrow)
-              Icon(
-                CupertinoIcons.chevron_right,
-                size: 16,
-                color: isLight
-                    ? AppTheme.lightTextTertiary
-                    : AppTheme.darkTextTertiary,
-              ),
-          ],
+    return ListTile(
+      leading: Container(
+        width: 32,
+        height: 32,
+        decoration: BoxDecoration(
+          color: iconBgColor,
+          borderRadius: BorderRadius.circular(8),
+        ),
+        child: Icon(
+          icon,
+          color: iconColor,
+          size: 18,
         ),
       ),
+      title: Text(title),
+      subtitle: value.isNotEmpty
+          ? Text(
+              value,
+              style: TextStyle(
+                fontSize: 12,
+                color: isLight
+                    ? AppTheme.lightTextSecondary
+                    : AppTheme.darkTextSecondary,
+              ),
+            )
+          : null,
+      trailing: showArrow
+          ? Icon(
+              CupertinoIcons.chevron_right,
+              size: 18,
+              color: isLight
+                  ? AppTheme.lightTextTertiary
+                  : AppTheme.darkTextTertiary,
+            )
+          : null,
+      onTap: onTap,
     );
   }
 
@@ -288,81 +249,54 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   }
 
   Widget _buildNotificationItem(BuildContext context, bool isLight) {
-    return InkWell(
+    return ListTile(
+      leading: Container(
+        width: 32,
+        height: 32,
+        decoration: BoxDecoration(
+          color: const Color(0xFFFF9500).withOpacity(0.12),
+          borderRadius: BorderRadius.circular(8),
+        ),
+        child: const Icon(
+          CupertinoIcons.bell_fill,
+          color: Color(0xFFFF9500),
+          size: 18,
+        ),
+      ),
+      title: const Text('学习提醒'),
+      subtitle: Text(
+        _notificationEnabled ? _notificationTime : '已关闭',
+        style: TextStyle(
+          fontSize: 12,
+          color: isLight
+              ? AppTheme.lightTextSecondary
+              : AppTheme.darkTextSecondary,
+        ),
+      ),
+      trailing: CupertinoSwitch(
+        value: _notificationEnabled,
+        activeColor: Theme.of(context).colorScheme.primary,
+        onChanged: (value) async {
+          setState(() => _notificationEnabled = value);
+          await _settingsRepository.setSetting(
+            'notification_enabled',
+            value ? '1' : '0',
+          );
+          if (value) {
+            final granted =
+                await NotificationService().requestPermission();
+            if (granted) {
+              await NotificationService()
+                  .scheduleDailyNotification(_notificationTime);
+            }
+          } else {
+            await NotificationService().cancelAll();
+          }
+        },
+      ),
       onTap: _notificationEnabled
           ? () => _showNotificationTimePicker(context, isLight)
           : null,
-      borderRadius: BorderRadius.circular(12),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-        child: Row(
-          children: [
-            Container(
-              width: 32,
-              height: 32,
-              decoration: BoxDecoration(
-                color: const Color(0xFFFF9500).withOpacity(0.12),
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: const Icon(
-                CupertinoIcons.bell_fill,
-                color: Color(0xFFFF9500),
-                size: 18,
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    '学习提醒',
-                    style: TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w500,
-                      color: isLight
-                          ? AppTheme.lightTextPrimary
-                          : AppTheme.darkTextPrimary,
-                      height: 1.6,
-                    ),
-                  ),
-                  Text(
-                    _notificationEnabled ? _notificationTime : '已关闭',
-                    style: TextStyle(
-                      fontSize: 13,
-                      color: isLight
-                          ? AppTheme.lightTextSecondary
-                          : AppTheme.darkTextSecondary,
-                      height: 1.6,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            CupertinoSwitch(
-              value: _notificationEnabled,
-              activeColor: Theme.of(context).colorScheme.primary,
-              onChanged: (value) async {
-                setState(() => _notificationEnabled = value);
-                await _settingsRepository.setSetting(
-                  'notification_enabled',
-                  value ? '1' : '0',
-                );
-                if (value) {
-                  final granted =
-                      await NotificationService().requestPermission();
-                  if (granted) {
-                    await NotificationService()
-                        .scheduleDailyNotification(_notificationTime);
-                  }
-                } else {
-                  await NotificationService().cancelAll();
-                }
-              },
-            ),
-          ],
-        ),
-      ),
     );
   }
 
