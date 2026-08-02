@@ -5,6 +5,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../data/models/deck_model.dart';
 import '../../../domain/providers/deck_provider.dart';
 import '../../../l10n/generated/app_localizations.dart';
+import 'package:flutter_slidable/flutter_slidable.dart';
 import '../../widgets/empty_state_widget.dart';
 import 'deck_detail_screen.dart';
 
@@ -255,7 +256,7 @@ class _DeckCard extends StatelessWidget {
       deck.color % AppTheme.accentColors.length,
     );
 
-    return Container(
+    final card = Container(
       margin: const EdgeInsets.only(bottom: 10),
       decoration: BoxDecoration(
         color: isLight ? AppTheme.lightSurface : AppTheme.darkSurface,
@@ -335,29 +336,37 @@ class _DeckCard extends StatelessWidget {
                   ],
                 ),
               ),
-              if (!deck.isSystem)
-                PopupMenuButton<String>(
-                  icon: Icon(
-                    CupertinoIcons.ellipsis_vertical,
-                    color: isLight
-                        ? AppTheme.lightTextTertiary
-                        : AppTheme.darkTextTertiary,
-                    size: 18,
-                  ),
-                  onSelected: (value) {
-                    if (value == 'edit') onEdit();
-                    if (value == 'delete') onDelete();
-                  },
-                  itemBuilder: (_) => [
-                    const PopupMenuItem(value: 'edit', child: Text('编辑')),
-                    if (!deck.isDefault)
-                      const PopupMenuItem(value: 'delete', child: Text('删除')),
-                  ],
-                ),
             ],
           ),
         ),
       ),
+    );
+
+    if (deck.isSystem) return card;
+
+    return Slidable(
+      endActionPane: ActionPane(
+        motion: const BehindMotion(),
+        extentRatio: deck.isDefault ? 0.25 : 0.5,
+        children: [
+          if (!deck.isDefault)
+            SlidableAction(
+              onPressed: (_) => onDelete(),
+              backgroundColor: Colors.red,
+              foregroundColor: Colors.white,
+              icon: CupertinoIcons.delete,
+              label: '删除',
+            ),
+          SlidableAction(
+            onPressed: (_) => onEdit(),
+            backgroundColor: const Color(0xFF007AFF),
+            foregroundColor: Colors.white,
+            icon: CupertinoIcons.pencil,
+            label: '编辑',
+          ),
+        ],
+      ),
+      child: card,
     );
   }
 }

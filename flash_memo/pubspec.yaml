@@ -79,6 +79,9 @@ dependencies:
   # 时区处理（本地通知用）
   timezone: ^0.10.1
 
+  # 左滑操作
+  flutter_slidable: ^3.1.2
+
 dev_dependencies:
   flutter_test:
     sdk: flutter
