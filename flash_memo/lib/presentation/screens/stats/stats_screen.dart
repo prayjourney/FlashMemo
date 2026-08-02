@@ -121,7 +121,7 @@ class _StatsScreenState extends State<StatsScreen> {
             onPressed: _isLoading ? null : _showShareOptions,
           ),
           IconButton(
-            icon: const Icon(CupertinoIcons.settings),
+            icon: const Icon(CupertinoIcons.ellipsis_vertical, size: 20),
             tooltip: '设置',
             onPressed: () {
               Navigator.push(

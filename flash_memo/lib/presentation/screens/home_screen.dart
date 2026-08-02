@@ -39,7 +39,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       label: '单词本',
     ),
     BottomNavigationBarItem(
-      icon: Icon(CupertinoIcons.search),
+      icon: Icon(CupertinoIcons.search_circle_fill),
       label: '查词',
     ),
     BottomNavigationBarItem(

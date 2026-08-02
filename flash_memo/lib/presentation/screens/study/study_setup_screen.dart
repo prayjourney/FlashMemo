@@ -573,7 +573,7 @@ class _StudySetupScreenState extends ConsumerState<StudySetupScreen> {
         title: const Text('学习'),
         actions: [
           IconButton(
-            icon: const Icon(CupertinoIcons.settings),
+            icon: const Icon(CupertinoIcons.ellipsis_vertical, size: 20),
             tooltip: '设置',
             onPressed: () {
               Navigator.push(

@@ -31,7 +31,7 @@ class DeckListScreen extends ConsumerWidget {
             onPressed: () => _showCreateDeckDialog(context, deckNotifier),
           ),
           IconButton(
-            icon: const Icon(CupertinoIcons.settings),
+            icon: const Icon(CupertinoIcons.ellipsis_vertical, size: 20),
             tooltip: '设置',
             onPressed: () {
               Navigator.push(
