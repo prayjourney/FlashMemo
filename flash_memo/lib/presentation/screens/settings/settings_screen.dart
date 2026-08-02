@@ -6,7 +6,6 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/theme_provider.dart';
 import '../../../data/repositories/settings_repository.dart';
 import '../../../domain/services/notification_service.dart';
-import 'about_screen.dart';
 
 /// 设置页面
 /// 主题、动画风格、每日目标、通知等配置（持久化到数据库）
@@ -151,38 +150,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           ),
 
           const SizedBox(height: 16),
-
-          const SizedBox(height: 32),
-
-          // 关于
-          Center(
-            child: GestureDetector(
-              onTap: () => Navigator.push(
-                context,
-                MaterialPageRoute(builder: (_) => const AboutScreen()),
-              ),
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-                decoration: BoxDecoration(
-                  color: isLight
-                      ? AppTheme.lightTextSecondary.withOpacity(0.08)
-                      : AppTheme.darkTextSecondary.withOpacity(0.12),
-                  borderRadius: BorderRadius.circular(20),
-                ),
-                child: Text(
-                  'FlashMemo v1.0',
-                  style: TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w500,
-                    color: isLight
-                        ? AppTheme.lightTextSecondary
-                        : AppTheme.darkTextSecondary,
-                  ),
-                ),
-              ),
-            ),
-          ),
-          const SizedBox(height: 32),
         ],
       ),
     );

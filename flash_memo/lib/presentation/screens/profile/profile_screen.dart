@@ -1,6 +1,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import '../../../core/theme/app_theme.dart';
+import '../settings/about_screen.dart';
 import '../settings/achievement_screen.dart';
 import '../settings/settings_screen.dart';
 import '../settings/study_plan_screen.dart';
@@ -67,6 +68,13 @@ class ProfileScreen extends StatelessWidget {
             title: '数据管理',
             subtitle: '导出与备份（即将上线）',
             onTap: () {},
+          ),
+          _buildMenuItem(
+            context,
+            icon: CupertinoIcons.info_circle_fill,
+            title: '关于',
+            subtitle: 'FlashMemo v1.0',
+            onTap: () => _navigate(context, const AboutScreen()),
           ),
         ],
       ),

@@ -168,12 +168,10 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
             icon: const Icon(CupertinoIcons.ellipsis_vertical),
             onSelected: (value) {
               if (value == 'import') _importFromCsv();
-              if (value == 'export') _exportToCsv();
             },
             itemBuilder: (_) => [
               if (!widget.deck.isDefault && !widget.deck.isSystem)
                 const PopupMenuItem(value: 'import', child: Text('从 CSV 导入')),
-              const PopupMenuItem(value: 'export', child: Text('导出为 CSV')),
             ],
           ),
         ],
@@ -459,39 +457,6 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
     );
   }
 
-  /// 导出当前单词本为 CSV 文件
-  Future<void> _exportToCsv() async {
-    try {
-      final words = await _wordRepository.getWordsByDeckId(widget.deck.id);
-      if (words.isEmpty) {
-        if (mounted) _showTip('单词本为空，无需导出');
-        return;
-      }
-
-      final data = words.map((w) => <String, String?>{
-        'term': w.term,
-        'phonetic': w.phonetic,
-        'definition': w.definition,
-        'example': w.exampleSentence,
-      }).toList();
-
-      final csvContent = CsvUtils.encodeWordExport(data);
-
-      final dir = await getApplicationDocumentsDirectory();
-      final fileName = 'flashmemo_${widget.deck.name}_${DateTime.now().millisecondsSinceEpoch}.csv';
-      final filePath = p.join(dir.path, fileName);
-      final file = File(filePath);
-      await file.writeAsString(csvContent);
-
-      if (mounted) {
-        _showTip('已导出到：$filePath');
-      }
-      AppLogger.i('CSV 导出成功: $filePath, ${words.length} 个单词');
-    } catch (e, stackTrace) {
-      AppLogger.e('CSV 导出失败', error: e, stackTrace: stackTrace);
-      if (mounted) _showTip('导出失败');
-    }
-  }
 
   /// 从 CSV 文件导入到当前单词本
   Future<void> _importFromCsv() async {
