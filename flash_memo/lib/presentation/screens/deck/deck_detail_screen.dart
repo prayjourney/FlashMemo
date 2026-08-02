@@ -812,61 +812,68 @@ class _WordListTile extends StatelessWidget {
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                     ),
-                    // CEFR 标签 + 标签和难度
-                    Padding(
-                      padding: const EdgeInsets.only(top: 4),
-                      child: Row(
-                        children: [
-                          _buildCefrTag(word.wordDifficulty),
-                          if (word.tag != null && word.tag!.isNotEmpty) ...[
-                            const SizedBox(width: 6),
-                            Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                              decoration: BoxDecoration(
-                                color: const Color(0xFF007AFF).withOpacity(0.1),
-                                borderRadius: BorderRadius.circular(6),
-                              ),
-                              child: Text(
-                                word.tag!,
-                                style: const TextStyle(
-                                  fontSize: 11,
-                                  color: Color(0xFF007AFF),
-                                  fontWeight: FontWeight.w500,
+                    // 标签和难度
+                    if (word.tag != null && word.tag!.isNotEmpty || word.difficulty > 0)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 4),
+                        child: Row(
+                          children: [
+                            if (word.tag != null && word.tag!.isNotEmpty) ...[
+                              Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFF007AFF).withOpacity(0.1),
+                                  borderRadius: BorderRadius.circular(6),
+                                ),
+                                child: Text(
+                                  word.tag!,
+                                  style: const TextStyle(
+                                    fontSize: 11,
+                                    color: Color(0xFF007AFF),
+                                    fontWeight: FontWeight.w500,
+                                  ),
                                 ),
                               ),
-                            ),
-                          ],
-                          if (word.difficulty > 0) ...[
-                            const SizedBox(width: 6),
-                            Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: List.generate(
-                                word.difficulty,
-                                (_) => const Icon(
-                                  CupertinoIcons.star_fill,
-                                  size: 12,
-                                  color: Color(0xFFFF9500),
+                            ],
+                            if (word.tag != null && word.tag!.isNotEmpty && word.difficulty > 0)
+                              const SizedBox(width: 6),
+                            if (word.difficulty > 0) ...[
+                              Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: List.generate(
+                                  word.difficulty,
+                                  (_) => const Icon(
+                                    CupertinoIcons.star_fill,
+                                    size: 12,
+                                    color: Color(0xFFFF9500),
+                                  ),
                                 ),
                               ),
-                            ),
+                            ],
                           ],
-                        ],
+                        ),
                       ),
-                    ),
                   ],
                 ),
               ),
               const SizedBox(width: 4),
-              // 更多菜单
-              PopupMenuButton<String>(
-                icon: Icon(
-                  CupertinoIcons.ellipsis_vertical,
-                  size: 18,
-                  color: isLight
-                      ? AppTheme.lightTextTertiary
-                      : AppTheme.darkTextTertiary,
-                ),
-                onSelected: (value) {
+              // 右侧：CEFR + 更多菜单
+              Column(
+                mainAxisSize: MainAxisSize.min,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  _buildCefrTag(word.wordDifficulty),
+                  const SizedBox(height: 4),
+                  PopupMenuButton<String>(
+                    padding: EdgeInsets.zero,
+                    icon: Icon(
+                      CupertinoIcons.ellipsis_vertical,
+                      size: 18,
+                      color: isLight
+                          ? AppTheme.lightTextTertiary
+                          : AppTheme.darkTextTertiary,
+                    ),
+                    onSelected: (value) {
                   if (value == 'preview') onPreview();
                   if (value == 'share') onShare();
                   if (value == 'note') onNote();
@@ -925,6 +932,8 @@ class _WordListTile extends StatelessWidget {
                       ],
                     ),
                   ),
+                ],
+              ),
                 ],
               ),
             ],
