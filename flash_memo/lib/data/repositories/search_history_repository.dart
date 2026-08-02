@@ -6,7 +6,7 @@ import 'settings_repository.dart';
 /// 基于 SettingsRepository 持久化存储，支持去重、限制数量
 class SearchHistoryRepository {
   static const String _key = 'dict_search_history';
-  static const int _maxCount = 20;
+  static const int _maxCount = 100;
 
   final SettingsRepository _settingsRepository = SettingsRepository();
 

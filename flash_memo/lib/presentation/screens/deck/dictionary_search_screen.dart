@@ -65,12 +65,6 @@ class _DictionarySearchScreenState extends ConsumerState<DictionarySearchScreen>
     _performSearch(keyword);
   }
 
-  /// 删除单条历史记录
-  Future<void> _removeHistoryItem(String keyword) async {
-    await _searchHistoryRepository.remove(keyword);
-    await _loadHistory();
-  }
-
   /// 清空搜索历史
   Future<void> _clearHistory() async {
     await _searchHistoryRepository.clear();
@@ -88,7 +82,7 @@ class _DictionarySearchScreenState extends ConsumerState<DictionarySearchScreen>
   /// 防抖搜索
   void _onSearchChanged(String value) {
     _debounceTimer?.cancel();
-    _debounceTimer = Timer(const Duration(milliseconds: 300), () {
+    _debounceTimer = Timer(const Duration(milliseconds: 500), () {
       _performSearch(value);
     });
   }
@@ -385,17 +379,48 @@ class _DictionarySearchScreenState extends ConsumerState<DictionarySearchScreen>
                 spacing: 10,
                 runSpacing: 10,
                 children: _history.map((item) {
-                  return InputChip(
-                    label: Text(item),
-                    onPressed: () => _onHistoryTap(item),
-                    deleteIcon: const Icon(CupertinoIcons.xmark, size: 16),
-                    onDeleted: () => _removeHistoryItem(item),
-                    visualDensity: VisualDensity.compact,
-                    backgroundColor: isLight
-                        ? AppTheme.lightBackground
-                        : AppTheme.darkBackground,
-                    side: BorderSide(
-                      color: Theme.of(context).dividerColor,
+                  return GestureDetector(
+                    onTap: () => _onHistoryTap(item),
+                    onLongPress: () {
+                      showCupertinoModalPopup<void>(
+                        context: context,
+                        builder: (context) => CupertinoActionSheet(
+                          title: Text('删除「$item」？'),
+                          actions: [
+                            CupertinoActionSheetAction(
+                              onPressed: () async {
+                                Navigator.pop(context);
+                                await _searchHistoryRepository.remove(item);
+                                await _loadHistory();
+                              },
+                              isDestructiveAction: true,
+                              child: const Text('删除'),
+                            ),
+                          ],
+                          cancelButton: CupertinoActionSheetAction(
+                            onPressed: () => Navigator.pop(context),
+                            child: const Text('取消'),
+                          ),
+                        ),
+                      );
+                    },
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                      decoration: BoxDecoration(
+                        color: isLight
+                            ? AppTheme.lightTextSecondary.withOpacity(0.08)
+                            : Colors.white.withOpacity(0.08),
+                        borderRadius: BorderRadius.circular(16),
+                      ),
+                      child: Text(
+                        item,
+                        style: TextStyle(
+                          fontSize: 14,
+                          color: isLight
+                              ? AppTheme.lightTextSecondary
+                              : AppTheme.darkTextSecondary,
+                        ),
+                      ),
                     ),
                   );
                 }).toList(),
