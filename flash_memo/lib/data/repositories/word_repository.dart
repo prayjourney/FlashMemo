@@ -274,4 +274,34 @@ class WordRepository {
       return [];
     }
   }
+
+  /// 获取单词本下的单词总数
+  Future<int> getWordCountByDeckId(int deckId) async {
+    try {
+      final db = await _db;
+      final result = await db.rawQuery(
+        'SELECT COUNT(*) as count FROM ${DatabaseConstants.tableWords} WHERE ${DatabaseFields.deckId} = ?',
+        [deckId],
+      );
+      return Sqflite.firstIntValue(result) ?? 0;
+    } catch (e, stackTrace) {
+      AppLogger.e('获取单词总数失败: deckId=$deckId', error: e, stackTrace: stackTrace);
+      return 0;
+    }
+  }
+
+  /// 获取单词本下的星标单词数
+  Future<int> getStarredWordCountByDeckId(int deckId) async {
+    try {
+      final db = await _db;
+      final result = await db.rawQuery(
+        'SELECT COUNT(*) as count FROM ${DatabaseConstants.tableWords} WHERE ${DatabaseFields.deckId} = ? AND ${DatabaseFields.isStarred} = 1',
+        [deckId],
+      );
+      return Sqflite.firstIntValue(result) ?? 0;
+    } catch (e, stackTrace) {
+      AppLogger.e('获取星标单词数失败: deckId=$deckId', error: e, stackTrace: stackTrace);
+      return 0;
+    }
+  }
 }

@@ -432,6 +432,14 @@ class AppDatabase {
 
   /// 确保扩展单词本系统单词本存在
   Future<void> _ensureExpansionDeck(Database db) async {
+    // 兼容旧数据：将名称"扩展词库"更新为"扩展单词本"
+    await db.update(
+      DatabaseConstants.tableDecks,
+      {DatabaseFields.name: '扩展单词本'},
+      where: '${DatabaseFields.name} = ? AND ${DatabaseFields.isSystem} = ?',
+      whereArgs: ['扩展词库', 1],
+    );
+
     final result = await db.query(
       DatabaseConstants.tableDecks,
       where: '${DatabaseFields.isSystem} = ? AND ${DatabaseFields.isDefault} = ?',

@@ -34,6 +34,8 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
   final TextEditingController _searchController = TextEditingController();
   bool _isSearching = false;
   bool _showOnlyStarred = false;
+  int _totalCount = 0;
+  int _starredCount = 0;
 
   @override
   void initState() {
@@ -50,6 +52,8 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
   Future<void> _loadWords() async {
     setState(() => _isLoading = true);
     try {
+      final totalCount = await _wordRepository.getWordCountByDeckId(widget.deck.id);
+      final starredCount = await _wordRepository.getStarredWordCountByDeckId(widget.deck.id);
       List<WordModel> words;
       if (_showOnlyStarred) {
         words = await _wordRepository.getStarredWordsByDeckId(widget.deck.id, limit: 50);
@@ -58,6 +62,8 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
       }
       setState(() {
         _words = words;
+        _totalCount = totalCount;
+        _starredCount = starredCount;
         _isLoading = false;
       });
     } catch (e, stackTrace) {
@@ -217,7 +223,7 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
                         ),
                       const SizedBox(height: 8),
                       Text(
-                        '${_words.length} 个单词',
+                        '$_totalCount 个单词',
                         style: TextStyle(
                           fontSize: 15,
                           color: accentColor,
@@ -329,7 +335,9 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
               children: [
                 Expanded(
                   child: Text(
-                    '${_words.length} 个单词',
+                    _searchController.text.isNotEmpty
+                        ? '${_words.length} 个结果'
+                        : (_showOnlyStarred ? '$_starredCount 个星标' : '$_totalCount 个单词'),
                     style: TextStyle(
                       fontSize: 13,
                       color: isLight

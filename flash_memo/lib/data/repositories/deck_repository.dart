@@ -13,14 +13,32 @@ class DeckRepository {
   Future<Database> get _db async => _appDatabase.database;
 
   /// 获取所有单词本
+  /// 排序规则：默认单词本 → 扩展单词本 → 用户自建单词本
   Future<List<DeckModel>> getAllDecks() async {
     try {
       final db = await _db;
+      // 兼容旧数据：将名称"扩展词库"更新为"扩展单词本"
+      await db.update(
+        DatabaseConstants.tableDecks,
+        {DatabaseFields.name: '扩展单词本'},
+        where: '${DatabaseFields.name} = ? AND ${DatabaseFields.isSystem} = ?',
+        whereArgs: ['扩展词库', 1],
+      );
       final maps = await db.query(
         DatabaseConstants.tableDecks,
-        orderBy: '${DatabaseFields.isDefault} DESC, ${DatabaseFields.createTime} DESC',
+        orderBy: '${DatabaseFields.createTime} DESC',
       );
-      return maps.map((map) => DeckModel.fromMap(map)).toList();
+      final decks = maps.map((map) => DeckModel.fromMap(map)).toList();
+      // 按优先级排序：默认(1) → 扩展(2) → 自建(3)
+      decks.sort((a, b) {
+        int priority(DeckModel d) {
+          if (d.isDefault) return 0;
+          if (d.isSystem) return 1;
+          return 2;
+        }
+        return priority(a).compareTo(priority(b));
+      });
+      return decks;
     } catch (e, stackTrace) {
       AppLogger.e('获取单词本列表失败', error: e, stackTrace: stackTrace);
       return [];
