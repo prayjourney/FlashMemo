@@ -35,7 +35,7 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
   final TextEditingController _searchController = TextEditingController();
   Timer? _debounceTimer;
   bool _isSearching = false;
-  bool _showOnlyStarred = false;
+  String _currentFilter = 'all'; // all, starred, noted, a1, a2, b1, b2, c1, c2
   int _totalCount = 0;
   int _starredCount = 0;
 
@@ -58,10 +58,25 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
       final totalCount = await _wordRepository.getWordCountByDeckId(widget.deck.id);
       final starredCount = await _wordRepository.getStarredWordCountByDeckId(widget.deck.id);
       List<WordModel> words;
-      if (_showOnlyStarred) {
-        words = await _wordRepository.getStarredWordsByDeckId(widget.deck.id, limit: 50);
-      } else {
-        words = await _wordRepository.getWordsByDeckId(widget.deck.id, limit: 50);
+      switch (_currentFilter) {
+        case 'starred':
+          words = await _wordRepository.getStarredWordsByDeckId(widget.deck.id, limit: 50);
+          break;
+        case 'noted':
+          words = await _wordRepository.getWordsByDeckId(widget.deck.id, limit: 50);
+          words = words.where((w) => w.note != null && w.note!.isNotEmpty).toList();
+          break;
+        case 'beginner':
+          words = await _wordRepository.getWordsByCefrRange(widget.deck.id, minCefr: 1, maxCefr: 2, limit: 50);
+          break;
+        case 'intermediate':
+          words = await _wordRepository.getWordsByCefrRange(widget.deck.id, minCefr: 3, maxCefr: 4, limit: 50);
+          break;
+        case 'advanced':
+          words = await _wordRepository.getWordsByCefrRange(widget.deck.id, minCefr: 5, maxCefr: 6, limit: 50);
+          break;
+        default:
+          words = await _wordRepository.getWordsByDeckId(widget.deck.id, limit: 50);
       }
       setState(() {
         _words = words;
@@ -87,10 +102,7 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
         keyword.trim(),
         limit: 30,
       );
-      // 如果开启了只看星标，再过滤一次
-      final filtered = _showOnlyStarred
-          ? results.where((w) => w.isStarred).toList()
-          : results;
+      final filtered = _applyFilter(results);
       setState(() {
         _words = filtered;
         _isSearching = false;
@@ -98,6 +110,23 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
     } catch (e, stackTrace) {
       AppLogger.e('搜索单词失败', error: e, stackTrace: stackTrace);
       setState(() => _isSearching = false);
+    }
+  }
+
+  List<WordModel> _applyFilter(List<WordModel> words) {
+    switch (_currentFilter) {
+      case 'starred':
+        return words.where((w) => w.isStarred).toList();
+      case 'noted':
+        return words.where((w) => w.note != null && w.note!.isNotEmpty).toList();
+      case 'beginner':
+        return words.where((w) => w.wordDifficulty >= 1 && w.wordDifficulty <= 2).toList();
+      case 'intermediate':
+        return words.where((w) => w.wordDifficulty >= 3 && w.wordDifficulty <= 4).toList();
+      case 'advanced':
+        return words.where((w) => w.wordDifficulty >= 5 && w.wordDifficulty <= 6).toList();
+      default:
+        return words;
     }
   }
 
@@ -110,8 +139,8 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
         if (index != -1) {
           _words[index] = word.copyWith(isStarred: newState);
         }
-        // 如果开启只看星标且取消星标，从列表移除
-        if (_showOnlyStarred && !newState) {
+        // 如果当前筛选是星标且取消星标，从列表移除
+        if (_currentFilter == 'starred' && !newState) {
           _words.removeWhere((w) => w.id == word.id);
         }
       });
@@ -345,7 +374,7 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
                   child: Text(
                     _searchController.text.isNotEmpty
                         ? '${_words.length} 个结果'
-                        : (_showOnlyStarred ? '$_starredCount 个星标' : '$_totalCount 个单词'),
+                        : _getFilterLabel(),
                     style: TextStyle(
                       fontSize: 13,
                       color: isLight
@@ -354,15 +383,40 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
                     ),
                   ),
                 ),
-                FilterChip(
-                  label: const Text('只看星标'),
-                  selected: _showOnlyStarred,
-                  onSelected: (selected) {
-                    setState(() => _showOnlyStarred = selected);
-                    _performSearch(_searchController.text);
-                  },
-                  visualDensity: VisualDensity.compact,
-                  materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                GestureDetector(
+                  onTap: () => _showFilterPicker(context),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                    decoration: BoxDecoration(
+                      color: _currentFilter == 'all'
+                          ? (isLight ? AppTheme.lightTextSecondary.withOpacity(0.08) : Colors.white.withOpacity(0.08))
+                          : theme.colorScheme.primary.withOpacity(0.12),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          _getFilterButtonLabel(),
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: _currentFilter == 'all' ? FontWeight.w400 : FontWeight.w600,
+                            color: _currentFilter == 'all'
+                                ? (isLight ? AppTheme.lightTextSecondary : AppTheme.darkTextSecondary)
+                                : theme.colorScheme.primary,
+                          ),
+                        ),
+                        const SizedBox(width: 2),
+                        Icon(
+                          CupertinoIcons.chevron_down,
+                          size: 12,
+                          color: _currentFilter == 'all'
+                              ? (isLight ? AppTheme.lightTextSecondary : AppTheme.darkTextSecondary)
+                              : theme.colorScheme.primary,
+                        ),
+                      ],
+                    ),
+                  ),
                 ),
               ],
             ),
@@ -375,7 +429,7 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
             child: _isLoading || _isSearching
                 ? const Center(child: CircularProgressIndicator())
                 : _words.isEmpty
-                    ? _buildEmptyState(isLight, _searchController.text.isNotEmpty || _showOnlyStarred)
+                    ? _buildEmptyState(isLight, _searchController.text.isNotEmpty || _currentFilter != 'all')
                     : ListView.builder(
                         padding: const EdgeInsets.symmetric(horizontal: 16),
                         itemCount: _words.length,
@@ -419,6 +473,97 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
                       ),
           ),
         ],
+      ),
+    );
+  }
+
+  String _getFilterLabel() {
+    switch (_currentFilter) {
+      case 'starred':
+        return '$_starredCount 个星标';
+      case 'noted':
+        return '${_words.length} 个笔记';
+      case 'beginner':
+        return '${_words.length} 个初级';
+      case 'intermediate':
+        return '${_words.length} 个中级';
+      case 'advanced':
+        return '${_words.length} 个高级';
+      default:
+        return '$_totalCount 个单词';
+    }
+  }
+
+  String _getFilterButtonLabel() {
+    switch (_currentFilter) {
+      case 'starred': return '星标';
+      case 'noted': return '笔记';
+      case 'beginner': return '初级';
+      case 'intermediate': return '中级';
+      case 'advanced': return '高级';
+      default: return '筛选';
+    }
+  }
+
+  void _showFilterPicker(BuildContext context) {
+    showCupertinoModalPopup<void>(
+      context: context,
+      builder: (context) => CupertinoActionSheet(
+        title: const Text('筛选单词'),
+        actions: [
+          CupertinoActionSheetAction(
+            onPressed: () {
+              Navigator.pop(context);
+              setState(() => _currentFilter = 'all');
+              _performSearch(_searchController.text);
+            },
+            child: const Text('全部'),
+          ),
+          CupertinoActionSheetAction(
+            onPressed: () {
+              Navigator.pop(context);
+              setState(() => _currentFilter = 'starred');
+              _performSearch(_searchController.text);
+            },
+            child: const Text('星标'),
+          ),
+          CupertinoActionSheetAction(
+            onPressed: () {
+              Navigator.pop(context);
+              setState(() => _currentFilter = 'noted');
+              _performSearch(_searchController.text);
+            },
+            child: const Text('笔记'),
+          ),
+          CupertinoActionSheetAction(
+            onPressed: () {
+              Navigator.pop(context);
+              setState(() => _currentFilter = 'beginner');
+              _performSearch(_searchController.text);
+            },
+            child: const Text('初级 (A1-A2)'),
+          ),
+          CupertinoActionSheetAction(
+            onPressed: () {
+              Navigator.pop(context);
+              setState(() => _currentFilter = 'intermediate');
+              _performSearch(_searchController.text);
+            },
+            child: const Text('中级 (B1-B2)'),
+          ),
+          CupertinoActionSheetAction(
+            onPressed: () {
+              Navigator.pop(context);
+              setState(() => _currentFilter = 'advanced');
+              _performSearch(_searchController.text);
+            },
+            child: const Text('高级 (C1-C2)'),
+          ),
+        ],
+        cancelButton: CupertinoActionSheetAction(
+          onPressed: () => Navigator.pop(context),
+          child: const Text('取消'),
+        ),
       ),
     );
   }
