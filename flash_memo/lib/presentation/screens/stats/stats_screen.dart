@@ -11,8 +11,6 @@ import '../../widgets/charts/trend_line_chart.dart';
 import '../../widgets/charts/weekly_bar_chart.dart';
 import '../../widgets/study_report_card.dart';
 import '../../../domain/services/share_report_service.dart';
-import '../settings/settings_screen.dart';
-import 'forgetting_curve_screen.dart';
 
 /// 统计页面
 /// 展示学习数据统计：今日概况、打卡热力图、学习趋势
@@ -120,18 +118,6 @@ class _StatsScreenState extends State<StatsScreen> {
             icon: const Icon(CupertinoIcons.share),
             onPressed: _isLoading ? null : _showShareOptions,
           ),
-          IconButton(
-            icon: const Icon(CupertinoIcons.ellipsis_vertical, size: 20),
-            tooltip: '设置',
-            onPressed: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (_) => const SettingsScreen(),
-                ),
-              );
-            },
-          ),
         ],
       ),
       body: _isLoading
@@ -186,11 +172,7 @@ class _StatsScreenState extends State<StatsScreen> {
                     _buildMasteryPieChart(theme, isLight),
                     const SizedBox(height: 32),
 
-                    // 遗忘曲线入口
-                    _buildSectionTitle(theme, '记忆科学'),
-                    const SizedBox(height: 12),
-                    _buildForgettingCurveEntry(theme, isLight),
-                    const SizedBox(height: 32),
+
                   ],
                 ),
               ),
@@ -667,73 +649,6 @@ class _StatsScreenState extends State<StatsScreen> {
               ),
             ),
           ),
-        ),
-      ),
-    );
-  }
-
-  /// 遗忘曲线入口卡片
-  Widget _buildForgettingCurveEntry(ThemeData theme, bool isLight) {
-    return InkWell(
-      onTap: () {
-        Navigator.push(
-          context,
-          MaterialPageRoute(
-            builder: (_) => const ForgettingCurveScreen(),
-          ),
-        );
-      },
-      borderRadius: BorderRadius.circular(16),
-      child: Container(
-        padding: const EdgeInsets.all(20),
-        decoration: BoxDecoration(
-          color: isLight ? AppTheme.lightSurface : AppTheme.darkSurface,
-          borderRadius: BorderRadius.circular(16),
-        ),
-        child: Row(
-          children: [
-            Container(
-              width: 48,
-              height: 48,
-              decoration: BoxDecoration(
-                color: theme.colorScheme.primary.withOpacity(0.12),
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Icon(
-                CupertinoIcons.graph_circle,
-                color: theme.colorScheme.primary,
-                size: 24,
-              ),
-            ),
-            const SizedBox(width: 16),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    '遗忘曲线可视化',
-                    style: const TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    '了解记忆衰退规律，优化复习节奏',
-                    style: TextStyle(
-                      fontSize: 13,
-                      color: theme.textTheme.bodySmall?.color?.withOpacity(0.6),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            Icon(
-              CupertinoIcons.chevron_right,
-              size: 16,
-              color: theme.textTheme.bodySmall?.color?.withOpacity(0.3),
-            ),
-          ],
         ),
       ),
     );

@@ -7,8 +7,6 @@ import '../../../core/theme/theme_provider.dart';
 import '../../../data/repositories/settings_repository.dart';
 import '../../../domain/services/notification_service.dart';
 import 'about_screen.dart';
-import 'achievement_screen.dart';
-import 'study_plan_screen.dart';
 
 /// 设置页面
 /// 主题、动画风格、每日目标、通知等配置（持久化到数据库）
@@ -121,43 +119,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 
           const SizedBox(height: 16),
 
-          // 学习
-          _buildSectionCard(
-            context,
-            title: '学习',
-            isLight: isLight,
-            children: [
-              _buildSettingItem(
-                context,
-                icon: CupertinoIcons.calendar_badge_plus,
-                iconColor: const Color(0xFF34C759),
-                iconBgColor: const Color(0xFF34C759).withOpacity(0.12),
-                title: '学习计划',
-                value: '设置每日学习目标和单词本',
-                onTap: () => Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (_) => const StudyPlanScreen()),
-                ),
-                isFirst: true,
-              ),
-              _buildDivider(isLight),
-              _buildSettingItem(
-                context,
-                icon: CupertinoIcons.star_fill,
-                iconColor: const Color(0xFFFF9500),
-                iconBgColor: const Color(0xFFFF9500).withOpacity(0.12),
-                title: '我的成就',
-                value: '查看学习成就和进度',
-                onTap: () => Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (_) => const AchievementScreen()),
-                ),
-              ),
-            ],
-          ),
-
-          const SizedBox(height: 16),
-
           // 语音
           _buildSectionCard(
             context,
@@ -190,26 +151,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           ),
 
           const SizedBox(height: 16),
-
-          // 数据
-          _buildSectionCard(
-            context,
-            title: '数据',
-            isLight: isLight,
-            children: [
-              _buildSettingItem(
-                context,
-                icon: CupertinoIcons.arrow_up_doc_fill,
-                iconColor: const Color(0xFF8E8E93),
-                iconBgColor: const Color(0xFF8E8E93).withOpacity(0.12),
-                title: '导出数据',
-                value: '在单词本详情页导出 CSV',
-                onTap: () {},
-                isFirst: true,
-                showArrow: false,
-              ),
-            ],
-          ),
 
           const SizedBox(height: 32),
 

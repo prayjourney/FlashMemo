@@ -7,7 +7,6 @@ import '../../../domain/providers/deck_provider.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../widgets/empty_state_widget.dart';
 import 'deck_detail_screen.dart';
-import '../settings/settings_screen.dart';
 
 /// 单词本列表页面
 /// 展示所有单词本，支持创建、编辑和进入详情
@@ -29,18 +28,6 @@ class DeckListScreen extends ConsumerWidget {
             icon: const Icon(CupertinoIcons.add),
             tooltip: '新建单词本',
             onPressed: () => _showCreateDeckDialog(context, deckNotifier),
-          ),
-          IconButton(
-            icon: const Icon(CupertinoIcons.ellipsis_vertical, size: 20),
-            tooltip: '设置',
-            onPressed: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (_) => const SettingsScreen(),
-                ),
-              );
-            },
           ),
         ],
       ),

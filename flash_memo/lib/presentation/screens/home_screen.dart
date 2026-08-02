@@ -7,7 +7,7 @@ import '../../core/theme/app_theme.dart';
 import '../../core/theme/theme_provider.dart';
 import 'deck/deck_list_screen.dart';
 import 'deck/dictionary_search_screen.dart';
-import 'stats/stats_screen.dart';
+import 'profile/profile_screen.dart';
 import 'study/study_setup_screen.dart';
 
 /// 主页
@@ -26,7 +26,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     StudySetupScreen(),
     DeckListScreen(),
     DictionarySearchScreen(),
-    StatsScreen(),
+    ProfileScreen(),
   ];
 
   final List<BottomNavigationBarItem> _items = const [
@@ -43,8 +43,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       label: '查词',
     ),
     BottomNavigationBarItem(
-      icon: Icon(CupertinoIcons.chart_bar_fill),
-      label: '统计',
+      icon: Icon(CupertinoIcons.person_fill),
+      label: '我的',
     ),
   ];
 
