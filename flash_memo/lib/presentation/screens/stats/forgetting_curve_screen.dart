@@ -349,6 +349,9 @@ class _ForgettingCurveScreenState extends State<ForgettingCurveScreen> {
                       reservedSize: 36,
                       interval: 0.25,
                       getTitlesWidget: (value, meta) {
+                        if (value >= meta.max - 0.001) {
+                          return const SizedBox();
+                        }
                         return Text(
                           '${(value * 100).toInt()}%',
                           style: theme.textTheme.bodySmall?.copyWith(
@@ -535,6 +538,9 @@ class _ForgettingCurveScreenState extends State<ForgettingCurveScreen> {
                       reservedSize: 36,
                       interval: 50,
                       getTitlesWidget: (value, meta) {
+                        if (value >= meta.max - 0.001) {
+                          return const SizedBox();
+                        }
                         return Text(
                           '${value.toInt()}',
                           style: theme.textTheme.bodySmall?.copyWith(
@@ -750,6 +756,9 @@ class _ForgettingCurveScreenState extends State<ForgettingCurveScreen> {
                       reservedSize: 32,
                       interval: topY > 10 ? (topY ~/ 4).toDouble() : 1,
                       getTitlesWidget: (value, meta) {
+                        if (value >= meta.max - 0.001) {
+                          return const SizedBox();
+                        }
                         return Text(
                           value.toInt().toString(),
                           style: theme.textTheme.bodySmall?.copyWith(
