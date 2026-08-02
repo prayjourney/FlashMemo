@@ -283,10 +283,10 @@ class _DeckCard extends StatelessWidget {
     );
 
     final card = Container(
-      margin: const EdgeInsets.only(bottom: 10),
+      margin: const EdgeInsets.symmetric(vertical: 4),
       decoration: BoxDecoration(
         color: isLight ? AppTheme.lightSurface : AppTheme.darkSurface,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(12),
         border: isLight
             ? Border.all(
                 color: AppTheme.lightTextSecondary.withOpacity(0.08),
@@ -301,13 +301,13 @@ class _DeckCard extends StatelessWidget {
         onTap: onTap,
         borderRadius: BorderRadius.circular(16),
         child: Padding(
-          padding: const EdgeInsets.all(14),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
           child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               Container(
-                width: 44,
-                height: 44,
+                width: 40,
+                height: 40,
                 decoration: BoxDecoration(
                   color: accentColor.withOpacity(0.12),
                   borderRadius: BorderRadius.circular(12),
