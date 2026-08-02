@@ -77,6 +77,19 @@ class AboutScreen extends StatelessWidget {
                       : AppTheme.darkTextSecondary,
                 ),
               ),
+              const SizedBox(height: 24),
+              // 数据来源致谢
+              Text(
+                '例句数据来源于 Tatoeba（CC BY 2.0）',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 12,
+                  height: 1.5,
+                  color: isLight
+                      ? AppTheme.lightTextSecondary.withOpacity(0.7)
+                      : AppTheme.darkTextSecondary.withOpacity(0.7),
+                ),
+              ),
             ],
           ),
         ),
