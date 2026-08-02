@@ -327,7 +327,7 @@ class _StudySetupScreenState extends ConsumerState<StudySetupScreen> {
     final dailyCount = int.tryParse(dailyCountStr) ?? 10;
 
     if (deckIdStr == 'expansion') {
-      // 扩展词库模式：获取扩展单词本信息
+      // 扩展单词本模式：获取扩展单词本信息
       final expansionDeck = await _deckRepository.getExpansionDeck();
       if (expansionDeck != null) {
         final dueCount = await _reviewRepository.getDueCount(expansionDeck.id);
@@ -429,12 +429,12 @@ class _StudySetupScreenState extends ConsumerState<StudySetupScreen> {
       // 更新扩展单词本数量
       await _deckRepository.updateWordCount(expansionDeck.id);
 
-      AppLogger.i('扩展词库学习准备完成: 导入 ${newEntries.length} 个新词');
+      AppLogger.i('扩展单词本学习准备完成: 导入 ${newEntries.length} 个新词');
 
       // 重新获取扩展单词本（更新后的数量）
       return await _deckRepository.getDeckById(expansionDeck.id);
     } catch (e, stackTrace) {
-      AppLogger.e('扩展词库学习准备失败', error: e, stackTrace: stackTrace);
+      AppLogger.e('扩展单词本学习准备失败', error: e, stackTrace: stackTrace);
       return null;
     }
   }
@@ -442,11 +442,16 @@ class _StudySetupScreenState extends ConsumerState<StudySetupScreen> {
   /// 加载选中单词本的待复习数量
   Future<void> _loadDueCount() async {
     if (_selectedDeck == null) return;
-    final difficultySetting = await _settingsRepository.getSettingWithDefault('study_plan_difficulty_level');
-    _difficultyLevel = int.tryParse(difficultySetting.isNotEmpty ? difficultySetting : await _settingsRepository.getSettingWithDefault('word_difficulty_level')) ?? 1;
-    _difficultyLabel = _getDifficultyLabel(_difficultyLevel);
+    final isDefaultDeck = _selectedDeck!.isDefault;
+    if (!isDefaultDeck) {
+      final difficultySetting = await _settingsRepository.getSettingWithDefault('study_plan_difficulty_level');
+      _difficultyLevel = int.tryParse(difficultySetting.isNotEmpty ? difficultySetting : await _settingsRepository.getSettingWithDefault('word_difficulty_level')) ?? 1;
+      _difficultyLabel = _getDifficultyLabel(_difficultyLevel);
+    } else {
+      _difficultyLabel = '';
+    }
     final dueCount = await _reviewRepository.getDueCount(_selectedDeck!.id);
-    final newCount = await _getFilteredNewWordCount(_selectedDeck!.id);
+    final newCount = await _getFilteredNewWordCount(_selectedDeck!.id, useCefrFilter: !isDefaultDeck);
     if (mounted) {
       setState(() {
         _reviewCount = dueCount;
@@ -458,8 +463,11 @@ class _StudySetupScreenState extends ConsumerState<StudySetupScreen> {
     }
   }
 
-  /// 获取按当前难度设置过滤后的新词数量
-  Future<int> _getFilteredNewWordCount(int deckId) async {
+  /// 获取新词数量（默认单词本不过滤，扩展单词本按CEFR过滤）
+  Future<int> _getFilteredNewWordCount(int deckId, {bool useCefrFilter = true}) async {
+    if (!useCefrFilter) {
+      return await _reviewRepository.getNewWordCount(deckId);
+    }
     final difficultySetting = await _settingsRepository.getSettingWithDefault('study_plan_difficulty_level');
     final level = int.tryParse(difficultySetting.isNotEmpty ? difficultySetting : await _settingsRepository.getSettingWithDefault('word_difficulty_level')) ?? 1;
     final (minCefr, maxCefr) = switch (level) {
@@ -586,7 +594,7 @@ class _StudySetupScreenState extends ConsumerState<StudySetupScreen> {
   /// 有计划时的概览视图
   Widget _buildPlanOverview(ThemeData theme, bool isLight) {
     final sourceName = _isExpansionPlan
-        ? '扩展词库'
+        ? '扩展单词本'
         : (_planDeck?.isDefault == true
             ? (AppLocalizations.of(context)?.defaultDeck ?? _planDeck?.name ?? '')
             : (_planDeck?.name ?? ''));
@@ -665,22 +673,24 @@ class _StudySetupScreenState extends ConsumerState<StudySetupScreen> {
                             fontWeight: FontWeight.w600,
                           ),
                         ),
-                        const SizedBox(height: 8),
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                          decoration: BoxDecoration(
-                            color: _getDifficultyColor(_difficultyLevel).withOpacity(0.12),
-                            borderRadius: BorderRadius.circular(6),
-                          ),
-                          child: Text(
-                            _difficultyLabel,
-                            style: TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w600,
-                              color: _getDifficultyColor(_difficultyLevel),
+                        if (_isExpansionPlan) ...[
+                          const SizedBox(height: 8),
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                            decoration: BoxDecoration(
+                              color: _getDifficultyColor(_difficultyLevel).withOpacity(0.12),
+                              borderRadius: BorderRadius.circular(6),
+                            ),
+                            child: Text(
+                              _difficultyLabel,
+                              style: TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w600,
+                                color: _getDifficultyColor(_difficultyLevel),
+                              ),
                             ),
                           ),
-                        ),
+                        ],
                       ],
                     ),
                   ),
@@ -813,21 +823,22 @@ class _StudySetupScreenState extends ConsumerState<StudySetupScreen> {
                 '今日目标',
                 style: theme.textTheme.headlineLarge,
               ),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                decoration: BoxDecoration(
-                  color: _getDifficultyColor(_difficultyLevel).withOpacity(0.12),
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: Text(
-                  _difficultyLabel,
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                    color: _getDifficultyColor(_difficultyLevel),
+              if (_selectedDeck?.isDefault != true)
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: _getDifficultyColor(_difficultyLevel).withOpacity(0.12),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Text(
+                    _difficultyLabel,
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      color: _getDifficultyColor(_difficultyLevel),
+                    ),
                   ),
                 ),
-              ),
             ],
           ),
           const SizedBox(height: 12),

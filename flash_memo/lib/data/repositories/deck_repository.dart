@@ -47,6 +47,26 @@ class DeckRepository {
     }
   }
 
+  /// 获取默认单词本
+  Future<DeckModel?> getDefaultDeck() async {
+    try {
+      final db = await _db;
+      final maps = await db.query(
+        DatabaseConstants.tableDecks,
+        where: '${DatabaseFields.isDefault} = ?',
+        whereArgs: [1],
+        limit: 1,
+      );
+      if (maps.isNotEmpty) {
+        return DeckModel.fromMap(maps.first);
+      }
+      return null;
+    } catch (e, stackTrace) {
+      AppLogger.e('获取默认单词本失败', error: e, stackTrace: stackTrace);
+      return null;
+    }
+  }
+
   /// 创建单词本
   Future<int> createDeck(String name, {String? description, int color = 0, bool isSystem = false}) async {
     try {
@@ -70,7 +90,7 @@ class DeckRepository {
     }
   }
 
-  /// 获取扩展词库系统单词本
+  /// 获取扩展单词本系统单词本
   Future<DeckModel?> getExpansionDeck() async {
     try {
       final db = await _db;
@@ -85,7 +105,7 @@ class DeckRepository {
       }
       return null;
     } catch (e, stackTrace) {
-      AppLogger.e('获取扩展词库失败', error: e, stackTrace: stackTrace);
+      AppLogger.e('获取扩展单词本失败', error: e, stackTrace: stackTrace);
       return null;
     }
   }

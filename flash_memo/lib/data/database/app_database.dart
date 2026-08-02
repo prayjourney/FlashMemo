@@ -426,11 +426,11 @@ class AppDatabase {
       }
     }
 
-    // 确保扩展词库系统单词本存在
+    // 确保扩展单词本系统单词本存在
     await _ensureExpansionDeck(db);
   }
 
-  /// 确保扩展词库系统单词本存在
+  /// 确保扩展单词本系统单词本存在
   Future<void> _ensureExpansionDeck(Database db) async {
     final result = await db.query(
       DatabaseConstants.tableDecks,
@@ -441,7 +441,7 @@ class AppDatabase {
     if (result.isEmpty) {
       final now = DateTime.now().toIso8601String();
       final id = await db.insert(DatabaseConstants.tableDecks, {
-        DatabaseFields.name: '扩展词库',
+        DatabaseFields.name: '扩展单词本',
         DatabaseFields.description: '从内置词典自动导入的扩展词汇',
         DatabaseFields.color: 1,
         DatabaseFields.isDefault: 0,
@@ -450,7 +450,7 @@ class AppDatabase {
         DatabaseFields.createTime: now,
         DatabaseFields.updateTime: now,
       });
-      AppLogger.i('扩展词库系统单词本创建完成: id=$id');
+      AppLogger.i('扩展单词本系统单词本创建完成: id=$id');
     }
   }
 
@@ -503,7 +503,7 @@ class AppDatabase {
         DatabaseFields.settingKey: 'word_difficulty_level',
         DatabaseFields.settingValue: '1',
         DatabaseFields.defaultValue: '1',
-        DatabaseFields.description: '学习难度：1=初级(A1-A2), 2=中级(B1-B2), 3=高级(C1-C2)',
+        DatabaseFields.description: '单词难度：1=初级(A1-A2), 2=中级(B1-B2), 3=高级(C1-C2)',
         DatabaseFields.createTime: now,
         DatabaseFields.updateTime: now,
       },

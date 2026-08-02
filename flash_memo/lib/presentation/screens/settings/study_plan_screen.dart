@@ -2,15 +2,12 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/theme/app_theme.dart';
-import '../../../core/utils/logger.dart';
 import '../../../data/models/deck_model.dart';
 import '../../../data/repositories/deck_repository.dart';
-import '../../../data/repositories/review_repository.dart';
 import '../../../data/repositories/settings_repository.dart';
 import '../../../domain/providers/deck_provider.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../deck/dictionary_search_screen.dart';
-import '../study/flashcard_screen.dart';
 
 /// 学习计划设置页面
 /// 配置每日学习的单词本和学习数量
@@ -24,7 +21,6 @@ class StudyPlanScreen extends ConsumerStatefulWidget {
 class _StudyPlanScreenState extends ConsumerState<StudyPlanScreen> {
   final SettingsRepository _settingsRepository = SettingsRepository();
   final DeckRepository _deckRepository = DeckRepository();
-  final ReviewRepository _reviewRepository = ReviewRepository();
 
   DeckModel? _selectedDeck;
   int _dailyCount = 10;
@@ -60,6 +56,14 @@ class _StudyPlanScreenState extends ConsumerState<StudyPlanScreen> {
           });
         }
       }
+    } else {
+      // 默认选中默认单词本
+      final defaultDeck = await _deckRepository.getDefaultDeck();
+      if (defaultDeck != null) {
+        setState(() {
+          _selectedDeck = defaultDeck;
+        });
+      }
     }
 
     if (dailyCountStr.isNotEmpty) {
@@ -83,7 +87,7 @@ class _StudyPlanScreenState extends ConsumerState<StudyPlanScreen> {
   /// 保存学习计划
   Future<void> _savePlan() async {
     if (!_useExpansionDeck && _selectedDeck == null) {
-      _showTip('请先选择一个单词本或选择扩展词库');
+      _showTip('请先选择一个单词本或选择扩展单词本');
       return;
     }
 
@@ -164,9 +168,9 @@ class _StudyPlanScreenState extends ConsumerState<StudyPlanScreen> {
             _buildDeckSelector(deckState.decks, isLight),
             const SizedBox(height: 24),
 
-            // 学习难度（仅对扩展词库和默认单词本生效）
-            if (_useExpansionDeck || _selectedDeck?.isDefault == true) ...[
-              _buildSectionTitle('学习难度', theme),
+            // 单词难度（仅对扩展单词本生效）
+            if (_useExpansionDeck) ...[
+              _buildSectionTitle('单词难度', theme),
               const SizedBox(height: 8),
               _buildDifficultySelector(theme, isLight),
               const SizedBox(height: 24),
@@ -251,74 +255,8 @@ class _StudyPlanScreenState extends ConsumerState<StudyPlanScreen> {
       ),
       child: Column(
         children: [
-          // 扩展词库选项
-          InkWell(
-            onTap: () => setState(() {
-              _useExpansionDeck = true;
-              _selectedDeck = null;
-            }),
-            borderRadius: BorderRadius.circular(12),
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-              decoration: BoxDecoration(
-                border: Border(
-                  bottom: BorderSide(
-                    color: isLight
-                        ? Colors.black.withOpacity(0.05)
-                        : Colors.white.withOpacity(0.05),
-                  ),
-                ),
-              ),
-              child: Row(
-                children: [
-                  Container(
-                    width: 10,
-                    height: 10,
-                    decoration: BoxDecoration(
-                      color: Theme.of(context).colorScheme.primary,
-                      shape: BoxShape.circle,
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          '扩展词库',
-                          style: TextStyle(
-                            fontSize: 16,
-                            fontWeight: _useExpansionDeck ? FontWeight.w600 : FontWeight.normal,
-                            color: _useExpansionDeck
-                                ? Theme.of(context).colorScheme.primary
-                                : (isLight
-                                    ? AppTheme.lightTextPrimary
-                                    : AppTheme.darkTextPrimary),
-                          ),
-                        ),
-                        Text(
-                          '每日从 5 万词典按难度导入新词',
-                          style: TextStyle(
-                            fontSize: 13,
-                            color: isLight
-                                ? AppTheme.lightTextSecondary
-                                : AppTheme.darkTextSecondary,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  if (_useExpansionDeck)
-                    Icon(
-                      CupertinoIcons.checkmark,
-                      color: Theme.of(context).colorScheme.primary,
-                      size: 20,
-                    ),
-                ],
-              ),
-            ),
-          ),
-          ...decks.map((deck) {
+          // 默认单词本
+          ...decks.where((d) => d.isDefault).map((deck) {
             final isSelected = !_useExpansionDeck && _selectedDeck?.id == deck.id;
             final accentColor = AppTheme.accentColors.values.elementAt(
               deck.color % AppTheme.accentColors.length,
@@ -392,7 +330,148 @@ class _StudyPlanScreenState extends ConsumerState<StudyPlanScreen> {
                 ),
               ),
             );
-          }).toList(),
+          }),
+          // 扩展单词本选项
+          InkWell(
+            onTap: () => setState(() {
+              _useExpansionDeck = true;
+              _selectedDeck = null;
+            }),
+            borderRadius: BorderRadius.circular(12),
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+              decoration: BoxDecoration(
+                border: Border(
+                  top: BorderSide(
+                    color: isLight
+                        ? Colors.black.withOpacity(0.05)
+                        : Colors.white.withOpacity(0.05),
+                  ),
+                ),
+              ),
+              child: Row(
+                children: [
+                  Container(
+                    width: 10,
+                    height: 10,
+                    decoration: BoxDecoration(
+                      color: Theme.of(context).colorScheme.primary,
+                      shape: BoxShape.circle,
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          '扩展单词本',
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: _useExpansionDeck ? FontWeight.w600 : FontWeight.normal,
+                            color: _useExpansionDeck
+                                ? Theme.of(context).colorScheme.primary
+                                : (isLight
+                                    ? AppTheme.lightTextPrimary
+                                    : AppTheme.darkTextPrimary),
+                          ),
+                        ),
+                        Text(
+                          '每日从内置词库按单词难度导入新词',
+                          style: TextStyle(
+                            fontSize: 13,
+                            color: isLight
+                                ? AppTheme.lightTextSecondary
+                                : AppTheme.darkTextSecondary,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  if (_useExpansionDeck)
+                    Icon(
+                      CupertinoIcons.checkmark,
+                      color: Theme.of(context).colorScheme.primary,
+                      size: 20,
+                    ),
+                ],
+              ),
+            ),
+          ),
+          // 用户自建单词本
+          ...decks.where((d) => !d.isSystem && !d.isDefault).map((deck) {
+            final isSelected = !_useExpansionDeck && _selectedDeck?.id == deck.id;
+            final accentColor = AppTheme.accentColors.values.elementAt(
+              deck.color % AppTheme.accentColors.length,
+            );
+
+            return InkWell(
+              onTap: () => setState(() {
+                _selectedDeck = deck;
+                _useExpansionDeck = false;
+              }),
+              borderRadius: BorderRadius.circular(12),
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                decoration: BoxDecoration(
+                  border: Border(
+                    top: BorderSide(
+                      color: isLight
+                          ? Colors.black.withOpacity(0.05)
+                          : Colors.white.withOpacity(0.05),
+                    ),
+                  ),
+                ),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 10,
+                      height: 10,
+                      decoration: BoxDecoration(
+                        color: accentColor,
+                        shape: BoxShape.circle,
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            deck.name,
+                            style: TextStyle(
+                              fontSize: 16,
+                              fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
+                              color: isSelected
+                                  ? accentColor
+                                  : (isLight
+                                      ? AppTheme.lightTextPrimary
+                                      : AppTheme.darkTextPrimary),
+                            ),
+                          ),
+                          Text(
+                            '${deck.wordCount} 个单词',
+                            style: TextStyle(
+                              fontSize: 13,
+                              color: isLight
+                                  ? AppTheme.lightTextSecondary
+                                  : AppTheme.darkTextSecondary,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    if (isSelected)
+                      Icon(
+                        CupertinoIcons.checkmark,
+                        color: accentColor,
+                        size: 20,
+                      ),
+                  ],
+                ),
+              ),
+            );
+          }),
         ],
       ),
     );
@@ -440,7 +519,7 @@ class _StudyPlanScreenState extends ConsumerState<StudyPlanScreen> {
     );
   }
 
-  /// 学习难度选择器
+  /// 单词难度选择器
   Widget _buildDifficultySelector(ThemeData theme, bool isLight) {
     final options = [
       (label: '初级 (A1-A2)', level: 1, color: const Color(0xFF34C759)),
