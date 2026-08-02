@@ -1,17 +1,11 @@
-import 'dart:io';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:path_provider/path_provider.dart';
-import 'package:path/path.dart' as p;
 import '../../../core/theme/app_theme.dart';
-import '../../../core/utils/csv_utils.dart';
 import '../../../core/utils/logger.dart';
 import '../../../data/models/deck_model.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../../data/models/word_model.dart';
-import '../../../data/repositories/dictionary_repository.dart';
-import '../../../data/repositories/review_repository.dart';
 import '../../../data/repositories/word_repository.dart';
 import '../../../domain/providers/deck_provider.dart';
 import '../../../domain/services/tts_service.dart';
@@ -58,9 +52,9 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
     try {
       List<WordModel> words;
       if (_showOnlyStarred) {
-        words = await _wordRepository.getStarredWordsByDeckId(widget.deck.id);
+        words = await _wordRepository.getStarredWordsByDeckId(widget.deck.id, limit: 50);
       } else {
-        words = await _wordRepository.getWordsByDeckId(widget.deck.id);
+        words = await _wordRepository.getWordsByDeckId(widget.deck.id, limit: 50);
       }
       setState(() {
         _words = words;
@@ -164,16 +158,6 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
               },
             ),
           ],
-          PopupMenuButton<String>(
-            icon: const Icon(CupertinoIcons.ellipsis_vertical),
-            onSelected: (value) {
-              if (value == 'import') _importFromCsv();
-            },
-            itemBuilder: (_) => [
-              if (!widget.deck.isDefault && !widget.deck.isSystem)
-                const PopupMenuItem(value: 'import', child: Text('从 CSV 导入')),
-            ],
-          ),
         ],
       ),
       body: Column(
@@ -457,91 +441,6 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
     );
   }
 
-
-  /// 从 CSV 文件导入到当前单词本
-  Future<void> _importFromCsv() async {
-    try {
-      final dir = await getApplicationDocumentsDirectory();
-      final filePath = p.join(dir.path, 'flashmemo_import.csv');
-      final file = File(filePath);
-
-      if (!await file.exists()) {
-        if (mounted) {
-          _showTip('未找到导入文件：$filePath\n请将 CSV 文件重命名为 flashmemo_import.csv 后放到该目录');
-        }
-        return;
-      }
-
-      final csvContent = await file.readAsString();
-      final parsed = CsvUtils.parseWordImport(csvContent);
-
-      if (parsed.isEmpty) {
-        if (mounted) _showTip('CSV 文件内容为空或格式不正确');
-        return;
-      }
-
-      // 获取当前单词本已有单词，用于去重
-      final existing = await _wordRepository.getWordsByDeckId(widget.deck.id);
-      final existingTerms = existing.map((w) => w.term.toLowerCase()).toSet();
-
-      int addedCount = 0;
-      int skipCount = 0;
-      final dictRepo = DictionaryRepository();
-      final reviewRepo = ReviewRepository();
-
-      for (final item in parsed) {
-        final term = item['term']!;
-        if (existingTerms.contains(term.toLowerCase())) {
-          skipCount++;
-          continue;
-        }
-
-        String phonetic = item['phonetic'] ?? '';
-        String definition = item['definition'] ?? '';
-        String example = item['example'] ?? '';
-
-        // 自动补全缺失字段
-        if (phonetic.isEmpty || definition.isEmpty) {
-          final info = await dictRepo.getQuickInfo(term);
-          if (phonetic.isEmpty && info['phonetic'] != null) {
-            phonetic = info['phonetic']!;
-          }
-          if (definition.isEmpty && info['definition'] != null) {
-            definition = info['definition']!;
-          }
-          if (example.isEmpty && info['example'] != null) {
-            example = info['example']!;
-          }
-        }
-
-        final wordId = await _wordRepository.createWord(
-          deckId: widget.deck.id,
-          term: term,
-          phonetic: phonetic.isEmpty ? null : phonetic,
-          definition: definition.isEmpty ? term : definition,
-          exampleSentence: example.isEmpty ? null : example,
-          source: 0,
-        );
-
-        if (wordId > 0) {
-          await reviewRepo.createReview(wordId);
-          addedCount++;
-          existingTerms.add(term.toLowerCase());
-        }
-      }
-
-      await _loadWords();
-      ref.read(deckListProvider.notifier).refreshWordCount(widget.deck.id);
-
-      if (mounted) {
-        _showTip('导入完成：新增 $addedCount 个，跳过 $skipCount 个重复');
-      }
-      AppLogger.i('CSV 导入完成: added=$addedCount, skipped=$skipCount');
-    } catch (e, stackTrace) {
-      AppLogger.e('CSV 导入失败', error: e, stackTrace: stackTrace);
-      if (mounted) _showTip('导入失败：${e.toString()}');
-    }
-  }
 
   void _showTip(String message) {
     ScaffoldMessenger.of(context).showSnackBar(

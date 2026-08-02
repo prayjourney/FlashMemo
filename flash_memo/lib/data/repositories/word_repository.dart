@@ -12,7 +12,7 @@ class WordRepository {
   Future<Database> get _db async => _appDatabase.database;
 
   /// 获取单词本下的所有单词
-  Future<List<WordModel>> getWordsByDeckId(int deckId) async {
+  Future<List<WordModel>> getWordsByDeckId(int deckId, {int? limit}) async {
     try {
       final db = await _db;
       final maps = await db.query(
@@ -20,6 +20,7 @@ class WordRepository {
         where: '${DatabaseFields.deckId} = ?',
         whereArgs: [deckId],
         orderBy: '${DatabaseFields.createTime} DESC',
+        limit: limit,
       );
       return maps.map((map) => WordModel.fromMap(map)).toList();
     } catch (e, stackTrace) {
@@ -193,7 +194,7 @@ class WordRepository {
   }
 
   /// 获取单词本中的标星单词
-  Future<List<WordModel>> getStarredWordsByDeckId(int deckId) async {
+  Future<List<WordModel>> getStarredWordsByDeckId(int deckId, {int? limit}) async {
     try {
       final db = await _db;
       final maps = await db.query(
@@ -201,6 +202,7 @@ class WordRepository {
         where: '${DatabaseFields.deckId} = ? AND ${DatabaseFields.isStarred} = ?',
         whereArgs: [deckId, 1],
         orderBy: '${DatabaseFields.updateTime} DESC',
+        limit: limit,
       );
       return maps.map((map) => WordModel.fromMap(map)).toList();
     } catch (e, stackTrace) {
