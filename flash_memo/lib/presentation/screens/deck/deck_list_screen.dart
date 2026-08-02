@@ -75,7 +75,7 @@ class DeckListScreen extends ConsumerWidget {
   Widget _buildHeader(BuildContext context, DeckListState deckState, bool isLight) {
     final totalWords = deckState.decks.fold<int>(0, (sum, d) => sum + d.wordCount);
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+      padding: const EdgeInsets.fromLTRB(0, 8, 0, 16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
