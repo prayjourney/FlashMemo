@@ -11,6 +11,7 @@ import '../../../data/repositories/word_repository.dart';
 import '../../../data/repositories/review_repository.dart';
 import '../../../data/repositories/search_history_repository.dart';
 import '../../../l10n/generated/app_localizations.dart';
+import '../../widgets/empty_state_widget.dart';
 import 'word_detail_screen.dart';
 
 /// 内置词典搜索页面
@@ -219,54 +220,61 @@ class _DictionarySearchScreenState extends State<DictionarySearchScreen> {
     final isLight = theme.brightness == Brightness.light;
 
     return Scaffold(
-      body: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text(
-                  '查词',
-                  style: TextStyle(
-                    fontSize: 28,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: -0.5,
+      body: SafeArea(
+        bottom: false,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // 标题区域 —— 与学习页面保持完全一致的风格
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 24, 16, 0),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      Text(
+                        '查词',
+                        style: theme.textTheme.displayMedium,
+                      ),
+                    ],
                   ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  '搜索内置词典，长按可添加到单词本',
-                  style: TextStyle(
-                    fontSize: 14,
-                    color: isLight
-                        ? AppTheme.lightTextSecondary
-                        : AppTheme.darkTextSecondary,
+                  const SizedBox(height: 8),
+                  Text(
+                    '搜索内置词典，长按可添加到单词本',
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: isLight
+                          ? AppTheme.lightTextSecondary
+                          : AppTheme.darkTextSecondary,
+                    ),
                   ),
-                ),
-              ],
-            ),
-          ),
-          // 搜索框
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
-            child: CupertinoSearchTextField(
-              controller: _searchController,
-              focusNode: _focusNode,
-              placeholder: '输入英文单词搜索',
-              onChanged: _onSearchChanged,
-              onSubmitted: _performSearch,
-              style: TextStyle(
-                color: isLight ? Colors.black : Colors.white,
+                ],
               ),
             ),
-          ),
-
-          // 结果列表
-          Expanded(
-            child: _buildBody(isLight),
-          ),
-        ],
+            const SizedBox(height: 24),
+            // 搜索框
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: CupertinoSearchTextField(
+                controller: _searchController,
+                focusNode: _focusNode,
+                placeholder: '输入英文单词搜索',
+                onChanged: _onSearchChanged,
+                onSubmitted: _performSearch,
+                style: TextStyle(
+                  color: isLight ? Colors.black : Colors.white,
+                ),
+              ),
+            ),
+            const SizedBox(height: 16),
+            // 结果列表
+            Expanded(
+              child: _buildBody(isLight),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -277,19 +285,11 @@ class _DictionarySearchScreenState extends State<DictionarySearchScreen> {
     }
 
     if (_error != null) {
-      return Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(
-              CupertinoIcons.exclamationmark_circle,
-              size: 48,
-              color: Theme.of(context).colorScheme.error.withOpacity(0.6),
-            ),
-            const SizedBox(height: 12),
-            Text(_error!, style: Theme.of(context).textTheme.bodyLarge),
-          ],
-        ),
+      return EmptyStateWidget(
+        icon: CupertinoIcons.exclamationmark_circle,
+        title: '搜索出错',
+        description: _error,
+        iconColor: Theme.of(context).colorScheme.error,
       );
     }
 
@@ -297,25 +297,23 @@ class _DictionarySearchScreenState extends State<DictionarySearchScreen> {
       if (_history.isNotEmpty) {
         return _buildHistoryView(isLight);
       }
-      return _buildEmptyState(
+      return const EmptyStateWidget(
         icon: CupertinoIcons.search,
         title: '搜索内置词典',
-        subtitle: '输入英文单词，快速查找释义',
-        isLight: isLight,
+        description: '输入英文单词，快速查找释义',
       );
     }
 
     if (_results.isEmpty) {
-      return _buildEmptyState(
+      return const EmptyStateWidget(
         icon: CupertinoIcons.doc_text_search,
         title: '未找到结果',
-        subtitle: '尝试输入其他单词',
-        isLight: isLight,
+        description: '尝试输入其他单词',
       );
     }
 
     return ListView.builder(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       itemCount: _results.length,
       itemBuilder: (context, index) {
         final entry = _results[index];
@@ -335,83 +333,70 @@ class _DictionarySearchScreenState extends State<DictionarySearchScreen> {
     );
   }
 
-  Widget _buildEmptyState({
-    required IconData icon,
-    required String title,
-    required String subtitle,
-    required bool isLight,
-  }) {
-    return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(
-            icon,
-            size: 56,
-            color: Theme.of(context).colorScheme.primary.withOpacity(0.4),
-          ),
-          const SizedBox(height: 16),
-          Text(title, style: Theme.of(context).textTheme.titleMedium),
-          const SizedBox(height: 8),
-          Text(
-            subtitle,
-            style: TextStyle(
-              fontSize: 14,
-              color: isLight
-                  ? AppTheme.lightTextSecondary
-                  : AppTheme.darkTextSecondary,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  /// 构建搜索历史视图
+  /// 构建搜索历史视图 —— 卡片风格，与学习页面统一
   Widget _buildHistoryView(bool isLight) {
     return ListView(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       children: [
-        // 标题栏
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Text(
-              '最近搜索',
-              style: TextStyle(
-                fontSize: 15,
-                fontWeight: FontWeight.w600,
-                color: isLight
-                    ? AppTheme.lightTextPrimary
-                    : AppTheme.darkTextPrimary,
+        Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: isLight ? AppTheme.lightSurface : AppTheme.darkSurface,
+            borderRadius: BorderRadius.circular(16),
+            border: isLight
+                ? Border.all(
+                    color: AppTheme.lightTextSecondary.withOpacity(0.08),
+                    width: 0.5,
+                  )
+                : Border.all(
+                    color: Colors.white.withOpacity(0.06),
+                    width: 0.5,
+                  ),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    '最近搜索',
+                    style: TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w600,
+                      color: isLight
+                          ? AppTheme.lightTextPrimary
+                          : AppTheme.darkTextPrimary,
+                    ),
+                  ),
+                  TextButton(
+                    onPressed: _clearHistory,
+                    child: const Text('清空'),
+                  ),
+                ],
               ),
-            ),
-            TextButton(
-              onPressed: _clearHistory,
-              child: const Text('清空'),
-            ),
-          ],
-        ),
-        const SizedBox(height: 12),
-        // 历史标签
-        Wrap(
-          spacing: 10,
-          runSpacing: 10,
-          children: _history.map((item) {
-            return InputChip(
-              label: Text(item),
-              onPressed: () => _onHistoryTap(item),
-              deleteIcon: const Icon(CupertinoIcons.xmark, size: 16),
-              onDeleted: () => _removeHistoryItem(item),
-              visualDensity: VisualDensity.compact,
-              backgroundColor: isLight
-                  ? AppTheme.lightSurface
-                  : AppTheme.darkSurface,
-              side: BorderSide(
-                color: Theme.of(context).dividerColor,
+              const SizedBox(height: 12),
+              Wrap(
+                spacing: 10,
+                runSpacing: 10,
+                children: _history.map((item) {
+                  return InputChip(
+                    label: Text(item),
+                    onPressed: () => _onHistoryTap(item),
+                    deleteIcon: const Icon(CupertinoIcons.xmark, size: 16),
+                    onDeleted: () => _removeHistoryItem(item),
+                    visualDensity: VisualDensity.compact,
+                    backgroundColor: isLight
+                        ? AppTheme.lightBackground
+                        : AppTheme.darkBackground,
+                    side: BorderSide(
+                      color: Theme.of(context).dividerColor,
+                    ),
+                  );
+                }).toList(),
               ),
-            );
-          }).toList(),
+            ],
+          ),
         ),
       ],
     );
@@ -502,3 +487,4 @@ class _DictResultCard extends StatelessWidget {
     );
   }
 }
+
