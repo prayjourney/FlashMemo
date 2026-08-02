@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -32,6 +33,7 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
   List<WordModel> _words = [];
   bool _isLoading = true;
   final TextEditingController _searchController = TextEditingController();
+  Timer? _debounceTimer;
   bool _isSearching = false;
   bool _showOnlyStarred = false;
   int _totalCount = 0;
@@ -45,6 +47,7 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
 
   @override
   void dispose() {
+    _debounceTimer?.cancel();
     _searchController.dispose();
     super.dispose();
   }
@@ -322,7 +325,12 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
                 ),
                 contentPadding: const EdgeInsets.symmetric(vertical: 12),
               ),
-              onChanged: _performSearch,
+              onChanged: (value) {
+                _debounceTimer?.cancel();
+                _debounceTimer = Timer(const Duration(milliseconds: 500), () {
+                  _performSearch(value);
+                });
+              },
             ),
           ),
 

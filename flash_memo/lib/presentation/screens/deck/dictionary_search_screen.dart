@@ -82,7 +82,7 @@ class _DictionarySearchScreenState extends ConsumerState<DictionarySearchScreen>
   /// 防抖搜索
   void _onSearchChanged(String value) {
     _debounceTimer?.cancel();
-    _debounceTimer = Timer(const Duration(milliseconds: 500), () {
+    _debounceTimer = Timer(const Duration(milliseconds: 800), () {
       _performSearch(value);
     });
   }
