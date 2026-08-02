@@ -53,7 +53,7 @@ class DictionaryDatabase {
   /// 前缀模糊搜索单词
   Future<List<Map<String, dynamic>>> searchWords(
     String keyword, {
-    int limit = 20,
+    int limit = 30,
   }) async {
     try {
       final db = await database;

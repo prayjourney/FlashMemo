@@ -60,23 +60,23 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
       List<WordModel> words;
       switch (_currentFilter) {
         case 'starred':
-          words = await _wordRepository.getStarredWordsByDeckId(widget.deck.id, limit: 50);
+          words = await _wordRepository.getStarredWordsByDeckId(widget.deck.id, limit: 30);
           break;
         case 'noted':
-          words = await _wordRepository.getWordsByDeckId(widget.deck.id, limit: 50);
+          words = await _wordRepository.getWordsByDeckId(widget.deck.id, limit: 30);
           words = words.where((w) => w.note != null && w.note!.isNotEmpty).toList();
           break;
         case 'beginner':
-          words = await _wordRepository.getWordsByCefrRange(widget.deck.id, minCefr: 1, maxCefr: 2, limit: 50);
+          words = await _wordRepository.getWordsByCefrRange(widget.deck.id, minCefr: 1, maxCefr: 2, limit: 30);
           break;
         case 'intermediate':
-          words = await _wordRepository.getWordsByCefrRange(widget.deck.id, minCefr: 3, maxCefr: 4, limit: 50);
+          words = await _wordRepository.getWordsByCefrRange(widget.deck.id, minCefr: 3, maxCefr: 4, limit: 30);
           break;
         case 'advanced':
-          words = await _wordRepository.getWordsByCefrRange(widget.deck.id, minCefr: 5, maxCefr: 6, limit: 50);
+          words = await _wordRepository.getWordsByCefrRange(widget.deck.id, minCefr: 5, maxCefr: 6, limit: 30);
           break;
         default:
-          words = await _wordRepository.getWordsByDeckId(widget.deck.id, limit: 50);
+          words = await _wordRepository.getWordsByDeckId(widget.deck.id, limit: 30);
       }
       setState(() {
         _words = words;

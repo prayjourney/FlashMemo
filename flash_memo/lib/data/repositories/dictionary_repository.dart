@@ -22,7 +22,7 @@ class DictionaryRepository {
   }
 
   /// 前缀模糊搜索单词
-  Future<List<DictEntryModel>> search(String keyword, {int limit = 20}) async {
+  Future<List<DictEntryModel>> search(String keyword, {int limit = 30}) async {
     try {
       if (keyword.trim().isEmpty) {
         return [];
