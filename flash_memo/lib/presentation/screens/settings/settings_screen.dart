@@ -23,9 +23,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   final SettingsRepository _settingsRepository = SettingsRepository();
 
   String _animationStyle = 'basic';
-  String _dailyNewWords = '10';
-  String _dailyReviewLimit = '50';
-  String _wordDifficultyLevel = '1';
   String _ttsVoice = 'both';
   bool _notificationEnabled = true;
   String _notificationTime = '20:00';
@@ -39,9 +36,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 
   Future<void> _loadSettings() async {
     final animation = await _settingsRepository.getSettingWithDefault('animation_style');
-    final newWords = await _settingsRepository.getSettingWithDefault('daily_new_words');
-    final reviewLimit = await _settingsRepository.getSettingWithDefault('daily_review_limit');
-    final wordDifficulty = await _settingsRepository.getSettingWithDefault('word_difficulty_level');
     final ttsVoice = await _settingsRepository.getSettingWithDefault('tts_voice');
     final notificationEnabled = await _settingsRepository.getSettingWithDefault('notification_enabled');
     final notificationTime = await _settingsRepository.getSettingWithDefault('notification_time');
@@ -49,9 +43,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     if (mounted) {
       setState(() {
         _animationStyle = animation;
-        _dailyNewWords = newWords;
-        _dailyReviewLimit = reviewLimit;
-        _wordDifficultyLevel = wordDifficulty.isEmpty ? '1' : wordDifficulty;
         _ttsVoice = ttsVoice;
         _notificationEnabled = notificationEnabled == '1';
         _notificationTime = notificationTime;
@@ -161,36 +152,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   context,
                   MaterialPageRoute(builder: (_) => const AchievementScreen()),
                 ),
-              ),
-              _buildDivider(isLight),
-              _buildSettingItem(
-                context,
-                icon: CupertinoIcons.chart_bar_fill,
-                iconColor: const Color(0xFF5856D6),
-                iconBgColor: const Color(0xFF5856D6).withOpacity(0.12),
-                title: '学习难度',
-                value: _getDifficultyText(_wordDifficultyLevel),
-                onTap: () => _showDifficultyPicker(context),
-              ),
-              _buildDivider(isLight),
-              _buildSettingItem(
-                context,
-                icon: CupertinoIcons.number,
-                iconColor: const Color(0xFF007AFF),
-                iconBgColor: const Color(0xFF007AFF).withOpacity(0.12),
-                title: '每日新词目标',
-                value: '$_dailyNewWords 个',
-                onTap: () => _showNumberInput(context, '每日新词目标', 'daily_new_words', _dailyNewWords),
-              ),
-              _buildDivider(isLight),
-              _buildSettingItem(
-                context,
-                icon: CupertinoIcons.repeat,
-                iconColor: const Color(0xFFFF3B30),
-                iconBgColor: const Color(0xFFFF3B30).withOpacity(0.12),
-                title: '每日复习上限',
-                value: '$_dailyReviewLimit 个',
-                onTap: () => _showNumberInput(context, '每日复习上限', 'daily_review_limit', _dailyReviewLimit),
               ),
             ],
           ),
@@ -701,86 +662,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               Navigator.pop(context);
             },
             child: const Text('华丽'),
-          ),
-        ],
-        cancelButton: CupertinoActionSheetAction(
-          onPressed: () => Navigator.pop(context),
-          child: const Text('取消'),
-        ),
-      ),
-    );
-  }
-
-  void _showNumberInput(BuildContext context, String title, String key, String currentValue) {
-    final controller = TextEditingController(text: currentValue);
-    showCupertinoDialog(
-      context: context,
-      builder: (_) => CupertinoAlertDialog(
-        title: Text(title),
-        content: Padding(
-          padding: const EdgeInsets.only(top: 16),
-          child: CupertinoTextField(
-            controller: controller,
-            keyboardType: TextInputType.number,
-            autofocus: true,
-          ),
-        ),
-        actions: [
-          CupertinoDialogAction(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('取消'),
-          ),
-          CupertinoDialogAction(
-            onPressed: () {
-              final value = controller.text.trim();
-              if (value.isNotEmpty && int.tryParse(value) != null) {
-                _setSetting(key, value);
-              }
-              Navigator.pop(context);
-            },
-            child: const Text('确定'),
-          ),
-        ],
-      ),
-    );
-  }
-
-  String _getDifficultyText(String level) {
-    switch (level) {
-      case '1': return '初级 (A1-A2)';
-      case '2': return '中级 (B1-B2)';
-      case '3': return '高级 (C1-C2)';
-      default: return '初级 (A1-A2)';
-    }
-  }
-
-  void _showDifficultyPicker(BuildContext context) {
-    showCupertinoModalPopup(
-      context: context,
-      builder: (_) => CupertinoActionSheet(
-        title: const Text('选择学习难度'),
-        message: const Text('只学习对应难度范围的单词'),
-        actions: [
-          CupertinoActionSheetAction(
-            onPressed: () {
-              _setSetting('word_difficulty_level', '1');
-              Navigator.pop(context);
-            },
-            child: const Text('初级 (A1-A2)'),
-          ),
-          CupertinoActionSheetAction(
-            onPressed: () {
-              _setSetting('word_difficulty_level', '2');
-              Navigator.pop(context);
-            },
-            child: const Text('中级 (B1-B2)'),
-          ),
-          CupertinoActionSheetAction(
-            onPressed: () {
-              _setSetting('word_difficulty_level', '3');
-              Navigator.pop(context);
-            },
-            child: const Text('高级 (C1-C2)'),
           ),
         ],
         cancelButton: CupertinoActionSheetAction(

@@ -201,12 +201,12 @@ class DeckListScreen extends ConsumerWidget {
   }
 
   void _confirmDelete(BuildContext context, DeckListNotifier notifier, DeckModel deck) {
-    if (deck.isDefault) {
+    if (deck.isDefault || deck.isSystem) {
       showCupertinoDialog(
         context: context,
         builder: (_) => CupertinoAlertDialog(
           title: const Text('无法删除'),
-          content: const Text('默认单词本不能删除。'),
+          content: Text(deck.isDefault ? '默认单词本不能删除。' : '系统单词本不能删除。'),
           actions: [
             CupertinoDialogAction(
               onPressed: () => Navigator.pop(context),
@@ -348,24 +348,25 @@ class _DeckCard extends StatelessWidget {
                   ],
                 ),
               ),
-              PopupMenuButton<String>(
-                icon: Icon(
-                  CupertinoIcons.ellipsis_vertical,
-                  color: isLight
-                      ? AppTheme.lightTextTertiary
-                      : AppTheme.darkTextTertiary,
-                  size: 18,
+              if (!deck.isSystem)
+                PopupMenuButton<String>(
+                  icon: Icon(
+                    CupertinoIcons.ellipsis_vertical,
+                    color: isLight
+                        ? AppTheme.lightTextTertiary
+                        : AppTheme.darkTextTertiary,
+                    size: 18,
+                  ),
+                  onSelected: (value) {
+                    if (value == 'edit') onEdit();
+                    if (value == 'delete') onDelete();
+                  },
+                  itemBuilder: (_) => [
+                    const PopupMenuItem(value: 'edit', child: Text('编辑')),
+                    if (!deck.isDefault)
+                      const PopupMenuItem(value: 'delete', child: Text('删除')),
+                  ],
                 ),
-                onSelected: (value) {
-                  if (value == 'edit') onEdit();
-                  if (value == 'delete') onDelete();
-                },
-                itemBuilder: (_) => [
-                  const PopupMenuItem(value: 'edit', child: Text('编辑')),
-                  if (!deck.isDefault)
-                    const PopupMenuItem(value: 'delete', child: Text('删除')),
-                ],
-              ),
             ],
           ),
         ),

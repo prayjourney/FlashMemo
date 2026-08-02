@@ -7,7 +7,6 @@ import '../../../data/models/word_model.dart';
 import '../../../data/repositories/settings_repository.dart';
 import '../../../data/repositories/word_repository.dart';
 import '../../../domain/services/tts_service.dart';
-import '../../../l10n/generated/app_localizations.dart';
 import '../../widgets/flashcard_widget.dart';
 
 /// 随机快速复习页面

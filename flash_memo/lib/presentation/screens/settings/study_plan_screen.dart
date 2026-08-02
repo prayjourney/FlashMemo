@@ -28,9 +28,10 @@ class _StudyPlanScreenState extends ConsumerState<StudyPlanScreen> {
 
   DeckModel? _selectedDeck;
   int _dailyCount = 10;
+  int _difficultyLevel = 1;
   bool _isLoading = true;
   bool _hasPlan = false;
-  bool _useDictionary = false;
+  bool _useExpansionDeck = false;
 
   @override
   void initState() {
@@ -43,9 +44,9 @@ class _StudyPlanScreenState extends ConsumerState<StudyPlanScreen> {
     final deckIdStr = await _settingsRepository.getSettingWithDefault('study_plan_deck_id');
     final dailyCountStr = await _settingsRepository.getSettingWithDefault('study_plan_daily_count');
 
-    if (deckIdStr == 'dict') {
+    if (deckIdStr == 'expansion') {
       setState(() {
-        _useDictionary = true;
+        _useExpansionDeck = true;
         _hasPlan = true;
       });
     } else if (deckIdStr.isNotEmpty) {
@@ -68,19 +69,28 @@ class _StudyPlanScreenState extends ConsumerState<StudyPlanScreen> {
       }
     }
 
+    final difficultyStr = await _settingsRepository.getSettingWithDefault('study_plan_difficulty_level');
+    if (difficultyStr.isNotEmpty) {
+      final level = int.tryParse(difficultyStr);
+      if (level != null) {
+        setState(() => _difficultyLevel = level);
+      }
+    }
+
     setState(() => _isLoading = false);
   }
 
   /// 保存学习计划
   Future<void> _savePlan() async {
-    if (!_useDictionary && _selectedDeck == null) {
-      _showTip('请先选择一个单词本或选择从内置词典学习');
+    if (!_useExpansionDeck && _selectedDeck == null) {
+      _showTip('请先选择一个单词本或选择扩展词库');
       return;
     }
 
-    final deckId = _useDictionary ? 'dict' : '${_selectedDeck!.id}';
+    final deckId = _useExpansionDeck ? 'expansion' : '${_selectedDeck!.id}';
     await _settingsRepository.setSetting('study_plan_deck_id', deckId);
     await _settingsRepository.setSetting('study_plan_daily_count', '$_dailyCount');
+    await _settingsRepository.setSetting('study_plan_difficulty_level', '$_difficultyLevel');
 
     if (mounted) {
       _showTip('学习计划已保存');
@@ -92,12 +102,14 @@ class _StudyPlanScreenState extends ConsumerState<StudyPlanScreen> {
   Future<void> _clearPlan() async {
     await _settingsRepository.setSetting('study_plan_deck_id', '');
     await _settingsRepository.setSetting('study_plan_daily_count', '');
+    await _settingsRepository.setSetting('study_plan_difficulty_level', '');
 
     setState(() {
       _selectedDeck = null;
       _hasPlan = false;
-      _useDictionary = false;
+      _useExpansionDeck = false;
       _dailyCount = 10;
+      _difficultyLevel = 1;
     });
 
     if (mounted) _showTip('学习计划已清除');
@@ -151,6 +163,14 @@ class _StudyPlanScreenState extends ConsumerState<StudyPlanScreen> {
             const SizedBox(height: 8),
             _buildDeckSelector(deckState.decks, isLight),
             const SizedBox(height: 24),
+
+            // 学习难度（仅对扩展词库和默认单词本生效）
+            if (_useExpansionDeck || _selectedDeck?.isDefault == true) ...[
+              _buildSectionTitle('学习难度', theme),
+              const SizedBox(height: 8),
+              _buildDifficultySelector(theme, isLight),
+              const SizedBox(height: 24),
+            ],
 
             // 每日学习数量
             _buildSectionTitle('每日学习数量', theme),
@@ -231,10 +251,10 @@ class _StudyPlanScreenState extends ConsumerState<StudyPlanScreen> {
       ),
       child: Column(
         children: [
-          // 从内置词典学习选项
+          // 扩展词库选项
           InkWell(
             onTap: () => setState(() {
-              _useDictionary = true;
+              _useExpansionDeck = true;
               _selectedDeck = null;
             }),
             borderRadius: BorderRadius.circular(12),
@@ -265,11 +285,11 @@ class _StudyPlanScreenState extends ConsumerState<StudyPlanScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          '从内置词典学习',
+                          '扩展词库',
                           style: TextStyle(
                             fontSize: 16,
-                            fontWeight: _useDictionary ? FontWeight.w600 : FontWeight.normal,
-                            color: _useDictionary
+                            fontWeight: _useExpansionDeck ? FontWeight.w600 : FontWeight.normal,
+                            color: _useExpansionDeck
                                 ? Theme.of(context).colorScheme.primary
                                 : (isLight
                                     ? AppTheme.lightTextPrimary
@@ -277,7 +297,7 @@ class _StudyPlanScreenState extends ConsumerState<StudyPlanScreen> {
                           ),
                         ),
                         Text(
-                          '每日自动从词典获取高频单词',
+                          '每日从 5 万词典按难度导入新词',
                           style: TextStyle(
                             fontSize: 13,
                             color: isLight
@@ -288,7 +308,7 @@ class _StudyPlanScreenState extends ConsumerState<StudyPlanScreen> {
                       ],
                     ),
                   ),
-                  if (_useDictionary)
+                  if (_useExpansionDeck)
                     Icon(
                       CupertinoIcons.checkmark,
                       color: Theme.of(context).colorScheme.primary,
@@ -299,7 +319,7 @@ class _StudyPlanScreenState extends ConsumerState<StudyPlanScreen> {
             ),
           ),
           ...decks.map((deck) {
-            final isSelected = !_useDictionary && _selectedDeck?.id == deck.id;
+            final isSelected = !_useExpansionDeck && _selectedDeck?.id == deck.id;
             final accentColor = AppTheme.accentColors.values.elementAt(
               deck.color % AppTheme.accentColors.length,
             );
@@ -307,7 +327,7 @@ class _StudyPlanScreenState extends ConsumerState<StudyPlanScreen> {
             return InkWell(
               onTap: () => setState(() {
                 _selectedDeck = deck;
-                _useDictionary = false;
+                _useExpansionDeck = false;
               }),
               borderRadius: BorderRadius.circular(12),
               child: Container(
@@ -416,6 +436,76 @@ class _StudyPlanScreenState extends ConsumerState<StudyPlanScreen> {
             ],
           ),
         ],
+      ),
+    );
+  }
+
+  /// 学习难度选择器
+  Widget _buildDifficultySelector(ThemeData theme, bool isLight) {
+    final options = [
+      (label: '初级 (A1-A2)', level: 1, color: const Color(0xFF34C759)),
+      (label: '中级 (B1-B2)', level: 2, color: const Color(0xFFFF9500)),
+      (label: '高级 (C1-C2)', level: 3, color: const Color(0xFFFF3B30)),
+    ];
+
+    return Container(
+      decoration: BoxDecoration(
+        color: isLight ? AppTheme.lightSurface : AppTheme.darkSurface,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Column(
+        children: options.map((option) {
+          final isSelected = _difficultyLevel == option.level;
+          return InkWell(
+            onTap: () => setState(() => _difficultyLevel = option.level),
+            borderRadius: BorderRadius.circular(12),
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+              decoration: BoxDecoration(
+                border: Border(
+                  bottom: BorderSide(
+                    color: isLight
+                        ? Colors.black.withOpacity(0.05)
+                        : Colors.white.withOpacity(0.05),
+                  ),
+                ),
+              ),
+              child: Row(
+                children: [
+                  Container(
+                    width: 10,
+                    height: 10,
+                    decoration: BoxDecoration(
+                      color: option.color,
+                      shape: BoxShape.circle,
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text(
+                      option.label,
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
+                        color: isSelected
+                            ? option.color
+                            : (isLight
+                                ? AppTheme.lightTextPrimary
+                                : AppTheme.darkTextPrimary),
+                      ),
+                    ),
+                  ),
+                  if (isSelected)
+                    Icon(
+                      CupertinoIcons.checkmark,
+                      color: option.color,
+                      size: 20,
+                    ),
+                ],
+              ),
+            ),
+          );
+        }).toList(),
       ),
     );
   }

@@ -29,6 +29,7 @@ class DatabaseFields {
   static const String description = 'description';
   static const String color = 'color';
   static const String isDefault = 'is_default';
+  static const String isSystem = 'is_system';
   static const String wordCount = 'word_count';
 
   // words 表字段

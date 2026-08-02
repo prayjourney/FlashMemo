@@ -48,7 +48,7 @@ class DeckRepository {
   }
 
   /// 创建单词本
-  Future<int> createDeck(String name, {String? description, int color = 0}) async {
+  Future<int> createDeck(String name, {String? description, int color = 0, bool isSystem = false}) async {
     try {
       final db = await _db;
       final now = DateTime.now().toIso8601String();
@@ -57,6 +57,7 @@ class DeckRepository {
         DatabaseFields.description: description,
         DatabaseFields.color: color,
         DatabaseFields.isDefault: 0,
+        DatabaseFields.isSystem: isSystem ? 1 : 0,
         DatabaseFields.wordCount: 0,
         DatabaseFields.createTime: now,
         DatabaseFields.updateTime: now,
@@ -66,6 +67,26 @@ class DeckRepository {
     } catch (e, stackTrace) {
       AppLogger.e('创建单词本失败: name=$name', error: e, stackTrace: stackTrace);
       return -1;
+    }
+  }
+
+  /// 获取扩展词库系统单词本
+  Future<DeckModel?> getExpansionDeck() async {
+    try {
+      final db = await _db;
+      final maps = await db.query(
+        DatabaseConstants.tableDecks,
+        where: '${DatabaseFields.isSystem} = ? AND ${DatabaseFields.isDefault} = ?',
+        whereArgs: [1, 0],
+        limit: 1,
+      );
+      if (maps.isNotEmpty) {
+        return DeckModel.fromMap(maps.first);
+      }
+      return null;
+    } catch (e, stackTrace) {
+      AppLogger.e('获取扩展词库失败', error: e, stackTrace: stackTrace);
+      return null;
     }
   }
 
@@ -99,6 +120,12 @@ class DeckRepository {
   Future<bool> deleteDeck(int id) async {
     try {
       final db = await _db;
+      // 检查是否是系统单词本
+      final deck = await getDeckById(id);
+      if (deck != null && deck.isSystem) {
+        AppLogger.w('不能删除系统单词本: id=$id');
+        return false;
+      }
       // 先删除该单词本下的所有单词（级联删除）
       await db.delete(
         DatabaseConstants.tableWords,

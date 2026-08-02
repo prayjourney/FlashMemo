@@ -59,6 +59,7 @@ class WordRepository {
     int source = 0,
     String? tag,
     int difficulty = 0,
+    int? wordDifficulty,
   }) async {
     try {
       final db = await _db;
@@ -73,6 +74,7 @@ class WordRepository {
         DatabaseFields.source: source,
         DatabaseFields.tag: tag,
         DatabaseFields.difficulty: difficulty,
+        DatabaseFields.wordDifficulty: wordDifficulty ?? 2,
         DatabaseFields.createTime: now,
         DatabaseFields.updateTime: now,
       });

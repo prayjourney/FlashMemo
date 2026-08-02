@@ -5,6 +5,7 @@ class DeckModel {
   final String? description;
   final int color;
   final bool isDefault;
+  final bool isSystem;
   final int wordCount;
   final String? createTime;
   final String? updateTime;
@@ -15,6 +16,7 @@ class DeckModel {
     this.description,
     this.color = 0,
     this.isDefault = false,
+    this.isSystem = false,
     this.wordCount = 0,
     this.createTime,
     this.updateTime,
@@ -28,6 +30,7 @@ class DeckModel {
       description: map['description'] as String?,
       color: map['color'] as int? ?? 0,
       isDefault: (map['is_default'] as int? ?? 0) == 1,
+      isSystem: (map['is_system'] as int? ?? 0) == 1,
       wordCount: map['word_count'] as int? ?? 0,
       createTime: map['create_time'] as String?,
       updateTime: map['update_time'] as String?,
@@ -42,6 +45,7 @@ class DeckModel {
       'description': description,
       'color': color,
       'is_default': isDefault ? 1 : 0,
+      'is_system': isSystem ? 1 : 0,
       'word_count': wordCount,
       'create_time': createTime,
       'update_time': updateTime,
@@ -54,6 +58,7 @@ class DeckModel {
     String? description,
     int? color,
     bool? isDefault,
+    bool? isSystem,
     int? wordCount,
     String? createTime,
     String? updateTime,
@@ -64,6 +69,7 @@ class DeckModel {
       description: description ?? this.description,
       color: color ?? this.color,
       isDefault: isDefault ?? this.isDefault,
+      isSystem: isSystem ?? this.isSystem,
       wordCount: wordCount ?? this.wordCount,
       createTime: createTime ?? this.createTime,
       updateTime: updateTime ?? this.updateTime,

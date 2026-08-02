@@ -130,38 +130,40 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
               : widget.deck.name,
         ),
         actions: [
-          IconButton(
-            icon: const Icon(CupertinoIcons.add),
-            tooltip: '添加单词',
-            onPressed: () async {
-              final result = await Navigator.push<bool>(
-                context,
-                MaterialPageRoute(
-                  builder: (_) => WordEditScreen(deck: widget.deck),
-                ),
-              );
-              if (result == true) {
-                await _loadWords();
-                ref.read(deckListProvider.notifier).refreshWordCount(widget.deck.id);
-              }
-            },
-          ),
-          IconButton(
-            icon: const Icon(CupertinoIcons.add_circled),
-            tooltip: '批量添加',
-            onPressed: () async {
-              final result = await Navigator.push<bool>(
-                context,
-                MaterialPageRoute(
-                  builder: (_) => BatchAddWordsScreen(deck: widget.deck),
-                ),
-              );
-              if (result == true || result == null) {
-                await _loadWords();
-                ref.read(deckListProvider.notifier).refreshWordCount(widget.deck.id);
-              }
-            },
-          ),
+          if (!widget.deck.isDefault && !widget.deck.isSystem) ...[
+            IconButton(
+              icon: const Icon(CupertinoIcons.add),
+              tooltip: '添加单词',
+              onPressed: () async {
+                final result = await Navigator.push<bool>(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => WordEditScreen(deck: widget.deck),
+                  ),
+                );
+                if (result == true) {
+                  await _loadWords();
+                  ref.read(deckListProvider.notifier).refreshWordCount(widget.deck.id);
+                }
+              },
+            ),
+            IconButton(
+              icon: const Icon(CupertinoIcons.add_circled),
+              tooltip: '批量添加',
+              onPressed: () async {
+                final result = await Navigator.push<bool>(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => BatchAddWordsScreen(deck: widget.deck),
+                  ),
+                );
+                if (result == true || result == null) {
+                  await _loadWords();
+                  ref.read(deckListProvider.notifier).refreshWordCount(widget.deck.id);
+                }
+              },
+            ),
+          ],
           PopupMenuButton<String>(
             icon: const Icon(CupertinoIcons.ellipsis_vertical),
             onSelected: (value) {
@@ -169,7 +171,8 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
               if (value == 'export') _exportToCsv();
             },
             itemBuilder: (_) => [
-              const PopupMenuItem(value: 'import', child: Text('从 CSV 导入')),
+              if (!widget.deck.isDefault && !widget.deck.isSystem)
+                const PopupMenuItem(value: 'import', child: Text('从 CSV 导入')),
               const PopupMenuItem(value: 'export', child: Text('导出为 CSV')),
             ],
           ),

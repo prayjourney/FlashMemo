@@ -49,6 +49,7 @@ class AppDatabase {
         ${DatabaseFields.description} TEXT,
         ${DatabaseFields.color} INTEGER DEFAULT 0,
         ${DatabaseFields.isDefault} INTEGER DEFAULT 0,
+        ${DatabaseFields.isSystem} INTEGER DEFAULT 0,
         ${DatabaseFields.wordCount} INTEGER DEFAULT 0,
         ${DatabaseFields.createTime} TEXT,
         ${DatabaseFields.updateTime} TEXT
@@ -384,6 +385,20 @@ class AppDatabase {
         AppLogger.i('数据库升级: 例句更新完成(v9)，更新 $updatedCount 个，新增 $insertedCount 个，总计 $newCount 个单词');
       }
     }
+    if (oldVersion < 10) {
+      // v9 -> v10: 添加 is_system 字段到 decks 表，支持系统单词本
+      await db.execute(
+        'ALTER TABLE ${DatabaseConstants.tableDecks} ADD COLUMN ${DatabaseFields.isSystem} INTEGER DEFAULT 0',
+      );
+      // 将默认单词本标记为系统单词本
+      await db.update(
+        DatabaseConstants.tableDecks,
+        {DatabaseFields.isSystem: 1},
+        where: '${DatabaseFields.isDefault} = ?',
+        whereArgs: [1],
+      );
+      AppLogger.i('数据库升级: 已添加 is_system 字段并标记默认单词本');
+    }
   }
 
   /// 数据库打开回调
@@ -409,6 +424,33 @@ class AppDatabase {
         AppLogger.i('默认单词本存在但单词数为0，补充加载默认单词...');
         await _insertDefaultWords(db, deckId);
       }
+    }
+
+    // 确保扩展词库系统单词本存在
+    await _ensureExpansionDeck(db);
+  }
+
+  /// 确保扩展词库系统单词本存在
+  Future<void> _ensureExpansionDeck(Database db) async {
+    final result = await db.query(
+      DatabaseConstants.tableDecks,
+      where: '${DatabaseFields.isSystem} = ? AND ${DatabaseFields.isDefault} = ?',
+      whereArgs: [1, 0],
+      limit: 1,
+    );
+    if (result.isEmpty) {
+      final now = DateTime.now().toIso8601String();
+      final id = await db.insert(DatabaseConstants.tableDecks, {
+        DatabaseFields.name: '扩展词库',
+        DatabaseFields.description: '从内置词典自动导入的扩展词汇',
+        DatabaseFields.color: 1,
+        DatabaseFields.isDefault: 0,
+        DatabaseFields.isSystem: 1,
+        DatabaseFields.wordCount: 0,
+        DatabaseFields.createTime: now,
+        DatabaseFields.updateTime: now,
+      });
+      AppLogger.i('扩展词库系统单词本创建完成: id=$id');
     }
   }
 
@@ -508,6 +550,7 @@ class AppDatabase {
       DatabaseFields.description: '系统自动创建的默认单词本',
       DatabaseFields.color: 0,
       DatabaseFields.isDefault: 1,
+      DatabaseFields.isSystem: 1,
       DatabaseFields.wordCount: 0,
       DatabaseFields.createTime: now,
       DatabaseFields.updateTime: now,

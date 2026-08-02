@@ -72,18 +72,41 @@ class DictionaryDatabase {
     }
   }
 
-  /// 按词频取前 N 个高频单词
+  /// 按词频取前 N 个高频单词（排除人名/地名/姓氏）
   Future<List<Map<String, dynamic>>> getTopWords(int limit) async {
     try {
       final db = await database;
       final results = await db.query(
         DatabaseConstants.tableDict,
+        where: "${DatabaseFields.translation} NOT LIKE '%人名%' AND ${DatabaseFields.translation} NOT LIKE '%地名%' AND ${DatabaseFields.translation} NOT LIKE '%姓氏%'",
         orderBy: '${DatabaseFields.frequency} ASC',
         limit: limit,
       );
       return results;
     } catch (e, stackTrace) {
       AppLogger.e('获取高频词失败', error: e, stackTrace: stackTrace);
+      return [];
+    }
+  }
+
+  /// 按 CEFR 等级范围和词频取前 N 个单词（排除人名/地名/姓氏）
+  Future<List<Map<String, dynamic>>> getTopWordsByCefrRange(
+    String minCefr,
+    String maxCefr, {
+    int limit = 20,
+  }) async {
+    try {
+      final db = await database;
+      final results = await db.query(
+        DatabaseConstants.tableDict,
+        where: "cefr_level >= ? AND cefr_level <= ? AND ${DatabaseFields.translation} NOT LIKE '%人名%' AND ${DatabaseFields.translation} NOT LIKE '%地名%' AND ${DatabaseFields.translation} NOT LIKE '%姓氏%'",
+        whereArgs: [minCefr, maxCefr],
+        orderBy: '${DatabaseFields.frequency} ASC',
+        limit: limit,
+      );
+      return results;
+    } catch (e, stackTrace) {
+      AppLogger.e('获取分级高频词失败', error: e, stackTrace: stackTrace);
       return [];
     }
   }

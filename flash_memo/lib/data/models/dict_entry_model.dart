@@ -9,6 +9,7 @@ class DictEntryModel {
   final String? translation;
   final String? example;
   final int? frequency;
+  final String? cefrLevel;
   final String? createTime;
   final String? updateTime;
 
@@ -21,6 +22,7 @@ class DictEntryModel {
     this.translation,
     this.example,
     this.frequency,
+    this.cefrLevel,
     this.createTime,
     this.updateTime,
   });
@@ -35,6 +37,7 @@ class DictEntryModel {
       translation: map['translation'] as String?,
       example: map['example'] as String?,
       frequency: map['frequency'] as int?,
+      cefrLevel: map['cefr_level'] as String?,
       createTime: map['create_time'] as String?,
       updateTime: map['update_time'] as String?,
     );
@@ -50,6 +53,7 @@ class DictEntryModel {
       'translation': translation,
       'example': example,
       'frequency': frequency,
+      'cefr_level': cefrLevel,
       'create_time': createTime,
       'update_time': updateTime,
     };

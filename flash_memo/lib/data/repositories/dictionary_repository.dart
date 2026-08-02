@@ -61,6 +61,21 @@ class DictionaryRepository {
     }
   }
 
+  /// 按 CEFR 等级范围获取前 N 个高频单词
+  Future<List<DictEntryModel>> getTopWordsByCefrRange(
+    String minCefr,
+    String maxCefr, {
+    int limit = 20,
+  }) async {
+    try {
+      final results = await _dictDatabase.getTopWordsByCefrRange(minCefr, maxCefr, limit: limit);
+      return results.map((map) => DictEntryModel.fromMap(map)).toList();
+    } catch (e, stackTrace) {
+      AppLogger.e('获取分级高频词失败', error: e, stackTrace: stackTrace);
+      return [];
+    }
+  }
+
   /// 获取单词的音标和释义（快速查询）
   Future<Map<String, String?>> getQuickInfo(String word) async {
     final entry = await lookup(word);

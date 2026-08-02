@@ -50,7 +50,7 @@ class _StudySetupScreenState extends ConsumerState<StudySetupScreen> {
 
   // 学习计划相关状态
   bool _hasStudyPlan = false;
-  bool _isDictPlan = false;
+  bool _isExpansionPlan = false;
   DeckModel? _planDeck;
   int _planDailyCount = 10;
   int _planDueCount = 0;
@@ -310,8 +310,14 @@ class _StudySetupScreenState extends ConsumerState<StudySetupScreen> {
 
   /// 检查是否有学习计划，有则加载计划信息（不自动跳转）
   Future<void> _checkStudyPlan() async {
-    final difficultySetting = await _settingsRepository.getSettingWithDefault('word_difficulty_level');
-    _difficultyLevel = int.tryParse(difficultySetting) ?? 1;
+    final difficultySetting = await _settingsRepository.getSettingWithDefault('study_plan_difficulty_level');
+    if (difficultySetting.isEmpty) {
+      // 回退到旧的全局难度设置（兼容）
+      final oldDifficulty = await _settingsRepository.getSettingWithDefault('word_difficulty_level');
+      _difficultyLevel = int.tryParse(oldDifficulty) ?? 1;
+    } else {
+      _difficultyLevel = int.tryParse(difficultySetting) ?? 1;
+    }
     _difficultyLabel = _getDifficultyLabel(_difficultyLevel);
 
     final deckIdStr = await _settingsRepository.getSettingWithDefault('study_plan_deck_id');
@@ -320,25 +326,23 @@ class _StudySetupScreenState extends ConsumerState<StudySetupScreen> {
     final dailyCountStr = await _settingsRepository.getSettingWithDefault('study_plan_daily_count');
     final dailyCount = int.tryParse(dailyCountStr) ?? 10;
 
-    if (deckIdStr == 'dict') {
-      // 词典模式：获取默认单词本信息，暂不导入
-      final decks = await _deckRepository.getAllDecks();
-      final defaultDeck = decks.firstWhere(
-        (d) => d.isDefault,
-        orElse: () => decks.first,
-      );
-      final dueCount = await _reviewRepository.getDueCount(defaultDeck.id);
-      final newCount = await _getFilteredNewWordCount(defaultDeck.id);
+    if (deckIdStr == 'expansion') {
+      // 扩展词库模式：获取扩展单词本信息
+      final expansionDeck = await _deckRepository.getExpansionDeck();
+      if (expansionDeck != null) {
+        final dueCount = await _reviewRepository.getDueCount(expansionDeck.id);
+        final newCount = await _getFilteredNewWordCount(expansionDeck.id);
 
-      if (mounted) {
-        setState(() {
-          _hasStudyPlan = true;
-          _isDictPlan = true;
-          _planDeck = defaultDeck;
-          _planDailyCount = dailyCount;
-          _planDueCount = dueCount;
-          _planNewCount = newCount;
-        });
+        if (mounted) {
+          setState(() {
+            _hasStudyPlan = true;
+            _isExpansionPlan = true;
+            _planDeck = expansionDeck;
+            _planDailyCount = dailyCount;
+            _planDueCount = dueCount;
+            _planNewCount = newCount;
+          });
+        }
       }
     } else {
       final deckId = int.tryParse(deckIdStr);
@@ -352,7 +356,7 @@ class _StudySetupScreenState extends ConsumerState<StudySetupScreen> {
       if (mounted) {
         setState(() {
           _hasStudyPlan = true;
-          _isDictPlan = false;
+          _isExpansionPlan = false;
           _planDeck = deck;
           _planDailyCount = dailyCount;
           _planDueCount = dueCount;
@@ -362,22 +366,34 @@ class _StudySetupScreenState extends ConsumerState<StudySetupScreen> {
     }
   }
 
-  /// 从内置词典准备学习：将高频词导入默认单词本
-  Future<DeckModel?> _prepareDictionaryStudy(int dailyCount) async {
+  /// 从内置词典准备学习：按 CEFR 过滤取词导入扩展单词本
+  Future<DeckModel?> _prepareExpansionStudy(int dailyCount) async {
     try {
-      // 获取默认单词本
-      final decks = await _deckRepository.getAllDecks();
-      final defaultDeck = decks.firstWhere(
-        (d) => d.isDefault,
-        orElse: () => decks.first,
-      );
+      // 获取扩展单词本
+      var expansionDeck = await _deckRepository.getExpansionDeck();
+      if (expansionDeck == null) {
+        AppLogger.e('扩展单词本不存在');
+        return null;
+      }
 
-      // 获取默认单词本已有单词
-      final existingWords = await _wordRepository.getWordsByDeckId(defaultDeck.id);
+      // 获取扩展单词本已有单词
+      final existingWords = await _wordRepository.getWordsByDeckId(expansionDeck.id);
       final existingTerms = existingWords.map((w) => w.term.toLowerCase()).toSet();
 
-      // 从词典取高频词（多取一些，过滤后可能不足）
-      final dictWords = await _dictionaryRepository.getTopWords(dailyCount * 2);
+      // CEFR 范围映射
+      final (minCefr, maxCefr) = switch (_difficultyLevel) {
+        1 => ('a1', 'a2'),
+        2 => ('b1', 'b2'),
+        3 => ('c1', 'c2'),
+        _ => ('a1', 'a2'),
+      };
+
+      // 从词典按 CEFR 过滤取词（多取一些，过滤后可能不足）
+      final dictWords = await _dictionaryRepository.getTopWordsByCefrRange(
+        minCefr,
+        maxCefr,
+        limit: dailyCount * 3,
+      );
 
       // 过滤掉已存在的，取前 dailyCount 个
       final newEntries = dictWords
@@ -385,30 +401,40 @@ class _StudySetupScreenState extends ConsumerState<StudySetupScreen> {
           .take(dailyCount)
           .toList();
 
-      // 导入新单词到默认单词本
+      // 导入新单词到扩展单词本，并带上 CEFR 等级
       for (final entry in newEntries) {
+        final wordDifficulty = switch (entry.cefrLevel) {
+          'a1' => 1,
+          'a2' => 2,
+          'b1' => 3,
+          'b2' => 4,
+          'c1' => 5,
+          'c2' => 6,
+          _ => 2,
+        };
         final wordId = await _wordRepository.createWord(
-          deckId: defaultDeck.id,
+          deckId: expansionDeck.id,
           term: entry.word,
           phonetic: entry.phonetic,
           definition: entry.translation ?? entry.definition ?? '',
           exampleSentence: entry.example,
           source: 1,
+          wordDifficulty: wordDifficulty,
         );
         if (wordId > 0) {
           await _reviewRepository.createReview(wordId);
         }
       }
 
-      // 更新默认单词本数量
-      await _deckRepository.updateWordCount(defaultDeck.id);
+      // 更新扩展单词本数量
+      await _deckRepository.updateWordCount(expansionDeck.id);
 
-      AppLogger.i('词典学习准备完成: 导入 ${newEntries.length} 个新词到默认单词本');
+      AppLogger.i('扩展词库学习准备完成: 导入 ${newEntries.length} 个新词');
 
-      // 重新获取默认单词本（更新后的数量）
-      return await _deckRepository.getDeckById(defaultDeck.id);
+      // 重新获取扩展单词本（更新后的数量）
+      return await _deckRepository.getDeckById(expansionDeck.id);
     } catch (e, stackTrace) {
-      AppLogger.e('词典学习准备失败', error: e, stackTrace: stackTrace);
+      AppLogger.e('扩展词库学习准备失败', error: e, stackTrace: stackTrace);
       return null;
     }
   }
@@ -416,8 +442,8 @@ class _StudySetupScreenState extends ConsumerState<StudySetupScreen> {
   /// 加载选中单词本的待复习数量
   Future<void> _loadDueCount() async {
     if (_selectedDeck == null) return;
-    final difficultySetting = await _settingsRepository.getSettingWithDefault('word_difficulty_level');
-    _difficultyLevel = int.tryParse(difficultySetting) ?? 1;
+    final difficultySetting = await _settingsRepository.getSettingWithDefault('study_plan_difficulty_level');
+    _difficultyLevel = int.tryParse(difficultySetting.isNotEmpty ? difficultySetting : await _settingsRepository.getSettingWithDefault('word_difficulty_level')) ?? 1;
     _difficultyLabel = _getDifficultyLabel(_difficultyLevel);
     final dueCount = await _reviewRepository.getDueCount(_selectedDeck!.id);
     final newCount = await _getFilteredNewWordCount(_selectedDeck!.id);
@@ -434,8 +460,8 @@ class _StudySetupScreenState extends ConsumerState<StudySetupScreen> {
 
   /// 获取按当前难度设置过滤后的新词数量
   Future<int> _getFilteredNewWordCount(int deckId) async {
-    final difficultySetting = await _settingsRepository.getSettingWithDefault('word_difficulty_level');
-    final level = int.tryParse(difficultySetting) ?? 1;
+    final difficultySetting = await _settingsRepository.getSettingWithDefault('study_plan_difficulty_level');
+    final level = int.tryParse(difficultySetting.isNotEmpty ? difficultySetting : await _settingsRepository.getSettingWithDefault('word_difficulty_level')) ?? 1;
     final (minCefr, maxCefr) = switch (level) {
       1 => (1, 2),
       2 => (3, 4),
@@ -482,9 +508,9 @@ class _StudySetupScreenState extends ConsumerState<StudySetupScreen> {
     int dailyCount = _planDailyCount;
     int dueCount = _planDueCount;
 
-    if (_isDictPlan) {
+    if (_isExpansionPlan) {
       setState(() => _isAutoStarting = true);
-      deck = await _prepareDictionaryStudy(dailyCount);
+      deck = await _prepareExpansionStudy(dailyCount);
       if (deck != null && mounted) {
         dueCount = await _reviewRepository.getDueCount(deck.id);
         final newCount = await _getFilteredNewWordCount(deck.id);
@@ -559,8 +585,8 @@ class _StudySetupScreenState extends ConsumerState<StudySetupScreen> {
 
   /// 有计划时的概览视图
   Widget _buildPlanOverview(ThemeData theme, bool isLight) {
-    final sourceName = _isDictPlan
-        ? '内置词典'
+    final sourceName = _isExpansionPlan
+        ? '扩展词库'
         : (_planDeck?.isDefault == true
             ? (AppLocalizations.of(context)?.defaultDeck ?? _planDeck?.name ?? '')
             : (_planDeck?.name ?? ''));
@@ -610,8 +636,8 @@ class _StudySetupScreenState extends ConsumerState<StudySetupScreen> {
                       borderRadius: BorderRadius.circular(10),
                     ),
                     child: Icon(
-                      _isDictPlan
-                          ? CupertinoIcons.book_fill
+                      _isExpansionPlan
+                          ? CupertinoIcons.globe
                           : CupertinoIcons.folder_fill,
                       color: theme.colorScheme.primary,
                       size: 20,

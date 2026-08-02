@@ -70,8 +70,8 @@ class _FlashcardScreenState extends State<FlashcardScreen> {
     try {
       // 加载 TTS 语音偏好和学习难度
       _ttsVoice = await _settingsRepository.getSettingWithDefault('tts_voice');
-      final difficultySetting = await _settingsRepository.getSettingWithDefault('word_difficulty_level');
-      _difficultyLevel = int.tryParse(difficultySetting) ?? 1;
+      final difficultySetting = await _settingsRepository.getSettingWithDefault('study_plan_difficulty_level');
+      _difficultyLevel = int.tryParse(difficultySetting.isNotEmpty ? difficultySetting : await _settingsRepository.getSettingWithDefault('word_difficulty_level')) ?? 1;
 
       // CEFR 范围映射
       final (minCefr, maxCefr) = switch (_difficultyLevel) {
