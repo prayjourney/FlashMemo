@@ -404,6 +404,61 @@ class AppDatabase {
 
     // 确保扩展单词本系统单词本存在
     await _ensureExpansionDeck(db);
+
+    // 补全缺失的美音音标
+    await _syncMissingPhoneticUs(db);
+  }
+
+  /// 补全 words 表中缺失的 phonetic_us
+  Future<void> _syncMissingPhoneticUs(Database db) async {
+    try {
+      final wordsWithoutUs = await db.rawQuery('''
+        SELECT ${DatabaseFields.id}, ${DatabaseFields.term}, ${DatabaseFields.phonetic}
+        FROM ${DatabaseConstants.tableWords}
+        WHERE (${DatabaseFields.phoneticUs} IS NULL OR ${DatabaseFields.phoneticUs} = '')
+        AND ${DatabaseFields.phonetic} IS NOT NULL
+        AND ${DatabaseFields.phonetic} != ''
+      ''');
+
+      if (wordsWithoutUs.isEmpty) return;
+
+      AppLogger.i('发现 ${wordsWithoutUs.length} 个单词缺少美音音标，开始补全...');
+
+      final dictDbPath = await DatabaseHelper.instance.getDictionaryDatabasePath();
+      final dictDb = await openDatabase(dictDbPath, readOnly: true);
+
+      int updatedCount = 0;
+      for (final wordMap in wordsWithoutUs) {
+        final wordId = wordMap[DatabaseFields.id] as int;
+        final term = wordMap[DatabaseFields.term] as String;
+
+        final dictResult = await dictDb.query(
+          'dict',
+          columns: ['phonetic_us'],
+          where: 'word = ?',
+          whereArgs: [term],
+          limit: 1,
+        );
+
+        if (dictResult.isNotEmpty) {
+          final phoneticUs = dictResult.first['phonetic_us'] as String?;
+          if (phoneticUs != null && phoneticUs.isNotEmpty) {
+            await db.update(
+              DatabaseConstants.tableWords,
+              {DatabaseFields.phoneticUs: phoneticUs},
+              where: '${DatabaseFields.id} = ?',
+              whereArgs: [wordId],
+            );
+            updatedCount++;
+          }
+        }
+      }
+
+      await dictDb.close();
+      AppLogger.i('美音音标补全完成：$updatedCount / ${wordsWithoutUs.length}');
+    } catch (e, stackTrace) {
+      AppLogger.e('补全美音音标失败', error: e, stackTrace: stackTrace);
+    }
   }
 
   /// 确保扩展单词本系统单词本存在
