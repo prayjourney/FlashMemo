@@ -26,7 +26,7 @@ class FlashcardWidget extends ConsumerStatefulWidget {
     this.onSpeak,
     this.onSpeakExample,
     this.onToggleStar,
-    this.ttsVoice = 'both',
+    this.ttsVoice = 'us',
   });
 
   @override

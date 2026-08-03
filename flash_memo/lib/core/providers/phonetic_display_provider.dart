@@ -31,3 +31,18 @@ String formatPhonetic(String? phonetic, bool useBracket) {
   if (phonetic == null || phonetic.isEmpty) return '';
   return useBracket ? '[$phonetic]' : phonetic;
 }
+
+/// 获取列表项显示用的音标文本
+/// 默认显示美音，格式为 "US: xxx" 或 "UK: xxx"
+String getListPhoneticText({
+  required String ttsVoice,
+  required String? phonetic,
+  required String? phoneticUs,
+  required bool useBracket,
+}) {
+  final isUk = ttsVoice == 'uk';
+  final raw = isUk ? phonetic : (phoneticUs ?? phonetic);
+  if (raw == null || raw.isEmpty) return '';
+  final formatted = formatPhonetic(raw, useBracket);
+  return '${isUk ? 'UK' : 'US'}: $formatted';
+}

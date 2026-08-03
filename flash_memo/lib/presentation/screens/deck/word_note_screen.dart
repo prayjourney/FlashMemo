@@ -5,6 +5,7 @@ import '../../../core/providers/phonetic_display_provider.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/logger.dart';
 import '../../../data/models/word_model.dart';
+import '../../../data/repositories/settings_repository.dart';
 import '../../../data/repositories/word_repository.dart';
 
 /// 单词笔记编辑页面
@@ -21,12 +22,22 @@ class WordNoteScreen extends ConsumerStatefulWidget {
 class _WordNoteScreenState extends ConsumerState<WordNoteScreen> {
   final TextEditingController _noteController = TextEditingController();
   final WordRepository _wordRepository = WordRepository();
+  final SettingsRepository _settingsRepository = SettingsRepository();
   bool _isSaving = false;
+  String _ttsVoice = 'us';
 
   @override
   void initState() {
     super.initState();
     _noteController.text = widget.word.note ?? '';
+    _loadTtsVoice();
+  }
+
+  Future<void> _loadTtsVoice() async {
+    final voice = await _settingsRepository.getSettingWithDefault('tts_voice');
+    if (mounted) {
+      setState(() => _ttsVoice = voice.isNotEmpty ? voice : 'us');
+    }
   }
 
   @override
@@ -101,7 +112,12 @@ class _WordNoteScreenState extends ConsumerState<WordNoteScreen> {
                     Padding(
                       padding: const EdgeInsets.only(top: 4),
                       child: Text(
-                        formatPhonetic(word.phonetic, ref.watch(phoneticDisplayProvider)),
+                        getListPhoneticText(
+                          ttsVoice: _ttsVoice,
+                          phonetic: word.phonetic,
+                          phoneticUs: word.phoneticUs,
+                          useBracket: ref.watch(phoneticDisplayProvider),
+                        ),
                         style: TextStyle(
                           fontSize: 14,
                           color: isLight

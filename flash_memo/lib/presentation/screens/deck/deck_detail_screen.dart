@@ -8,6 +8,7 @@ import '../../../core/utils/logger.dart';
 import '../../../data/models/deck_model.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../../data/models/word_model.dart';
+import '../../../data/repositories/settings_repository.dart';
 import '../../../data/repositories/word_repository.dart';
 import '../../../domain/providers/deck_provider.dart';
 import '../../../domain/services/tts_service.dart';
@@ -40,11 +41,21 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
   String _currentFilter = 'all'; // all, starred, noted, a1, a2, b1, b2, c1, c2
   int _totalCount = 0;
   int _starredCount = 0;
+  String _ttsVoice = 'us';
 
   @override
   void initState() {
     super.initState();
+    _loadTtsVoice();
     _loadWords();
+  }
+
+  Future<void> _loadTtsVoice() async {
+    final settingsRepository = SettingsRepository();
+    final voice = await settingsRepository.getSettingWithDefault('tts_voice');
+    if (mounted) {
+      setState(() => _ttsVoice = voice.isNotEmpty ? voice : 'us');
+    }
   }
 
   @override
@@ -441,6 +452,7 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
                             word: word,
                             isLight: isLight,
                             usePhoneticBracket: ref.watch(phoneticDisplayProvider),
+                            ttsVoice: _ttsVoice,
                             onToggleStar: () => _toggleStar(word),
                             onEdit: () async {
                               final result = await Navigator.push<bool>(
@@ -866,6 +878,7 @@ class _WordListTile extends StatelessWidget {
   final WordModel word;
   final bool isLight;
   final bool usePhoneticBracket;
+  final String ttsVoice;
   final VoidCallback onToggleStar;
   final VoidCallback onEdit;
   final VoidCallback onDelete;
@@ -877,6 +890,7 @@ class _WordListTile extends StatelessWidget {
     required this.word,
     required this.isLight,
     required this.usePhoneticBracket,
+    required this.ttsVoice,
     required this.onToggleStar,
     required this.onEdit,
     required this.onDelete,
@@ -887,6 +901,12 @@ class _WordListTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final phoneticText = getListPhoneticText(
+      ttsVoice: ttsVoice,
+      phonetic: word.phonetic,
+      phoneticUs: word.phoneticUs,
+      useBracket: usePhoneticBracket,
+    );
     return Slidable(
       endActionPane: ActionPane(
         motion: const BehindMotion(),
@@ -1030,9 +1050,9 @@ class _WordListTile extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
-                  if (word.phonetic != null && word.phonetic!.isNotEmpty)
+                  if (phoneticText.isNotEmpty)
                     Text(
-                      formatPhonetic(word.phonetic, usePhoneticBracket),
+                      phoneticText,
                       style: TextStyle(
                         fontSize: 12,
                         color: isLight
@@ -1041,7 +1061,7 @@ class _WordListTile extends StatelessWidget {
                         height: 1.4,
                       ),
                     ),
-                  if (word.phonetic != null && word.phonetic!.isNotEmpty && word.wordDifficulty > 0)
+                  if (phoneticText.isNotEmpty && word.wordDifficulty > 0)
                     const SizedBox(height: 4),
                   _buildCefrTag(word.wordDifficulty),
                 ],

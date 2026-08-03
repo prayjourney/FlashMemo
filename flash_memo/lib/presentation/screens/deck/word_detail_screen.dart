@@ -36,7 +36,7 @@ class _WordDetailScreenState extends ConsumerState<WordDetailScreen> {
   final SettingsRepository _settingsRepository = SettingsRepository();
 
   bool _isPlaying = false;
-  String _ttsVoice = 'both';
+  String _ttsVoice = 'us';
 
   @override
   void initState() {
@@ -47,15 +47,15 @@ class _WordDetailScreenState extends ConsumerState<WordDetailScreen> {
   Future<void> _loadTtsVoice() async {
     final voice = await _settingsRepository.getSettingWithDefault('tts_voice');
     if (mounted) {
-      setState(() => _ttsVoice = voice.isNotEmpty ? voice : 'both');
+      setState(() => _ttsVoice = voice.isNotEmpty ? voice : 'us');
     }
   }
 
   /// 朗读单词
-  Future<void> _onSpeak() async {
+  Future<void> _onSpeak(String voice) async {
     if (_isPlaying) return;
     setState(() => _isPlaying = true);
-    await TtsService.instance.speak(widget.entry.word);
+    await TtsService.instance.speak(widget.entry.word, overrideVoice: voice);
     await Future.delayed(const Duration(milliseconds: 500));
     if (mounted) setState(() => _isPlaying = false);
   }
@@ -333,17 +333,17 @@ class _WordDetailScreenState extends ConsumerState<WordDetailScreen> {
   Widget _buildPhoneticSection(ThemeData theme, String? uk, String? us) {
     switch (_ttsVoice) {
       case 'uk':
-        return _buildPhoneticRow('UK', uk, theme, showSpeakButton: true);
+        return _buildPhoneticRow('UK', uk, theme, voice: 'uk');
       case 'us':
-        return _buildPhoneticRow('US', us ?? uk, theme, showSpeakButton: true);
+        return _buildPhoneticRow('US', us ?? uk, theme, voice: 'us');
       case 'both':
       default:
         final usDisplay = (us != null && us.isNotEmpty) ? us : uk;
         return Column(
           children: [
-            _buildPhoneticRow('UK', uk, theme, showSpeakButton: true),
+            _buildPhoneticRow('UK', uk, theme, voice: 'uk'),
             const SizedBox(height: 8),
-            _buildPhoneticRow('US', usDisplay, theme, showSpeakButton: false),
+            _buildPhoneticRow('US', usDisplay, theme, voice: 'us'),
           ],
         );
     }
@@ -353,7 +353,7 @@ class _WordDetailScreenState extends ConsumerState<WordDetailScreen> {
     String label,
     String? phonetic,
     ThemeData theme, {
-    required bool showSpeakButton,
+    String? voice,
   }) {
     if (phonetic == null || phonetic.isEmpty) {
       return const SizedBox.shrink();
@@ -392,10 +392,10 @@ class _WordDetailScreenState extends ConsumerState<WordDetailScreen> {
             fontFamily: 'serif',
           ),
         ),
-        if (showSpeakButton) ...[
+        if (voice != null) ...[
           const SizedBox(width: 12),
           GestureDetector(
-            onTap: _onSpeak,
+            onTap: () => _onSpeak(voice),
             child: Container(
               padding: const EdgeInsets.all(8),
               decoration: BoxDecoration(

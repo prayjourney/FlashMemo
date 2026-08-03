@@ -13,6 +13,7 @@ import '../../../data/repositories/dictionary_repository.dart';
 import '../../../data/repositories/word_repository.dart';
 import '../../../data/repositories/review_repository.dart';
 import '../../../data/repositories/search_history_repository.dart';
+import '../../../data/repositories/settings_repository.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../widgets/empty_state_widget.dart';
 import 'word_detail_screen.dart';
@@ -32,6 +33,7 @@ class _DictionarySearchScreenState extends ConsumerState<DictionarySearchScreen>
   final WordRepository _wordRepository = WordRepository();
   final ReviewRepository _reviewRepository = ReviewRepository();
   final SearchHistoryRepository _searchHistoryRepository = SearchHistoryRepository();
+  final SettingsRepository _settingsRepository = SettingsRepository();
 
   final TextEditingController _searchController = TextEditingController();
   final FocusNode _focusNode = FocusNode();
@@ -41,12 +43,21 @@ class _DictionarySearchScreenState extends ConsumerState<DictionarySearchScreen>
   bool _isLoading = false;
   String? _error;
   Timer? _debounceTimer;
+  String _ttsVoice = 'us';
 
   @override
   void initState() {
     super.initState();
     _focusNode.requestFocus();
     _loadHistory();
+    _loadTtsVoice();
+  }
+
+  Future<void> _loadTtsVoice() async {
+    final voice = await _settingsRepository.getSettingWithDefault('tts_voice');
+    if (mounted) {
+      setState(() => _ttsVoice = voice.isNotEmpty ? voice : 'us');
+    }
   }
 
   /// 加载搜索历史
@@ -321,6 +332,7 @@ class _DictionarySearchScreenState extends ConsumerState<DictionarySearchScreen>
           entry: entry,
           isLight: isLight,
           usePhoneticBracket: ref.watch(phoneticDisplayProvider),
+          ttsVoice: _ttsVoice,
           onTap: () {
             Navigator.of(context).push(
               MaterialPageRoute(
@@ -440,6 +452,7 @@ class _DictResultCard extends StatelessWidget {
   final DictEntryModel entry;
   final bool isLight;
   final bool usePhoneticBracket;
+  final String ttsVoice;
   final VoidCallback onTap;
   final VoidCallback? onLongPress;
 
@@ -447,6 +460,7 @@ class _DictResultCard extends StatelessWidget {
     required this.entry,
     required this.isLight,
     required this.usePhoneticBracket,
+    required this.ttsVoice,
     required this.onTap,
     this.onLongPress,
   });
@@ -454,6 +468,12 @@ class _DictResultCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final definition = entry.translation ?? entry.definition ?? '暂无释义';
+    final phoneticText = getListPhoneticText(
+      ttsVoice: ttsVoice,
+      phonetic: entry.phonetic,
+      phoneticUs: entry.phoneticUs,
+      useBracket: usePhoneticBracket,
+    );
 
     return Container(
       margin: const EdgeInsets.only(bottom: 8),
@@ -491,9 +511,9 @@ class _DictResultCard extends StatelessWidget {
                       ),
                     ),
                   ),
-                  if (entry.phonetic != null && entry.phonetic!.isNotEmpty)
+                  if (phoneticText.isNotEmpty)
                     Text(
-                      formatPhonetic(entry.phonetic, usePhoneticBracket),
+                      phoneticText,
                       style: TextStyle(
                         fontSize: 14,
                         color: Theme.of(context).colorScheme.primary,

@@ -11,6 +11,7 @@ import '../../../data/models/dict_entry_model.dart';
 import '../../../data/models/word_model.dart';
 import '../../../data/repositories/dictionary_repository.dart';
 import '../../../data/repositories/review_repository.dart';
+import '../../../data/repositories/settings_repository.dart';
 import '../../../data/repositories/word_repository.dart';
 
 /// 单词编辑页面
@@ -35,6 +36,7 @@ class _WordEditScreenState extends ConsumerState<WordEditScreen> {
   final WordRepository _wordRepository = WordRepository();
   final DictionaryRepository _dictionaryRepository = DictionaryRepository();
   final ReviewRepository _reviewRepository = ReviewRepository();
+  final SettingsRepository _settingsRepository = SettingsRepository();
 
   final _termController = TextEditingController();
   final _noteController = TextEditingController();
@@ -48,15 +50,24 @@ class _WordEditScreenState extends ConsumerState<WordEditScreen> {
   int _difficulty = 0; // 0=未设置, 1=简单, 2=中等, 3=困难
 
   bool get _isEditMode => widget.word != null;
+  String _ttsVoice = 'us';
 
   @override
   void initState() {
     super.initState();
+    _loadTtsVoice();
     if (_isEditMode) {
       _termController.text = widget.word!.term;
       _noteController.text = widget.word!.note ?? '';
       _tagController.text = widget.word!.tag ?? '';
       _difficulty = widget.word!.difficulty;
+    }
+  }
+
+  Future<void> _loadTtsVoice() async {
+    final voice = await _settingsRepository.getSettingWithDefault('tts_voice');
+    if (mounted) {
+      setState(() => _ttsVoice = voice.isNotEmpty ? voice : 'us');
     }
   }
 
@@ -535,7 +546,12 @@ class _WordEditScreenState extends ConsumerState<WordEditScreen> {
           const SizedBox(height: 12),
           if (phonetic != null && phonetic.isNotEmpty) ...[
             Text(
-              formatPhonetic(phonetic, ref.watch(phoneticDisplayProvider)),
+              getListPhoneticText(
+                ttsVoice: _ttsVoice,
+                phonetic: phonetic,
+                phoneticUs: _dictEntry?.phoneticUs,
+                useBracket: ref.watch(phoneticDisplayProvider),
+              ),
               style: TextStyle(
                 fontSize: 15,
                 fontFamily: 'SF Pro',

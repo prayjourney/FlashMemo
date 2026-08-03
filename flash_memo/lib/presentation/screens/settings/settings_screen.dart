@@ -21,7 +21,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   final SettingsRepository _settingsRepository = SettingsRepository();
 
   String _animationStyle = 'basic';
-  String _ttsVoice = 'both';
+  String _ttsVoice = 'us';
   bool _notificationEnabled = true;
   String _notificationTime = '20:00';
   bool _isLoading = true;
@@ -577,7 +577,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       case 'uk': return '英式';
       case 'us': return '美式';
       case 'both': return '两者';
-      default: return '两者';
+      default: return '美式';
     }
   }
 

@@ -33,7 +33,7 @@ class _QuickReviewScreenState extends State<QuickReviewScreen> {
   int _currentIndex = 0;
   bool _isFlipped = false;
   bool _isLoading = true;
-  String _ttsVoice = 'both';
+  String _ttsVoice = 'us';
 
   @override
   void initState() {

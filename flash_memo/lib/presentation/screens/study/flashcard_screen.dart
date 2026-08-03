@@ -52,7 +52,7 @@ class _FlashcardScreenState extends State<FlashcardScreen> {
   bool _isFlipped = false;
   bool _isLoading = true;
   bool _isProcessing = false;
-  String _ttsVoice = 'both';
+  String _ttsVoice = 'us';
   int _difficultyLevel = 1; // 1=初级, 2=中级, 3=高级
   bool _isStudyFinished = false;
 
