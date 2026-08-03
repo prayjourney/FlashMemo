@@ -180,73 +180,75 @@ class _WordDetailScreenState extends ConsumerState<WordDetailScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              SizedBox(
-                height: 40,
-                child: Stack(
-                  alignment: Alignment.center,
-                  children: [
-                    // 标题绝对居中
-                    Text(
-                      '单词详情',
-                      style: TextStyle(
-                        fontSize: 17,
-                        fontWeight: FontWeight.w600,
-                        color: isLight
-                            ? AppTheme.lightTextPrimary
-                            : AppTheme.darkTextPrimary,
-                      ),
-                    ),
-                    // 返回按钮
-                    Align(
-                      alignment: Alignment.centerLeft,
-                      child: Container(
-                        width: 36,
-                        height: 36,
-                        decoration: BoxDecoration(
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                child: SizedBox(
+                  height: 40,
+                  child: Stack(
+                    alignment: Alignment.center,
+                    children: [
+                      // 标题绝对居中
+                      Text(
+                        '单词详情',
+                        style: TextStyle(
+                          fontSize: 15,
                           color: isLight
-                              ? theme.colorScheme.primary.withOpacity(0.1)
-                              : Colors.white.withOpacity(0.1),
-                          shape: BoxShape.circle,
-                        ),
-                        child: IconButton(
-                          padding: EdgeInsets.zero,
-                          icon: Icon(
-                            CupertinoIcons.back,
-                            size: 18,
-                            color: isLight
-                                ? theme.colorScheme.primary
-                                : Colors.white,
-                          ),
-                          onPressed: () => Navigator.pop(context),
+                              ? AppTheme.lightTextSecondary
+                              : AppTheme.darkTextSecondary,
                         ),
                       ),
-                    ),
-                    // 加入单词本按钮
-                    Align(
-                      alignment: Alignment.centerRight,
-                      child: Container(
-                        width: 36,
-                        height: 36,
-                        decoration: BoxDecoration(
-                          color: isLight
-                              ? theme.colorScheme.primary.withOpacity(0.1)
-                              : Colors.white.withOpacity(0.1),
-                          shape: BoxShape.circle,
-                        ),
-                        child: IconButton(
-                          padding: EdgeInsets.zero,
-                          icon: Icon(
-                            CupertinoIcons.add,
-                            size: 18,
+                      // 返回按钮
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: Container(
+                          width: 36,
+                          height: 36,
+                          decoration: BoxDecoration(
                             color: isLight
-                                ? theme.colorScheme.primary
-                                : Colors.white,
+                                ? theme.colorScheme.primary.withOpacity(0.08)
+                                : Colors.white.withOpacity(0.08),
+                            shape: BoxShape.circle,
                           ),
-                          onPressed: _showAddToDeckDialog,
+                          child: IconButton(
+                            padding: EdgeInsets.zero,
+                            icon: Icon(
+                              CupertinoIcons.back,
+                              size: 18,
+                              color: isLight
+                                  ? theme.colorScheme.primary
+                                  : Colors.white,
+                            ),
+                            onPressed: () => Navigator.pop(context),
+                          ),
                         ),
                       ),
-                    ),
-                  ],
+                      // 加入单词本按钮
+                      Align(
+                        alignment: Alignment.centerRight,
+                        child: Container(
+                          width: 36,
+                          height: 36,
+                          decoration: BoxDecoration(
+                            color: isLight
+                                ? theme.colorScheme.primary.withOpacity(0.08)
+                                : Colors.white.withOpacity(0.08),
+                            shape: BoxShape.circle,
+                          ),
+                          child: IconButton(
+                            padding: EdgeInsets.zero,
+                            icon: Icon(
+                              CupertinoIcons.add,
+                              size: 18,
+                              color: isLight
+                                  ? theme.colorScheme.primary
+                                  : Colors.white,
+                            ),
+                            onPressed: _showAddToDeckDialog,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
               const SizedBox(height: 20),
