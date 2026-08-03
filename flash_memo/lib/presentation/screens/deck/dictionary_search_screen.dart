@@ -188,6 +188,7 @@ class _DictionarySearchScreenState extends ConsumerState<DictionarySearchScreen>
       deckId: deck.id,
       term: entry.word,
       phonetic: entry.phonetic,
+      phoneticUs: entry.phoneticUs,
       definition: entry.translation ?? entry.definition ?? '',
       exampleSentence: entry.example,
       source: 1, // 从词典导入

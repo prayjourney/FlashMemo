@@ -125,6 +125,7 @@ class _WordDetailScreenState extends ConsumerState<WordDetailScreen> {
         deckId: deck.id,
         term: widget.entry.word,
         phonetic: widget.entry.phonetic,
+        phoneticUs: widget.entry.phoneticUs,
         definition: widget.entry.translation ?? widget.entry.definition ?? '',
         exampleSentence: widget.entry.example,
         source: 1, // 从词典导入

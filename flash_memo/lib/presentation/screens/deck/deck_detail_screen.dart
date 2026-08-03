@@ -669,6 +669,9 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
           maxChildSize: 0.85,
           expand: false,
           builder: (_, scrollController) {
+            final phonetic = word.phonetic;
+            final phoneticUs = word.phoneticUs;
+            final useBracket = ref.watch(phoneticDisplayProvider);
             return Container(
               decoration: BoxDecoration(
                 color: Theme.of(context).scaffoldBackgroundColor,
@@ -693,82 +696,91 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
                       controller: scrollController,
                       padding: const EdgeInsets.all(20),
                       children: [
-                        // 单词标题行
+                        // 单词标题行 + CEFR（最右）
                         Row(
+                          crossAxisAlignment: CrossAxisAlignment.center,
                           children: [
-                            Expanded(
-                              child: Text(
-                                word.term,
-                                style: const TextStyle(
-                                  fontSize: 28,
-                                  fontWeight: FontWeight.w600,
-                                  letterSpacing: -0.02,
-                                ),
+                            Text(
+                              word.term,
+                              style: const TextStyle(
+                                fontSize: 28,
+                                fontWeight: FontWeight.w600,
+                                letterSpacing: -0.02,
                               ),
                             ),
-                            IconButton(
-                              icon: const Icon(CupertinoIcons.speaker_2_fill),
-                              onPressed: () => TtsService.instance.speak(word.term),
-                              tooltip: '发音',
-                            ),
+                            const Spacer(),
+                            _buildCefrTag(word.wordDifficulty),
                           ],
                         ),
-                        // 音标
-                        if (word.phonetic != null && word.phonetic!.isNotEmpty)
-                          Padding(
-                            padding: const EdgeInsets.only(top: 4),
-                            child: Text(
-                              formatPhonetic(word.phonetic, ref.watch(phoneticDisplayProvider)),
-                              style: TextStyle(
-                                fontSize: 16,
-                                color: isLight
-                                    ? AppTheme.lightTextSecondary
-                                    : AppTheme.darkTextSecondary,
-                              ),
-                            ),
-                          ),
-                        const SizedBox(height: 20),
-                        // CEFR 标签 + 标签和难度
+                        // 音标（美前英后）
                         Padding(
-                          padding: const EdgeInsets.only(bottom: 16),
+                          padding: const EdgeInsets.only(top: 8),
                           child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.center,
                             children: [
-                              _buildCefrTag(word.wordDifficulty),
-                              if (word.tag != null && word.tag!.isNotEmpty) ...[
-                                const SizedBox(width: 8),
-                                Container(
-                                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                                  decoration: BoxDecoration(
-                                    color: const Color(0xFF007AFF).withOpacity(0.1),
-                                    borderRadius: BorderRadius.circular(8),
-                                  ),
-                                  child: Text(
-                                    word.tag!,
-                                    style: const TextStyle(
-                                      fontSize: 13,
-                                      color: Color(0xFF007AFF),
-                                      fontWeight: FontWeight.w500,
-                                    ),
-                                  ),
+                              // 美音
+                              if (phoneticUs != null && phoneticUs.isNotEmpty)
+                                _buildPreviewPhoneticItem(
+                                  label: 'US',
+                                  phonetic: formatPhonetic(phoneticUs, useBracket),
+                                  isLight: isLight,
+                                  onSpeak: () => TtsService.instance.speak(word.term, overrideVoice: 'us'),
                                 ),
-                              ],
-                              if (word.difficulty > 0) ...[
-                                const SizedBox(width: 8),
-                                Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: List.generate(
-                                    word.difficulty,
-                                    (_) => const Icon(
-                                      CupertinoIcons.star_fill,
-                                      size: 14,
-                                      color: Color(0xFFFF9500),
-                                    ),
-                                  ),
+                              if (phoneticUs != null && phoneticUs.isNotEmpty && phonetic != null && phonetic.isNotEmpty)
+                                const SizedBox(width: 20),
+                              // 英音
+                              if (phonetic != null && phonetic.isNotEmpty)
+                                _buildPreviewPhoneticItem(
+                                  label: 'UK',
+                                  phonetic: formatPhonetic(phonetic, useBracket),
+                                  isLight: isLight,
+                                  onSpeak: () => TtsService.instance.speak(word.term, overrideVoice: 'uk'),
                                 ),
-                              ],
                             ],
                           ),
                         ),
+                        const SizedBox(height: 20),
+                        // 标签和难度
+                        if (word.tag != null && word.tag!.isNotEmpty || word.difficulty > 0)
+                          Padding(
+                            padding: const EdgeInsets.only(bottom: 16),
+                            child: Row(
+                              children: [
+                                if (word.tag != null && word.tag!.isNotEmpty) ...[
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                                    decoration: BoxDecoration(
+                                      color: const Color(0xFF007AFF).withOpacity(0.1),
+                                      borderRadius: BorderRadius.circular(8),
+                                    ),
+                                    child: Text(
+                                      word.tag!,
+                                      style: const TextStyle(
+                                        fontSize: 13,
+                                        color: Color(0xFF007AFF),
+                                        fontWeight: FontWeight.w500,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                                if (word.tag != null && word.tag!.isNotEmpty && word.difficulty > 0)
+                                  const SizedBox(width: 8),
+                                if (word.difficulty > 0) ...[
+                                  Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: List.generate(
+                                      word.difficulty,
+                                      (_) => const Icon(
+                                        CupertinoIcons.star_fill,
+                                        size: 14,
+                                        color: Color(0xFFFF9500),
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ],
+                            ),
+                          ),
                         // 释义
                         _buildPreviewSection('释义', word.definition, isLight),
                         // 例句
@@ -790,6 +802,56 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
       },
     );
   }
+
+/// 预览弹窗中的音标项（标签 + 音标 + 朗读按钮）
+Widget _buildPreviewPhoneticItem({
+  required String label,
+  required String phonetic,
+  required bool isLight,
+  required VoidCallback onSpeak,
+}) {
+  return Row(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      Container(
+        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+        decoration: BoxDecoration(
+          color: const Color(0xFF007AFF).withOpacity(0.1),
+          borderRadius: BorderRadius.circular(4),
+        ),
+        child: Text(
+          label,
+          style: const TextStyle(
+            fontSize: 11,
+            fontWeight: FontWeight.w600,
+            color: Color(0xFF007AFF),
+          ),
+        ),
+      ),
+      const SizedBox(width: 8),
+      Text(
+        phonetic,
+        style: TextStyle(
+          fontSize: 16,
+          color: isLight
+              ? AppTheme.lightTextSecondary
+              : AppTheme.darkTextSecondary,
+        ),
+      ),
+      const SizedBox(width: 6),
+      GestureDetector(
+        onTap: onSpeak,
+        child: Icon(
+          CupertinoIcons.speaker_2_fill,
+          size: 16,
+          color: isLight
+              ? AppTheme.lightTextSecondary
+              : AppTheme.darkTextSecondary,
+        ),
+      ),
+    ],
+  );
+}
 
   Widget _buildPreviewSection(String title, String content, bool isLight, {Color? accentColor}) {
     return Column(
