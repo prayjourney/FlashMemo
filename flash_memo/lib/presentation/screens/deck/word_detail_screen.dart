@@ -287,13 +287,6 @@ class _WordDetailScreenState extends ConsumerState<WordDetailScreen> {
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                 decoration: BoxDecoration(
                   color: isLight ? AppTheme.lightBackground : AppTheme.darkBackground,
-                  boxShadow: isLight ? [
-                    BoxShadow(
-                      color: Colors.black.withOpacity(0.05),
-                      blurRadius: 4,
-                      offset: const Offset(0, 2),
-                    ),
-                  ] : null,
                 ),
                 child: SizedBox(
                   height: 40,
@@ -390,7 +383,7 @@ class _WordDetailScreenState extends ConsumerState<WordDetailScreen> {
           Text(
             widget.entry.word,
             style: theme.textTheme.displayLarge?.copyWith(
-              fontSize: 36,
+              fontSize: 24,
               fontWeight: FontWeight.bold,
             ),
           ),
@@ -439,7 +432,7 @@ class _WordDetailScreenState extends ConsumerState<WordDetailScreen> {
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
         Container(
-          padding: EdgeInsets.symmetric(horizontal: isUs ? 8 : 6, vertical: isUs ? 3 : 2),
+          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
           decoration: BoxDecoration(
             color: isUs
                 ? theme.colorScheme.primary.withOpacity(0.12)
@@ -449,11 +442,11 @@ class _WordDetailScreenState extends ConsumerState<WordDetailScreen> {
           child: Text(
             label,
             style: TextStyle(
-              fontSize: isUs ? 13 : 11,
+              fontSize: 11,
               fontWeight: FontWeight.w600,
               color: isUs
                   ? theme.colorScheme.primary
-                  : theme.colorScheme.primary.withOpacity(0.7),
+                  : theme.colorScheme.primary.withOpacity(0.5),
             ),
           ),
         ),
@@ -461,10 +454,10 @@ class _WordDetailScreenState extends ConsumerState<WordDetailScreen> {
         Text(
           formatPhonetic(phonetic, ref.watch(phoneticDisplayProvider)),
           style: TextStyle(
-            fontSize: isUs ? 18 : 14,
+            fontSize: 14,
             color: isUs
                 ? theme.colorScheme.primary
-                : theme.colorScheme.primary.withOpacity(0.7),
+                : theme.colorScheme.primary.withOpacity(0.5),
             fontFamily: 'serif',
           ),
         ),
@@ -473,7 +466,7 @@ class _WordDetailScreenState extends ConsumerState<WordDetailScreen> {
           GestureDetector(
             onTap: () => _onSpeak(voice),
             child: Container(
-              padding: EdgeInsets.all(isUs ? 10 : 7),
+              padding: const EdgeInsets.all(7),
               decoration: BoxDecoration(
                 color: isPlayingThis
                     ? theme.colorScheme.primary.withOpacity(0.2)
@@ -484,7 +477,7 @@ class _WordDetailScreenState extends ConsumerState<WordDetailScreen> {
                 isPlayingThis
                     ? CupertinoIcons.volume_up
                     : CupertinoIcons.speaker_2_fill,
-                size: isUs ? 22 : 16,
+                size: 16,
                 color: theme.colorScheme.primary,
               ),
             ),
