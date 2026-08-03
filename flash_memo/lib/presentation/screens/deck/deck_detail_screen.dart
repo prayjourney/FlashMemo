@@ -806,7 +806,7 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
             borderRadius: BorderRadius.circular(16),
           ),
           child: Text(
-            content,
+            content.replaceAll(r'\n', '\n'),
             style: TextStyle(
               fontSize: 15,
               height: 1.5,
@@ -984,7 +984,7 @@ class _WordListTile extends StatelessWidget {
                         ),
                       ),
                     Text(
-                      word.definition,
+                      word.definition.replaceAll(r'\n', '\n'),
                       style: TextStyle(
                         fontSize: 13,
                         color: isLight

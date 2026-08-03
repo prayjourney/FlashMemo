@@ -208,7 +208,7 @@ class _WordDetailScreenState extends State<WordDetailScreen> {
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Text(
-                  definition,
+                  definition.replaceAll(r'\n', '\n'),
                   style: TextStyle(
                     fontSize: 16,
                     height: 1.6,

@@ -110,7 +110,7 @@ class _WordNoteScreenState extends State<WordNoteScreen> {
                     ),
                   const SizedBox(height: 8),
                   Text(
-                    word.definition,
+                    word.definition.replaceAll(r'\n', '\n'),
                     style: TextStyle(
                       fontSize: 15,
                       color: isLight

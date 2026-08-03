@@ -500,7 +500,7 @@ class _DictResultCard extends StatelessWidget {
               ),
               const SizedBox(height: 4),
               Text(
-                definition,
+                definition.replaceAll(r'\n', '\n'),
                 style: TextStyle(
                   fontSize: 14,
                   color: isLight

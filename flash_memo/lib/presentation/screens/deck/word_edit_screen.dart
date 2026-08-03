@@ -543,7 +543,7 @@ class _WordEditScreenState extends State<WordEditScreen> {
             const SizedBox(height: 8),
           ],
           Text(
-            definition,
+            definition.replaceAll(r'\n', '\n'),
             style: TextStyle(
               fontSize: 15,
               height: 1.5,
