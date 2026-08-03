@@ -757,19 +757,11 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
                             ],
                           ),
                         ),
-                        // 三套分级释义
-                        if (word.definitionEasy != null && word.definitionEasy!.isNotEmpty)
-                          _buildPreviewSection('释义（简单）', word.definitionEasy!, isLight, accentColor: const Color(0xFF34C759)),
+                        // 释义
                         _buildPreviewSection('释义', word.definition, isLight),
-                        if (word.definitionHard != null && word.definitionHard!.isNotEmpty)
-                          _buildPreviewSection('释义（困难）', word.definitionHard!, isLight, accentColor: const Color(0xFFFF3B30)),
-                        // 三套分级例句
-                        if (word.exampleEasy != null && word.exampleEasy!.isNotEmpty)
-                          _buildPreviewSection('例句（简单）', word.exampleEasy!, isLight, accentColor: const Color(0xFF34C759)),
+                        // 例句
                         if (word.exampleSentence != null && word.exampleSentence!.isNotEmpty)
                           _buildPreviewSection('例句', word.exampleSentence!, isLight),
-                        if (word.exampleHard != null && word.exampleHard!.isNotEmpty)
-                          _buildPreviewSection('例句（困难）', word.exampleHard!, isLight, accentColor: const Color(0xFFFF3B30)),
                         // 笔记
                         if (word.note != null && word.note!.isNotEmpty)
                           _buildPreviewSection('笔记', word.note!, isLight,

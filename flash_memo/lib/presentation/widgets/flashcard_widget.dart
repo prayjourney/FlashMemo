@@ -256,14 +256,14 @@ class _FlashcardWidgetState extends ConsumerState<FlashcardWidget>
             const SizedBox(height: 24),
             // 根据难度等级显示对应释义
             Text(
-              _getDefinitionByLevel(),
+              _getDefinition(),
               style: theme.textTheme.bodyLarge?.copyWith(
                 fontSize: 20,
                 height: 1.6,
               ),
               textAlign: TextAlign.center,
             ),
-            if (_getExampleByLevel() != null) ...[
+            if (_getExample() != null) ...[
               const SizedBox(height: 24),
               Container(
                 padding: const EdgeInsets.all(16),
@@ -274,7 +274,7 @@ class _FlashcardWidgetState extends ConsumerState<FlashcardWidget>
                 child: Column(
                   children: [
                     Text(
-                      _getExampleByLevel()!,
+                      _getExample()!,
                       style: theme.textTheme.bodyMedium?.copyWith(
                         fontStyle: FontStyle.italic,
                         height: 1.5,
@@ -368,32 +368,16 @@ class _FlashcardWidgetState extends ConsumerState<FlashcardWidget>
     );
   }
 
-  /// 根据难度等级获取释义
-  String _getDefinitionByLevel() {
-    final easy = widget.word.definitionEasy;
-    final hard = widget.word.definitionHard;
-    return switch (widget.difficultyLevel) {
-      1 => (easy != null && easy.isNotEmpty) ? easy : widget.word.definition,
-      2 => widget.word.definition,
-      3 => (hard != null && hard.isNotEmpty) ? hard : widget.word.definition,
-      _ => widget.word.definition,
-    };
+  /// 获取释义
+  String _getDefinition() {
+    return widget.word.definition;
   }
 
-  /// 根据难度等级获取例句
-  String? _getExampleByLevel() {
-    final easy = widget.word.exampleEasy;
-    final hard = widget.word.exampleHard;
+  /// 获取例句
+  String? _getExample() {
     final sentence = widget.word.exampleSentence;
-    final example = switch (widget.difficultyLevel) {
-      1 => (easy != null && easy.isNotEmpty) ? easy : sentence,
-      2 => sentence,
-      3 => (hard != null && hard.isNotEmpty) ? hard : sentence,
-      _ => sentence,
-    };
-    // 空字符串视为无例句
-    if (example == null || example.isEmpty) return null;
-    return example;
+    if (sentence == null || sentence.isEmpty) return null;
+    return sentence;
   }
 
   /// CEFR 等级标签

@@ -72,10 +72,6 @@ class AppDatabase {
         ${DatabaseFields.tag} TEXT,
         ${DatabaseFields.difficulty} INTEGER DEFAULT 0,
         ${DatabaseFields.wordDifficulty} INTEGER DEFAULT 2,
-        ${DatabaseFields.definitionEasy} TEXT,
-        ${DatabaseFields.definitionHard} TEXT,
-        ${DatabaseFields.exampleEasy} TEXT,
-        ${DatabaseFields.exampleHard} TEXT,
         ${DatabaseFields.createTime} TEXT,
         ${DatabaseFields.updateTime} TEXT,
         FOREIGN KEY (${DatabaseFields.deckId}) REFERENCES ${DatabaseConstants.tableDecks}(${DatabaseFields.id})
@@ -188,23 +184,11 @@ class AppDatabase {
       AppLogger.i('数据库升级: 已添加 tag 和 difficulty 字段');
     }
     if (oldVersion < 6) {
-      // v5 -> v6: 添加词库分级相关字段到 words 表
+      // v5 -> v6: 添加 CEFR 等级字段到 words 表
       await db.execute(
         'ALTER TABLE ${DatabaseConstants.tableWords} ADD COLUMN ${DatabaseFields.wordDifficulty} INTEGER DEFAULT 2',
       );
-      await db.execute(
-        'ALTER TABLE ${DatabaseConstants.tableWords} ADD COLUMN ${DatabaseFields.definitionEasy} TEXT',
-      );
-      await db.execute(
-        'ALTER TABLE ${DatabaseConstants.tableWords} ADD COLUMN ${DatabaseFields.definitionHard} TEXT',
-      );
-      await db.execute(
-        'ALTER TABLE ${DatabaseConstants.tableWords} ADD COLUMN ${DatabaseFields.exampleEasy} TEXT',
-      );
-      await db.execute(
-        'ALTER TABLE ${DatabaseConstants.tableWords} ADD COLUMN ${DatabaseFields.exampleHard} TEXT',
-      );
-      AppLogger.i('数据库升级: 已添加词库分级字段');
+      AppLogger.i('数据库升级: 已添加 CEFR 等级字段');
     }
     if (oldVersion < 7) {
       // v6 -> v7: 清空默认单词本的旧单词，重新导入新格式数据
@@ -324,16 +308,12 @@ class AppDatabase {
             final map = word as Map<String, dynamic>;
             final term = map['term'] as String;
             final exampleSentence = map['example_sentence'] as String?;
-            final exampleEasy = map['example_easy'] as String?;
-            final exampleHard = map['example_hard'] as String?;
 
             // 先尝试更新已存在的单词
             final updateResult = await txn.update(
               DatabaseConstants.tableWords,
               {
                 DatabaseFields.exampleSentence: exampleSentence,
-                DatabaseFields.exampleEasy: exampleEasy,
-                DatabaseFields.exampleHard: exampleHard,
                 DatabaseFields.updateTime: now,
               },
               where: '${DatabaseFields.deckId} = ? AND ${DatabaseFields.term} = ?',
@@ -355,10 +335,6 @@ class AppDatabase {
                 DatabaseFields.isStarred: 0,
                 DatabaseFields.note: map['note'] as String?,
                 DatabaseFields.wordDifficulty: map['word_difficulty'] as int? ?? 2,
-                DatabaseFields.definitionEasy: map['definition_easy'] as String?,
-                DatabaseFields.definitionHard: map['definition_hard'] as String?,
-                DatabaseFields.exampleEasy: exampleEasy,
-                DatabaseFields.exampleHard: exampleHard,
                 DatabaseFields.createTime: now,
                 DatabaseFields.updateTime: now,
               });
@@ -595,10 +571,6 @@ class AppDatabase {
             DatabaseFields.isStarred: 0,
             DatabaseFields.note: map['note'] as String?,
             DatabaseFields.wordDifficulty: map['word_difficulty'] as int? ?? 2,
-            DatabaseFields.definitionEasy: map['definition_easy'] as String?,
-            DatabaseFields.definitionHard: map['definition_hard'] as String?,
-            DatabaseFields.exampleEasy: map['example_easy'] as String?,
-            DatabaseFields.exampleHard: map['example_hard'] as String?,
             DatabaseFields.createTime: now,
             DatabaseFields.updateTime: now,
           });

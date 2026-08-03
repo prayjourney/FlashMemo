@@ -45,12 +45,8 @@ class DatabaseFields {
   static const String tag = 'tag';
   static const String difficulty = 'difficulty';
 
-  // words 表新增分级字段
+  // words 表 CEFR 等级字段
   static const String wordDifficulty = 'word_difficulty';
-  static const String definitionEasy = 'definition_easy';
-  static const String definitionHard = 'definition_hard';
-  static const String exampleEasy = 'example_easy';
-  static const String exampleHard = 'example_hard';
 
   // reviews 表字段
   static const String wordId = 'word_id';
