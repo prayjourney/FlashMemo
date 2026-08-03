@@ -35,7 +35,7 @@ class _WordDetailScreenState extends ConsumerState<WordDetailScreen> {
   final DictionaryRepository _dictionaryRepository = DictionaryRepository();
   final SettingsRepository _settingsRepository = SettingsRepository();
 
-  bool _isPlaying = false;
+  String? _playingVoice;
   String _ttsVoice = 'us';
 
   @override
@@ -53,22 +53,22 @@ class _WordDetailScreenState extends ConsumerState<WordDetailScreen> {
 
   /// 朗读单词
   Future<void> _onSpeak(String voice) async {
-    if (_isPlaying) return;
-    setState(() => _isPlaying = true);
+    if (_playingVoice != null) return;
+    setState(() => _playingVoice = voice);
     await TtsService.instance.speak(widget.entry.word, overrideVoice: voice);
     await Future.delayed(const Duration(milliseconds: 500));
-    if (mounted) setState(() => _isPlaying = false);
+    if (mounted) setState(() => _playingVoice = null);
   }
 
   /// 朗读例句
   Future<void> _onSpeakExample() async {
     final example = widget.entry.example;
     if (example == null || example.isEmpty) return;
-    if (_isPlaying) return;
-    setState(() => _isPlaying = true);
+    if (_playingVoice != null) return;
+    setState(() => _playingVoice = 'example');
     await TtsService.instance.speak(example);
     await Future.delayed(const Duration(milliseconds: 500));
-    if (mounted) setState(() => _isPlaying = false);
+    if (mounted) setState(() => _playingVoice = null);
   }
 
   /// 显示选择单词本对话框
@@ -339,12 +339,12 @@ class _WordDetailScreenState extends ConsumerState<WordDetailScreen> {
         return _buildPhoneticRow('US', us ?? uk, theme, voice: 'us');
       case 'both':
       default:
-        final usDisplay = (us != null && us.isNotEmpty) ? us : uk;
+        final ukDisplay = (uk != null && uk.isNotEmpty) ? uk : us;
         return Column(
           children: [
-            _buildPhoneticRow('UK', uk, theme, voice: 'uk'),
+            _buildPhoneticRow('US', us ?? uk, theme, voice: 'us'),
             const SizedBox(height: 8),
-            _buildPhoneticRow('US', usDisplay, theme, voice: 'us'),
+            _buildPhoneticRow('UK', ukDisplay, theme, voice: 'uk'),
           ],
         );
     }
@@ -360,13 +360,16 @@ class _WordDetailScreenState extends ConsumerState<WordDetailScreen> {
       return const SizedBox.shrink();
     }
 
+    final isUs = label == 'US';
+    final isPlayingThis = voice != null && _playingVoice == voice;
+
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
         Container(
-          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+          padding: EdgeInsets.symmetric(horizontal: isUs ? 8 : 6, vertical: isUs ? 3 : 2),
           decoration: BoxDecoration(
-            color: label == 'UK'
+            color: isUs
                 ? theme.colorScheme.primary.withOpacity(0.12)
                 : theme.colorScheme.primary.withOpacity(0.06),
             borderRadius: BorderRadius.circular(4),
@@ -374,9 +377,9 @@ class _WordDetailScreenState extends ConsumerState<WordDetailScreen> {
           child: Text(
             label,
             style: TextStyle(
-              fontSize: label == 'UK' ? 12 : 11,
+              fontSize: isUs ? 13 : 11,
               fontWeight: FontWeight.w600,
-              color: label == 'UK'
+              color: isUs
                   ? theme.colorScheme.primary
                   : theme.colorScheme.primary.withOpacity(0.7),
             ),
@@ -386,8 +389,8 @@ class _WordDetailScreenState extends ConsumerState<WordDetailScreen> {
         Text(
           formatPhonetic(phonetic, ref.watch(phoneticDisplayProvider)),
           style: TextStyle(
-            fontSize: label == 'UK' ? 18 : 16,
-            color: label == 'UK'
+            fontSize: isUs ? 18 : 14,
+            color: isUs
                 ? theme.colorScheme.primary
                 : theme.colorScheme.primary.withOpacity(0.7),
             fontFamily: 'serif',
@@ -398,16 +401,18 @@ class _WordDetailScreenState extends ConsumerState<WordDetailScreen> {
           GestureDetector(
             onTap: () => _onSpeak(voice),
             child: Container(
-              padding: const EdgeInsets.all(8),
+              padding: EdgeInsets.all(isUs ? 10 : 7),
               decoration: BoxDecoration(
-                color: theme.colorScheme.primary.withOpacity(0.1),
+                color: isPlayingThis
+                    ? theme.colorScheme.primary.withOpacity(0.2)
+                    : theme.colorScheme.primary.withOpacity(0.1),
                 shape: BoxShape.circle,
               ),
               child: Icon(
-                _isPlaying
+                isPlayingThis
                     ? CupertinoIcons.volume_up
-                    : CupertinoIcons.volume_down,
-                size: 20,
+                    : CupertinoIcons.speaker_2_fill,
+                size: isUs ? 22 : 16,
                 color: theme.colorScheme.primary,
               ),
             ),

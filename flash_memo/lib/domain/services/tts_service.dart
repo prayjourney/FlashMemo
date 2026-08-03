@@ -52,6 +52,7 @@ class TtsService {
     final speakText = text.contains('\n') ? text.split('\n').first.trim() : text;
 
     try {
+      await _flutterTts.stop();
       await _flutterTts.setLanguage(language);
       await _flutterTts.speak(speakText);
       AppLogger.i('TTS 朗读: $speakText, 语言: $language');
