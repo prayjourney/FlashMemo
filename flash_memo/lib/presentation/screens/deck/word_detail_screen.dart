@@ -178,11 +178,11 @@ class _WordDetailScreenState extends ConsumerState<WordDetailScreen> {
         children: [
           SafeArea(
             child: SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(16, 72, 16, 16),
+              padding: const EdgeInsets.fromLTRB(16, 64, 16, 16),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const SizedBox(height: 8),
+                  const SizedBox(height: 4),
               // 单词 + 发音按钮
               _buildWordHeader(theme, isLight),
 
