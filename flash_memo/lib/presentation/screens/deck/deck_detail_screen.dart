@@ -712,11 +712,14 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
                             _buildCefrTag(word.wordDifficulty),
                           ],
                         ),
-                        // 音标（美前英后）
+                        // 音标（美前英后，超宽自动换行）
                         Padding(
                           padding: const EdgeInsets.only(top: 8),
-                          child: Row(
-                            crossAxisAlignment: CrossAxisAlignment.center,
+                          child: Wrap(
+                            alignment: WrapAlignment.start,
+                            crossAxisAlignment: WrapCrossAlignment.center,
+                            spacing: 20,
+                            runSpacing: 8,
                             children: [
                               // 美音
                               if (phoneticUs != null && phoneticUs.isNotEmpty)
@@ -726,8 +729,6 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
                                   isLight: isLight,
                                   onSpeak: () => TtsService.instance.speak(word.term, overrideVoice: 'us'),
                                 ),
-                              if (phoneticUs != null && phoneticUs.isNotEmpty && phonetic != null && phonetic.isNotEmpty)
-                                const SizedBox(width: 20),
                               // 英音
                               if (phonetic != null && phonetic.isNotEmpty)
                                 _buildPreviewPhoneticItem(
