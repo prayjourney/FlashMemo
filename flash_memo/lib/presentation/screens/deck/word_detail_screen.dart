@@ -180,13 +180,8 @@ class _WordDetailScreenState extends ConsumerState<WordDetailScreen> {
           icon: const Icon(CupertinoIcons.back),
           onPressed: () => Navigator.pop(context),
         ),
-        actions: [
-          // 收藏按钮
-          IconButton(
-            icon: const Icon(CupertinoIcons.add_circled),
-            onPressed: _showAddToDeckDialog,
-            tooltip: '加入单词本',
-          ),
+        actions: const [
+          // 加入单词本按钮在页面底部，此处不再重复
         ],
       ),
       body: SingleChildScrollView(
