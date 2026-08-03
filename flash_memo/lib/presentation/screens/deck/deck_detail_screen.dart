@@ -15,6 +15,7 @@ import '../study/study_setup_screen.dart';
 import 'batch_add_words_screen.dart';
 import 'word_edit_screen.dart';
 import 'word_note_screen.dart';
+import 'package:flutter_slidable/flutter_slidable.dart';
 import 'package:share_plus/share_plus.dart';
 
 /// 单词本详情页面
@@ -890,8 +891,36 @@ class _WordListTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      margin: const EdgeInsets.only(bottom: 8),
+    return Slidable(
+      endActionPane: ActionPane(
+        motion: const BehindMotion(),
+        extentRatio: 0.45,
+        children: [
+          SlidableAction(
+            onPressed: (_) => onNote(),
+            backgroundColor: const Color(0xFF34C759),
+            foregroundColor: Colors.white,
+            icon: CupertinoIcons.doc_text,
+            label: '笔记',
+          ),
+          SlidableAction(
+            onPressed: (_) => onEdit(),
+            backgroundColor: const Color(0xFF007AFF),
+            foregroundColor: Colors.white,
+            icon: CupertinoIcons.pencil,
+            label: '编辑',
+          ),
+          SlidableAction(
+            onPressed: (_) => onDelete(),
+            backgroundColor: Colors.red,
+            foregroundColor: Colors.white,
+            icon: CupertinoIcons.delete,
+            label: '删除',
+          ),
+        ],
+      ),
+      child: Container(
+        margin: const EdgeInsets.only(bottom: 8),
       decoration: BoxDecoration(
         color: isLight ? AppTheme.lightSurface : AppTheme.darkSurface,
         borderRadius: BorderRadius.circular(16),
@@ -907,6 +936,7 @@ class _WordListTile extends StatelessWidget {
       ),
       child: InkWell(
         onTap: onPreview,
+        onLongPress: onShare,
         borderRadius: BorderRadius.circular(16),
         child: Padding(
           padding: const EdgeInsets.fromLTRB(8, 10, 12, 10),
@@ -1010,89 +1040,13 @@ class _WordListTile extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 4),
-              // 右侧：CEFR + 更多菜单
-              Column(
-                mainAxisSize: MainAxisSize.min,
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  _buildCefrTag(word.wordDifficulty),
-                  const SizedBox(height: 4),
-                  PopupMenuButton<String>(
-                    padding: EdgeInsets.zero,
-                    icon: Icon(
-                      CupertinoIcons.ellipsis_vertical,
-                      size: 18,
-                      color: isLight
-                          ? AppTheme.lightTextTertiary
-                          : AppTheme.darkTextTertiary,
-                    ),
-                    onSelected: (value) {
-                  if (value == 'preview') onPreview();
-                  if (value == 'share') onShare();
-                  if (value == 'note') onNote();
-                  if (value == 'edit') onEdit();
-                  if (value == 'delete') onDelete();
-                },
-                itemBuilder: (_) => [
-                  const PopupMenuItem(
-                    value: 'preview',
-                    child: Row(
-                      children: [
-                        Icon(CupertinoIcons.eye, size: 18),
-                        SizedBox(width: 12),
-                        Text('预览'),
-                      ],
-                    ),
-                  ),
-                  const PopupMenuItem(
-                    value: 'share',
-                    child: Row(
-                      children: [
-                        Icon(CupertinoIcons.share, size: 18),
-                        SizedBox(width: 12),
-                        Text('分享'),
-                      ],
-                    ),
-                  ),
-                  const PopupMenuItem(
-                    value: 'note',
-                    child: Row(
-                      children: [
-                        Icon(CupertinoIcons.doc_text, size: 18),
-                        SizedBox(width: 12),
-                        Text('笔记'),
-                      ],
-                    ),
-                  ),
-                  const PopupMenuDivider(),
-                  const PopupMenuItem(
-                    value: 'edit',
-                    child: Row(
-                      children: [
-                        Icon(CupertinoIcons.pencil, size: 18),
-                        SizedBox(width: 12),
-                        Text('编辑'),
-                      ],
-                    ),
-                  ),
-                  const PopupMenuItem(
-                    value: 'delete',
-                    child: Row(
-                      children: [
-                        Icon(CupertinoIcons.delete, size: 18, color: Colors.red),
-                        SizedBox(width: 12),
-                        Text('删除', style: TextStyle(color: Colors.red)),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-                ],
-              ),
+              // 右侧：CEFR
+              _buildCefrTag(word.wordDifficulty),
             ],
           ),
         ),
       ),
+    ),
     );
   }
 }
