@@ -174,23 +174,84 @@ class _WordDetailScreenState extends ConsumerState<WordDetailScreen> {
     final hasExample = entry.example != null && entry.example!.isNotEmpty;
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('单词详情'),
-        leading: IconButton(
-          icon: const Icon(CupertinoIcons.back),
-          onPressed: () => Navigator.pop(context),
-        ),
-        actions: const [
-          // 加入单词本按钮在页面底部，此处不再重复
-        ],
-      ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // 单词 + 发音按钮
-            _buildWordHeader(theme, isLight),
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              SizedBox(
+                height: 40,
+                child: Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    // 标题绝对居中
+                    Text(
+                      '单词详情',
+                      style: TextStyle(
+                        fontSize: 17,
+                        fontWeight: FontWeight.w600,
+                        color: isLight
+                            ? AppTheme.lightTextPrimary
+                            : AppTheme.darkTextPrimary,
+                      ),
+                    ),
+                    // 返回按钮
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: Container(
+                        width: 36,
+                        height: 36,
+                        decoration: BoxDecoration(
+                          color: isLight
+                              ? theme.colorScheme.primary.withOpacity(0.1)
+                              : Colors.white.withOpacity(0.1),
+                          shape: BoxShape.circle,
+                        ),
+                        child: IconButton(
+                          padding: EdgeInsets.zero,
+                          icon: Icon(
+                            CupertinoIcons.back,
+                            size: 18,
+                            color: isLight
+                                ? theme.colorScheme.primary
+                                : Colors.white,
+                          ),
+                          onPressed: () => Navigator.pop(context),
+                        ),
+                      ),
+                    ),
+                    // 加入单词本按钮
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: Container(
+                        width: 36,
+                        height: 36,
+                        decoration: BoxDecoration(
+                          color: isLight
+                              ? theme.colorScheme.primary.withOpacity(0.1)
+                              : Colors.white.withOpacity(0.1),
+                          shape: BoxShape.circle,
+                        ),
+                        child: IconButton(
+                          padding: EdgeInsets.zero,
+                          icon: Icon(
+                            CupertinoIcons.add,
+                            size: 18,
+                            color: isLight
+                                ? theme.colorScheme.primary
+                                : Colors.white,
+                          ),
+                          onPressed: _showAddToDeckDialog,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 20),
+              // 单词 + 发音按钮
+              _buildWordHeader(theme, isLight),
 
             const SizedBox(height: 24),
 
@@ -277,19 +338,10 @@ class _WordDetailScreenState extends ConsumerState<WordDetailScreen> {
               ),
             ],
 
-            const SizedBox(height: 32),
 
-            // 底部加入单词本按钮
-            SizedBox(
-              width: double.infinity,
-              child: ElevatedButton.icon(
-                onPressed: _showAddToDeckDialog,
-                icon: const Icon(CupertinoIcons.add),
-                label: const Text('加入单词本'),
-              ),
-            ),
           ],
         ),
+      ),
       ),
     );
   }
