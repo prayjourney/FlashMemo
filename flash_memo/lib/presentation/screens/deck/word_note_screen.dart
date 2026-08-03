@@ -1,5 +1,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../core/providers/phonetic_display_provider.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/logger.dart';
 import '../../../data/models/word_model.dart';
@@ -7,16 +9,16 @@ import '../../../data/repositories/word_repository.dart';
 
 /// 单词笔记编辑页面
 /// 笔记关联到单词上，在学习过程中也能看到
-class WordNoteScreen extends StatefulWidget {
+class WordNoteScreen extends ConsumerStatefulWidget {
   final WordModel word;
 
   const WordNoteScreen({super.key, required this.word});
 
   @override
-  State<WordNoteScreen> createState() => _WordNoteScreenState();
+  ConsumerState<WordNoteScreen> createState() => _WordNoteScreenState();
 }
 
-class _WordNoteScreenState extends State<WordNoteScreen> {
+class _WordNoteScreenState extends ConsumerState<WordNoteScreen> {
   final TextEditingController _noteController = TextEditingController();
   final WordRepository _wordRepository = WordRepository();
   bool _isSaving = false;
@@ -99,7 +101,7 @@ class _WordNoteScreenState extends State<WordNoteScreen> {
                     Padding(
                       padding: const EdgeInsets.only(top: 4),
                       child: Text(
-                        word.phonetic!,
+                        formatPhonetic(word.phonetic, ref.watch(phoneticDisplayProvider)),
                         style: TextStyle(
                           fontSize: 14,
                           color: isLight

@@ -1,6 +1,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../core/providers/phonetic_display_provider.dart';
 import '../../../core/theme/animation_config_provider.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/theme_provider.dart';
@@ -110,6 +111,18 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 value: _animationStyle == 'fancy' ? '华丽' : '基础',
                 onTap: () => _showAnimationStylePicker(context),
               ),
+            ],
+          ),
+
+          const SizedBox(height: 16),
+
+          // 词典
+          _buildSectionCard(
+            context,
+            title: '词典',
+            isLight: isLight,
+            children: [
+              _buildPhoneticBracketItem(context, isLight),
             ],
           ),
 
@@ -297,6 +310,45 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       onTap: _notificationEnabled
           ? () => _showNotificationTimePicker(context, isLight)
           : null,
+    );
+  }
+
+  Widget _buildPhoneticBracketItem(BuildContext context, bool isLight) {
+    final useBracket = ref.watch(phoneticDisplayProvider);
+    return ListTile(
+      leading: Container(
+        width: 32,
+        height: 32,
+        decoration: BoxDecoration(
+          color: const Color(0xFF007AFF).withOpacity(0.12),
+          borderRadius: BorderRadius.circular(8),
+        ),
+        child: const Icon(
+          CupertinoIcons.textformat_123,
+          color: Color(0xFF007AFF),
+          size: 18,
+        ),
+      ),
+      title: const Text('音标括号'),
+      subtitle: Text(
+        useBracket ? '显示为 [wɪð]' : '显示为 wɪð',
+        style: TextStyle(
+          fontSize: 12,
+          color: isLight
+              ? AppTheme.lightTextSecondary
+              : AppTheme.darkTextSecondary,
+        ),
+      ),
+      trailing: CupertinoSwitch(
+        value: useBracket,
+        activeColor: Theme.of(context).colorScheme.primary,
+        onChanged: (value) async {
+          await ref.read(phoneticDisplayProvider.notifier).setValue(value);
+        },
+      ),
+      onTap: () async {
+        await ref.read(phoneticDisplayProvider.notifier).setValue(!useBracket);
+      },
     );
   }
 

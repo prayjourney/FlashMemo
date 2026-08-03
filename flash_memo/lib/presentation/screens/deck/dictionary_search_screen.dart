@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../core/providers/phonetic_display_provider.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/theme_provider.dart';
 import '../../../core/utils/logger.dart';
@@ -319,6 +320,7 @@ class _DictionarySearchScreenState extends ConsumerState<DictionarySearchScreen>
         return _DictResultCard(
           entry: entry,
           isLight: isLight,
+          usePhoneticBracket: ref.watch(phoneticDisplayProvider),
           onTap: () {
             Navigator.of(context).push(
               MaterialPageRoute(
@@ -437,12 +439,14 @@ class _DictionarySearchScreenState extends ConsumerState<DictionarySearchScreen>
 class _DictResultCard extends StatelessWidget {
   final DictEntryModel entry;
   final bool isLight;
+  final bool usePhoneticBracket;
   final VoidCallback onTap;
   final VoidCallback? onLongPress;
 
   const _DictResultCard({
     required this.entry,
     required this.isLight,
+    required this.usePhoneticBracket,
     required this.onTap,
     this.onLongPress,
   });
@@ -489,7 +493,7 @@ class _DictResultCard extends StatelessWidget {
                   ),
                   if (entry.phonetic != null && entry.phonetic!.isNotEmpty)
                     Text(
-                      entry.phonetic!,
+                      formatPhonetic(entry.phonetic, usePhoneticBracket),
                       style: TextStyle(
                         fontSize: 14,
                         color: Theme.of(context).colorScheme.primary,

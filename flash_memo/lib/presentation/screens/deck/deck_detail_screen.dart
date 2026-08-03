@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../core/providers/phonetic_display_provider.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/logger.dart';
 import '../../../data/models/deck_model.dart';
@@ -439,6 +440,7 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
                           return _WordListTile(
                             word: word,
                             isLight: isLight,
+                            usePhoneticBracket: ref.watch(phoneticDisplayProvider),
                             onToggleStar: () => _toggleStar(word),
                             onEdit: () async {
                               final result = await Navigator.push<bool>(
@@ -704,7 +706,7 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
                           Padding(
                             padding: const EdgeInsets.only(top: 4),
                             child: Text(
-                              word.phonetic!,
+                              formatPhonetic(word.phonetic, ref.watch(phoneticDisplayProvider)),
                               style: TextStyle(
                                 fontSize: 16,
                                 color: isLight
@@ -871,6 +873,7 @@ Widget _buildCefrTag(int level) {
 class _WordListTile extends StatelessWidget {
   final WordModel word;
   final bool isLight;
+  final bool usePhoneticBracket;
   final VoidCallback onToggleStar;
   final VoidCallback onEdit;
   final VoidCallback onDelete;
@@ -881,6 +884,7 @@ class _WordListTile extends StatelessWidget {
   const _WordListTile({
     required this.word,
     required this.isLight,
+    required this.usePhoneticBracket,
     required this.onToggleStar,
     required this.onEdit,
     required this.onDelete,
@@ -972,17 +976,6 @@ class _WordListTile extends StatelessWidget {
                         letterSpacing: -0.01,
                       ),
                     ),
-                    if (word.phonetic != null && word.phonetic!.isNotEmpty)
-                      Text(
-                        word.phonetic!,
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: isLight
-                              ? AppTheme.lightTextSecondary
-                              : AppTheme.darkTextSecondary,
-                          height: 1.4,
-                        ),
-                      ),
                     Text(
                       word.definition.replaceAll(r'\n', '\n'),
                       style: TextStyle(
@@ -1039,9 +1032,28 @@ class _WordListTile extends StatelessWidget {
                   ],
                 ),
               ),
-              const SizedBox(width: 4),
-              // 右侧：CEFR
-              _buildCefrTag(word.wordDifficulty),
+              const SizedBox(width: 8),
+              // 右侧：音标 + CEFR
+              Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  if (word.phonetic != null && word.phonetic!.isNotEmpty)
+                    Text(
+                      formatPhonetic(word.phonetic, usePhoneticBracket),
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: isLight
+                            ? AppTheme.lightTextSecondary
+                            : AppTheme.darkTextSecondary,
+                        height: 1.4,
+                      ),
+                    ),
+                  if (word.phonetic != null && word.phonetic!.isNotEmpty && word.wordDifficulty > 0)
+                    const SizedBox(height: 4),
+                  _buildCefrTag(word.wordDifficulty),
+                ],
+              ),
             ],
           ),
         ),

@@ -1,5 +1,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../core/providers/phonetic_display_provider.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/logger.dart';
 import '../../../data/models/deck_model.dart';
@@ -14,7 +16,7 @@ import '../../../l10n/generated/app_localizations.dart';
 
 /// 词典单词详情页
 /// 展示单词的音标、释义、例句，支持发音和加入单词本
-class WordDetailScreen extends StatefulWidget {
+class WordDetailScreen extends ConsumerStatefulWidget {
   final DictEntryModel entry;
 
   const WordDetailScreen({
@@ -23,10 +25,10 @@ class WordDetailScreen extends StatefulWidget {
   });
 
   @override
-  State<WordDetailScreen> createState() => _WordDetailScreenState();
+  ConsumerState<WordDetailScreen> createState() => _WordDetailScreenState();
 }
 
-class _WordDetailScreenState extends State<WordDetailScreen> {
+class _WordDetailScreenState extends ConsumerState<WordDetailScreen> {
   final DeckRepository _deckRepository = DeckRepository();
   final WordRepository _wordRepository = WordRepository();
   final ReviewRepository _reviewRepository = ReviewRepository();
@@ -381,7 +383,7 @@ class _WordDetailScreenState extends State<WordDetailScreen> {
         ),
         const SizedBox(width: 10),
         Text(
-          phonetic,
+          formatPhonetic(phonetic, ref.watch(phoneticDisplayProvider)),
           style: TextStyle(
             fontSize: label == 'UK' ? 18 : 16,
             color: label == 'UK'

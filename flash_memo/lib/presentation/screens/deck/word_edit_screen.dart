@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../core/providers/phonetic_display_provider.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/logger.dart';
 import '../../../data/models/deck_model.dart';
@@ -15,7 +17,7 @@ import '../../../data/repositories/word_repository.dart';
 /// 支持添加新单词和编辑已有单词
 /// 音标、释义和例句自动从内置词典补全，不可手动编辑
 /// 用户仅需输入单词，以及可选的笔记
-class WordEditScreen extends StatefulWidget {
+class WordEditScreen extends ConsumerStatefulWidget {
   final DeckModel deck;
   final WordModel? word; // 为 null 时表示添加模式
 
@@ -26,10 +28,10 @@ class WordEditScreen extends StatefulWidget {
   });
 
   @override
-  State<WordEditScreen> createState() => _WordEditScreenState();
+  ConsumerState<WordEditScreen> createState() => _WordEditScreenState();
 }
 
-class _WordEditScreenState extends State<WordEditScreen> {
+class _WordEditScreenState extends ConsumerState<WordEditScreen> {
   final WordRepository _wordRepository = WordRepository();
   final DictionaryRepository _dictionaryRepository = DictionaryRepository();
   final ReviewRepository _reviewRepository = ReviewRepository();
@@ -533,7 +535,7 @@ class _WordEditScreenState extends State<WordEditScreen> {
           const SizedBox(height: 12),
           if (phonetic != null && phonetic.isNotEmpty) ...[
             Text(
-              phonetic,
+              formatPhonetic(phonetic, ref.watch(phoneticDisplayProvider)),
               style: TextStyle(
                 fontSize: 15,
                 fontFamily: 'SF Pro',
