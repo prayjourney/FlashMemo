@@ -383,9 +383,17 @@ class _DictionarySearchScreenState extends ConsumerState<DictionarySearchScreen>
                           : AppTheme.darkTextPrimary,
                     ),
                   ),
-                  TextButton(
-                    onPressed: _clearHistory,
-                    child: const Text('清空'),
+                  GestureDetector(
+                    onTap: _clearHistory,
+                    child: Text(
+                      '清空',
+                      style: TextStyle(
+                        fontSize: 13,
+                        color: isLight
+                            ? AppTheme.lightTextSecondary
+                            : AppTheme.darkTextSecondary,
+                      ),
+                    ),
                   ),
                 ],
               ),
