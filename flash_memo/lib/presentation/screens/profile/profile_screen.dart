@@ -6,6 +6,7 @@ import '../../../core/theme/theme_provider.dart';
 import '../settings/about_screen.dart';
 import '../settings/achievement_screen.dart';
 import '../settings/settings_screen.dart';
+import '../settings/deck_management_screen.dart';
 import '../settings/study_plan_screen.dart';
 import '../stats/forgetting_curve_screen.dart';
 import '../stats/stats_screen.dart';
@@ -69,6 +70,15 @@ class ProfileScreen extends ConsumerWidget {
             title: '学习计划',
             subtitle: '配置每日学习目标',
             onTap: () => _navigate(context, const StudyPlanScreen()),
+          ),
+          _buildMenuItem(
+            context,
+            icon: CupertinoIcons.folder_fill,
+            iconColor: const Color(0xFF007AFF),
+            iconBgColor: const Color(0xFF007AFF).withOpacity(0.12),
+            title: '单词本管理',
+            subtitle: '创建、编辑与删除单词本',
+            onTap: () => _navigate(context, const DeckManagementScreen()),
           ),
           _buildMenuItem(
             context,
