@@ -173,7 +173,7 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
         children: [
           SafeArea(
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 64, 16, 0),
+              padding: const EdgeInsets.fromLTRB(16, 68, 16, 0),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
