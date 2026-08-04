@@ -377,7 +377,6 @@ class _DictionarySearchScreenState extends ConsumerState<DictionarySearchScreen>
                     '最近搜索',
                     style: TextStyle(
                       fontSize: 15,
-                      fontWeight: FontWeight.w600,
                       color: isLight
                           ? AppTheme.lightTextPrimary
                           : AppTheme.darkTextPrimary,

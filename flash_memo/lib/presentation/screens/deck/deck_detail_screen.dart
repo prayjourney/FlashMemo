@@ -169,54 +169,17 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
     );
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(
-          widget.deck.isDefault
-              ? (AppLocalizations.of(context)?.defaultDeck ?? widget.deck.name)
-              : widget.deck.name,
-        ),
-        actions: [
-          if (!widget.deck.isDefault && !widget.deck.isSystem) ...[
-            IconButton(
-              icon: const Icon(CupertinoIcons.add),
-              tooltip: '添加单词',
-              onPressed: () async {
-                final result = await Navigator.push<bool>(
-                  context,
-                  MaterialPageRoute(
-                    builder: (_) => WordEditScreen(deck: widget.deck),
-                  ),
-                );
-                if (result == true) {
-                  await _loadWords();
-                  ref.read(deckListProvider.notifier).refreshWordCount(widget.deck.id);
-                }
-              },
-            ),
-            IconButton(
-              icon: const Icon(CupertinoIcons.add_circled),
-              tooltip: '批量添加',
-              onPressed: () async {
-                final result = await Navigator.push<bool>(
-                  context,
-                  MaterialPageRoute(
-                    builder: (_) => BatchAddWordsScreen(deck: widget.deck),
-                  ),
-                );
-                if (result == true || result == null) {
-                  await _loadWords();
-                  ref.read(deckListProvider.notifier).refreshWordCount(widget.deck.id);
-                }
-              },
-            ),
-          ],
-        ],
-      ),
-      body: Column(
+      body: Stack(
         children: [
+          SafeArea(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(16, 64, 16, 16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
           // 单词本信息卡片
           Container(
-            margin: const EdgeInsets.all(16),
+            margin: const EdgeInsets.only(bottom: 16),
             padding: const EdgeInsets.all(20),
             decoration: BoxDecoration(
               color: accentColor.withOpacity(0.1),
@@ -283,214 +246,282 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
           ),
 
           // 学习按钮行
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Row(
-              children: [
-                Expanded(
-                  child: FilledButton.icon(
-                    onPressed: _words.isEmpty
-                        ? null
-                        : () {
-                            Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (_) => StudySetupScreen(deck: widget.deck),
-                              ),
-                            );
-                          },
-                    icon: const Icon(CupertinoIcons.play_fill),
-                    label: const Text('开始学习'),
-                    style: FilledButton.styleFrom(
-                      backgroundColor: accentColor,
-                      foregroundColor: Colors.white,
-                      padding: const EdgeInsets.symmetric(vertical: 14),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(16),
-                      ),
+          Row(
+            children: [
+              Expanded(
+                child: FilledButton.icon(
+                  onPressed: _words.isEmpty
+                      ? null
+                      : () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => StudySetupScreen(deck: widget.deck),
+                            ),
+                          );
+                        },
+                  icon: const Icon(CupertinoIcons.play_fill),
+                  label: const Text('开始学习'),
+                  style: FilledButton.styleFrom(
+                    backgroundColor: accentColor,
+                    foregroundColor: Colors.white,
+                    padding: const EdgeInsets.symmetric(vertical: 14),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(16),
                     ),
                   ),
                 ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: OutlinedButton.icon(
-                    onPressed: _words.isEmpty
-                        ? null
-                        : () {
-                            Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (_) => QuickReviewScreen(deck: widget.deck),
-                              ),
-                            );
-                          },
-                    icon: const Icon(CupertinoIcons.shuffle),
-                    label: const Text('随机复习'),
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: accentColor,
-                      padding: const EdgeInsets.symmetric(vertical: 14),
-                      side: BorderSide(color: accentColor),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(999),
-                      ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: OutlinedButton.icon(
+                  onPressed: _words.isEmpty
+                      ? null
+                      : () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => QuickReviewScreen(deck: widget.deck),
+                            ),
+                          );
+                        },
+                  icon: const Icon(CupertinoIcons.shuffle),
+                  label: const Text('随机复习'),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: accentColor,
+                    padding: const EdgeInsets.symmetric(vertical: 14),
+                    side: BorderSide(color: accentColor),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(999),
                     ),
                   ),
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
 
           const SizedBox(height: 16),
 
           // 搜索框
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: TextField(
-              controller: _searchController,
-              decoration: InputDecoration(
-                hintText: '搜索单词...',
-                prefixIcon: const Icon(CupertinoIcons.search),
-                suffixIcon: _searchController.text.isNotEmpty
-                    ? IconButton(
-                        icon: const Icon(CupertinoIcons.clear_circled_solid),
-                        onPressed: () {
-                          _searchController.clear();
-                          _performSearch('');
-                        },
-                      )
-                    : null,
-                filled: true,
-                fillColor: isLight ? AppTheme.lightSurface : AppTheme.darkSurface,
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(999),
-                  borderSide: BorderSide.none,
-                ),
-                contentPadding: const EdgeInsets.symmetric(vertical: 12),
+          TextField(
+            controller: _searchController,
+            decoration: InputDecoration(
+              hintText: '搜索单词...',
+              prefixIcon: const Icon(CupertinoIcons.search),
+              suffixIcon: _searchController.text.isNotEmpty
+                  ? IconButton(
+                      icon: const Icon(CupertinoIcons.clear_circled_solid),
+                      onPressed: () {
+                        _searchController.clear();
+                        _performSearch('');
+                      },
+                    )
+                  : null,
+              filled: true,
+              fillColor: isLight ? AppTheme.lightSurface : AppTheme.darkSurface,
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(999),
+                borderSide: BorderSide.none,
               ),
-              onChanged: (value) {
-                _debounceTimer?.cancel();
-                _debounceTimer = Timer(const Duration(milliseconds: 500), () {
-                  _performSearch(value);
-                });
-              },
+              contentPadding: const EdgeInsets.symmetric(vertical: 12),
             ),
+            onChanged: (value) {
+              _debounceTimer?.cancel();
+              _debounceTimer = Timer(const Duration(milliseconds: 500), () {
+                _performSearch(value);
+              });
+            },
           ),
 
           const SizedBox(height: 12),
 
           // 筛选栏
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    _searchController.text.isNotEmpty
-                        ? '${_words.length} 个结果'
-                        : _getFilterLabel(),
-                    style: TextStyle(
-                      fontSize: 13,
-                      color: isLight
-                          ? AppTheme.lightTextSecondary
-                          : AppTheme.darkTextSecondary,
-                    ),
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  _searchController.text.isNotEmpty
+                      ? '${_words.length} 个结果'
+                      : _getFilterLabel(),
+                  style: TextStyle(
+                    fontSize: 13,
+                    color: isLight
+                        ? AppTheme.lightTextSecondary
+                        : AppTheme.darkTextSecondary,
                   ),
                 ),
-                GestureDetector(
-                  onTap: () => _showFilterPicker(context),
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                    decoration: BoxDecoration(
-                      color: _currentFilter == 'all'
-                          ? (isLight ? AppTheme.lightTextSecondary.withOpacity(0.08) : Colors.white.withOpacity(0.08))
-                          : theme.colorScheme.primary.withOpacity(0.12),
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          _getFilterButtonLabel(),
-                          style: TextStyle(
-                            fontSize: 12,
-                            fontWeight: _currentFilter == 'all' ? FontWeight.w400 : FontWeight.w600,
-                            color: _currentFilter == 'all'
-                                ? (isLight ? AppTheme.lightTextSecondary : AppTheme.darkTextSecondary)
-                                : theme.colorScheme.primary,
-                          ),
-                        ),
-                        const SizedBox(width: 2),
-                        Icon(
-                          CupertinoIcons.chevron_down,
-                          size: 12,
+              ),
+              GestureDetector(
+                onTap: () => _showFilterPicker(context),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                  decoration: BoxDecoration(
+                    color: _currentFilter == 'all'
+                        ? (isLight ? AppTheme.lightTextSecondary.withOpacity(0.08) : Colors.white.withOpacity(0.08))
+                        : theme.colorScheme.primary.withOpacity(0.12),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        _getFilterButtonLabel(),
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: _currentFilter == 'all' ? FontWeight.w400 : FontWeight.w600,
                           color: _currentFilter == 'all'
                               ? (isLight ? AppTheme.lightTextSecondary : AppTheme.darkTextSecondary)
                               : theme.colorScheme.primary,
                         ),
-                      ],
-                    ),
+                      ),
+                      const SizedBox(width: 2),
+                      Icon(
+                        CupertinoIcons.chevron_down,
+                        size: 12,
+                        color: _currentFilter == 'all'
+                            ? (isLight ? AppTheme.lightTextSecondary : AppTheme.darkTextSecondary)
+                            : theme.colorScheme.primary,
+                      ),
+                    ],
                   ),
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
 
           const SizedBox(height: 8),
 
           // 单词列表
-          Expanded(
-            child: _isLoading || _isSearching
-                ? const Center(child: CircularProgressIndicator())
-                : _words.isEmpty
-                    ? _buildEmptyState(isLight, _searchController.text.isNotEmpty || _currentFilter != 'all')
-                    : ListView.builder(
-                        padding: const EdgeInsets.symmetric(horizontal: 16),
-                        itemCount: _words.length,
-                        itemBuilder: (context, index) {
-                          final word = _words[index];
-                          return _WordListTile(
-                            word: word,
-                            isLight: isLight,
-                            usePhoneticBracket: ref.watch(phoneticDisplayProvider),
-                            ttsVoice: _ttsVoice,
-                            onToggleStar: () => _toggleStar(word),
-                            onEdit: () async {
-                              final result = await Navigator.push<bool>(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (_) => WordEditScreen(
-                                    deck: widget.deck,
-                                    word: word,
-                                  ),
-                                ),
-                              );
-                              if (result == true) {
-                                await _loadWords();
-                                ref.read(deckListProvider.notifier).refreshWordCount(widget.deck.id);
-                              }
-                            },
-                            onDelete: () => _deleteWord(word.id),
-                            onPreview: () => _showPreviewSheet(word, isLight),
-                            onShare: () => _shareWord(word),
-                            onNote: () async {
-                              final result = await Navigator.push<bool>(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (_) => WordNoteScreen(word: word),
-                                ),
-                              );
-                              if (result == true) {
-                                await _loadWords();
-                              }
-                            },
-                          );
-                        },
-                      ),
-          ),
+          if (_isLoading || _isSearching)
+            const Center(child: CircularProgressIndicator())
+          else if (_words.isEmpty)
+            _buildEmptyState(isLight, _searchController.text.isNotEmpty || _currentFilter != 'all')
+          else
+            ..._words.map((word) => _WordListTile(
+              word: word,
+              isLight: isLight,
+              usePhoneticBracket: ref.watch(phoneticDisplayProvider),
+              ttsVoice: _ttsVoice,
+              onToggleStar: () => _toggleStar(word),
+              onEdit: () async {
+                final result = await Navigator.push<bool>(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => WordEditScreen(
+                      deck: widget.deck,
+                      word: word,
+                    ),
+                  ),
+                );
+                if (result == true) {
+                  await _loadWords();
+                  ref.read(deckListProvider.notifier).refreshWordCount(widget.deck.id);
+                }
+              },
+              onDelete: () => _deleteWord(word.id),
+              onPreview: () => _showPreviewSheet(word, isLight),
+              onShare: () => _shareWord(word),
+              onNote: () async {
+                final result = await Navigator.push<bool>(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => WordNoteScreen(word: word),
+                  ),
+                );
+                if (result == true) {
+                  await _loadWords();
+                }
+              },
+            )),
         ],
       ),
-    );
-  }
+    ),
+  ),
+  // 固定导航栏
+  Positioned(
+      top: 0,
+      left: 0,
+      right: 0,
+      child: SafeArea(
+        bottom: false,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+          color: isLight ? AppTheme.lightBackground : AppTheme.darkBackground,
+          child: SizedBox(
+            height: 40,
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                Text(
+                  widget.deck.isDefault
+                      ? (AppLocalizations.of(context)?.defaultDeck ?? widget.deck.name)
+                      : widget.deck.name,
+                  style: TextStyle(
+                    fontSize: 15,
+                    color: isLight
+                        ? AppTheme.lightTextSecondary
+                        : AppTheme.darkTextSecondary,
+                  ),
+                ),
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: Container(
+                    width: 36,
+                    height: 36,
+                    decoration: BoxDecoration(
+                      color: isLight
+                          ? theme.colorScheme.primary.withOpacity(0.08)
+                          : Colors.white.withOpacity(0.08),
+                      shape: BoxShape.circle,
+                    ),
+                    child: IconButton(
+                      padding: EdgeInsets.zero,
+                      icon: Icon(
+                        CupertinoIcons.back,
+                        size: 18,
+                        color: isLight
+                            ? theme.colorScheme.primary
+                            : Colors.white,
+                      ),
+                      onPressed: () => Navigator.pop(context),
+                    ),
+                  ),
+                ),
+                if (!widget.deck.isDefault && !widget.deck.isSystem)
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: Container(
+                      width: 36,
+                      height: 36,
+                      decoration: BoxDecoration(
+                        color: isLight
+                            ? theme.colorScheme.primary.withOpacity(0.08)
+                            : Colors.white.withOpacity(0.08),
+                        shape: BoxShape.circle,
+                      ),
+                      child: IconButton(
+                        padding: EdgeInsets.zero,
+                        icon: Icon(
+                          CupertinoIcons.add,
+                          size: 18,
+                          color: isLight
+                              ? theme.colorScheme.primary
+                              : Colors.white,
+                        ),
+                        onPressed: _showAddWordMenu,
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    ),
+      ],
+    ),
+  );
+}
 
   String _getFilterLabel() {
     switch (_currentFilter) {
@@ -625,6 +656,53 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
         content: Text(message),
         duration: const Duration(seconds: 3),
         behavior: SnackBarBehavior.floating,
+      ),
+    );
+  }
+
+  void _showAddWordMenu() {
+    showCupertinoModalPopup<void>(
+      context: context,
+      builder: (context) => CupertinoActionSheet(
+        title: const Text('添加单词'),
+        actions: [
+          CupertinoActionSheetAction(
+            onPressed: () async {
+              Navigator.pop(context);
+              final result = await Navigator.push<bool>(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => WordEditScreen(deck: widget.deck),
+                ),
+              );
+              if (result == true) {
+                await _loadWords();
+                ref.read(deckListProvider.notifier).refreshWordCount(widget.deck.id);
+              }
+            },
+            child: const Text('添加单词'),
+          ),
+          CupertinoActionSheetAction(
+            onPressed: () async {
+              Navigator.pop(context);
+              final result = await Navigator.push<bool>(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => BatchAddWordsScreen(deck: widget.deck),
+                ),
+              );
+              if (result == true || result == null) {
+                await _loadWords();
+                ref.read(deckListProvider.notifier).refreshWordCount(widget.deck.id);
+              }
+            },
+            child: const Text('批量添加'),
+          ),
+        ],
+        cancelButton: CupertinoActionSheetAction(
+          onPressed: () => Navigator.pop(context),
+          child: const Text('取消'),
+        ),
       ),
     );
   }
