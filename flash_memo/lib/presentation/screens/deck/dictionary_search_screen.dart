@@ -256,7 +256,8 @@ class _DictionarySearchScreenState extends ConsumerState<DictionarySearchScreen>
                   const SizedBox(height: 8),
                   Text(
                     '搜索内置词典，长按可添加到单词本',
-                    style: theme.textTheme.bodyMedium?.copyWith(
+                    style: TextStyle(
+                      fontSize: 14,
                       color: isLight
                           ? AppTheme.lightTextSecondary
                           : AppTheme.darkTextSecondary,

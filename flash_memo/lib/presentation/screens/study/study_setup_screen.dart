@@ -617,7 +617,8 @@ class _StudySetupScreenState extends ConsumerState<StudySetupScreen> {
         const SizedBox(height: 8),
         Text(
           '你的每日学习目标已就绪，点击开始学习',
-          style: theme.textTheme.bodyMedium?.copyWith(
+          style: TextStyle(
+            fontSize: 14,
             color: isLight
                 ? AppTheme.lightTextSecondary
                 : AppTheme.darkTextSecondary,
