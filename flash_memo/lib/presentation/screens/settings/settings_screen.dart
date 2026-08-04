@@ -64,101 +64,161 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final isLight = theme.brightness == Brightness.light;
     final themeState = ref.watch(themeProvider);
 
-    if (_isLoading) {
-      return Scaffold(
-        appBar: AppBar(title: const Text('设置')),
-        body: const Center(child: CircularProgressIndicator()),
-      );
-    }
-
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('设置'),
-      ),
-      body: ListView(
-        padding: const EdgeInsets.symmetric(vertical: 16),
+      body: Stack(
         children: [
-          // 外观
-          _buildSectionCard(
-            context,
-            title: '外观',
-            isLight: isLight,
-            children: [
-              _buildSettingItem(
-                context,
-                icon: CupertinoIcons.sun_max_fill,
-                iconColor: const Color(0xFFFF9500),
-                iconBgColor: const Color(0xFFFF9500).withOpacity(0.12),
-                title: '主题模式',
-                value: _getThemeModeText(themeState.themeMode),
-                onTap: () => _showThemeModePicker(context, ref),
+          _isLoading
+              ? const Center(child: CircularProgressIndicator())
+              : SafeArea(
+                  child: ListView(
+                    padding: const EdgeInsets.fromLTRB(0, 68, 0, 16),
+                    children: [
+                      // 外观
+                      _buildSectionCard(
+                        context,
+                        title: '外观',
+                        isLight: isLight,
+                        children: [
+                          _buildSettingItem(
+                            context,
+                            icon: CupertinoIcons.sun_max_fill,
+                            iconColor: const Color(0xFFFF9500),
+                            iconBgColor: const Color(0xFFFF9500).withOpacity(0.12),
+                            title: '主题模式',
+                            value: _getThemeModeText(themeState.themeMode),
+                            onTap: () => _showThemeModePicker(context, ref),
+                          ),
+                          _buildSettingItem(
+                            context,
+                            icon: CupertinoIcons.paintbrush_fill,
+                            iconColor: const Color(0xFFAF52DE),
+                            iconBgColor: const Color(0xFFAF52DE).withOpacity(0.12),
+                            title: '主题色',
+                            value: _getAccentColorText(themeState.accentColor),
+                            onTap: () => _showAccentColorPicker(context, ref),
+                          ),
+                          _buildSettingItem(
+                            context,
+                            icon: CupertinoIcons.wand_stars,
+                            iconColor: const Color(0xFF5856D6),
+                            iconBgColor: const Color(0xFF5856D6).withOpacity(0.12),
+                            title: '动画风格',
+                            value: _animationStyle == 'fancy' ? '华丽' : '基础',
+                            onTap: () => _showAnimationStylePicker(context),
+                          ),
+                        ],
+                      ),
+
+                      const SizedBox(height: 16),
+
+                      // 词典
+                      _buildSectionCard(
+                        context,
+                        title: '词典',
+                        isLight: isLight,
+                        children: [
+                          _buildPhoneticBracketItem(context, isLight),
+                        ],
+                      ),
+
+                      const SizedBox(height: 16),
+
+                      // 语音
+                      _buildSectionCard(
+                        context,
+                        title: '语音',
+                        isLight: isLight,
+                        children: [
+                          _buildSettingItem(
+                            context,
+                            icon: CupertinoIcons.speaker_2_fill,
+                            iconColor: const Color(0xFF5AC8FA),
+                            iconBgColor: const Color(0xFF5AC8FA).withOpacity(0.12),
+                            title: '发音偏好',
+                            value: _getTtsVoiceText(_ttsVoice),
+                            onTap: () => _showTtsVoicePicker(context),
+                          ),
+                        ],
+                      ),
+
+                      const SizedBox(height: 16),
+
+                      // 通知
+                      _buildSectionCard(
+                        context,
+                        title: '通知',
+                        isLight: isLight,
+                        children: [
+                          _buildNotificationItem(context, isLight),
+                        ],
+                      ),
+
+                      const SizedBox(height: 16),
+                    ],
+                  ),
+                ),
+          // 固定导航栏
+          Positioned(
+            top: 0,
+            left: 0,
+            right: 0,
+            child: SafeArea(
+              bottom: false,
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                decoration: BoxDecoration(
+                  color: isLight ? AppTheme.lightBackground : AppTheme.darkBackground,
+                  border: Border(
+                    bottom: BorderSide(
+                      color: isLight ? const Color(0xFFD1D1D6) : const Color(0xFF48484A),
+                      width: 1,
+                    ),
+                  ),
+                ),
+                child: SizedBox(
+                  height: 40,
+                  child: Stack(
+                    alignment: Alignment.center,
+                    children: [
+                      Text(
+                        '设置',
+                        style: TextStyle(
+                          fontSize: 15,
+                          color: isLight
+                              ? AppTheme.lightTextSecondary
+                              : AppTheme.darkTextSecondary,
+                        ),
+                      ),
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: Container(
+                          width: 36,
+                          height: 36,
+                          decoration: BoxDecoration(
+                            color: isLight
+                                ? theme.colorScheme.primary.withOpacity(0.08)
+                                : Colors.white.withOpacity(0.08),
+                            shape: BoxShape.circle,
+                          ),
+                          child: IconButton(
+                            padding: EdgeInsets.zero,
+                            icon: Icon(
+                              CupertinoIcons.back,
+                              size: 18,
+                              color: isLight
+                                  ? theme.colorScheme.primary
+                                  : Colors.white,
+                            ),
+                            onPressed: () => Navigator.pop(context),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
               ),
-              _buildSettingItem(
-                context,
-                icon: CupertinoIcons.paintbrush_fill,
-                iconColor: const Color(0xFFAF52DE),
-                iconBgColor: const Color(0xFFAF52DE).withOpacity(0.12),
-                title: '主题色',
-                value: _getAccentColorText(themeState.accentColor),
-                onTap: () => _showAccentColorPicker(context, ref),
-              ),
-              _buildSettingItem(
-                context,
-                icon: CupertinoIcons.wand_stars,
-                iconColor: const Color(0xFF5856D6),
-                iconBgColor: const Color(0xFF5856D6).withOpacity(0.12),
-                title: '动画风格',
-                value: _animationStyle == 'fancy' ? '华丽' : '基础',
-                onTap: () => _showAnimationStylePicker(context),
-              ),
-            ],
+            ),
           ),
-
-          const SizedBox(height: 16),
-
-          // 词典
-          _buildSectionCard(
-            context,
-            title: '词典',
-            isLight: isLight,
-            children: [
-              _buildPhoneticBracketItem(context, isLight),
-            ],
-          ),
-
-          const SizedBox(height: 16),
-
-          // 语音
-          _buildSectionCard(
-            context,
-            title: '语音',
-            isLight: isLight,
-            children: [
-              _buildSettingItem(
-                context,
-                icon: CupertinoIcons.speaker_2_fill,
-                iconColor: const Color(0xFF5AC8FA),
-                iconBgColor: const Color(0xFF5AC8FA).withOpacity(0.12),
-                title: '发音偏好',
-                value: _getTtsVoiceText(_ttsVoice),
-                onTap: () => _showTtsVoicePicker(context),
-              ),
-            ],
-          ),
-
-          const SizedBox(height: 16),
-
-          // 通知
-          _buildSectionCard(
-            context,
-            title: '通知',
-            isLight: isLight,
-            children: [
-              _buildNotificationItem(context, isLight),
-            ],
-          ),
-
-          const SizedBox(height: 16),
         ],
       ),
     );

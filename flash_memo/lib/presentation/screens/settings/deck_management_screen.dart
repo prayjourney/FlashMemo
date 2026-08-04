@@ -21,32 +21,115 @@ class DeckManagementScreen extends ConsumerWidget {
     final isLight = theme.brightness == Brightness.light;
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('单词本管理'),
-        actions: [
-          IconButton(
-            icon: const Icon(CupertinoIcons.add),
-            onPressed: () => _showCreateDeckDialog(context, deckNotifier),
+      body: Stack(
+        children: [
+          deckState.isLoading
+              ? const Center(child: CircularProgressIndicator())
+              : SafeArea(
+                  child: deckState.decks.isEmpty
+                      ? _buildEmptyState(context)
+                      : ListView.builder(
+                          padding: const EdgeInsets.fromLTRB(16, 68, 16, 16),
+                          itemCount: deckState.decks.length,
+                          itemBuilder: (context, index) {
+                            final deck = deckState.decks[index];
+                            return _DeckManagementCard(
+                              deck: deck,
+                              isLight: isLight,
+                              onEdit: () => _showEditDeckDialog(context, deckNotifier, deck),
+                              onDelete: () => _confirmDelete(context, deckNotifier, deck),
+                            );
+                          },
+                        ),
+                ),
+          // 固定导航栏
+          Positioned(
+            top: 0,
+            left: 0,
+            right: 0,
+            child: SafeArea(
+              bottom: false,
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                decoration: BoxDecoration(
+                  color: isLight ? AppTheme.lightBackground : AppTheme.darkBackground,
+                  border: Border(
+                    bottom: BorderSide(
+                      color: isLight ? const Color(0xFFD1D1D6) : const Color(0xFF48484A),
+                      width: 1,
+                    ),
+                  ),
+                ),
+                child: SizedBox(
+                  height: 40,
+                  child: Stack(
+                    alignment: Alignment.center,
+                    children: [
+                      Text(
+                        '单词本管理',
+                        style: TextStyle(
+                          fontSize: 15,
+                          color: isLight
+                              ? AppTheme.lightTextSecondary
+                              : AppTheme.darkTextSecondary,
+                        ),
+                      ),
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: Container(
+                          width: 36,
+                          height: 36,
+                          decoration: BoxDecoration(
+                            color: isLight
+                                ? theme.colorScheme.primary.withOpacity(0.08)
+                                : Colors.white.withOpacity(0.08),
+                            shape: BoxShape.circle,
+                          ),
+                          child: IconButton(
+                            padding: EdgeInsets.zero,
+                            icon: Icon(
+                              CupertinoIcons.back,
+                              size: 18,
+                              color: isLight
+                                  ? theme.colorScheme.primary
+                                  : Colors.white,
+                            ),
+                            onPressed: () => Navigator.pop(context),
+                          ),
+                        ),
+                      ),
+                      Align(
+                        alignment: Alignment.centerRight,
+                        child: Container(
+                          width: 36,
+                          height: 36,
+                          decoration: BoxDecoration(
+                            color: isLight
+                                ? theme.colorScheme.primary.withOpacity(0.08)
+                                : Colors.white.withOpacity(0.08),
+                            shape: BoxShape.circle,
+                          ),
+                          child: IconButton(
+                            padding: EdgeInsets.zero,
+                            icon: Icon(
+                              CupertinoIcons.add,
+                              size: 18,
+                              color: isLight
+                                  ? theme.colorScheme.primary
+                                  : Colors.white,
+                            ),
+                            onPressed: () => _showCreateDeckDialog(context, deckNotifier),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
           ),
         ],
       ),
-      body: deckState.isLoading
-          ? const Center(child: CircularProgressIndicator())
-          : deckState.decks.isEmpty
-              ? _buildEmptyState(context)
-              : ListView.builder(
-                  padding: const EdgeInsets.all(16),
-                  itemCount: deckState.decks.length,
-                  itemBuilder: (context, index) {
-                    final deck = deckState.decks[index];
-                    return _DeckManagementCard(
-                      deck: deck,
-                      isLight: isLight,
-                      onEdit: () => _showEditDeckDialog(context, deckNotifier, deck),
-                      onDelete: () => _confirmDelete(context, deckNotifier, deck),
-                    );
-                  },
-                ),
     );
   }
 

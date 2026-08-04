@@ -147,33 +147,98 @@ class _AchievementScreenState extends State<AchievementScreen> {
     final totalCount = achievements.length;
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('我的成就'),
-      ),
-      body: _isLoading
-          ? const Center(child: CircularProgressIndicator())
-          : RefreshIndicator(
-              onRefresh: _loadData,
-              child: SingleChildScrollView(
-                physics: const AlwaysScrollableScrollPhysics(),
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  children: [
-                    // 顶部进度概览
-                    _buildProgressOverview(
-                      theme,
-                      isLight,
-                      unlockedCount: unlockedCount,
-                      totalCount: totalCount,
+      body: Stack(
+        children: [
+          _isLoading
+              ? const Center(child: CircularProgressIndicator())
+              : SafeArea(
+                  child: RefreshIndicator(
+                    onRefresh: _loadData,
+                    child: SingleChildScrollView(
+                      physics: const AlwaysScrollableScrollPhysics(),
+                      padding: const EdgeInsets.fromLTRB(16, 68, 16, 16),
+                      child: Column(
+                        children: [
+                          // 顶部进度概览
+                          _buildProgressOverview(
+                            theme,
+                            isLight,
+                            unlockedCount: unlockedCount,
+                            totalCount: totalCount,
+                          ),
+                          const SizedBox(height: 24),
+                          // 成就网格
+                          _buildAchievementGrid(theme, isLight, achievements),
+                          const SizedBox(height: 32),
+                        ],
+                      ),
                     ),
-                    const SizedBox(height: 24),
-                    // 成就网格
-                    _buildAchievementGrid(theme, isLight, achievements),
-                    const SizedBox(height: 32),
-                  ],
+                  ),
+                ),
+          // 固定导航栏
+          Positioned(
+            top: 0,
+            left: 0,
+            right: 0,
+            child: SafeArea(
+              bottom: false,
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                decoration: BoxDecoration(
+                  color: isLight ? AppTheme.lightBackground : AppTheme.darkBackground,
+                  border: Border(
+                    bottom: BorderSide(
+                      color: isLight ? const Color(0xFFD1D1D6) : const Color(0xFF48484A),
+                      width: 1,
+                    ),
+                  ),
+                ),
+                child: SizedBox(
+                  height: 40,
+                  child: Stack(
+                    alignment: Alignment.center,
+                    children: [
+                      Text(
+                        '我的成就',
+                        style: TextStyle(
+                          fontSize: 15,
+                          color: isLight
+                              ? AppTheme.lightTextSecondary
+                              : AppTheme.darkTextSecondary,
+                        ),
+                      ),
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: Container(
+                          width: 36,
+                          height: 36,
+                          decoration: BoxDecoration(
+                            color: isLight
+                                ? theme.colorScheme.primary.withOpacity(0.08)
+                                : Colors.white.withOpacity(0.08),
+                            shape: BoxShape.circle,
+                          ),
+                          child: IconButton(
+                            padding: EdgeInsets.zero,
+                            icon: Icon(
+                              CupertinoIcons.back,
+                              size: 18,
+                              color: isLight
+                                  ? theme.colorScheme.primary
+                                  : Colors.white,
+                            ),
+                            onPressed: () => Navigator.pop(context),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),
+          ),
+        ],
+      ),
     );
   }
 

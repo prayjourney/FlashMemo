@@ -134,74 +134,135 @@ class _StudyPlanScreenState extends ConsumerState<StudyPlanScreen> {
     final isLight = theme.brightness == Brightness.light;
     final deckState = ref.watch(deckListProvider);
 
-    if (_isLoading) {
-      return Scaffold(
-        appBar: AppBar(title: const Text('学习计划')),
-        body: const Center(child: CircularProgressIndicator()),
-      );
-    }
-
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('学习计划'),
-      ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // 说明文字
-            Text(
-              '设置你的每日学习目标，开启一键学习',
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: isLight
-                    ? AppTheme.lightTextSecondary
-                    : AppTheme.darkTextSecondary,
-              ),
-            ),
-            const SizedBox(height: 24),
+      body: Stack(
+        children: [
+          _isLoading
+              ? const Center(child: CircularProgressIndicator())
+              : SafeArea(
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.fromLTRB(16, 68, 16, 16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        // 说明文字
+                        Text(
+                          '设置你的每日学习目标，开启一键学习',
+                          style: TextStyle(
+                            fontSize: 14,
+                            color: isLight
+                                ? AppTheme.lightTextSecondary
+                                : AppTheme.darkTextSecondary,
+                          ),
+                        ),
+                        const SizedBox(height: 24),
 
-            // 单词本选择
-            _buildSectionTitle('选择单词本', theme),
-            const SizedBox(height: 8),
-            _buildDeckSelector(deckState.decks, isLight),
-            const SizedBox(height: 24),
+                        // 单词本选择
+                        _buildSectionTitle('选择单词本', theme),
+                        const SizedBox(height: 8),
+                        _buildDeckSelector(deckState.decks, isLight),
+                        const SizedBox(height: 24),
 
-            // 单词难度（仅对扩展单词本生效）
-            if (_useExpansionDeck) ...[
-              _buildSectionTitle('单词难度', theme),
-              const SizedBox(height: 8),
-              _buildDifficultySelector(theme, isLight),
-              const SizedBox(height: 24),
-            ],
+                        // 单词难度（仅对扩展单词本生效）
+                        if (_useExpansionDeck) ...[
+                          _buildSectionTitle('单词难度', theme),
+                          const SizedBox(height: 8),
+                          _buildDifficultySelector(theme, isLight),
+                          const SizedBox(height: 24),
+                        ],
 
-            // 每日学习数量
-            _buildSectionTitle('每日学习数量', theme),
-            const SizedBox(height: 8),
-            _buildDailyCountSelector(theme, isLight),
-            const SizedBox(height: 24),
+                        // 每日学习数量
+                        _buildSectionTitle('每日学习数量', theme),
+                        const SizedBox(height: 8),
+                        _buildDailyCountSelector(theme, isLight),
+                        const SizedBox(height: 24),
 
-            // 保存按钮
-            SizedBox(
-              width: double.infinity,
-              child: ElevatedButton(
-                onPressed: _savePlan,
-                child: Text(_hasPlan ? '更新计划' : '保存计划'),
-              ),
-            ),
-            const SizedBox(height: 12),
+                        // 保存按钮
+                        SizedBox(
+                          width: double.infinity,
+                          child: ElevatedButton(
+                            onPressed: _savePlan,
+                            child: Text(_hasPlan ? '更新计划' : '保存计划'),
+                          ),
+                        ),
+                        const SizedBox(height: 12),
 
-            // 清除按钮
-            if (_hasPlan)
-              SizedBox(
-                width: double.infinity,
-                child: OutlinedButton(
-                  onPressed: _clearPlan,
-                  child: const Text('清除计划'),
+                        // 清除按钮
+                        if (_hasPlan)
+                          SizedBox(
+                            width: double.infinity,
+                            child: OutlinedButton(
+                              onPressed: _clearPlan,
+                              child: const Text('清除计划'),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                ),
+          // 固定导航栏
+          Positioned(
+            top: 0,
+            left: 0,
+            right: 0,
+            child: SafeArea(
+              bottom: false,
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                decoration: BoxDecoration(
+                  color: isLight ? AppTheme.lightBackground : AppTheme.darkBackground,
+                  border: Border(
+                    bottom: BorderSide(
+                      color: isLight ? const Color(0xFFD1D1D6) : const Color(0xFF48484A),
+                      width: 1,
+                    ),
+                  ),
+                ),
+                child: SizedBox(
+                  height: 40,
+                  child: Stack(
+                    alignment: Alignment.center,
+                    children: [
+                      Text(
+                        '学习计划',
+                        style: TextStyle(
+                          fontSize: 15,
+                          color: isLight
+                              ? AppTheme.lightTextSecondary
+                              : AppTheme.darkTextSecondary,
+                        ),
+                      ),
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: Container(
+                          width: 36,
+                          height: 36,
+                          decoration: BoxDecoration(
+                            color: isLight
+                                ? theme.colorScheme.primary.withOpacity(0.08)
+                                : Colors.white.withOpacity(0.08),
+                            shape: BoxShape.circle,
+                          ),
+                          child: IconButton(
+                            padding: EdgeInsets.zero,
+                            icon: Icon(
+                              CupertinoIcons.back,
+                              size: 18,
+                              color: isLight
+                                  ? theme.colorScheme.primary
+                                  : Colors.white,
+                            ),
+                            onPressed: () => Navigator.pop(context),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
-          ],
-        ),
+            ),
+          ),
+        ],
       ),
     );
   }

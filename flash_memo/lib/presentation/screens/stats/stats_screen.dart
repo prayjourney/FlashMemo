@@ -111,72 +111,155 @@ class _StatsScreenState extends State<StatsScreen> {
     final todayLog = _getTodayLog();
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('统计'),
-        actions: [
-          IconButton(
-            icon: const Icon(CupertinoIcons.share),
-            onPressed: _isLoading ? null : _showShareOptions,
-          ),
-        ],
-      ),
-      body: _isLoading
-          ? const Center(child: CircularProgressIndicator())
-          : RefreshIndicator(
-              onRefresh: _loadStats,
-              child: SingleChildScrollView(
-                physics: const AlwaysScrollableScrollPhysics(),
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    // 打卡日历
-                    _buildSectionTitle(theme, '打卡日历'),
-                    const SizedBox(height: 12),
-                    _buildHeatmap(theme, isLight),
-                    const SizedBox(height: 32),
+      body: Stack(
+        children: [
+          _isLoading
+              ? const Center(child: CircularProgressIndicator())
+              : SafeArea(
+                  child: RefreshIndicator(
+                    onRefresh: _loadStats,
+                    child: SingleChildScrollView(
+                      physics: const AlwaysScrollableScrollPhysics(),
+                      padding: const EdgeInsets.fromLTRB(16, 68, 16, 16),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          // 打卡日历
+                          _buildSectionTitle(theme, '打卡日历'),
+                          const SizedBox(height: 12),
+                          _buildHeatmap(theme, isLight),
+                          const SizedBox(height: 32),
 
-                    // 今日概况
-                    _buildSectionTitle(theme, '今日学习'),
-                    const SizedBox(height: 12),
-                    _buildTodayCard(theme, isLight, todayLog),
-                    const SizedBox(height: 32),
+                          // 今日概况
+                          _buildSectionTitle(theme, '今日学习'),
+                          const SizedBox(height: 12),
+                          _buildTodayCard(theme, isLight, todayLog),
+                          const SizedBox(height: 32),
 
-                    // 累计数据
-                    _buildSectionTitle(theme, '累计数据'),
-                    const SizedBox(height: 12),
-                    _buildSummaryGrid(theme, isLight),
-                    const SizedBox(height: 32),
+                          // 累计数据
+                          _buildSectionTitle(theme, '累计数据'),
+                          const SizedBox(height: 12),
+                          _buildSummaryGrid(theme, isLight),
+                          const SizedBox(height: 32),
 
-                    // 近 7 天趋势
-                    _buildSectionTitle(theme, '近 7 天趋势'),
-                    const SizedBox(height: 12),
-                    _buildWeeklyBarChart(theme, isLight),
-                    const SizedBox(height: 32),
+                          // 近 7 天趋势
+                          _buildSectionTitle(theme, '近 7 天趋势'),
+                          const SizedBox(height: 12),
+                          _buildWeeklyBarChart(theme, isLight),
+                          const SizedBox(height: 32),
 
-                    // 近 7 天学习时长
-                    _buildSectionTitle(theme, '近 7 天学习时长'),
-                    const SizedBox(height: 12),
-                    _buildDurationChart(theme, isLight),
-                    const SizedBox(height: 32),
+                          // 近 7 天学习时长
+                          _buildSectionTitle(theme, '近 7 天学习时长'),
+                          const SizedBox(height: 12),
+                          _buildDurationChart(theme, isLight),
+                          const SizedBox(height: 32),
 
-                    // 近 30 天趋势
-                    _buildSectionTitle(theme, '近 30 天趋势'),
-                    const SizedBox(height: 12),
-                    _buildMonthlyLineChart(theme, isLight),
-                    const SizedBox(height: 32),
+                          // 近 30 天趋势
+                          _buildSectionTitle(theme, '近 30 天趋势'),
+                          const SizedBox(height: 12),
+                          _buildMonthlyLineChart(theme, isLight),
+                          const SizedBox(height: 32),
 
-                    // 掌握度分布
-                    _buildSectionTitle(theme, '掌握度分布'),
-                    const SizedBox(height: 12),
-                    _buildMasteryPieChart(theme, isLight),
-                    const SizedBox(height: 32),
+                          // 掌握度分布
+                          _buildSectionTitle(theme, '掌握度分布'),
+                          const SizedBox(height: 12),
+                          _buildMasteryPieChart(theme, isLight),
+                          const SizedBox(height: 32),
 
 
-                  ],
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+          // 固定导航栏
+          Positioned(
+            top: 0,
+            left: 0,
+            right: 0,
+            child: SafeArea(
+              bottom: false,
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                decoration: BoxDecoration(
+                  color: isLight ? AppTheme.lightBackground : AppTheme.darkBackground,
+                  border: Border(
+                    bottom: BorderSide(
+                      color: isLight ? const Color(0xFFD1D1D6) : const Color(0xFF48484A),
+                      width: 1,
+                    ),
+                  ),
+                ),
+                child: SizedBox(
+                  height: 40,
+                  child: Stack(
+                    alignment: Alignment.center,
+                    children: [
+                      Text(
+                        '统计',
+                        style: TextStyle(
+                          fontSize: 15,
+                          color: isLight
+                              ? AppTheme.lightTextSecondary
+                              : AppTheme.darkTextSecondary,
+                        ),
+                      ),
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: Container(
+                          width: 36,
+                          height: 36,
+                          decoration: BoxDecoration(
+                            color: isLight
+                                ? theme.colorScheme.primary.withOpacity(0.08)
+                                : Colors.white.withOpacity(0.08),
+                            shape: BoxShape.circle,
+                          ),
+                          child: IconButton(
+                            padding: EdgeInsets.zero,
+                            icon: Icon(
+                              CupertinoIcons.back,
+                              size: 18,
+                              color: isLight
+                                  ? theme.colorScheme.primary
+                                  : Colors.white,
+                            ),
+                            onPressed: () => Navigator.pop(context),
+                          ),
+                        ),
+                      ),
+                      Align(
+                        alignment: Alignment.centerRight,
+                        child: Container(
+                          width: 36,
+                          height: 36,
+                          decoration: BoxDecoration(
+                            color: isLight
+                                ? theme.colorScheme.primary.withOpacity(0.08)
+                                : Colors.white.withOpacity(0.08),
+                            shape: BoxShape.circle,
+                          ),
+                          child: IconButton(
+                            padding: EdgeInsets.zero,
+                            icon: Icon(
+                              CupertinoIcons.share,
+                              size: 18,
+                              color: isLight
+                                  ? theme.colorScheme.primary
+                                  : Colors.white,
+                            ),
+                            onPressed: _isLoading ? null : _showShareOptions,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),
+          ),
+        ],
+      ),
     );
   }
 

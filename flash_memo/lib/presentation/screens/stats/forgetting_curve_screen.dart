@@ -1,6 +1,7 @@
 import 'dart:math' show exp;
 
 import 'package:fl_chart/fl_chart.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_theme.dart';
@@ -55,59 +56,124 @@ class _ForgettingCurveScreenState extends State<ForgettingCurveScreen> {
     final isLight = theme.brightness == Brightness.light;
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('遗忘曲线'),
-      ),
-      body: _isLoading
-          ? const Center(child: CircularProgressIndicator())
-          : RefreshIndicator(
-              onRefresh: _loadData,
-              child: SingleChildScrollView(
-                physics: const AlwaysScrollableScrollPhysics(),
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    // 记忆健康度概览
-                    _buildHealthCard(theme, isLight),
-                    const SizedBox(height: 32),
+      body: Stack(
+        children: [
+          _isLoading
+              ? const Center(child: CircularProgressIndicator())
+              : SafeArea(
+                  child: RefreshIndicator(
+                    onRefresh: _loadData,
+                    child: SingleChildScrollView(
+                      physics: const AlwaysScrollableScrollPhysics(),
+                      padding: const EdgeInsets.fromLTRB(16, 68, 16, 16),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          // 记忆健康度概览
+                          _buildHealthCard(theme, isLight),
+                          const SizedBox(height: 32),
 
-                    // 理论遗忘曲线
-                    _buildSectionTitle(theme, '艾宾浩斯遗忘曲线'),
-                    const SizedBox(height: 8),
-                    _buildSubtitle(
-                      theme,
-                      '记忆保留率随时间的自然衰退规律',
-                    ),
-                    const SizedBox(height: 12),
-                    _buildForgettingCurveChart(theme, isLight),
-                    const SizedBox(height: 32),
+                          // 理论遗忘曲线
+                          _buildSectionTitle(theme, '艾宾浩斯遗忘曲线'),
+                          const SizedBox(height: 8),
+                          _buildSubtitle(
+                            theme,
+                            '记忆保留率随时间的自然衰退规律',
+                          ),
+                          const SizedBox(height: 12),
+                          _buildForgettingCurveChart(theme, isLight),
+                          const SizedBox(height: 32),
 
-                    // SM-2 间隔增长
-                    _buildSectionTitle(theme, 'SM-2 间隔增长'),
-                    const SizedBox(height: 8),
-                    _buildSubtitle(
-                      theme,
-                      '每次正确复习后，下次复习间隔的增长趋势',
-                    ),
-                    const SizedBox(height: 12),
-                    _buildIntervalGrowthChart(theme, isLight),
-                    const SizedBox(height: 32),
+                          // SM-2 间隔增长
+                          _buildSectionTitle(theme, 'SM-2 间隔增长'),
+                          const SizedBox(height: 8),
+                          _buildSubtitle(
+                            theme,
+                            '每次正确复习后，下次复习间隔的增长趋势',
+                          ),
+                          const SizedBox(height: 12),
+                          _buildIntervalGrowthChart(theme, isLight),
+                          const SizedBox(height: 32),
 
-                    // 间隔分布
-                    _buildSectionTitle(theme, '单词间隔分布'),
-                    const SizedBox(height: 8),
-                    _buildSubtitle(
-                      theme,
-                      '你的单词按复习间隔的分组统计',
+                          // 间隔分布
+                          _buildSectionTitle(theme, '单词间隔分布'),
+                          const SizedBox(height: 8),
+                          _buildSubtitle(
+                            theme,
+                            '你的单词按复习间隔的分组统计',
+                          ),
+                          const SizedBox(height: 12),
+                          _buildIntervalDistributionChart(theme, isLight),
+                          const SizedBox(height: 32),
+                        ],
+                      ),
                     ),
-                    const SizedBox(height: 12),
-                    _buildIntervalDistributionChart(theme, isLight),
-                    const SizedBox(height: 32),
-                  ],
+                  ),
+                ),
+          // 固定导航栏
+          Positioned(
+            top: 0,
+            left: 0,
+            right: 0,
+            child: SafeArea(
+              bottom: false,
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                decoration: BoxDecoration(
+                  color: isLight ? AppTheme.lightBackground : AppTheme.darkBackground,
+                  border: Border(
+                    bottom: BorderSide(
+                      color: isLight ? const Color(0xFFD1D1D6) : const Color(0xFF48484A),
+                      width: 1,
+                    ),
+                  ),
+                ),
+                child: SizedBox(
+                  height: 40,
+                  child: Stack(
+                    alignment: Alignment.center,
+                    children: [
+                      Text(
+                        '遗忘曲线',
+                        style: TextStyle(
+                          fontSize: 15,
+                          color: isLight
+                              ? AppTheme.lightTextSecondary
+                              : AppTheme.darkTextSecondary,
+                        ),
+                      ),
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: Container(
+                          width: 36,
+                          height: 36,
+                          decoration: BoxDecoration(
+                            color: isLight
+                                ? theme.colorScheme.primary.withOpacity(0.08)
+                                : Colors.white.withOpacity(0.08),
+                            shape: BoxShape.circle,
+                          ),
+                          child: IconButton(
+                            padding: EdgeInsets.zero,
+                            icon: Icon(
+                              CupertinoIcons.back,
+                              size: 18,
+                              color: isLight
+                                  ? theme.colorScheme.primary
+                                  : Colors.white,
+                            ),
+                            onPressed: () => Navigator.pop(context),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),
+          ),
+        ],
+      ),
     );
   }
 
