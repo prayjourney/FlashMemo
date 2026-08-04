@@ -172,8 +172,8 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
       body: Stack(
         children: [
           SafeArea(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(16, 64, 16, 16),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 64, 16, 0),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -392,47 +392,55 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
           const SizedBox(height: 8),
 
           // 单词列表
-          if (_isLoading || _isSearching)
-            const Center(child: CircularProgressIndicator())
-          else if (_words.isEmpty)
-            _buildEmptyState(isLight, _searchController.text.isNotEmpty || _currentFilter != 'all')
-          else
-            ..._words.map((word) => _WordListTile(
-              word: word,
-              isLight: isLight,
-              usePhoneticBracket: ref.watch(phoneticDisplayProvider),
-              ttsVoice: _ttsVoice,
-              onToggleStar: () => _toggleStar(word),
-              onEdit: () async {
-                final result = await Navigator.push<bool>(
-                  context,
-                  MaterialPageRoute(
-                    builder: (_) => WordEditScreen(
-                      deck: widget.deck,
-                      word: word,
-                    ),
-                  ),
-                );
-                if (result == true) {
-                  await _loadWords();
-                  ref.read(deckListProvider.notifier).refreshWordCount(widget.deck.id);
-                }
-              },
-              onDelete: () => _deleteWord(word.id),
-              onPreview: () => _showPreviewSheet(word, isLight),
-              onShare: () => _shareWord(word),
-              onNote: () async {
-                final result = await Navigator.push<bool>(
-                  context,
-                  MaterialPageRoute(
-                    builder: (_) => WordNoteScreen(word: word),
-                  ),
-                );
-                if (result == true) {
-                  await _loadWords();
-                }
-              },
-            )),
+          Expanded(
+            child: _isLoading || _isSearching
+                ? const Center(child: CircularProgressIndicator())
+                : _words.isEmpty
+                    ? _buildEmptyState(isLight, _searchController.text.isNotEmpty || _currentFilter != 'all')
+                    : ListView.builder(
+                        padding: EdgeInsets.zero,
+                        itemCount: _words.length,
+                        itemBuilder: (context, index) {
+                          final word = _words[index];
+                          return _WordListTile(
+                            word: word,
+                            isLight: isLight,
+                            usePhoneticBracket: ref.watch(phoneticDisplayProvider),
+                            ttsVoice: _ttsVoice,
+                            onToggleStar: () => _toggleStar(word),
+                            onEdit: () async {
+                              final result = await Navigator.push<bool>(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (_) => WordEditScreen(
+                                    deck: widget.deck,
+                                    word: word,
+                                  ),
+                                ),
+                              );
+                              if (result == true) {
+                                await _loadWords();
+                                ref.read(deckListProvider.notifier).refreshWordCount(widget.deck.id);
+                              }
+                            },
+                            onDelete: () => _deleteWord(word.id),
+                            onPreview: () => _showPreviewSheet(word, isLight),
+                            onShare: () => _shareWord(word),
+                            onNote: () async {
+                              final result = await Navigator.push<bool>(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (_) => WordNoteScreen(word: word),
+                                ),
+                              );
+                              if (result == true) {
+                                await _loadWords();
+                              }
+                            },
+                          );
+                        },
+                      ),
+          ),
         ],
       ),
     ),
