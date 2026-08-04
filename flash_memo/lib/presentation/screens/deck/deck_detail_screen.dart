@@ -205,42 +205,45 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        widget.deck.isDefault
-                            ? (AppLocalizations.of(context)?.defaultDeck ?? widget.deck.name)
-                            : widget.deck.name,
-                        style: const TextStyle(
-                          fontSize: 17,
-                          fontWeight: FontWeight.w600,
-                          letterSpacing: -0.01,
-                        ),
-                      ),
-                      const SizedBox(height: 4),
                       Row(
                         children: [
-                          if (widget.deck.description != null &&
-                              widget.deck.description!.isNotEmpty)
-                            Expanded(
-                              child: Text(
-                                widget.deck.description!,
-                                style: TextStyle(
-                                  fontSize: 14,
-                                  color: isLight
-                                      ? AppTheme.lightTextSecondary
-                                      : AppTheme.darkTextSecondary,
-                                ),
+                          Expanded(
+                            child: Text(
+                              widget.deck.isDefault
+                                  ? (AppLocalizations.of(context)?.defaultDeck ?? widget.deck.name)
+                                  : widget.deck.name,
+                              style: const TextStyle(
+                                fontSize: 17,
+                                fontWeight: FontWeight.w600,
+                                letterSpacing: -0.01,
                               ),
                             ),
+                          ),
                           Text(
                             '$_totalCount 个单词',
                             style: TextStyle(
-                              fontSize: 15,
-                              color: accentColor,
-                              fontWeight: FontWeight.w600,
+                              fontSize: 13,
+                              color: isLight
+                                  ? AppTheme.lightTextSecondary
+                                  : AppTheme.darkTextSecondary,
                             ),
                           ),
                         ],
                       ),
+                      if (widget.deck.description != null &&
+                          widget.deck.description!.isNotEmpty)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 4),
+                          child: Text(
+                            widget.deck.description!,
+                            style: TextStyle(
+                              fontSize: 14,
+                              color: isLight
+                                  ? AppTheme.lightTextSecondary
+                                  : AppTheme.darkTextSecondary,
+                            ),
+                          ),
+                        ),
                     ],
                   ),
                 ),
