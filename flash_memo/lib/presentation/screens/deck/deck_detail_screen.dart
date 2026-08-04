@@ -460,7 +460,15 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
         bottom: false,
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-          color: isLight ? AppTheme.lightBackground : AppTheme.darkBackground,
+          decoration: BoxDecoration(
+            color: isLight ? AppTheme.lightBackground : AppTheme.darkBackground,
+            border: Border(
+              bottom: BorderSide(
+                color: isLight ? const Color(0xFFE5E5EA) : const Color(0xFF38383A),
+                width: 0.5,
+              ),
+            ),
+          ),
           child: SizedBox(
             height: 40,
             child: Stack(

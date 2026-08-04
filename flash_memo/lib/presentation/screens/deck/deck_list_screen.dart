@@ -33,7 +33,7 @@ class DeckListScreen extends ConsumerWidget {
                   itemCount: deckState.decks.length + 1,
                   itemBuilder: (context, index) {
                     if (index == 0) {
-                      return _buildHeader(context, deckState, isLight, isMinimal);
+                      return _buildHeader(context, deckState, isLight, isMinimal, deckNotifier);
                     }
                     final deck = deckState.decks[index - 1];
                     return _DeckCard(
@@ -53,9 +53,7 @@ class DeckListScreen extends ConsumerWidget {
                     );
                   },
                 ),
-      floatingActionButton: _AnimatedFab(
-        onTap: () => _showCreateDeckDialog(context, deckNotifier),
-      ),
+      // 添加按钮已移到标题栏右侧
     );
   }
 
@@ -74,30 +72,59 @@ class DeckListScreen extends ConsumerWidget {
     );
   }
 
-  Widget _buildHeader(BuildContext context, DeckListState deckState, bool isLight, bool isMinimal) {
+  Widget _buildHeader(BuildContext context, DeckListState deckState, bool isLight, bool isMinimal, DeckListNotifier notifier) {
     final totalWords = deckState.decks.fold<int>(0, (sum, d) => sum + d.wordCount);
     return Padding(
       padding: const EdgeInsets.fromLTRB(0, 8, 0, 16),
-      child: Column(
+      child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            '单词本',
-            style: TextStyle(
-              fontSize: 28,
-              fontWeight: FontWeight.w700,
-              letterSpacing: -0.5,
-              color: isMinimal ? null : Theme.of(context).colorScheme.primary,
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  '单词本',
+                  style: TextStyle(
+                    fontSize: 28,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: -0.5,
+                    color: isMinimal ? null : Theme.of(context).colorScheme.primary,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  '${deckState.decks.length} 个单词本 · $totalWords 个单词',
+                  style: TextStyle(
+                    fontSize: 14,
+                    color: isLight
+                        ? AppTheme.lightTextSecondary
+                        : AppTheme.darkTextSecondary,
+                  ),
+                ),
+              ],
             ),
           ),
-          const SizedBox(height: 4),
-          Text(
-            '${deckState.decks.length} 个单词本 · $totalWords 个单词',
-            style: TextStyle(
-              fontSize: 14,
+          Container(
+            width: 32,
+            height: 32,
+            margin: const EdgeInsets.only(top: 4),
+            decoration: BoxDecoration(
               color: isLight
-                  ? AppTheme.lightTextSecondary
-                  : AppTheme.darkTextSecondary,
+                  ? Theme.of(context).colorScheme.primary.withOpacity(0.08)
+                  : Colors.white.withOpacity(0.08),
+              shape: BoxShape.circle,
+            ),
+            child: IconButton(
+              padding: EdgeInsets.zero,
+              iconSize: 16,
+              icon: Icon(
+                CupertinoIcons.add,
+                color: isLight
+                    ? Theme.of(context).colorScheme.primary
+                    : Colors.white,
+              ),
+              onPressed: () => _showCreateDeckDialog(context, notifier),
             ),
           ),
         ],
@@ -400,72 +427,6 @@ class _DeckCard extends StatelessWidget {
         ],
       ),
       child: card,
-    );
-  }
-}
-
-/// 带动画的悬浮添加按钮
-/// 鼠标悬停时加号持续快速顺时针旋转
-class _AnimatedFab extends StatefulWidget {
-  final VoidCallback onTap;
-
-  const _AnimatedFab({required this.onTap});
-
-  @override
-  State<_AnimatedFab> createState() => _AnimatedFabState();
-}
-
-class _AnimatedFabState extends State<_AnimatedFab>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _controller;
-
-  @override
-  void initState() {
-    super.initState();
-    _controller = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 600),
-    );
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 80),
-      child: MouseRegion(
-        onEnter: (_) => _controller.repeat(),
-        onExit: (_) {
-          _controller.stop();
-          _controller.reset();
-        },
-        child: Material(
-          color: const Color(0xFFB3D9FF),
-          shape: const CircleBorder(),
-          child: InkWell(
-            onTap: widget.onTap,
-            customBorder: const CircleBorder(),
-            child: Container(
-              width: 36,
-              height: 36,
-              alignment: Alignment.center,
-              child: RotationTransition(
-                turns: _controller,
-                child: const Icon(
-                  CupertinoIcons.add,
-                  color: Color(0xFF007AFF),
-                  size: 18,
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
     );
   }
 }
