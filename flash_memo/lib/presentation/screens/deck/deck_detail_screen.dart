@@ -309,34 +309,18 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
           const SizedBox(height: 16),
 
           // 搜索框
-          TextField(
+          CupertinoSearchTextField(
             controller: _searchController,
-            decoration: InputDecoration(
-              hintText: '搜索单词...',
-              prefixIcon: const Icon(CupertinoIcons.search),
-              suffixIcon: _searchController.text.isNotEmpty
-                  ? IconButton(
-                      icon: const Icon(CupertinoIcons.clear_circled_solid),
-                      onPressed: () {
-                        _searchController.clear();
-                        _performSearch('');
-                      },
-                    )
-                  : null,
-              filled: true,
-              fillColor: isLight ? AppTheme.lightSurface : AppTheme.darkSurface,
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(999),
-                borderSide: BorderSide.none,
-              ),
-              contentPadding: const EdgeInsets.symmetric(vertical: 12),
-            ),
+            placeholder: '搜索单词...',
             onChanged: (value) {
               _debounceTimer?.cancel();
               _debounceTimer = Timer(const Duration(milliseconds: 500), () {
                 _performSearch(value);
               });
             },
+            style: TextStyle(
+              color: isLight ? Colors.black : Colors.white,
+            ),
           ),
 
           const SizedBox(height: 12),
@@ -464,8 +448,8 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
             color: isLight ? AppTheme.lightBackground : AppTheme.darkBackground,
             border: Border(
               bottom: BorderSide(
-                color: isLight ? const Color(0xFFE5E5EA) : const Color(0xFF38383A),
-                width: 0.5,
+                color: isLight ? const Color(0xFFD1D1D6) : const Color(0xFF48484A),
+                width: 1,
               ),
             ),
           ),

@@ -289,8 +289,8 @@ class _WordDetailScreenState extends ConsumerState<WordDetailScreen> {
                   color: isLight ? AppTheme.lightBackground : AppTheme.darkBackground,
                   border: Border(
                     bottom: BorderSide(
-                      color: isLight ? const Color(0xFFE5E5EA) : const Color(0xFF38383A),
-                      width: 0.5,
+                      color: isLight ? const Color(0xFFD1D1D6) : const Color(0xFF48484A),
+                      width: 1,
                     ),
                   ),
                 ),
