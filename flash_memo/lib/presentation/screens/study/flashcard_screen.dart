@@ -469,12 +469,11 @@ class _FlashcardScreenState extends State<FlashcardScreen> {
     final currentWord = _words[_currentIndex];
 
     // 导航栏(60) + 进度条(3) = 63，Padding top 71 使间距为 8px，与单词本详情页一致
-    // bottom 8px 与顶部对称
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 71, 16, 8),
       child: Column(
         children: [
-          // 闪卡区域 - 铺满剩余空间
+          // 闪卡区域 - 上面部分，占满剩余空间
           Expanded(
             child: FlashcardWidget(
               word: currentWord,
@@ -488,12 +487,16 @@ class _FlashcardScreenState extends State<FlashcardScreen> {
             ),
           ),
 
-          // 底部评级按钮（仅在翻转后显示）
-          if (_isFlipped && !_isProcessing)
-            RatingButtons(
-              isVisible: true,
-              onRating: _onRating,
-            ),
+          // 卡片与按钮间距
+          const SizedBox(height: 8),
+
+          // 评级按钮：下面部分，始终显示
+          // 正面时禁用（灰色），反面时可点击
+          RatingButtons(
+            isVisible: true,
+            isEnabled: _isFlipped && !_isProcessing,
+            onRating: _onRating,
+          ),
         ],
       ),
     );
