@@ -690,7 +690,7 @@ class _StudySetupScreenState extends ConsumerState<StudySetupScreen> {
             ],
           ),
         ),
-        const SizedBox(height: 32),
+        const SizedBox(height: 24),
 
         // 开始学习按钮
         SizedBox(
