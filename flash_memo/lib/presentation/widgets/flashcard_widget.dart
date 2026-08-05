@@ -143,14 +143,6 @@ class _FlashcardWidgetState extends ConsumerState<FlashcardWidget>
                 widget.word.phonetic!.isNotEmpty)
               _buildPhoneticRow(theme),
             const SizedBox(height: 32),
-            Text(
-              '点击翻转查看释义',
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: isLight
-                    ? AppTheme.lightTextSecondary
-                    : AppTheme.darkTextSecondary,
-              ),
-            ),
           ],
         ),
       ),
@@ -354,14 +346,6 @@ class _FlashcardWidgetState extends ConsumerState<FlashcardWidget>
               ),
             ],
             const SizedBox(height: 16),
-            Text(
-              '点击翻回正面',
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: isLight
-                    ? AppTheme.lightTextSecondary
-                    : AppTheme.darkTextSecondary,
-              ),
-            ),
           ],
         ),
       ),

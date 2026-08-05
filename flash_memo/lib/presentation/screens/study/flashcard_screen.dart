@@ -348,88 +348,101 @@ class _FlashcardScreenState extends State<FlashcardScreen> {
                 ? const Center(child: CircularProgressIndicator())
                 : _words.isEmpty
                     ? _buildEmptyState(theme, isLight)
-                    : Padding(
-                        padding: const EdgeInsets.only(top: 60),
-                        child: _buildStudyBody(theme, isLight),
-                      ),
+                    : _buildStudyBody(theme, isLight),
           ),
-          // 固定导航栏
+          // 固定导航栏 + 进度条
           Positioned(
             top: 0,
             left: 0,
             right: 0,
             child: SafeArea(
               bottom: false,
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-                decoration: BoxDecoration(
-                  color: isLight ? AppTheme.lightBackground : AppTheme.darkBackground,
-                  border: Border(
-                    bottom: BorderSide(
-                      color: isLight ? const Color(0xFFD1D1D6) : const Color(0xFF48484A),
-                      width: 1,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                    decoration: BoxDecoration(
+                      color: isLight ? AppTheme.lightBackground : AppTheme.darkBackground,
+                      border: Border(
+                        bottom: BorderSide(
+                          color: isLight ? const Color(0xFFD1D1D6) : const Color(0xFF48484A),
+                          width: 1,
+                        ),
+                      ),
                     ),
-                  ),
-                ),
-                child: SizedBox(
-                  height: 40,
-                  child: Stack(
-                    alignment: Alignment.center,
-                    children: [
-                      Text(
-                        widget.deck.isDefault
-                            ? (AppLocalizations.of(context)?.defaultDeck ?? widget.deck.name)
-                            : widget.deck.name,
-                        style: TextStyle(
-                          fontSize: 15,
-                          color: isLight
-                              ? AppTheme.lightTextSecondary
-                              : AppTheme.darkTextSecondary,
-                        ),
-                      ),
-                      Align(
-                        alignment: Alignment.centerLeft,
-                        child: Container(
-                          width: 36,
-                          height: 36,
-                          decoration: BoxDecoration(
-                            color: isLight
-                                ? theme.colorScheme.primary.withOpacity(0.08)
-                                : Colors.white.withOpacity(0.08),
-                            shape: BoxShape.circle,
-                          ),
-                          child: IconButton(
-                            padding: EdgeInsets.zero,
-                            icon: Icon(
-                              CupertinoIcons.back,
-                              size: 18,
-                              color: isLight
-                                  ? theme.colorScheme.primary
-                                  : Colors.white,
-                            ),
-                            onPressed: () => Navigator.pop(context),
-                          ),
-                        ),
-                      ),
-                      if (!_isLoading && _words.isNotEmpty)
-                        Align(
-                          alignment: Alignment.centerRight,
-                          child: Text(
-                            '${_currentIndex + 1} / ${_words.length}',
+                    child: SizedBox(
+                      height: 40,
+                      child: Stack(
+                        alignment: Alignment.center,
+                        children: [
+                          Text(
+                            widget.deck.isDefault
+                                ? (AppLocalizations.of(context)?.defaultDeck ?? widget.deck.name)
+                                : widget.deck.name,
                             style: TextStyle(
-                              fontSize: 14,
+                              fontSize: 15,
                               color: isLight
                                   ? AppTheme.lightTextSecondary
                                   : AppTheme.darkTextSecondary,
                             ),
                           ),
-                        ),
-                    ],
+                          Align(
+                            alignment: Alignment.centerLeft,
+                            child: Container(
+                              width: 36,
+                              height: 36,
+                              decoration: BoxDecoration(
+                                color: isLight
+                                    ? theme.colorScheme.primary.withOpacity(0.08)
+                                    : Colors.white.withOpacity(0.08),
+                                shape: BoxShape.circle,
+                              ),
+                              child: IconButton(
+                                padding: EdgeInsets.zero,
+                                icon: Icon(
+                                  CupertinoIcons.back,
+                                  size: 18,
+                                  color: isLight
+                                      ? theme.colorScheme.primary
+                                      : Colors.white,
+                                ),
+                                onPressed: () => Navigator.pop(context),
+                              ),
+                            ),
+                          ),
+                          if (!_isLoading && _words.isNotEmpty)
+                            Align(
+                              alignment: Alignment.centerRight,
+                              child: Text(
+                                '${_currentIndex + 1} / ${_words.length}',
+                                style: TextStyle(
+                                  fontSize: 14,
+                                  color: isLight
+                                      ? AppTheme.lightTextSecondary
+                                      : AppTheme.darkTextSecondary,
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
                   ),
-                ),
+                  if (!_isLoading && _words.isNotEmpty)
+                    LinearProgressIndicator(
+                      value: (_currentIndex + 1) / _words.length,
+                      backgroundColor: isLight
+                          ? AppTheme.lightBackground
+                          : AppTheme.darkBackground,
+                      valueColor: AlwaysStoppedAnimation<Color>(theme.colorScheme.primary),
+                      minHeight: 3,
+                    ),
+                ],
               ),
             ),
           ),
+
+
         ],
       ),
     );
@@ -455,22 +468,14 @@ class _FlashcardScreenState extends State<FlashcardScreen> {
   Widget _buildStudyBody(ThemeData theme, bool isLight) {
     final currentWord = _words[_currentIndex];
 
-    return Column(
-      children: [
-        // 进度条
-        LinearProgressIndicator(
-          value: (_currentIndex + 1) / _words.length,
-          backgroundColor: isLight
-              ? AppTheme.lightBackground
-              : AppTheme.darkBackground,
-          valueColor: AlwaysStoppedAnimation<Color>(theme.colorScheme.primary),
-          minHeight: 3,
-        ),
-
-        // 闪卡区域
-        Expanded(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+    // 导航栏(60) + 进度条(3) = 63，Padding top 71 使间距为 8px，与单词本详情页一致
+    // bottom 8px 与顶部对称
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 71, 16, 8),
+      child: Column(
+        children: [
+          // 闪卡区域 - 铺满剩余空间
+          Expanded(
             child: FlashcardWidget(
               word: currentWord,
               difficultyLevel: _difficultyLevel,
@@ -482,30 +487,15 @@ class _FlashcardScreenState extends State<FlashcardScreen> {
               ttsVoice: _ttsVoice,
             ),
           ),
-        ),
 
-        // 底部评级按钮（翻转后才可见）
-        RatingButtons(
-          isVisible: _isFlipped && !_isProcessing,
-          onRating: _onRating,
-        ),
-
-        // 未翻转时的提示
-        if (!_isFlipped)
-          Padding(
-            padding: const EdgeInsets.all(24),
-            child: Text(
-              '点击卡片查看释义',
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: isLight
-                    ? AppTheme.lightTextSecondary
-                    : AppTheme.darkTextSecondary,
-              ),
+          // 底部评级按钮（仅在翻转后显示）
+          if (_isFlipped && !_isProcessing)
+            RatingButtons(
+              isVisible: true,
+              onRating: _onRating,
             ),
-          )
-        else
-          const SizedBox(height: 24),
-      ],
+        ],
+      ),
     );
   }
 }
