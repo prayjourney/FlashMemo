@@ -376,7 +376,7 @@ class _WordDetailScreenState extends ConsumerState<WordDetailScreen> {
 
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: isLight ? AppTheme.lightSurface : AppTheme.darkSurface,
         borderRadius: BorderRadius.circular(16),

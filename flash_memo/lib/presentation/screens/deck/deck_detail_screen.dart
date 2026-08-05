@@ -173,14 +173,14 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
         children: [
           SafeArea(
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 68, 16, 0),
+              padding: const EdgeInsets.fromLTRB(16, 68, 16, 16),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
           // 单词本信息卡片
           Container(
             margin: const EdgeInsets.only(bottom: 16),
-            padding: const EdgeInsets.all(20),
+            padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
               color: accentColor.withOpacity(0.1),
               borderRadius: BorderRadius.circular(16),
@@ -1102,7 +1102,7 @@ class _WordListTile extends StatelessWidget {
         onLongPress: onShare,
         borderRadius: BorderRadius.circular(16),
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(8, 10, 12, 10),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [

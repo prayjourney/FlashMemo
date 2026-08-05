@@ -474,7 +474,7 @@ class _FlashcardScreenState extends State<FlashcardScreen> {
         // 闪卡区域 - 上面部分，占满剩余空间，左右有边距
         Expanded(
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 71, 16, 0),
+            padding: const EdgeInsets.fromLTRB(16, 68, 16, 0),
             child: FlashcardWidget(
               word: currentWord,
               difficultyLevel: _difficultyLevel,
