@@ -26,7 +26,7 @@ class ProfileScreen extends ConsumerWidget {
         padding: const EdgeInsets.symmetric(vertical: 16),
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 20),
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -36,7 +36,7 @@ class ProfileScreen extends ConsumerWidget {
                     color: isMinimal ? null : theme.colorScheme.primary,
                   ),
                 ),
-                const SizedBox(height: 4),
+                const SizedBox(height: 8),
                 Text(
                   '学习数据与个性化设置',
                   style: theme.textTheme.bodyMedium?.copyWith(
@@ -130,7 +130,7 @@ class ProfileScreen extends ConsumerWidget {
 
   Widget _buildSectionHeader(ThemeData theme, String title) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 4, 16, 6),
+      padding: const EdgeInsets.fromLTRB(16, 6, 16, 6),
       child: Text(
         title,
         style: theme.textTheme.titleLarge?.copyWith(

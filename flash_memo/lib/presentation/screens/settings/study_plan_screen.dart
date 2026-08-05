@@ -309,7 +309,7 @@ class _StudyPlanScreenState extends ConsumerState<StudyPlanScreen> {
               }),
               borderRadius: BorderRadius.circular(12),
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                 decoration: BoxDecoration(
                   border: Border(
                     bottom: BorderSide(
@@ -373,7 +373,7 @@ class _StudyPlanScreenState extends ConsumerState<StudyPlanScreen> {
             }),
             borderRadius: BorderRadius.circular(12),
             child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
               decoration: BoxDecoration(
                 border: Border(
                   top: BorderSide(
@@ -440,7 +440,7 @@ class _StudyPlanScreenState extends ConsumerState<StudyPlanScreen> {
               }),
               borderRadius: BorderRadius.circular(12),
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                 decoration: BoxDecoration(
                   border: Border(
                     top: BorderSide(
@@ -559,7 +559,7 @@ class _StudyPlanScreenState extends ConsumerState<StudyPlanScreen> {
             onTap: () => setState(() => _difficultyLevel = option.level),
             borderRadius: BorderRadius.circular(12),
             child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
               decoration: BoxDecoration(
                 border: Border(
                   bottom: BorderSide(

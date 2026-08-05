@@ -223,7 +223,7 @@ class _ForgettingCurveScreenState extends State<ForgettingCurveScreen> {
             : const Color(0xFFFF3B30);
 
     return Container(
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: isLight ? AppTheme.lightSurface : AppTheme.darkSurface,
         borderRadius: BorderRadius.circular(16),

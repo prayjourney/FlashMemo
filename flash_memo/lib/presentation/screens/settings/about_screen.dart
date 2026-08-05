@@ -26,7 +26,7 @@ class AboutScreen extends StatelessWidget {
                 ),
                 child: Center(
                   child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 40),
+                    padding: const EdgeInsets.symmetric(horizontal: 32),
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
@@ -54,7 +54,7 @@ class AboutScreen extends StatelessWidget {
                                 : AppTheme.darkTextPrimary,
                           ),
                         ),
-                        const SizedBox(height: 6),
+                        const SizedBox(height: 8),
                         // 版本号
                         Text(
                           '版本 $_version',

@@ -257,7 +257,7 @@ class _AchievementScreenState extends State<AchievementScreen> {
 
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: isLight ? AppTheme.lightSurface : AppTheme.darkSurface,
         borderRadius: BorderRadius.circular(16),
@@ -295,7 +295,7 @@ class _AchievementScreenState extends State<AchievementScreen> {
               ),
             ],
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: 8),
           Text(
             '已解锁成就',
             style: theme.textTheme.bodyMedium?.copyWith(
@@ -369,7 +369,7 @@ class _AchievementScreenState extends State<AchievementScreen> {
               ? AppTheme.lightTextSecondary
               : AppTheme.darkTextSecondary,
         ),
-        const SizedBox(height: 6),
+        const SizedBox(height: 8),
         Row(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.baseline,
@@ -394,7 +394,7 @@ class _AchievementScreenState extends State<AchievementScreen> {
             ),
           ],
         ),
-        const SizedBox(height: 2),
+        const SizedBox(height: 8),
         Text(
           label,
           style: theme.textTheme.labelSmall?.copyWith(
@@ -555,7 +555,7 @@ class _AchievementScreenState extends State<AchievementScreen> {
                       : AppTheme.darkTextSecondary),
             ),
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: 8),
           // 描述
           Text(
             description,
@@ -567,7 +567,7 @@ class _AchievementScreenState extends State<AchievementScreen> {
               height: 1.4,
             ),
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 8),
           // 进度条（未解锁时显示）
           if (!isUnlocked) ...[
             ClipRRect(

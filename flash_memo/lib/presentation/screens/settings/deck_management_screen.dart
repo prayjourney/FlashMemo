@@ -378,7 +378,7 @@ class _DeckManagementCard extends StatelessWidget {
                     ),
                     if (deck.description != null && deck.description!.isNotEmpty)
                       Padding(
-                        padding: const EdgeInsets.only(top: 2),
+                        padding: const EdgeInsets.only(top: 4),
                         child: Text(
                           deck.description!,
                           style: theme.textTheme.bodySmall,
