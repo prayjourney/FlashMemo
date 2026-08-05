@@ -363,7 +363,7 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
             ],
           ),
 
-          const SizedBox(height: 8),
+          const SizedBox(height: 6),
 
           // 单词列表
           Expanded(
@@ -1051,7 +1051,7 @@ class _WordListTile extends StatelessWidget {
         ],
       ),
       child: Container(
-        margin: const EdgeInsets.only(bottom: 8),
+        margin: const EdgeInsets.symmetric(vertical: 6),
       decoration: BoxDecoration(
         color: isLight ? AppTheme.lightSurface : AppTheme.darkSurface,
         borderRadius: BorderRadius.circular(16),

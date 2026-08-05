@@ -43,6 +43,12 @@ class AppTheme {
   static const Color darkTextSecondary = Color(0xFF8E8E93);
   static const Color darkTextTertiary = Color(0xFF636366);
 
+  /// 统一间距基准
+  /// 列表项间距 = 8px，通过 symmetric(vertical: 4) 实现
+  /// 其他间距使用 8 的倍数：8(1×), 12(1.5×), 16(2×), 24(3×), 32(4×)
+  static const double spacingUnit = 8.0;
+  static const double spacingHalf = 4.0;
+
   /// 获取明亮模式主题
   static ThemeData lightTheme(String accentColorKey) {
     final accentColor = accentColors[accentColorKey] ?? accentColors['blue']!;
