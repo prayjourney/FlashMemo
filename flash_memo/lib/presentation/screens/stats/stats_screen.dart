@@ -120,7 +120,7 @@ class _StatsScreenState extends State<StatsScreen> {
                     onRefresh: _loadStats,
                     child: SingleChildScrollView(
                       physics: const AlwaysScrollableScrollPhysics(),
-                      padding: const EdgeInsets.fromLTRB(16, 68, 16, 16),
+                      padding: const EdgeInsets.fromLTRB(16, 72, 16, 16),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [

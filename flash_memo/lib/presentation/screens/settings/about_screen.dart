@@ -19,10 +19,10 @@ class AboutScreen extends StatelessWidget {
         children: [
           SafeArea(
             child: SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(16, 68, 16, 16),
+              padding: const EdgeInsets.fromLTRB(16, 72, 16, 16),
               child: ConstrainedBox(
                 constraints: BoxConstraints(
-                  minHeight: MediaQuery.of(context).size.height - 68 - 32,
+                  minHeight: MediaQuery.of(context).size.height - 72 - 32,
                 ),
                 child: Center(
                   child: Padding(

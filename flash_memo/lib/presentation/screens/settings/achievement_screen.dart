@@ -156,7 +156,7 @@ class _AchievementScreenState extends State<AchievementScreen> {
                     onRefresh: _loadData,
                     child: SingleChildScrollView(
                       physics: const AlwaysScrollableScrollPhysics(),
-                      padding: const EdgeInsets.fromLTRB(16, 68, 16, 16),
+                      padding: const EdgeInsets.fromLTRB(16, 72, 16, 16),
                       child: Column(
                         children: [
                           // 顶部进度概览

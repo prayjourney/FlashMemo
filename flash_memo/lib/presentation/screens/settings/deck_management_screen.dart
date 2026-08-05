@@ -29,7 +29,7 @@ class DeckManagementScreen extends ConsumerWidget {
                   child: deckState.decks.isEmpty
                       ? _buildEmptyState(context)
                       : ListView.builder(
-                          padding: const EdgeInsets.fromLTRB(16, 68, 16, 16),
+                          padding: const EdgeInsets.fromLTRB(16, 72, 16, 16),
                           itemCount: deckState.decks.length,
                           itemBuilder: (context, index) {
                             final deck = deckState.decks[index];

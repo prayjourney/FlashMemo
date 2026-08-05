@@ -71,7 +71,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               ? const Center(child: CircularProgressIndicator())
               : SafeArea(
                   child: ListView(
-                    padding: const EdgeInsets.fromLTRB(0, 68, 0, 16),
+                    padding: const EdgeInsets.fromLTRB(0, 72, 0, 16),
                     children: [
                       // 外观
                       _buildSectionCard(

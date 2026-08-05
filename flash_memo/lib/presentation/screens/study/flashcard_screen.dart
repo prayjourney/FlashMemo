@@ -466,13 +466,13 @@ class _FlashcardScreenState extends State<FlashcardScreen> {
   Widget _buildStudyBody(ThemeData theme, bool isLight) {
     final currentWord = _words[_currentIndex];
 
-    // 导航栏(60) + 进度条(3) = 63，Padding top 71 使间距为 8px，与单词本详情页一致
+    // 导航栏(60) + 进度条(3) = 63，Padding top 72 使间距为 12px，与单词本详情页一致
     return Column(
       children: [
         // 闪卡区域 - 上面部分，占满剩余空间，左右有边距
         Expanded(
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 68, 16, 0),
+            padding: const EdgeInsets.fromLTRB(16, 72, 16, 0),
             child: FlashcardWidget(
               word: currentWord,
               difficultyLevel: _difficultyLevel,
