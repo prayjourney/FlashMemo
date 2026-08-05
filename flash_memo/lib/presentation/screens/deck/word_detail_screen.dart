@@ -212,7 +212,7 @@ class _WordDetailScreenState extends ConsumerState<WordDetailScreen> {
 
             // 例句
             if (hasExample) ...[
-              const SizedBox(height: 20),
+              const SizedBox(height: 16),
               _buildSectionTitle('例句', theme, isLight),
               const SizedBox(height: 8),
               Container(
@@ -234,7 +234,7 @@ class _WordDetailScreenState extends ConsumerState<WordDetailScreen> {
                             : AppTheme.darkTextSecondary,
                       ),
                     ),
-                    const SizedBox(height: 10),
+                    const SizedBox(height: 8),
                     InkWell(
                       onTap: _onSpeakExample,
                       borderRadius: BorderRadius.circular(20),
