@@ -36,7 +36,7 @@ class DeckManagementScreen extends ConsumerWidget {
                               return Padding(
                                 padding: const EdgeInsets.only(bottom: 8),
                                 child: Text(
-                                  '管理单词本',
+                                  '我的单词本',
                                   style: theme.textTheme.titleLarge?.copyWith(
                                     color: theme.colorScheme.primary,
                                   ),
