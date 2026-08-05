@@ -30,9 +30,20 @@ class DeckManagementScreen extends ConsumerWidget {
                       ? _buildEmptyState(context)
                       : ListView.builder(
                           padding: const EdgeInsets.fromLTRB(16, 72, 16, 16),
-                          itemCount: deckState.decks.length,
+                          itemCount: deckState.decks.length + 1,
                           itemBuilder: (context, index) {
-                            final deck = deckState.decks[index];
+                            if (index == 0) {
+                              return Padding(
+                                padding: const EdgeInsets.only(bottom: 8),
+                                child: Text(
+                                  '管理单词本',
+                                  style: theme.textTheme.titleLarge?.copyWith(
+                                    color: theme.colorScheme.primary,
+                                  ),
+                                ),
+                              );
+                            }
+                            final deck = deckState.decks[index - 1];
                             return _DeckManagementCard(
                               deck: deck,
                               isLight: isLight,

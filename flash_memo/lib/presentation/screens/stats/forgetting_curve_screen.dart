@@ -69,6 +69,9 @@ class _ForgettingCurveScreenState extends State<ForgettingCurveScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
+                          // 记忆概览
+                          _buildSectionTitle(theme, '记忆概览'),
+                          const SizedBox(height: 12),
                           // 记忆健康度概览
                           _buildHealthCard(theme, isLight),
                           const SizedBox(height: 32),

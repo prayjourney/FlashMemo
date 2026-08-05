@@ -158,7 +158,11 @@ class _AchievementScreenState extends State<AchievementScreen> {
                       physics: const AlwaysScrollableScrollPhysics(),
                       padding: const EdgeInsets.fromLTRB(16, 72, 16, 16),
                       child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
+                          // 成就概览
+                          _buildSectionTitle(theme, '成就概览'),
+                          const SizedBox(height: 12),
                           // 顶部进度概览
                           _buildProgressOverview(
                             theme,
@@ -590,6 +594,13 @@ class _AchievementScreenState extends State<AchievementScreen> {
           ),
         ],
       ),
+    );
+  }
+
+  Widget _buildSectionTitle(ThemeData theme, String title) {
+    return Text(
+      title,
+      style: theme.textTheme.titleLarge,
     );
   }
 }

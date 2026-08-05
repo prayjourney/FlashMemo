@@ -145,17 +145,6 @@ class _StudyPlanScreenState extends ConsumerState<StudyPlanScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        // 说明文字
-                        Text(
-                          '设置你的每日学习目标，开启一键学习',
-                          style: theme.textTheme.bodyMedium?.copyWith(
-                            color: isLight
-                                ? AppTheme.lightTextSecondary
-                                : AppTheme.darkTextSecondary,
-                          ),
-                        ),
-                        const SizedBox(height: 24),
-
                         // 单词本选择
                         _buildSectionTitle('选择单词本', theme),
                         const SizedBox(height: 8),
