@@ -486,7 +486,7 @@ class _WordDetailScreenState extends ConsumerState<WordDetailScreen> {
   Widget _buildSectionTitle(String title, ThemeData theme, bool isLight) {
     return Text(
       title,
-      style: theme.textTheme.titleSmall?.copyWith(
+      style: theme.textTheme.titleLarge?.copyWith(
         color: isLight
             ? AppTheme.lightTextSecondary
             : AppTheme.darkTextSecondary,

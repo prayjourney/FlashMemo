@@ -916,7 +916,7 @@ Widget _buildPreviewPhoneticItem({
       children: [
         Text(
           title,
-          style: theme.textTheme.titleSmall?.copyWith(
+          style: theme.textTheme.titleLarge?.copyWith(
             color: accentColor ?? (isLight ? AppTheme.lightTextSecondary : AppTheme.darkTextSecondary),
           ),
         ),

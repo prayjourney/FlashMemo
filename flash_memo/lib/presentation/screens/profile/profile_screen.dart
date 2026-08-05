@@ -133,7 +133,7 @@ class ProfileScreen extends ConsumerWidget {
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 6),
       child: Text(
         title,
-        style: theme.textTheme.titleSmall?.copyWith(
+        style: theme.textTheme.titleLarge?.copyWith(
           color: theme.colorScheme.primary,
         ),
       ),

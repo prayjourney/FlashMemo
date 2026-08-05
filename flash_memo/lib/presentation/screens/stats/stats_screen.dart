@@ -265,7 +265,7 @@ class _StatsScreenState extends State<StatsScreen> {
   Widget _buildSectionTitle(ThemeData theme, String title) {
     return Text(
       title,
-      style: theme.textTheme.headlineLarge,
+      style: theme.textTheme.titleLarge,
     );
   }
 

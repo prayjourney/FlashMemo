@@ -454,7 +454,7 @@ class _WordEditScreenState extends ConsumerState<WordEditScreen> {
           children: [
             Text(
               '音标、释义与例句',
-              style: theme.textTheme.titleSmall?.copyWith(
+              style: theme.textTheme.titleLarge?.copyWith(
                 color: isLight
                     ? AppTheme.lightTextSecondary
                     : AppTheme.darkTextSecondary,

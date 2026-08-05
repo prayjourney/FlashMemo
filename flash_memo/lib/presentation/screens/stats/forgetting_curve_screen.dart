@@ -179,7 +179,7 @@ class _ForgettingCurveScreenState extends State<ForgettingCurveScreen> {
   Widget _buildSectionTitle(ThemeData theme, String title) {
     return Text(
       title,
-      style: theme.textTheme.headlineLarge,
+      style: theme.textTheme.titleLarge,
     );
   }
 

@@ -268,7 +268,7 @@ class _StudyPlanScreenState extends ConsumerState<StudyPlanScreen> {
   Widget _buildSectionTitle(String title, ThemeData theme) {
     return Text(
       title,
-      style: theme.textTheme.titleSmall?.copyWith(
+      style: theme.textTheme.titleLarge?.copyWith(
         color: theme.colorScheme.primary,
       ),
     );
