@@ -77,7 +77,7 @@ class DeckManagementScreen extends ConsumerWidget {
                     alignment: Alignment.center,
                     children: [
                       Text(
-                        '单词本管理',
+                        '单词本',
                         style: theme.textTheme.titleMedium?.copyWith(
                           color: isLight
                               ? AppTheme.lightTextSecondary
