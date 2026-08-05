@@ -614,7 +614,7 @@ class _StudySetupScreenState extends ConsumerState<StudySetupScreen> {
                   : AppTheme.darkTextSecondary,
             ),
           ),
-        const SizedBox(height: 32),
+        const SizedBox(height: 24),
 
         // 计划概览卡片
         Container(
@@ -783,7 +783,7 @@ class _StudySetupScreenState extends ConsumerState<StudySetupScreen> {
                 : AppTheme.darkTextSecondary,
           ),
         ),
-        const SizedBox(height: 32),
+        const SizedBox(height: 24),
 
         // 学习计划提示卡片
         _buildPlanHintCard(theme, isLight),
