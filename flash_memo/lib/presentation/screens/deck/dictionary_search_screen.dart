@@ -325,7 +325,7 @@ class _DictionarySearchScreenState extends ConsumerState<DictionarySearchScreen>
     }
 
     return ListView.builder(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 16),
       itemCount: _results.length,
       itemBuilder: (context, index) {
         final entry = _results[index];
@@ -351,7 +351,7 @@ class _DictionarySearchScreenState extends ConsumerState<DictionarySearchScreen>
   Widget _buildHistoryView(bool isLight) {
     final theme = Theme.of(context);
     return ListView(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 16),
       children: [
         Container(
           padding: const EdgeInsets.all(16),
