@@ -135,8 +135,7 @@ class _ForgettingCurveScreenState extends State<ForgettingCurveScreen> {
                     children: [
                       Text(
                         '遗忘曲线',
-                        style: TextStyle(
-                          fontSize: 15,
+                        style: theme.textTheme.titleMedium?.copyWith(
                           color: isLight
                               ? AppTheme.lightTextSecondary
                               : AppTheme.darkTextSecondary,
@@ -187,8 +186,7 @@ class _ForgettingCurveScreenState extends State<ForgettingCurveScreen> {
   Widget _buildSubtitle(ThemeData theme, String text) {
     return Text(
       text,
-      style: TextStyle(
-        fontSize: 13,
+      style: theme.textTheme.bodySmall?.copyWith(
         color: theme.textTheme.bodySmall?.color?.withOpacity(0.6),
         height: 1.4,
       ),
@@ -304,9 +302,7 @@ class _ForgettingCurveScreenState extends State<ForgettingCurveScreen> {
       children: [
         Text(
           label,
-          style: TextStyle(
-            fontSize: 12,
-            fontWeight: FontWeight.w500,
+          style: theme.textTheme.labelSmall?.copyWith(
             color: theme.textTheme.bodySmall?.color?.withOpacity(0.6),
           ),
         ),
@@ -318,9 +314,7 @@ class _ForgettingCurveScreenState extends State<ForgettingCurveScreen> {
           children: [
             Text(
               value,
-              style: TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.w600,
+              style: theme.textTheme.headlineMedium?.copyWith(
                 color: color,
                 height: 1.2,
               ),
@@ -328,8 +322,7 @@ class _ForgettingCurveScreenState extends State<ForgettingCurveScreen> {
             const SizedBox(width: 2),
             Text(
               unit,
-              style: TextStyle(
-                fontSize: 12,
+              style: theme.textTheme.labelSmall?.copyWith(
                 color: theme.textTheme.bodySmall?.color?.withOpacity(0.6),
               ),
             ),
@@ -387,11 +380,10 @@ class _ForgettingCurveScreenState extends State<ForgettingCurveScreen> {
                                 : '强记忆';
                         return LineTooltipItem(
                           '第${spot.x.toInt()}天\n$label: ${(spot.y * 100).toStringAsFixed(0)}%',
-                          TextStyle(
-                            color: isLight ? Colors.white : Colors.black,
-                            fontSize: 11,
+                          theme.textTheme.labelSmall?.copyWith(
                             fontWeight: FontWeight.w600,
-                          ),
+                            color: isLight ? Colors.white : Colors.black,
+                          ) ?? const TextStyle(),
                         );
                       }).toList();
                     },
@@ -420,7 +412,7 @@ class _ForgettingCurveScreenState extends State<ForgettingCurveScreen> {
                         }
                         return Text(
                           '${(value * 100).toInt()}%',
-                          style: theme.textTheme.bodySmall?.copyWith(
+                          style: theme.textTheme.labelSmall?.copyWith(
                             fontSize: 10,
                           ),
                         );
@@ -576,11 +568,10 @@ class _ForgettingCurveScreenState extends State<ForgettingCurveScreen> {
                                 : 'EF=3.0';
                         return LineTooltipItem(
                           '第${spot.x.toInt()}次复习\n$label: ${spot.y.toInt()}天',
-                          TextStyle(
-                            color: isLight ? Colors.white : Colors.black,
-                            fontSize: 11,
+                          theme.textTheme.labelSmall?.copyWith(
                             fontWeight: FontWeight.w600,
-                          ),
+                            color: isLight ? Colors.white : Colors.black,
+                          ) ?? const TextStyle(),
                         );
                       }).toList();
                     },
@@ -609,7 +600,7 @@ class _ForgettingCurveScreenState extends State<ForgettingCurveScreen> {
                         }
                         return Text(
                           '${value.toInt()}',
-                          style: theme.textTheme.bodySmall?.copyWith(
+                          style: theme.textTheme.labelSmall?.copyWith(
                             fontSize: 10,
                           ),
                         );
@@ -795,11 +786,10 @@ class _ForgettingCurveScreenState extends State<ForgettingCurveScreen> {
                       final label = labels[key] ?? key;
                       return BarTooltipItem(
                         '$label\n${rod.toY.toInt()} 词',
-                        TextStyle(
-                          color: isLight ? Colors.white : Colors.black,
-                          fontSize: 12,
+                        theme.textTheme.labelMedium?.copyWith(
                           fontWeight: FontWeight.w600,
-                        ),
+                          color: isLight ? Colors.white : Colors.black,
+                        ) ?? const TextStyle(),
                       );
                     },
                   ),
@@ -827,7 +817,7 @@ class _ForgettingCurveScreenState extends State<ForgettingCurveScreen> {
                         }
                         return Text(
                           value.toInt().toString(),
-                          style: theme.textTheme.bodySmall?.copyWith(
+                          style: theme.textTheme.labelSmall?.copyWith(
                             fontSize: 10,
                           ),
                         );
@@ -889,7 +879,7 @@ class _ForgettingCurveScreenState extends State<ForgettingCurveScreen> {
         const SizedBox(width: 6),
         Text(
           label,
-          style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 12),
+          style: Theme.of(context).textTheme.labelSmall,
         ),
       ],
     );

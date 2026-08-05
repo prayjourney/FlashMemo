@@ -257,16 +257,13 @@ class _StudyCompleteScreenState extends ConsumerState<StudyCompleteScreen>
                       '${widget.streakDays}',
                       style: theme.textTheme.displayMedium?.copyWith(
                         color: const Color(0xFFFF3B30),
-                        fontSize: 28,
                         height: 1.2,
                       ),
                     ),
                     const SizedBox(width: 4),
                     Text(
                       '天',
-                      style: TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w500,
+                      style: theme.textTheme.bodyMedium?.copyWith(
                         color: isLight
                             ? AppTheme.lightTextSecondary
                             : AppTheme.darkTextSecondary,
@@ -288,9 +285,7 @@ class _StudyCompleteScreenState extends ConsumerState<StudyCompleteScreen>
             ),
             child: Text(
               '今日打卡成功 +1',
-              style: TextStyle(
-                fontSize: 13,
-                fontWeight: FontWeight.w600,
+              style: theme.textTheme.titleSmall?.copyWith(
                 color: const Color(0xFFFF3B30).withOpacity(0.9),
               ),
             ),
@@ -300,9 +295,7 @@ class _StudyCompleteScreenState extends ConsumerState<StudyCompleteScreen>
           const SizedBox(height: 10),
           Text(
             milestone,
-            style: TextStyle(
-              fontSize: 15,
-              fontWeight: FontWeight.w600,
+            style: theme.textTheme.titleMedium?.copyWith(
               color: theme.colorScheme.primary,
             ),
           ),
@@ -335,16 +328,13 @@ class _StudyCompleteScreenState extends ConsumerState<StudyCompleteScreen>
           Text(
             value,
             style: theme.textTheme.headlineLarge?.copyWith(
-              fontWeight: FontWeight.w600,
-              fontSize: 22,
               color: color,
             ),
           ),
           const SizedBox(height: 4),
           Text(
             label,
-            style: TextStyle(
-              fontSize: 13,
+            style: theme.textTheme.bodySmall?.copyWith(
               color: theme.textTheme.bodySmall?.color?.withOpacity(0.7),
             ),
           ),

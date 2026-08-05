@@ -148,8 +148,7 @@ class _StudyPlanScreenState extends ConsumerState<StudyPlanScreen> {
                         // 说明文字
                         Text(
                           '设置你的每日学习目标，开启一键学习',
-                          style: TextStyle(
-                            fontSize: 14,
+                          style: theme.textTheme.bodyMedium?.copyWith(
                             color: isLight
                                 ? AppTheme.lightTextSecondary
                                 : AppTheme.darkTextSecondary,
@@ -225,8 +224,7 @@ class _StudyPlanScreenState extends ConsumerState<StudyPlanScreen> {
                     children: [
                       Text(
                         '学习计划',
-                        style: TextStyle(
-                          fontSize: 15,
+                        style: theme.textTheme.titleMedium?.copyWith(
                           color: isLight
                               ? AppTheme.lightTextSecondary
                               : AppTheme.darkTextSecondary,
@@ -270,9 +268,7 @@ class _StudyPlanScreenState extends ConsumerState<StudyPlanScreen> {
   Widget _buildSectionTitle(String title, ThemeData theme) {
     return Text(
       title,
-      style: TextStyle(
-        fontSize: 13,
-        fontWeight: FontWeight.w600,
+      style: theme.textTheme.titleSmall?.copyWith(
         color: theme.colorScheme.primary,
       ),
     );
@@ -280,6 +276,7 @@ class _StudyPlanScreenState extends ConsumerState<StudyPlanScreen> {
 
   /// 单词本选择器
   Widget _buildDeckSelector(List<DeckModel> decks, bool isLight) {
+    final theme = Theme.of(context);
     if (decks.isEmpty) {
       return Container(
         padding: const EdgeInsets.all(16),
@@ -352,8 +349,7 @@ class _StudyPlanScreenState extends ConsumerState<StudyPlanScreen> {
                             deck.isDefault
                                 ? (AppLocalizations.of(context)?.defaultDeck ?? deck.name)
                                 : deck.name,
-                            style: TextStyle(
-                              fontSize: 16,
+                            style: theme.textTheme.titleLarge?.copyWith(
                               fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
                               color: isSelected
                                   ? accentColor
@@ -364,12 +360,7 @@ class _StudyPlanScreenState extends ConsumerState<StudyPlanScreen> {
                           ),
                           Text(
                             '${deck.wordCount} 个单词',
-                            style: TextStyle(
-                              fontSize: 13,
-                              color: isLight
-                                  ? AppTheme.lightTextSecondary
-                                  : AppTheme.darkTextSecondary,
-                            ),
+                            style: theme.textTheme.bodySmall,
                           ),
                         ],
                       ),
@@ -420,8 +411,7 @@ class _StudyPlanScreenState extends ConsumerState<StudyPlanScreen> {
                       children: [
                         Text(
                           '扩展单词本',
-                          style: TextStyle(
-                            fontSize: 16,
+                          style: theme.textTheme.titleLarge?.copyWith(
                             fontWeight: _useExpansionDeck ? FontWeight.w600 : FontWeight.normal,
                             color: _useExpansionDeck
                                 ? Theme.of(context).colorScheme.primary
@@ -432,12 +422,7 @@ class _StudyPlanScreenState extends ConsumerState<StudyPlanScreen> {
                         ),
                         Text(
                           '每日从内置词库按单词难度导入新词',
-                          style: TextStyle(
-                            fontSize: 13,
-                            color: isLight
-                                ? AppTheme.lightTextSecondary
-                                : AppTheme.darkTextSecondary,
-                          ),
+                          style: theme.textTheme.bodySmall,
                         ),
                       ],
                     ),
@@ -493,8 +478,7 @@ class _StudyPlanScreenState extends ConsumerState<StudyPlanScreen> {
                         children: [
                           Text(
                             deck.name,
-                            style: TextStyle(
-                              fontSize: 16,
+                            style: theme.textTheme.titleLarge?.copyWith(
                               fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
                               color: isSelected
                                   ? accentColor
@@ -505,12 +489,7 @@ class _StudyPlanScreenState extends ConsumerState<StudyPlanScreen> {
                           ),
                           Text(
                             '${deck.wordCount} 个单词',
-                            style: TextStyle(
-                              fontSize: 13,
-                              color: isLight
-                                  ? AppTheme.lightTextSecondary
-                                  : AppTheme.darkTextSecondary,
-                            ),
+                            style: theme.textTheme.bodySmall,
                           ),
                         ],
                       ),
@@ -557,9 +536,7 @@ class _StudyPlanScreenState extends ConsumerState<StudyPlanScreen> {
               ),
               Text(
                 '$_dailyCount',
-                style: theme.textTheme.bodyLarge?.copyWith(
-                  fontWeight: FontWeight.w600,
-                ),
+                style: theme.textTheme.titleLarge,
               ),
               IconButton(
                 icon: const Icon(CupertinoIcons.plus_circle),
@@ -617,8 +594,7 @@ class _StudyPlanScreenState extends ConsumerState<StudyPlanScreen> {
                   Expanded(
                     child: Text(
                       option.label,
-                      style: TextStyle(
-                        fontSize: 16,
+                      style: theme.textTheme.titleLarge?.copyWith(
                         fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
                         color: isSelected
                             ? option.color

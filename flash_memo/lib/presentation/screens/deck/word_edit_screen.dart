@@ -307,8 +307,7 @@ class _WordEditScreenState extends ConsumerState<WordEditScreen> {
                             : _lookupFailed
                                 ? '词典中未找到该单词'
                                 : '输入单词后自动查询词典',
-                    style: TextStyle(
-                      fontSize: 12,
+                    style: theme.textTheme.labelSmall?.copyWith(
                       color: _isLookupLoading
                           ? theme.colorScheme.primary
                           : _dictEntry != null
@@ -366,6 +365,7 @@ class _WordEditScreenState extends ConsumerState<WordEditScreen> {
 
   /// 难度选择器（1-3星）
   Widget _buildDifficultySelector(bool isLight) {
+    final theme = Theme.of(context);
     return Row(
       children: [
         for (int i = 0; i <= 3; i++) ...[
@@ -404,8 +404,7 @@ class _WordEditScreenState extends ConsumerState<WordEditScreen> {
                 ),
                 child: Text(
                   '未设置',
-                  style: TextStyle(
-                    fontSize: 13,
+                  style: theme.textTheme.labelSmall?.copyWith(
                     color: _difficulty == 0
                         ? (isLight
                             ? AppTheme.lightTextPrimary
@@ -455,9 +454,7 @@ class _WordEditScreenState extends ConsumerState<WordEditScreen> {
           children: [
             Text(
               '音标、释义与例句',
-              style: TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w600,
+              style: theme.textTheme.titleSmall?.copyWith(
                 color: isLight
                     ? AppTheme.lightTextSecondary
                     : AppTheme.darkTextSecondary,
@@ -468,8 +465,7 @@ class _WordEditScreenState extends ConsumerState<WordEditScreen> {
               _lookupFailed
                   ? '词典中未找到该单词，无法自动获取信息。请检查拼写，或使用批量添加功能添加多个单词。'
                   : '输入单词后将自动从内置词典获取音标、释义和例句',
-              style: TextStyle(
-                fontSize: 14,
+              style: theme.textTheme.labelLarge?.copyWith(
                 color: _lookupFailed
                     ? const Color(0xFFFF3B30)
                     : isLight
@@ -525,9 +521,7 @@ class _WordEditScreenState extends ConsumerState<WordEditScreen> {
             children: [
               Text(
                 label,
-                style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
+                style: theme.textTheme.titleSmall?.copyWith(
                   color: isLight
                       ? AppTheme.lightTextSecondary
                       : AppTheme.darkTextSecondary,
@@ -552,9 +546,7 @@ class _WordEditScreenState extends ConsumerState<WordEditScreen> {
                 phoneticUs: _dictEntry?.phoneticUs,
                 useBracket: ref.watch(phoneticDisplayProvider),
               ),
-              style: TextStyle(
-                fontSize: 15,
-                fontFamily: 'SF Pro',
+              style: theme.textTheme.bodyMedium?.copyWith(
                 color: theme.colorScheme.primary,
               ),
             ),
@@ -562,8 +554,7 @@ class _WordEditScreenState extends ConsumerState<WordEditScreen> {
           ],
           Text(
             definition.replaceAll(r'\n', '\n'),
-            style: TextStyle(
-              fontSize: 15,
+            style: theme.textTheme.bodyMedium?.copyWith(
               height: 1.5,
               color: isLight
                   ? AppTheme.lightTextPrimary
@@ -581,8 +572,7 @@ class _WordEditScreenState extends ConsumerState<WordEditScreen> {
               ),
               child: Text(
                 exampleSentence,
-                style: TextStyle(
-                  fontSize: 14,
+                style: theme.textTheme.bodySmall?.copyWith(
                   fontStyle: FontStyle.italic,
                   height: 1.5,
                   color: isLight
@@ -598,14 +588,12 @@ class _WordEditScreenState extends ConsumerState<WordEditScreen> {
   }
 
   Widget _buildLabel(String text) {
+    final theme = Theme.of(context);
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
       child: Text(
         text,
-        style: const TextStyle(
-          fontSize: 14,
-          fontWeight: FontWeight.w600,
-        ),
+        style: theme.textTheme.titleMedium,
       ),
     );
   }

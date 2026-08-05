@@ -32,18 +32,14 @@ class ProfileScreen extends ConsumerWidget {
               children: [
                 Text(
                   '我的',
-                  style: TextStyle(
-                    fontSize: 28,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: -0.5,
+                  style: theme.textTheme.displayMedium?.copyWith(
                     color: isMinimal ? null : theme.colorScheme.primary,
                   ),
                 ),
                 const SizedBox(height: 4),
                 Text(
                   '学习数据与个性化设置',
-                  style: TextStyle(
-                    fontSize: 14,
+                  style: theme.textTheme.bodyMedium?.copyWith(
                     color: theme.brightness == Brightness.light
                         ? AppTheme.lightTextSecondary
                         : AppTheme.darkTextSecondary,
@@ -137,9 +133,7 @@ class ProfileScreen extends ConsumerWidget {
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
       child: Text(
         title,
-        style: TextStyle(
-          fontSize: 13,
-          fontWeight: FontWeight.w600,
+        style: theme.textTheme.titleSmall?.copyWith(
           color: theme.colorScheme.primary,
         ),
       ),
@@ -181,12 +175,7 @@ class ProfileScreen extends ConsumerWidget {
         title: Text(title),
         subtitle: Text(
           subtitle,
-          style: TextStyle(
-            fontSize: 12,
-            color: isLight
-                ? AppTheme.lightTextSecondary
-                : AppTheme.darkTextSecondary,
-          ),
+          style: theme.textTheme.labelSmall,
         ),
         trailing: const Icon(CupertinoIcons.chevron_right, size: 18),
         onTap: onTap,

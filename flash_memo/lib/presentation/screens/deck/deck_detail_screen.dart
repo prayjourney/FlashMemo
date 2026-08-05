@@ -212,21 +212,12 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
                               widget.deck.isDefault
                                   ? (AppLocalizations.of(context)?.defaultDeck ?? widget.deck.name)
                                   : widget.deck.name,
-                              style: const TextStyle(
-                                fontSize: 17,
-                                fontWeight: FontWeight.w600,
-                                letterSpacing: -0.01,
-                              ),
+                              style: theme.textTheme.titleLarge,
                             ),
                           ),
                           Text(
                             '$_totalCount 个单词',
-                            style: TextStyle(
-                              fontSize: 13,
-                              color: isLight
-                                  ? AppTheme.lightTextSecondary
-                                  : AppTheme.darkTextSecondary,
-                            ),
+                            style: theme.textTheme.bodySmall,
                           ),
                         ],
                       ),
@@ -236,8 +227,7 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
                           padding: const EdgeInsets.only(top: 4),
                           child: Text(
                             widget.deck.description!,
-                            style: TextStyle(
-                              fontSize: 14,
+                            style: theme.textTheme.bodyMedium?.copyWith(
                               color: isLight
                                   ? AppTheme.lightTextSecondary
                                   : AppTheme.darkTextSecondary,
@@ -333,12 +323,7 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
                   _searchController.text.isNotEmpty
                       ? '${_words.length} 个结果'
                       : _getFilterLabel(),
-                  style: TextStyle(
-                    fontSize: 13,
-                    color: isLight
-                        ? AppTheme.lightTextSecondary
-                        : AppTheme.darkTextSecondary,
-                  ),
+                  style: theme.textTheme.bodySmall,
                 ),
               ),
               GestureDetector(
@@ -356,8 +341,7 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
                     children: [
                       Text(
                         _getFilterButtonLabel(),
-                        style: TextStyle(
-                          fontSize: 12,
+                        style: theme.textTheme.labelSmall?.copyWith(
                           fontWeight: _currentFilter == 'all' ? FontWeight.w400 : FontWeight.w600,
                           color: _currentFilter == 'all'
                               ? (isLight ? AppTheme.lightTextSecondary : AppTheme.darkTextSecondary)
@@ -462,8 +446,7 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
                   widget.deck.isDefault
                       ? (AppLocalizations.of(context)?.defaultDeck ?? widget.deck.name)
                       : widget.deck.name,
-                  style: TextStyle(
-                    fontSize: 15,
+                  style: theme.textTheme.titleMedium?.copyWith(
                     color: isLight
                         ? AppTheme.lightTextSecondary
                         : AppTheme.darkTextSecondary,
@@ -621,6 +604,7 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
   }
 
   Widget _buildEmptyState(bool isLight, bool isSearching) {
+    final theme = Theme.of(context);
     return Center(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
@@ -628,13 +612,12 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
           Icon(
             isSearching ? CupertinoIcons.search : CupertinoIcons.doc_text,
             size: 48,
-            color: Theme.of(context).colorScheme.primary.withOpacity(0.3),
+            color: theme.colorScheme.primary.withOpacity(0.3),
           ),
           const SizedBox(height: 12),
           Text(
             isSearching ? '未找到匹配单词' : '还没有单词',
-            style: TextStyle(
-              fontSize: 16,
+            style: theme.textTheme.titleLarge?.copyWith(
               color: isLight
                   ? AppTheme.lightTextSecondary
                   : AppTheme.darkTextSecondary,
@@ -643,12 +626,7 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
           const SizedBox(height: 4),
           Text(
             isSearching ? '尝试其他关键词' : '点击右上角添加单词',
-            style: TextStyle(
-              fontSize: 13,
-              color: isLight
-                  ? AppTheme.lightTextSecondary
-                  : AppTheme.darkTextSecondary,
-            ),
+            style: theme.textTheme.bodySmall,
           ),
         ],
       ),
@@ -742,6 +720,7 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
 
   /// 预览单词：底部弹出面板
   void _showPreviewSheet(WordModel word, bool isLight) {
+    final theme = Theme.of(context);
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
@@ -786,14 +765,10 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
                           children: [
                             Text(
                               word.term,
-                              style: const TextStyle(
-                                fontSize: 28,
-                                fontWeight: FontWeight.w600,
-                                letterSpacing: -0.02,
-                              ),
+                              style: theme.textTheme.displayMedium,
                             ),
                             const Spacer(),
-                            _buildCefrTag(word.wordDifficulty),
+                            _buildCefrTag(word.wordDifficulty, theme),
                           ],
                         ),
                         // 音标（美前英后，超宽自动换行）
@@ -840,10 +815,8 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
                                     ),
                                     child: Text(
                                       word.tag!,
-                                      style: const TextStyle(
-                                        fontSize: 13,
-                                        color: Color(0xFF007AFF),
-                                        fontWeight: FontWeight.w500,
+                                      style: theme.textTheme.labelMedium?.copyWith(
+                                        color: const Color(0xFF007AFF),
                                       ),
                                     ),
                                   ),
@@ -895,6 +868,7 @@ Widget _buildPreviewPhoneticItem({
   required bool isLight,
   required VoidCallback onSpeak,
 }) {
+  final theme = Theme.of(context);
   return Row(
     mainAxisSize: MainAxisSize.min,
     children: [
@@ -906,18 +880,15 @@ Widget _buildPreviewPhoneticItem({
         ),
         child: Text(
           label,
-          style: const TextStyle(
-            fontSize: 11,
-            fontWeight: FontWeight.w600,
-            color: Color(0xFF007AFF),
+          style: theme.textTheme.labelSmall?.copyWith(
+            color: const Color(0xFF007AFF),
           ),
         ),
       ),
       const SizedBox(width: 8),
       Text(
         phonetic,
-        style: TextStyle(
-          fontSize: 16,
+        style: theme.textTheme.bodyLarge?.copyWith(
           color: isLight
               ? AppTheme.lightTextSecondary
               : AppTheme.darkTextSecondary,
@@ -939,14 +910,13 @@ Widget _buildPreviewPhoneticItem({
 }
 
   Widget _buildPreviewSection(String title, String content, bool isLight, {Color? accentColor}) {
+    final theme = Theme.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
           title,
-          style: TextStyle(
-            fontSize: 13,
-            fontWeight: FontWeight.w600,
+          style: theme.textTheme.titleSmall?.copyWith(
             color: accentColor ?? (isLight ? AppTheme.lightTextSecondary : AppTheme.darkTextSecondary),
           ),
         ),
@@ -960,8 +930,7 @@ Widget _buildPreviewPhoneticItem({
           ),
           child: Text(
             content.replaceAll(r'\n', '\n'),
-            style: TextStyle(
-              fontSize: 15,
+            style: theme.textTheme.bodyMedium?.copyWith(
               height: 1.5,
               color: isLight ? AppTheme.lightTextPrimary : AppTheme.darkTextPrimary,
             ),
@@ -993,7 +962,7 @@ Widget _buildPreviewPhoneticItem({
 }
 
 /// CEFR 等级标签（顶级函数，供 DeckDetailScreen 和 _WordListTile 共用）
-Widget _buildCefrTag(int level) {
+Widget _buildCefrTag(int level, ThemeData theme) {
   final (label, color) = switch (level) {
     1 => ('A1', const Color(0xFF34C759)),
     2 => ('A2', const Color(0xFF34C759)),
@@ -1011,9 +980,7 @@ Widget _buildCefrTag(int level) {
     ),
     child: Text(
       label,
-      style: TextStyle(
-        fontSize: 11,
-        fontWeight: FontWeight.w700,
+      style: theme.textTheme.titleSmall?.copyWith(
         color: color,
       ),
     ),
@@ -1048,6 +1015,7 @@ class _WordListTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     final phoneticText = getListPhoneticText(
       ttsVoice: ttsVoice,
       phonetic: word.phonetic,
@@ -1129,21 +1097,11 @@ class _WordListTile extends StatelessWidget {
                   children: [
                     Text(
                       word.term,
-                      style: const TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w600,
-                        letterSpacing: -0.01,
-                      ),
+                      style: theme.textTheme.titleMedium,
                     ),
                     Text(
                       word.definition.replaceAll(r'\n', '\n'),
-                      style: TextStyle(
-                        fontSize: 13,
-                        color: isLight
-                            ? AppTheme.lightTextSecondary
-                            : AppTheme.darkTextSecondary,
-                        height: 1.4,
-                      ),
+                      style: theme.textTheme.bodySmall,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -1162,10 +1120,8 @@ class _WordListTile extends StatelessWidget {
                                 ),
                                 child: Text(
                                   word.tag!,
-                                  style: const TextStyle(
-                                    fontSize: 11,
-                                    color: Color(0xFF007AFF),
-                                    fontWeight: FontWeight.w500,
+                                  style: theme.textTheme.labelSmall?.copyWith(
+                                    color: const Color(0xFF007AFF),
                                   ),
                                 ),
                               ),
@@ -1200,8 +1156,7 @@ class _WordListTile extends StatelessWidget {
                   if (phoneticText.isNotEmpty)
                     Text(
                       phoneticText,
-                      style: TextStyle(
-                        fontSize: 12,
+                      style: theme.textTheme.labelSmall?.copyWith(
                         color: isLight
                             ? AppTheme.lightTextSecondary
                             : AppTheme.darkTextSecondary,
@@ -1210,7 +1165,7 @@ class _WordListTile extends StatelessWidget {
                     ),
                   if (phoneticText.isNotEmpty && word.wordDifficulty > 0)
                     const SizedBox(height: 4),
-                  _buildCefrTag(word.wordDifficulty),
+                  _buildCefrTag(word.wordDifficulty, theme),
                 ],
               ),
             ],

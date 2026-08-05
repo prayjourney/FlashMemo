@@ -40,11 +40,10 @@ class WeeklyBarChart extends StatelessWidget {
                 final value = rodIndex == 0 ? stat.wordsNew : stat.wordsReviewed;
                 return BarTooltipItem(
                   '$label: $value',
-                  TextStyle(
-                    color: isLight ? Colors.white : Colors.black,
-                    fontSize: 12,
+                  theme.textTheme.labelMedium?.copyWith(
                     fontWeight: FontWeight.w600,
-                  ),
+                    color: isLight ? Colors.white : Colors.black,
+                  ) ?? const TextStyle(),
                 );
               },
             ),
@@ -61,7 +60,7 @@ class WeeklyBarChart extends StatelessWidget {
                   }
                   return Text(
                     value.toInt().toString(),
-                    style: theme.textTheme.bodySmall?.copyWith(
+                    style: theme.textTheme.labelSmall?.copyWith(
                       fontSize: 10,
                       color: value == 0
                           ? (isLight ? AppTheme.lightTextTertiary : AppTheme.darkTextTertiary)
@@ -82,7 +81,7 @@ class WeeklyBarChart extends StatelessWidget {
                     padding: const EdgeInsets.only(top: 4),
                     child: Text(
                       data[index].label,
-                      style: theme.textTheme.bodySmall?.copyWith(fontSize: 10),
+                      style: theme.textTheme.labelSmall?.copyWith(fontSize: 10),
                     ),
                   );
                 },

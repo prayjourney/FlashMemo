@@ -52,11 +52,10 @@ class DurationBarChart extends StatelessWidget {
                 }
                 return BarTooltipItem(
                   timeText,
-                  TextStyle(
-                    color: isLight ? Colors.white : Colors.black,
-                    fontSize: 12,
+                  theme.textTheme.labelMedium?.copyWith(
                     fontWeight: FontWeight.w600,
-                  ),
+                    color: isLight ? Colors.white : Colors.black,
+                  ) ?? const TextStyle(),
                 );
               },
             ),
@@ -73,7 +72,7 @@ class DurationBarChart extends StatelessWidget {
                   }
                   return Text(
                     '${value.toInt()}分',
-                    style: theme.textTheme.bodySmall?.copyWith(
+                    style: theme.textTheme.labelSmall?.copyWith(
                       fontSize: 9,
                       color: value == 0
                           ? (isLight ? AppTheme.lightTextTertiary : AppTheme.darkTextTertiary)
@@ -94,7 +93,7 @@ class DurationBarChart extends StatelessWidget {
                     padding: const EdgeInsets.only(top: 4),
                     child: Text(
                       data[index].label,
-                      style: theme.textTheme.bodySmall?.copyWith(fontSize: 10),
+                      style: theme.textTheme.labelSmall?.copyWith(fontSize: 10),
                     ),
                   );
                 },

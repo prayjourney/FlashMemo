@@ -200,8 +200,7 @@ class _AchievementScreenState extends State<AchievementScreen> {
                     children: [
                       Text(
                         '我的成就',
-                        style: TextStyle(
-                          fontSize: 15,
+                        style: theme.textTheme.titleMedium?.copyWith(
                           color: isLight
                               ? AppTheme.lightTextSecondary
                               : AppTheme.darkTextSecondary,
@@ -278,16 +277,13 @@ class _AchievementScreenState extends State<AchievementScreen> {
             children: [
               Text(
                 '$unlockedCount',
-                style: theme.textTheme.displayMedium?.copyWith(
-                  fontSize: 40,
+                style: theme.textTheme.displayLarge?.copyWith(
                   color: primaryColor,
                 ),
               ),
               Text(
                 ' / $totalCount',
-                style: TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w500,
+                style: theme.textTheme.bodyLarge?.copyWith(
                   color: isLight
                       ? AppTheme.lightTextSecondary
                       : AppTheme.darkTextSecondary,
@@ -298,8 +294,7 @@ class _AchievementScreenState extends State<AchievementScreen> {
           const SizedBox(height: 4),
           Text(
             '已解锁成就',
-            style: TextStyle(
-              fontSize: 14,
+            style: theme.textTheme.bodyMedium?.copyWith(
               color: isLight
                   ? AppTheme.lightTextSecondary
                   : AppTheme.darkTextSecondary,
@@ -378,9 +373,7 @@ class _AchievementScreenState extends State<AchievementScreen> {
           children: [
             Text(
               value,
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w600,
+              style: theme.textTheme.titleLarge?.copyWith(
                 color: isLight
                     ? AppTheme.lightTextPrimary
                     : AppTheme.darkTextPrimary,
@@ -389,8 +382,7 @@ class _AchievementScreenState extends State<AchievementScreen> {
             const SizedBox(width: 2),
             Text(
               unit,
-              style: TextStyle(
-                fontSize: 12,
+              style: theme.textTheme.labelSmall?.copyWith(
                 color: isLight
                     ? AppTheme.lightTextSecondary
                     : AppTheme.darkTextSecondary,
@@ -401,8 +393,7 @@ class _AchievementScreenState extends State<AchievementScreen> {
         const SizedBox(height: 2),
         Text(
           label,
-          style: TextStyle(
-            fontSize: 11,
+          style: theme.textTheme.labelSmall?.copyWith(
             color: isLight
                 ? AppTheme.lightTextSecondary
                 : AppTheme.darkTextSecondary,
@@ -550,9 +541,7 @@ class _AchievementScreenState extends State<AchievementScreen> {
           // 标题
           Text(
             title,
-            style: TextStyle(
-              fontSize: 15,
-              fontWeight: FontWeight.w600,
+            style: theme.textTheme.titleMedium?.copyWith(
               color: isUnlocked
                   ? (isLight
                       ? AppTheme.lightTextPrimary
@@ -567,8 +556,7 @@ class _AchievementScreenState extends State<AchievementScreen> {
           Text(
             description,
             textAlign: TextAlign.center,
-            style: TextStyle(
-              fontSize: 12,
+            style: theme.textTheme.labelSmall?.copyWith(
               color: isLight
                   ? AppTheme.lightTextSecondary
                   : AppTheme.darkTextSecondary,
@@ -596,9 +584,7 @@ class _AchievementScreenState extends State<AchievementScreen> {
           // 进度文本
           Text(
             progressText,
-            style: TextStyle(
-              fontSize: 11,
-              fontWeight: FontWeight.w500,
+            style: theme.textTheme.labelMedium?.copyWith(
               color: isUnlocked ? primaryColor : iconColor.withOpacity(0.7),
             ),
           ),

@@ -380,8 +380,7 @@ class _FlashcardScreenState extends State<FlashcardScreen> {
                             widget.deck.isDefault
                                 ? (AppLocalizations.of(context)?.defaultDeck ?? widget.deck.name)
                                 : widget.deck.name,
-                            style: TextStyle(
-                              fontSize: 15,
+                            style: theme.textTheme.titleMedium?.copyWith(
                               color: isLight
                                   ? AppTheme.lightTextSecondary
                                   : AppTheme.darkTextSecondary,
@@ -416,8 +415,7 @@ class _FlashcardScreenState extends State<FlashcardScreen> {
                               alignment: Alignment.centerRight,
                               child: Text(
                                 '${_currentIndex + 1} / ${_words.length}',
-                                style: TextStyle(
-                                  fontSize: 14,
+                                style: theme.textTheme.labelLarge?.copyWith(
                                   color: isLight
                                       ? AppTheme.lightTextSecondary
                                       : AppTheme.darkTextSecondary,

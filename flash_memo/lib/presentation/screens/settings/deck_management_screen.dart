@@ -67,8 +67,7 @@ class DeckManagementScreen extends ConsumerWidget {
                     children: [
                       Text(
                         '单词本管理',
-                        style: TextStyle(
-                          fontSize: 15,
+                        style: theme.textTheme.titleMedium?.copyWith(
                           color: isLight
                               ? AppTheme.lightTextSecondary
                               : AppTheme.darkTextSecondary,
@@ -316,6 +315,7 @@ class _DeckManagementCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     final accentColor = AppTheme.accentColors.values.elementAt(
       deck.color % AppTheme.accentColors.length,
     );
@@ -363,23 +363,14 @@ class _DeckManagementCard extends StatelessWidget {
                       deck.isDefault
                           ? (AppLocalizations.of(context)?.defaultDeck ?? deck.name)
                           : deck.name,
-                      style: const TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w600,
-                        letterSpacing: -0.01,
-                      ),
+                      style: theme.textTheme.titleLarge,
                     ),
                     if (deck.description != null && deck.description!.isNotEmpty)
                       Padding(
                         padding: const EdgeInsets.only(top: 2),
                         child: Text(
                           deck.description!,
-                          style: TextStyle(
-                            fontSize: 13,
-                            color: isLight
-                                ? AppTheme.lightTextSecondary
-                                : AppTheme.darkTextSecondary,
-                          ),
+                          style: theme.textTheme.bodySmall,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                         ),
@@ -390,12 +381,7 @@ class _DeckManagementCard extends StatelessWidget {
               const SizedBox(width: 8),
               Text(
                 '${deck.wordCount} 词',
-                style: TextStyle(
-                  fontSize: 13,
-                  color: isLight
-                      ? AppTheme.lightTextSecondary
-                      : AppTheme.darkTextSecondary,
-                ),
+                style: theme.textTheme.bodySmall,
               ),
             ],
           ),

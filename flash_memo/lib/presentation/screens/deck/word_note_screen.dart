@@ -103,10 +103,7 @@ class _WordNoteScreenState extends ConsumerState<WordNoteScreen> {
                 children: [
                   Text(
                     word.term,
-                    style: const TextStyle(
-                      fontSize: 20,
-                      fontWeight: FontWeight.bold,
-                    ),
+                    style: theme.textTheme.headlineMedium,
                   ),
                   if (word.phonetic != null && word.phonetic!.isNotEmpty)
                     Padding(
@@ -118,8 +115,7 @@ class _WordNoteScreenState extends ConsumerState<WordNoteScreen> {
                           phoneticUs: word.phoneticUs,
                           useBracket: ref.watch(phoneticDisplayProvider),
                         ),
-                        style: TextStyle(
-                          fontSize: 14,
+                        style: theme.textTheme.labelLarge?.copyWith(
                           color: isLight
                               ? AppTheme.lightTextSecondary
                               : AppTheme.darkTextSecondary,
@@ -129,8 +125,7 @@ class _WordNoteScreenState extends ConsumerState<WordNoteScreen> {
                   const SizedBox(height: 8),
                   Text(
                     word.definition.replaceAll(r'\n', '\n'),
-                    style: TextStyle(
-                      fontSize: 15,
+                    style: theme.textTheme.bodyMedium?.copyWith(
                       color: isLight
                           ? AppTheme.lightTextSecondary
                           : AppTheme.darkTextSecondary,
@@ -144,9 +139,7 @@ class _WordNoteScreenState extends ConsumerState<WordNoteScreen> {
             // 笔记输入区
             Text(
               '笔记',
-              style: TextStyle(
-                fontSize: 15,
-                fontWeight: FontWeight.w600,
+              style: theme.textTheme.titleMedium?.copyWith(
                 color: isLight
                     ? AppTheme.lightTextPrimary
                     : AppTheme.darkTextPrimary,

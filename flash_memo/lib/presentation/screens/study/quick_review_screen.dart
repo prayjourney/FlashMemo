@@ -236,8 +236,7 @@ class _QuickReviewScreenState extends State<QuickReviewScreen> {
           const SizedBox(height: 8),
           Text(
             '该单词本中没有单词，无法开始复习',
-            style: TextStyle(
-              fontSize: 14,
+            style: theme.textTheme.bodyMedium?.copyWith(
               color: isLight
                   ? AppTheme.lightTextSecondary
                   : AppTheme.darkTextSecondary,

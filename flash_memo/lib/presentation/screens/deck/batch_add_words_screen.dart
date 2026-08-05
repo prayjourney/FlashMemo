@@ -208,8 +208,7 @@ class _BatchAddWordsScreenState extends State<BatchAddWordsScreen> {
                 const SizedBox(height: 16),
                 Text(
                   '以下单词未在词典中找到，建议检查拼写或手动添加：',
-                  style: TextStyle(
-                    fontSize: 13,
+                  style: theme.textTheme.labelSmall?.copyWith(
                     color: isLight ? AppTheme.lightTextSecondary : AppTheme.darkTextSecondary,
                   ),
                 ),
@@ -227,7 +226,7 @@ class _BatchAddWordsScreenState extends State<BatchAddWordsScreen> {
                       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
                       child: Text(
                         notFoundWords[index],
-                        style: const TextStyle(fontSize: 14),
+                        style: theme.textTheme.labelLarge,
                       ),
                     ),
                   ),
@@ -292,8 +291,7 @@ class _BatchAddWordsScreenState extends State<BatchAddWordsScreen> {
                     child: Text(
                       '每行输入一个英文单词或词组（如 "abandon" 或 "take away"）。'
                       '系统将自动从内置词典匹配音标、释义和例句。',
-                      style: TextStyle(
-                        fontSize: 13,
+                      style: theme.textTheme.labelSmall?.copyWith(
                         height: 1.5,
                         color: isLight
                             ? AppTheme.lightTextSecondary
@@ -314,7 +312,7 @@ class _BatchAddWordsScreenState extends State<BatchAddWordsScreen> {
                 textAlignVertical: TextAlignVertical.top,
                 autocorrect: false,
                 enableSuggestions: false,
-                style: const TextStyle(fontSize: 16, height: 1.6),
+                style: theme.textTheme.bodyLarge?.copyWith(height: 1.6),
                 decoration: InputDecoration(
                   hintText: '在此粘贴单词列表...\nabandon\ntake away\nresilience',
                   hintStyle: TextStyle(
@@ -340,8 +338,7 @@ class _BatchAddWordsScreenState extends State<BatchAddWordsScreen> {
               children: [
                 Text(
                   '已识别 $_parsedCount 个有效单词',
-                  style: TextStyle(
-                    fontSize: 13,
+                  style: theme.textTheme.labelSmall?.copyWith(
                     color: isLight
                         ? AppTheme.lightTextSecondary
                         : AppTheme.darkTextSecondary,

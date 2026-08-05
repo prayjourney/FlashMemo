@@ -10,7 +10,8 @@ class AboutScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isLight = Theme.of(context).brightness == Brightness.light;
+    final theme = Theme.of(context);
+    final isLight = theme.brightness == Brightness.light;
     final accentColor = Theme.of(context).colorScheme.primary;
 
     return Scaffold(
@@ -47,9 +48,7 @@ class AboutScreen extends StatelessWidget {
                         // 名称
                         Text(
                           'FlashMemo',
-                          style: TextStyle(
-                            fontSize: 22,
-                            fontWeight: FontWeight.w600,
+                          style: theme.textTheme.headlineLarge?.copyWith(
                             color: isLight
                                 ? AppTheme.lightTextPrimary
                                 : AppTheme.darkTextPrimary,
@@ -59,8 +58,7 @@ class AboutScreen extends StatelessWidget {
                         // 版本号
                         Text(
                           '版本 $_version',
-                          style: TextStyle(
-                            fontSize: 14,
+                          style: theme.textTheme.bodyMedium?.copyWith(
                             color: isLight
                                 ? AppTheme.lightTextSecondary
                                 : AppTheme.darkTextSecondary,
@@ -71,8 +69,7 @@ class AboutScreen extends StatelessWidget {
                         Text(
                           'FlashMemo 是一款基于先进的重复记忆算法的单词闪卡学习应用，帮助你高效记忆英语单词。',
                           textAlign: TextAlign.center,
-                          style: TextStyle(
-                            fontSize: 14,
+                          style: theme.textTheme.bodyMedium?.copyWith(
                             height: 1.6,
                             color: isLight
                                 ? AppTheme.lightTextSecondary
@@ -84,8 +81,7 @@ class AboutScreen extends StatelessWidget {
                         Text(
                           '例句数据来源于 Tatoeba（CC BY 2.0）',
                           textAlign: TextAlign.center,
-                          style: TextStyle(
-                            fontSize: 12,
+                          style: theme.textTheme.labelSmall?.copyWith(
                             height: 1.5,
                             color: isLight
                                 ? AppTheme.lightTextSecondary.withOpacity(0.7)
@@ -124,8 +120,7 @@ class AboutScreen extends StatelessWidget {
                     children: [
                       Text(
                         '关于',
-                        style: TextStyle(
-                          fontSize: 15,
+                        style: theme.textTheme.titleMedium?.copyWith(
                           color: isLight
                               ? AppTheme.lightTextSecondary
                               : AppTheme.darkTextSecondary,

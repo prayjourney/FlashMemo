@@ -304,43 +304,121 @@ class AppTheme {
   }
 
   /// 构建文字主题
-  /// 大标题使用负字间距，正文保持默认
+  /// 遵循 Apple iOS 字体层级规范：
+  /// - 大标题使用负字间距、较紧行高
+  /// - 正文使用默认字间距、舒适行高
+  /// - 辅助文字使用次要色
   static TextTheme _buildTextTheme(Brightness brightness) {
     final color = brightness == Brightness.light
         ? lightTextPrimary
         : darkTextPrimary;
+    final secondaryColor = brightness == Brightness.light
+        ? lightTextSecondary
+        : darkTextSecondary;
 
     return TextTheme(
+      // 展示层级：大数字、页面主标题
       displayLarge: TextStyle(
         fontSize: 32,
-        fontWeight: FontWeight.w600,
+        fontWeight: FontWeight.w700,
         color: color,
         letterSpacing: -0.02,
-        height: 1.3,
+        height: 1.2,
       ),
       displayMedium: TextStyle(
-        fontSize: 26,
-        fontWeight: FontWeight.w600,
+        fontSize: 28,
+        fontWeight: FontWeight.w700,
         color: color,
         letterSpacing: -0.02,
-        height: 1.35,
+        height: 1.2,
       ),
+      // 标题层级：Section 标题、卡片标题
       headlineLarge: TextStyle(
+        fontSize: 22,
+        fontWeight: FontWeight.w600,
+        color: color,
+        letterSpacing: -0.01,
+        height: 1.25,
+      ),
+      headlineMedium: TextStyle(
         fontSize: 20,
         fontWeight: FontWeight.w600,
         color: color,
         letterSpacing: -0.01,
         height: 1.25,
       ),
+      headlineSmall: TextStyle(
+        fontSize: 18,
+        fontWeight: FontWeight.w600,
+        color: color,
+        letterSpacing: -0.01,
+        height: 1.3,
+      ),
+      // 小标题层级：导航栏、按钮、列表主项
+      titleLarge: TextStyle(
+        fontSize: 17,
+        fontWeight: FontWeight.w600,
+        color: color,
+        letterSpacing: -0.01,
+        height: 1.3,
+      ),
+      titleMedium: TextStyle(
+        fontSize: 15,
+        fontWeight: FontWeight.w600,
+        color: color,
+        letterSpacing: -0.01,
+        height: 1.3,
+      ),
+      titleSmall: TextStyle(
+        fontSize: 13,
+        fontWeight: FontWeight.w600,
+        color: color,
+        letterSpacing: 0,
+        height: 1.3,
+      ),
+      // 正文层级
       bodyLarge: TextStyle(
         fontSize: 17,
+        fontWeight: FontWeight.w400,
         color: color,
+        letterSpacing: 0,
         height: 1.5,
       ),
       bodyMedium: TextStyle(
         fontSize: 15,
+        fontWeight: FontWeight.w400,
         color: color,
+        letterSpacing: 0,
         height: 1.5,
+      ),
+      bodySmall: TextStyle(
+        fontSize: 13,
+        fontWeight: FontWeight.w400,
+        color: secondaryColor,
+        letterSpacing: 0,
+        height: 1.4,
+      ),
+      // 标签层级：数据、标签、图表
+      labelLarge: TextStyle(
+        fontSize: 14,
+        fontWeight: FontWeight.w500,
+        color: color,
+        letterSpacing: 0,
+        height: 1.4,
+      ),
+      labelMedium: TextStyle(
+        fontSize: 13,
+        fontWeight: FontWeight.w500,
+        color: secondaryColor,
+        letterSpacing: 0,
+        height: 1.4,
+      ),
+      labelSmall: TextStyle(
+        fontSize: 12,
+        fontWeight: FontWeight.w400,
+        color: secondaryColor,
+        letterSpacing: 0,
+        height: 1.3,
       ),
     );
   }

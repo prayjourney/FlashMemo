@@ -256,8 +256,7 @@ class _DictionarySearchScreenState extends ConsumerState<DictionarySearchScreen>
                   const SizedBox(height: 8),
                   Text(
                     '搜索内置词典，长按可添加到单词本',
-                    style: TextStyle(
-                      fontSize: 14,
+                    style: theme.textTheme.bodyMedium?.copyWith(
                       color: isLight
                           ? AppTheme.lightTextSecondary
                           : AppTheme.darkTextSecondary,
@@ -350,6 +349,7 @@ class _DictionarySearchScreenState extends ConsumerState<DictionarySearchScreen>
 
   /// 构建搜索历史视图 —— 卡片风格，与学习页面统一
   Widget _buildHistoryView(bool isLight) {
+    final theme = Theme.of(context);
     return ListView(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       children: [
@@ -376,23 +376,13 @@ class _DictionarySearchScreenState extends ConsumerState<DictionarySearchScreen>
                 children: [
                   Text(
                     '最近搜索',
-                    style: TextStyle(
-                      fontSize: 15,
-                      color: isLight
-                          ? AppTheme.lightTextPrimary
-                          : AppTheme.darkTextPrimary,
-                    ),
+                    style: theme.textTheme.titleMedium,
                   ),
                   GestureDetector(
                     onTap: _clearHistory,
                     child: Text(
                       '清空',
-                      style: TextStyle(
-                        fontSize: 13,
-                        color: isLight
-                            ? AppTheme.lightTextSecondary
-                            : AppTheme.darkTextSecondary,
-                      ),
+                      style: theme.textTheme.bodySmall,
                     ),
                   ),
                 ],
@@ -437,8 +427,7 @@ class _DictionarySearchScreenState extends ConsumerState<DictionarySearchScreen>
                       ),
                       child: Text(
                         item,
-                        style: TextStyle(
-                          fontSize: 14,
+                        style: theme.textTheme.bodyMedium?.copyWith(
                           color: isLight
                               ? AppTheme.lightTextSecondary
                               : AppTheme.darkTextSecondary,
@@ -476,6 +465,7 @@ class _DictResultCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     final definition = entry.translation ?? entry.definition ?? '暂无释义';
     final phoneticText = getListPhoneticText(
       ttsVoice: ttsVoice,
@@ -513,18 +503,13 @@ class _DictResultCard extends StatelessWidget {
                   Expanded(
                     child: Text(
                       entry.word,
-                      style: const TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w600,
-                        letterSpacing: -0.01,
-                      ),
+                      style: theme.textTheme.titleLarge,
                     ),
                   ),
                   if (phoneticText.isNotEmpty)
                     Text(
                       phoneticText,
-                      style: TextStyle(
-                        fontSize: 14,
+                      style: theme.textTheme.labelLarge?.copyWith(
                         color: Theme.of(context).colorScheme.primary,
                         fontFamily: 'serif',
                       ),
@@ -534,8 +519,7 @@ class _DictResultCard extends StatelessWidget {
               const SizedBox(height: 4),
               Text(
                 definition.replaceAll(r'\n', '\n'),
-                style: TextStyle(
-                  fontSize: 14,
+                style: theme.textTheme.bodyMedium?.copyWith(
                   color: isLight
                       ? AppTheme.lightTextSecondary
                       : AppTheme.darkTextSecondary,

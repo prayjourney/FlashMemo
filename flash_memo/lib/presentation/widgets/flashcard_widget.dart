@@ -132,10 +132,7 @@ class _FlashcardWidgetState extends ConsumerState<FlashcardWidget>
           children: [
             Text(
               widget.word.term,
-              style: theme.textTheme.displayMedium?.copyWith(
-                fontSize: 36,
-                fontWeight: FontWeight.w600,
-              ),
+              style: theme.textTheme.displayLarge,
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 16),
@@ -209,7 +206,7 @@ class _FlashcardWidgetState extends ConsumerState<FlashcardWidget>
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   // CEFR 标签
-                  _buildCefrTag(widget.word.wordDifficulty),
+                  _buildCefrTag(widget.word.wordDifficulty, theme),
                   if (widget.word.tag != null && widget.word.tag!.isNotEmpty) ...[
                     const SizedBox(width: 8),
                     Container(
@@ -220,10 +217,8 @@ class _FlashcardWidgetState extends ConsumerState<FlashcardWidget>
                       ),
                       child: Text(
                         widget.word.tag!,
-                        style: const TextStyle(
-                          fontSize: 12,
-                          color: Color(0xFF007AFF),
-                          fontWeight: FontWeight.w500,
+                        style: theme.textTheme.labelSmall?.copyWith(
+                          color: const Color(0xFF007AFF),
                         ),
                       ),
                     ),
@@ -249,8 +244,7 @@ class _FlashcardWidgetState extends ConsumerState<FlashcardWidget>
             // 根据难度等级显示对应释义
             Text(
               _getDefinition(),
-              style: theme.textTheme.bodyLarge?.copyWith(
-                fontSize: 20,
+              style: theme.textTheme.headlineMedium?.copyWith(
                 height: 1.6,
               ),
               textAlign: TextAlign.center,
@@ -294,9 +288,8 @@ class _FlashcardWidgetState extends ConsumerState<FlashcardWidget>
                               const SizedBox(width: 4),
                               Text(
                                 '朗读例句',
-                                style: theme.textTheme.bodySmall?.copyWith(
+                                style: theme.textTheme.labelSmall?.copyWith(
                                   color: theme.colorScheme.primary,
-                                  fontSize: 12,
                                 ),
                               ),
                             ],
@@ -333,7 +326,6 @@ class _FlashcardWidgetState extends ConsumerState<FlashcardWidget>
                       child: Text(
                         widget.word.note!,
                         style: theme.textTheme.bodyMedium?.copyWith(
-                          fontSize: 14,
                           height: 1.5,
                           color: isLight
                               ? AppTheme.lightTextPrimary
@@ -365,7 +357,7 @@ class _FlashcardWidgetState extends ConsumerState<FlashcardWidget>
   }
 
   /// CEFR 等级标签
-  Widget _buildCefrTag(int level) {
+  Widget _buildCefrTag(int level, ThemeData theme) {
     final (label, color) = switch (level) {
       1 => ('A1', const Color(0xFF34C759)),
       2 => ('A2', const Color(0xFF34C759)),
@@ -383,9 +375,7 @@ class _FlashcardWidgetState extends ConsumerState<FlashcardWidget>
       ),
       child: Text(
         label,
-        style: TextStyle(
-          fontSize: 12,
-          fontWeight: FontWeight.w700,
+        style: theme.textTheme.titleSmall?.copyWith(
           color: color,
         ),
       ),
@@ -436,9 +426,7 @@ class _FlashcardWidgetState extends ConsumerState<FlashcardWidget>
           ),
           child: Text(
             label,
-            style: TextStyle(
-              fontSize: isPrimary ? 12 : 11,
-              fontWeight: FontWeight.w600,
+            style: theme.textTheme.titleSmall?.copyWith(
               color: isPrimary
                   ? theme.colorScheme.primary
                   : theme.colorScheme.primary.withOpacity(0.7),
@@ -452,7 +440,6 @@ class _FlashcardWidgetState extends ConsumerState<FlashcardWidget>
             color: isPrimary
                 ? theme.colorScheme.primary
                 : theme.colorScheme.primary.withOpacity(0.7),
-            fontSize: isPrimary ? 20 : 16,
           ),
         ),
         if (widget.onSpeak != null && isPrimary)

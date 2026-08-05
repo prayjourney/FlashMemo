@@ -55,8 +55,7 @@ class MasteryPieChart extends StatelessWidget {
                   value: entry.value.toDouble(),
                   title: '${(percentage * 100).toStringAsFixed(0)}%',
                   radius: 50,
-                  titleStyle: TextStyle(
-                    fontSize: 12,
+                  titleStyle: theme.textTheme.labelSmall?.copyWith(
                     fontWeight: FontWeight.bold,
                     color: isLight ? Colors.white : Colors.black,
                   ),
@@ -94,7 +93,7 @@ class MasteryPieChart extends StatelessWidget {
                 const SizedBox(width: 6),
                 Text(
                   '$label: ${entry.value}',
-                  style: theme.textTheme.bodySmall?.copyWith(fontSize: 12),
+                  style: theme.textTheme.labelSmall,
                 ),
               ],
             );

@@ -182,8 +182,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     children: [
                       Text(
                         '设置',
-                        style: TextStyle(
-                          fontSize: 15,
+                        style: theme.textTheme.titleMedium?.copyWith(
                           color: isLight
                               ? AppTheme.lightTextSecondary
                               : AppTheme.darkTextSecondary,
@@ -230,6 +229,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     required bool isLight,
     required List<Widget> children,
   }) {
+    final theme = Theme.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -237,9 +237,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
           child: Text(
             title,
-            style: TextStyle(
-              fontSize: 13,
-              fontWeight: FontWeight.w600,
+            style: theme.textTheme.titleSmall?.copyWith(
               color: Theme.of(context).colorScheme.primary,
             ),
           ),
@@ -287,12 +285,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       subtitle: value.isNotEmpty
           ? Text(
               value,
-              style: TextStyle(
-                fontSize: 12,
-                color: isLight
-                    ? AppTheme.lightTextSecondary
-                    : AppTheme.darkTextSecondary,
-              ),
+              style: theme.textTheme.labelSmall,
             )
           : null,
       trailing: showArrow
@@ -322,6 +315,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   }
 
   Widget _buildNotificationItem(BuildContext context, bool isLight) {
+    final theme = Theme.of(context);
     return ListTile(
       leading: Container(
         width: 32,
@@ -339,12 +333,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       title: const Text('学习提醒'),
       subtitle: Text(
         _notificationEnabled ? _notificationTime : '已关闭',
-        style: TextStyle(
-          fontSize: 12,
-          color: isLight
-              ? AppTheme.lightTextSecondary
-              : AppTheme.darkTextSecondary,
-        ),
+        style: theme.textTheme.labelSmall,
       ),
       trailing: CupertinoSwitch(
         value: _notificationEnabled,
@@ -374,6 +363,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   }
 
   Widget _buildPhoneticBracketItem(BuildContext context, bool isLight) {
+    final theme = Theme.of(context);
     final useBracket = ref.watch(phoneticDisplayProvider);
     return ListTile(
       leading: Container(
@@ -392,12 +382,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       title: const Text('音标括号'),
       subtitle: Text(
         useBracket ? '显示为 [wɪð]' : '显示为 wɪð',
-        style: TextStyle(
-          fontSize: 12,
-          color: isLight
-              ? AppTheme.lightTextSecondary
-              : AppTheme.darkTextSecondary,
-        ),
+        style: theme.textTheme.labelSmall,
       ),
       trailing: CupertinoSwitch(
         value: useBracket,

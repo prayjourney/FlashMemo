@@ -200,8 +200,7 @@ class _WordDetailScreenState extends ConsumerState<WordDetailScreen> {
                 ),
                 child: Text(
                   definition.replaceAll(r'\n', '\n'),
-                  style: TextStyle(
-                    fontSize: 16,
+                  style: theme.textTheme.bodyLarge?.copyWith(
                     height: 1.6,
                     color: isLight
                         ? AppTheme.lightTextPrimary
@@ -228,8 +227,7 @@ class _WordDetailScreenState extends ConsumerState<WordDetailScreen> {
                   children: [
                     Text(
                       entry.example!,
-                      style: TextStyle(
-                        fontSize: 15,
+                      style: theme.textTheme.bodyMedium?.copyWith(
                         height: 1.6,
                         color: isLight
                             ? AppTheme.lightTextSecondary
@@ -256,8 +254,7 @@ class _WordDetailScreenState extends ConsumerState<WordDetailScreen> {
                             const SizedBox(width: 6),
                             Text(
                               '朗读例句',
-                              style: TextStyle(
-                                fontSize: 13,
+                              style: theme.textTheme.labelSmall?.copyWith(
                                 color: theme.colorScheme.primary,
                               ),
                             ),
@@ -301,8 +298,7 @@ class _WordDetailScreenState extends ConsumerState<WordDetailScreen> {
                       // 标题绝对居中
                       Text(
                         '单词详情',
-                        style: TextStyle(
-                          fontSize: 15,
+                        style: theme.textTheme.titleMedium?.copyWith(
                           color: isLight
                               ? AppTheme.lightTextSecondary
                               : AppTheme.darkTextSecondary,
@@ -387,10 +383,7 @@ class _WordDetailScreenState extends ConsumerState<WordDetailScreen> {
           // 单词
           Text(
             widget.entry.word,
-            style: theme.textTheme.displayLarge?.copyWith(
-              fontSize: 24,
-              fontWeight: FontWeight.bold,
-            ),
+            style: theme.textTheme.displayMedium,
           ),
           const SizedBox(height: 12),
 
@@ -446,9 +439,7 @@ class _WordDetailScreenState extends ConsumerState<WordDetailScreen> {
           ),
           child: Text(
             label,
-            style: TextStyle(
-              fontSize: 11,
-              fontWeight: FontWeight.w600,
+            style: theme.textTheme.labelSmall?.copyWith(
               color: isUs
                   ? theme.colorScheme.primary
                   : theme.colorScheme.primary.withOpacity(0.5),
@@ -458,8 +449,7 @@ class _WordDetailScreenState extends ConsumerState<WordDetailScreen> {
         const SizedBox(width: 10),
         Text(
           formatPhonetic(phonetic, ref.watch(phoneticDisplayProvider)),
-          style: TextStyle(
-            fontSize: 14,
+          style: theme.textTheme.labelLarge?.copyWith(
             color: isUs
                 ? theme.colorScheme.primary
                 : theme.colorScheme.primary.withOpacity(0.5),
@@ -496,13 +486,10 @@ class _WordDetailScreenState extends ConsumerState<WordDetailScreen> {
   Widget _buildSectionTitle(String title, ThemeData theme, bool isLight) {
     return Text(
       title,
-      style: TextStyle(
-        fontSize: 13,
-        fontWeight: FontWeight.w600,
+      style: theme.textTheme.titleSmall?.copyWith(
         color: isLight
             ? AppTheme.lightTextSecondary
             : AppTheme.darkTextSecondary,
-        letterSpacing: 0.5,
       ),
     );
   }

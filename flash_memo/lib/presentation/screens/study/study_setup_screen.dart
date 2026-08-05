@@ -219,9 +219,7 @@ class _StudySetupScreenState extends ConsumerState<StudySetupScreen> {
             const SizedBox(width: 4),
             Text(
               '$_streakDays',
-              style: TextStyle(
-                fontSize: 13,
-                fontWeight: FontWeight.w600,
+              style: Theme.of(context).textTheme.titleSmall?.copyWith(
                 color: isActive
                     ? const Color(0xFFFF3B30)
                     : (isLight
@@ -281,9 +279,7 @@ class _StudySetupScreenState extends ConsumerState<StudySetupScreen> {
                   children: [
                     Text(
                       '重新开始',
-                      style: TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w600,
+                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
                         color: isLight
                             ? AppTheme.lightTextPrimary
                             : AppTheme.darkTextPrimary,
@@ -292,12 +288,7 @@ class _StudySetupScreenState extends ConsumerState<StudySetupScreen> {
                     const SizedBox(height: 2),
                     Text(
                       '连续打卡中断了，今天开始学习就能重新点燃！',
-                      style: TextStyle(
-                        fontSize: 13,
-                        color: isLight
-                            ? AppTheme.lightTextSecondary
-                            : AppTheme.darkTextSecondary,
-                      ),
+                      style: Theme.of(context).textTheme.bodySmall,
                     ),
                   ],
                 ),
@@ -615,15 +606,14 @@ class _StudySetupScreenState extends ConsumerState<StudySetupScreen> {
           ],
         ),
         const SizedBox(height: 8),
-        Text(
-          '你的每日学习目标已就绪，点击开始学习',
-          style: TextStyle(
-            fontSize: 14,
-            color: isLight
-                ? AppTheme.lightTextSecondary
-                : AppTheme.darkTextSecondary,
+          Text(
+            '你的每日学习目标已就绪，点击开始学习',
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: isLight
+                  ? AppTheme.lightTextSecondary
+                  : AppTheme.darkTextSecondary,
+            ),
           ),
-        ),
         const SizedBox(height: 32),
 
         // 计划概览卡片
@@ -660,20 +650,12 @@ class _StudySetupScreenState extends ConsumerState<StudySetupScreen> {
                       children: [
                         Text(
                           '学习来源',
-                          style: TextStyle(
-                            fontSize: 13,
-                            color: isLight
-                                ? AppTheme.lightTextSecondary
-                                : AppTheme.darkTextSecondary,
-                          ),
+                          style: theme.textTheme.bodySmall,
                         ),
                         const SizedBox(height: 2),
                         Text(
                           sourceName,
-                          style: const TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w600,
-                          ),
+                          style: theme.textTheme.titleLarge,
                         ),
                         if (_isExpansionPlan) ...[
                           const SizedBox(height: 8),
@@ -685,9 +667,7 @@ class _StudySetupScreenState extends ConsumerState<StudySetupScreen> {
                             ),
                             child: Text(
                               _difficultyLabel,
-                              style: TextStyle(
-                                fontSize: 12,
-                                fontWeight: FontWeight.w600,
+                              style: theme.textTheme.titleSmall?.copyWith(
                                 color: _getDifficultyColor(_difficultyLevel),
                               ),
                             ),
@@ -758,20 +738,14 @@ class _StudySetupScreenState extends ConsumerState<StudySetupScreen> {
       children: [
         Text(
           value,
-          style: theme.textTheme.headlineLarge?.copyWith(
+          style: theme.textTheme.displayMedium?.copyWith(
             color: theme.colorScheme.primary,
-            fontSize: 24,
           ),
         ),
         const SizedBox(height: 4),
         Text(
           label,
-          style: TextStyle(
-            fontSize: 13,
-            color: isLight
-                ? AppTheme.lightTextSecondary
-                : AppTheme.darkTextSecondary,
-          ),
+          style: theme.textTheme.bodySmall,
         ),
       ],
     );
@@ -842,9 +816,7 @@ class _StudySetupScreenState extends ConsumerState<StudySetupScreen> {
                   ),
                   child: Text(
                     _difficultyLabel,
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
+                    style: theme.textTheme.titleSmall?.copyWith(
                       color: _getDifficultyColor(_difficultyLevel),
                     ),
                   ),
@@ -894,21 +866,14 @@ class _StudySetupScreenState extends ConsumerState<StudySetupScreen> {
               children: [
                 Text(
                   '设置学习计划，一键开始学习',
-                  style: TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w600,
+                  style: theme.textTheme.titleMedium?.copyWith(
                     color: theme.colorScheme.primary,
                   ),
                 ),
                 const SizedBox(height: 4),
                 Text(
                   '在设置中可以配置每日学习的单词本和数量',
-                  style: TextStyle(
-                    fontSize: 13,
-                    color: isLight
-                        ? AppTheme.lightTextSecondary
-                        : AppTheme.darkTextSecondary,
-                  ),
+                  style: theme.textTheme.bodySmall,
                 ),
               ],
             ),
@@ -931,6 +896,7 @@ class _StudySetupScreenState extends ConsumerState<StudySetupScreen> {
 
   /// 单词本选择器
   Widget _buildDeckSelector(List<DeckModel> decks, bool isLight) {
+    final theme = Theme.of(context);
     if (decks.isEmpty) {
       return EmptyStateWidget(
         icon: CupertinoIcons.folder_badge_plus,
@@ -1008,8 +974,7 @@ class _StudySetupScreenState extends ConsumerState<StudySetupScreen> {
                           deck.isDefault
                               ? (AppLocalizations.of(context)?.defaultDeck ?? deck.name)
                               : deck.name,
-                          style: TextStyle(
-                            fontSize: 16,
+                          style: theme.textTheme.titleLarge?.copyWith(
                             fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
                             color: isSelected
                                 ? accentColor
@@ -1022,12 +987,7 @@ class _StudySetupScreenState extends ConsumerState<StudySetupScreen> {
                             deck.description!.isNotEmpty)
                           Text(
                             deck.description!,
-                            style: TextStyle(
-                              fontSize: 13,
-                              color: isLight
-                                  ? AppTheme.lightTextSecondary
-                                  : AppTheme.darkTextSecondary,
-                            ),
+                            style: theme.textTheme.bodySmall,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                           ),
@@ -1078,8 +1038,7 @@ class _StudySetupScreenState extends ConsumerState<StudySetupScreen> {
               ),
               Text(
                 '$_reviewCount 个',
-                style: theme.textTheme.bodyLarge?.copyWith(
-                  fontWeight: FontWeight.w600,
+                style: theme.textTheme.titleLarge?.copyWith(
                   color: _reviewCount > 0
                       ? theme.colorScheme.primary
                       : (isLight
@@ -1109,9 +1068,7 @@ class _StudySetupScreenState extends ConsumerState<StudySetupScreen> {
                   ),
                   Text(
                     '$_newWordCount',
-                    style: theme.textTheme.bodyLarge?.copyWith(
-                      fontWeight: FontWeight.w600,
-                    ),
+                    style: theme.textTheme.titleLarge,
                   ),
                   IconButton(
                     icon: const Icon(CupertinoIcons.plus_circle),

@@ -104,7 +104,6 @@ class _EmptyStateWidgetState extends State<EmptyStateWidget>
             Text(
               widget.title,
               style: theme.textTheme.headlineSmall?.copyWith(
-                fontWeight: FontWeight.w600,
                 color: isLight
                     ? AppTheme.lightTextPrimary
                     : AppTheme.darkTextPrimary,

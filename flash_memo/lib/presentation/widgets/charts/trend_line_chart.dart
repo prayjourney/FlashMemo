@@ -45,11 +45,10 @@ class TrendLineChart extends StatelessWidget {
                   final stat = data[spot.x.toInt()];
                   return LineTooltipItem(
                     '${stat.label}\n总量: ${stat.totalWords}',
-                    TextStyle(
-                      color: isLight ? Colors.white : Colors.black,
-                      fontSize: 12,
+                    theme.textTheme.labelMedium?.copyWith(
                       fontWeight: FontWeight.w600,
-                    ),
+                      color: isLight ? Colors.white : Colors.black,
+                    ) ?? const TextStyle(),
                   );
                 }).toList();
               },
@@ -80,7 +79,7 @@ class TrendLineChart extends StatelessWidget {
                   }
                   return Text(
                     value.toInt().toString(),
-                    style: theme.textTheme.bodySmall?.copyWith(
+                    style: theme.textTheme.labelSmall?.copyWith(
                       fontSize: 10,
                       color: value == 0
                           ? (isLight ? AppTheme.lightTextTertiary : AppTheme.darkTextTertiary)
@@ -102,7 +101,7 @@ class TrendLineChart extends StatelessWidget {
                     padding: const EdgeInsets.only(top: 4),
                     child: Text(
                       data[index].label,
-                      style: theme.textTheme.bodySmall?.copyWith(fontSize: 10),
+                      style: theme.textTheme.labelSmall?.copyWith(fontSize: 10),
                     ),
                   );
                 },

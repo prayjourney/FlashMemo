@@ -197,8 +197,7 @@ class _StatsScreenState extends State<StatsScreen> {
                     children: [
                       Text(
                         '统计',
-                        style: TextStyle(
-                          fontSize: 15,
+                        style: theme.textTheme.titleMedium?.copyWith(
                           color: isLight
                               ? AppTheme.lightTextSecondary
                               : AppTheme.darkTextSecondary,
@@ -328,17 +327,12 @@ class _StatsScreenState extends State<StatsScreen> {
           const SizedBox(height: 10),
           Text(
             value,
-            style: theme.textTheme.headlineLarge?.copyWith(
-              fontWeight: FontWeight.w600,
-              fontSize: 18,
-              height: 1.4,
-            ),
+            style: theme.textTheme.headlineSmall,
           ),
           const SizedBox(height: 4),
           Text(
             label,
-            style: TextStyle(
-              fontSize: 13,
+            style: theme.textTheme.bodySmall?.copyWith(
               color: theme.textTheme.bodySmall?.color?.withOpacity(0.7),
             ),
           ),
@@ -397,9 +391,7 @@ class _StatsScreenState extends State<StatsScreen> {
         children: [
           Text(
             label,
-            style: TextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.w500,
+            style: theme.textTheme.labelSmall?.copyWith(
               color: theme.textTheme.bodySmall?.color?.withOpacity(0.6),
             ),
           ),
@@ -411,18 +403,14 @@ class _StatsScreenState extends State<StatsScreen> {
             children: [
               Text(
                 value,
-                style: theme.textTheme.displayMedium?.copyWith(
-                  fontWeight: FontWeight.w600,
-                  fontSize: 18,
+                style: theme.textTheme.headlineSmall?.copyWith(
                   height: 1.4,
                 ),
               ),
               const SizedBox(width: 2),
               Text(
                 unit,
-                style: TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w500,
+                style: theme.textTheme.bodySmall?.copyWith(
                   color: theme.textTheme.bodySmall?.color?.withOpacity(0.7),
                 ),
               ),
@@ -487,7 +475,7 @@ class _StatsScreenState extends State<StatsScreen> {
         const SizedBox(width: 6),
         Text(
           label,
-          style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 12),
+          style: Theme.of(context).textTheme.labelSmall,
         ),
       ],
     );
@@ -563,9 +551,7 @@ class _StatsScreenState extends State<StatsScreen> {
           // 月份标题
           Text(
             '$year年$month月 ${daysInMonth}天',
-            style: theme.textTheme.bodySmall?.copyWith(
-              fontSize: 13,
-              fontWeight: FontWeight.w600,
+            style: theme.textTheme.labelMedium?.copyWith(
               color: theme.textTheme.bodySmall?.color?.withOpacity(0.7),
             ),
           ),
@@ -579,9 +565,7 @@ class _StatsScreenState extends State<StatsScreen> {
                   padding: const EdgeInsets.only(bottom: 8),
                   child: Text(
                     '${(index % 7) + 1}',
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
+                    style: theme.textTheme.labelMedium?.copyWith(
                       color: theme.textTheme.bodySmall?.color?.withOpacity(0.5),
                     ),
                   ),
@@ -672,6 +656,7 @@ class _StatsScreenState extends State<StatsScreen> {
     Color primaryColor,
     bool isLight,
   ) {
+    final theme = Theme.of(context);
     final level = _getHeatLevel(day.count, maxValue);
 
     // 5级颜色：从背景灰到主色深
@@ -725,8 +710,7 @@ class _StatsScreenState extends State<StatsScreen> {
             alignment: Alignment.center,
             child: Text(
               '${day.date.day}',
-              style: TextStyle(
-                fontSize: 13,
+              style: theme.textTheme.bodySmall?.copyWith(
                 fontWeight: day.count > 0 ? FontWeight.w600 : FontWeight.normal,
                 color: textColor,
               ),
@@ -765,13 +749,12 @@ class _StatsScreenState extends State<StatsScreen> {
               const SizedBox(height: 20),
               Text(
                 '分享学习报告',
-                style: theme.textTheme.headlineLarge?.copyWith(fontSize: 18),
+                style: theme.textTheme.headlineSmall,
               ),
               const SizedBox(height: 8),
               Text(
                 '生成精美的学习数据卡片，分享给好友',
-                style: TextStyle(
-                  fontSize: 13,
+                style: theme.textTheme.bodySmall?.copyWith(
                   color: theme.textTheme.bodySmall?.color?.withOpacity(0.6),
                 ),
               ),
@@ -847,16 +830,12 @@ class _StatsScreenState extends State<StatsScreen> {
                 children: [
                   Text(
                     title,
-                    style: const TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w600,
-                    ),
+                    style: theme.textTheme.titleMedium,
                   ),
                   const SizedBox(height: 2),
                   Text(
                     subtitle,
-                    style: TextStyle(
-                      fontSize: 13,
+                    style: theme.textTheme.bodySmall?.copyWith(
                       color: theme.textTheme.bodySmall?.color?.withOpacity(0.6),
                     ),
                   ),
@@ -1037,9 +1016,8 @@ class _StatsScreenState extends State<StatsScreen> {
                 onPressed: () => Navigator.pop(context),
                 child: Text(
                   '关闭',
-                  style: TextStyle(
+                  style: theme.textTheme.labelLarge?.copyWith(
                     color: Colors.white.withOpacity(0.7),
-                    fontSize: 14,
                   ),
                 ),
               ),

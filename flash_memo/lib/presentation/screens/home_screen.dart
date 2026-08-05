@@ -100,8 +100,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                             const SizedBox(height: 4),
                             Text(
                               item.label!,
-                              style: TextStyle(
-                                fontSize: 10,
+                              style: theme.textTheme.labelSmall?.copyWith(
                                 fontWeight: isSelected
                                     ? FontWeight.w600
                                     : FontWeight.w500,

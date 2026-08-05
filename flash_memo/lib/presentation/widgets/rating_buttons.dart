@@ -207,9 +207,7 @@ class _RatingButtonState extends ConsumerState<_RatingButton>
             children: [
               Text(
                 widget.label,
-                style: TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w600,
+                style: theme.textTheme.labelLarge?.copyWith(
                   color: widget.isEnabled
                       ? widget.color
                       : (isLight ? Colors.grey : Colors.white.withOpacity(0.3)),

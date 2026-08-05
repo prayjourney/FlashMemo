@@ -64,6 +64,7 @@ class DeckListScreen extends ConsumerWidget {
   }
 
   Widget _buildHeader(BuildContext context, DeckListState deckState, bool isLight, bool isMinimal) {
+    final theme = Theme.of(context);
     final totalWords = deckState.decks.fold<int>(0, (sum, d) => sum + d.wordCount);
     return Padding(
       padding: const EdgeInsets.fromLTRB(0, 8, 0, 16),
@@ -72,18 +73,14 @@ class DeckListScreen extends ConsumerWidget {
         children: [
           Text(
             '单词本',
-            style: TextStyle(
-              fontSize: 28,
-              fontWeight: FontWeight.w700,
-              letterSpacing: -0.5,
+            style: theme.textTheme.displayMedium?.copyWith(
               color: isMinimal ? null : Theme.of(context).colorScheme.primary,
             ),
           ),
           const SizedBox(height: 4),
           Text(
             '${deckState.decks.length} 个单词本 · $totalWords 个单词',
-            style: TextStyle(
-              fontSize: 14,
+            style: theme.textTheme.bodyMedium?.copyWith(
               color: isLight
                   ? AppTheme.lightTextSecondary
                   : AppTheme.darkTextSecondary,
@@ -110,6 +107,7 @@ class _DeckCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     final accentColor = AppTheme.accentColors.values.elementAt(
       deck.color % AppTheme.accentColors.length,
     );
@@ -160,24 +158,14 @@ class _DeckCard extends StatelessWidget {
                       deck.isDefault
                           ? (AppLocalizations.of(context)?.defaultDeck ?? deck.name)
                           : deck.name,
-                      style: const TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w600,
-                        letterSpacing: -0.01,
-                      ),
+                      style: theme.textTheme.titleLarge,
                     ),
                     if (deck.description != null && deck.description!.isNotEmpty)
                       Padding(
                         padding: const EdgeInsets.only(top: 2),
                         child: Text(
                           deck.description!,
-                          style: TextStyle(
-                            fontSize: 13,
-                            color: isLight
-                                ? AppTheme.lightTextSecondary
-                                : AppTheme.darkTextSecondary,
-                            height: 1.5,
-                          ),
+                          style: theme.textTheme.bodySmall,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                         ),
@@ -189,13 +177,7 @@ class _DeckCard extends StatelessWidget {
                 padding: const EdgeInsets.only(left: 8),
                 child: Text(
                   '${deck.wordCount} 个单词',
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w500,
-                    color: isLight
-                        ? AppTheme.lightTextTertiary
-                        : AppTheme.darkTextTertiary,
-                  ),
+                  style: theme.textTheme.labelSmall,
                 ),
               ),
             ],
