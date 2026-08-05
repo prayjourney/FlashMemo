@@ -487,7 +487,7 @@ class _FlashcardScreenState extends State<FlashcardScreen> {
         ),
 
         // 卡片与按钮间距
-        const SizedBox(height: 8),
+        const SizedBox(height: 12),
 
         // 评级按钮：下面部分，贴边显示
         // 正面直接评分跳转，反面查看释义后评分
@@ -498,7 +498,7 @@ class _FlashcardScreenState extends State<FlashcardScreen> {
         ),
 
         // 底部间距
-        const SizedBox(height: 8),
+        const SizedBox(height: 12),
       ],
     );
   }
