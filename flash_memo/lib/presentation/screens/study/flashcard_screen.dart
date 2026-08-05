@@ -469,12 +469,12 @@ class _FlashcardScreenState extends State<FlashcardScreen> {
     final currentWord = _words[_currentIndex];
 
     // 导航栏(60) + 进度条(3) = 63，Padding top 71 使间距为 8px，与单词本详情页一致
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 71, 16, 8),
-      child: Column(
-        children: [
-          // 闪卡区域 - 上面部分，占满剩余空间
-          Expanded(
+    return Column(
+      children: [
+        // 闪卡区域 - 上面部分，占满剩余空间，左右有边距
+        Expanded(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 71, 16, 0),
             child: FlashcardWidget(
               word: currentWord,
               difficultyLevel: _difficultyLevel,
@@ -486,19 +486,22 @@ class _FlashcardScreenState extends State<FlashcardScreen> {
               ttsVoice: _ttsVoice,
             ),
           ),
+        ),
 
-          // 卡片与按钮间距
-          const SizedBox(height: 8),
+        // 卡片与按钮间距
+        const SizedBox(height: 8),
 
-          // 评级按钮：下面部分，始终显示
-          // 正面时禁用（灰色），反面时可点击
-          RatingButtons(
-            isVisible: true,
-            isEnabled: _isFlipped && !_isProcessing,
-            onRating: _onRating,
-          ),
-        ],
-      ),
+        // 评级按钮：下面部分，贴边显示
+        // 正面直接评分跳转，反面查看释义后评分
+        RatingButtons(
+          isVisible: true,
+          isEnabled: !_isProcessing,
+          onRating: _onRating,
+        ),
+
+        // 底部间距
+        const SizedBox(height: 8),
+      ],
     );
   }
 }
