@@ -77,7 +77,7 @@ class DeckListScreen extends ConsumerWidget {
               color: isMinimal ? null : Theme.of(context).colorScheme.primary,
             ),
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: 8),
           Text(
             '${deckState.decks.length} 个单词本 · $totalWords 个单词',
             style: theme.textTheme.bodyMedium?.copyWith(
