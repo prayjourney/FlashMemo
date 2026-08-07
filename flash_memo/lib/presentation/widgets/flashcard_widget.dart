@@ -129,8 +129,8 @@ class _FlashcardWidgetState extends ConsumerState<FlashcardWidget>
         width: double.infinity,
         padding: const EdgeInsets.all(32),
         child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
           children: [
+            const Spacer(),
             Text(
               widget.word.term,
               style: theme.textTheme.displayLarge,
@@ -140,7 +140,16 @@ class _FlashcardWidgetState extends ConsumerState<FlashcardWidget>
             if (widget.word.phonetic != null &&
                 widget.word.phonetic!.isNotEmpty)
               _buildPhoneticRow(theme),
-            const SizedBox(height: 32),
+            const Spacer(),
+            Text(
+              '点击翻转卡片查看释义',
+              style: theme.textTheme.bodySmall?.copyWith(
+                fontSize: 14,
+                color: isLight
+                    ? AppTheme.lightTextSecondary
+                    : AppTheme.darkTextSecondary,
+              ),
+            ),
           ],
         ),
       ),
