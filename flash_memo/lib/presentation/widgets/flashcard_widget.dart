@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/theme/animation_config_provider.dart';
 import '../../core/theme/app_theme.dart';
 import '../../data/models/word_model.dart';
+import '../../domain/services/tts_service.dart';
 
 /// 闪卡组件
 /// 支持 3D 翻转动画，正面显示单词+音标，背面显示释义+例句
@@ -389,17 +390,17 @@ class _FlashcardWidgetState extends ConsumerState<FlashcardWidget>
     // 根据 TTS 语音配置决定显示内容
     switch (widget.ttsVoice) {
       case 'uk':
-        return _buildPhoneticItem('UK', uk, theme, isPrimary: true);
+        return _buildPhoneticItem('UK', uk, theme, voice: 'uk');
       case 'us':
-        return _buildPhoneticItem('US', us ?? uk, theme, isPrimary: true);
+        return _buildPhoneticItem('US', us ?? uk, theme, voice: 'us');
       case 'both':
       default:
         final usDisplay = (us != null && us.isNotEmpty) ? us : uk;
         return Column(
           children: [
-            _buildPhoneticItem('UK', uk, theme, isPrimary: true),
+            _buildPhoneticItem('US', usDisplay, theme, voice: 'us'),
             const SizedBox(height: 6),
-            _buildPhoneticItem('US', usDisplay, theme, isPrimary: false),
+            _buildPhoneticItem('UK', uk, theme, voice: 'uk'),
           ],
         );
     }
@@ -409,7 +410,7 @@ class _FlashcardWidgetState extends ConsumerState<FlashcardWidget>
     String label,
     String? phonetic,
     ThemeData theme, {
-    required bool isPrimary,
+    required String voice,
   }) {
     if (phonetic == null || phonetic.isEmpty) return const SizedBox.shrink();
 
@@ -419,17 +420,13 @@ class _FlashcardWidgetState extends ConsumerState<FlashcardWidget>
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
           decoration: BoxDecoration(
-            color: isPrimary
-                ? theme.colorScheme.primary.withOpacity(0.12)
-                : theme.colorScheme.primary.withOpacity(0.06),
+            color: theme.colorScheme.primary.withOpacity(0.12),
             borderRadius: BorderRadius.circular(4),
           ),
           child: Text(
             label,
             style: theme.textTheme.titleSmall?.copyWith(
-              color: isPrimary
-                  ? theme.colorScheme.primary
-                  : theme.colorScheme.primary.withOpacity(0.7),
+              color: theme.colorScheme.primary,
             ),
           ),
         ),
@@ -437,17 +434,17 @@ class _FlashcardWidgetState extends ConsumerState<FlashcardWidget>
         Text(
           phonetic,
           style: theme.textTheme.bodyLarge?.copyWith(
-            color: isPrimary
-                ? theme.colorScheme.primary
-                : theme.colorScheme.primary.withOpacity(0.7),
+            color: theme.colorScheme.primary,
           ),
         ),
-        if (widget.onSpeak != null && isPrimary)
-          IconButton(
-            icon: const Icon(CupertinoIcons.speaker_2_fill, size: 20),
-            color: theme.colorScheme.primary,
-            onPressed: widget.onSpeak,
+        IconButton(
+          icon: const Icon(CupertinoIcons.speaker_2_fill, size: 20),
+          color: theme.colorScheme.primary,
+          onPressed: () => TtsService.instance.speak(
+            widget.word.term,
+            overrideVoice: voice,
           ),
+        ),
       ],
     );
   }
