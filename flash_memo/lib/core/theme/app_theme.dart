@@ -71,11 +71,12 @@ class AppTheme {
         foregroundColor: lightTextPrimary,
         elevation: 0,
         centerTitle: true,
-        titleTextStyle: const TextStyle(
+        titleTextStyle: TextStyle(
           fontSize: 17,
           fontWeight: FontWeight.w600,
           color: lightTextPrimary,
           letterSpacing: -0.01,
+          fontFamily: _getFontFamily(),
         ),
         toolbarHeight: 48,
       ),
@@ -84,8 +85,8 @@ class AppTheme {
         selectedItemColor: accentColor,
         unselectedItemColor: lightTextSecondary,
         type: BottomNavigationBarType.fixed,
-        selectedLabelStyle: const TextStyle(fontSize: 11),
-        unselectedLabelStyle: const TextStyle(fontSize: 11),
+        selectedLabelStyle: TextStyle(fontSize: 11, fontFamily: _getFontFamily()),
+        unselectedLabelStyle: TextStyle(fontSize: 11, fontFamily: _getFontFamily()),
         elevation: 0,
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
@@ -96,10 +97,11 @@ class AppTheme {
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(10),
           ),
-          textStyle: const TextStyle(
+          textStyle: TextStyle(
             fontSize: 15,
             fontWeight: FontWeight.w600,
             letterSpacing: -0.01,
+            fontFamily: _getFontFamily(),
           ),
         ),
       ),
@@ -111,10 +113,11 @@ class AppTheme {
             borderRadius: BorderRadius.circular(10),
           ),
           side: BorderSide(color: accentColor.withOpacity(0.3), width: 1),
-          textStyle: const TextStyle(
+          textStyle: TextStyle(
             fontSize: 15,
             fontWeight: FontWeight.w600,
             letterSpacing: -0.01,
+            fontFamily: _getFontFamily(),
           ),
         ),
       ),
@@ -122,9 +125,10 @@ class AppTheme {
         style: TextButton.styleFrom(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
           minimumSize: const Size(0, 36),
-          textStyle: const TextStyle(
+          textStyle: TextStyle(
             fontSize: 15,
             fontWeight: FontWeight.w600,
+            fontFamily: _getFontFamily(),
           ),
         ),
       ),
@@ -155,6 +159,7 @@ class AppTheme {
         hintStyle: TextStyle(
           fontSize: 15,
           color: lightTextSecondary.withOpacity(0.6),
+          fontFamily: _getFontFamily(),
         ),
       ),
       listTileTheme: ListTileThemeData(
@@ -201,11 +206,12 @@ class AppTheme {
         foregroundColor: darkTextPrimary,
         elevation: 0,
         centerTitle: true,
-        titleTextStyle: const TextStyle(
+        titleTextStyle: TextStyle(
           fontSize: 17,
           fontWeight: FontWeight.w600,
           color: darkTextPrimary,
           letterSpacing: -0.01,
+          fontFamily: _getFontFamily(),
         ),
         toolbarHeight: 48,
       ),
@@ -214,8 +220,8 @@ class AppTheme {
         selectedItemColor: accentColor,
         unselectedItemColor: darkTextSecondary,
         type: BottomNavigationBarType.fixed,
-        selectedLabelStyle: const TextStyle(fontSize: 11),
-        unselectedLabelStyle: const TextStyle(fontSize: 11),
+        selectedLabelStyle: TextStyle(fontSize: 11, fontFamily: _getFontFamily()),
+        unselectedLabelStyle: TextStyle(fontSize: 11, fontFamily: _getFontFamily()),
         elevation: 0,
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
@@ -226,10 +232,11 @@ class AppTheme {
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(10),
           ),
-          textStyle: const TextStyle(
+          textStyle: TextStyle(
             fontSize: 15,
             fontWeight: FontWeight.w600,
             letterSpacing: -0.01,
+            fontFamily: _getFontFamily(),
           ),
         ),
       ),
@@ -241,10 +248,11 @@ class AppTheme {
             borderRadius: BorderRadius.circular(10),
           ),
           side: BorderSide(color: accentColor.withOpacity(0.3), width: 1),
-          textStyle: const TextStyle(
+          textStyle: TextStyle(
             fontSize: 15,
             fontWeight: FontWeight.w600,
             letterSpacing: -0.01,
+            fontFamily: _getFontFamily(),
           ),
         ),
       ),
@@ -252,9 +260,10 @@ class AppTheme {
         style: TextButton.styleFrom(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
           minimumSize: const Size(0, 36),
-          textStyle: const TextStyle(
+          textStyle: TextStyle(
             fontSize: 15,
             fontWeight: FontWeight.w600,
+            fontFamily: _getFontFamily(),
           ),
         ),
       ),
@@ -285,6 +294,7 @@ class AppTheme {
         hintStyle: TextStyle(
           fontSize: 15,
           color: darkTextSecondary.withOpacity(0.6),
+          fontFamily: _getFontFamily(),
         ),
       ),
       listTileTheme: ListTileThemeData(
@@ -449,6 +459,7 @@ class AppTheme {
         textStyle: TextStyle(
           fontSize: 17,
           color: isLight ? lightTextPrimary : darkTextPrimary,
+          fontFamily: _getFontFamily(),
         ),
       ),
     );
