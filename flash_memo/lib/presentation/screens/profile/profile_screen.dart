@@ -48,7 +48,7 @@ class ProfileScreen extends ConsumerWidget {
               ],
             ),
           ),
-          _buildSectionHeader(theme, '学习'),
+          _buildSectionHeader(theme, isMinimal, '学习'),
           _buildMenuItem(
             context,
             icon: CupertinoIcons.chart_bar_fill,
@@ -95,7 +95,7 @@ class ProfileScreen extends ConsumerWidget {
             onTap: () => _navigate(context, const ForgettingCurveScreen()),
           ),
           const SizedBox(height: 16),
-          _buildSectionHeader(theme, '系统'),
+          _buildSectionHeader(theme, isMinimal, '系统'),
           _buildMenuItem(
             context,
             icon: CupertinoIcons.gear_alt_fill,
@@ -128,13 +128,15 @@ class ProfileScreen extends ConsumerWidget {
     );
   }
 
-  Widget _buildSectionHeader(ThemeData theme, String title) {
+  Widget _buildSectionHeader(ThemeData theme, bool isMinimal, String title) {
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 6, 16, 6),
       child: Text(
         title,
         style: theme.textTheme.titleLarge?.copyWith(
-          color: theme.colorScheme.primary,
+          color: isMinimal
+              ? null
+              : theme.colorScheme.primary,
         ),
       ),
     );

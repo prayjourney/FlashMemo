@@ -2,6 +2,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/theme/theme_provider.dart';
 import '../../../data/models/deck_model.dart';
 import '../../../data/repositories/deck_repository.dart';
 import '../../../data/repositories/settings_repository.dart';
@@ -132,6 +133,7 @@ class _StudyPlanScreenState extends ConsumerState<StudyPlanScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isLight = theme.brightness == Brightness.light;
+    final isMinimal = ref.watch(themeProvider).themeMode == AppThemeMode.minimal;
     final deckState = ref.watch(deckListProvider);
 
     return Scaffold(
@@ -146,21 +148,21 @@ class _StudyPlanScreenState extends ConsumerState<StudyPlanScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         // 单词本选择
-                        _buildSectionTitle('选择单词本', theme),
+                        _buildSectionTitle('选择单词本', theme, isMinimal),
                         const SizedBox(height: 8),
                         _buildDeckSelector(deckState.decks, isLight),
                         const SizedBox(height: 24),
 
                         // 单词难度（仅对扩展单词本生效）
                         if (_useExpansionDeck) ...[
-                          _buildSectionTitle('单词难度', theme),
+                          _buildSectionTitle('单词难度', theme, isMinimal),
                           const SizedBox(height: 8),
                           _buildDifficultySelector(theme, isLight),
                           const SizedBox(height: 24),
                         ],
 
                         // 每日学习数量
-                        _buildSectionTitle('每日学习数量', theme),
+                        _buildSectionTitle('每日学习数量', theme, isMinimal),
                         const SizedBox(height: 8),
                         _buildDailyCountSelector(theme, isLight),
                         const SizedBox(height: 24),
@@ -254,11 +256,13 @@ class _StudyPlanScreenState extends ConsumerState<StudyPlanScreen> {
     );
   }
 
-  Widget _buildSectionTitle(String title, ThemeData theme) {
+  Widget _buildSectionTitle(String title, ThemeData theme, bool isMinimal) {
     return Text(
       title,
       style: theme.textTheme.titleLarge?.copyWith(
-        color: theme.colorScheme.primary,
+        color: isMinimal
+            ? null
+            : theme.colorScheme.primary,
       ),
     );
   }

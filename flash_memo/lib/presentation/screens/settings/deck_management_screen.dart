@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_slidable/flutter_slidable.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/theme/theme_provider.dart';
 import '../../../data/models/deck_model.dart';
 import '../../../domain/providers/deck_provider.dart';
 import '../../../l10n/generated/app_localizations.dart';
@@ -19,6 +20,7 @@ class DeckManagementScreen extends ConsumerWidget {
     final deckNotifier = ref.read(deckListProvider.notifier);
     final theme = Theme.of(context);
     final isLight = theme.brightness == Brightness.light;
+    final isMinimal = ref.watch(themeProvider).themeMode == AppThemeMode.minimal;
 
     return Scaffold(
       body: Stack(
@@ -38,7 +40,9 @@ class DeckManagementScreen extends ConsumerWidget {
                                 child: Text(
                                   '我的单词本',
                                   style: theme.textTheme.titleLarge?.copyWith(
-                                    color: theme.colorScheme.primary,
+                                    color: isMinimal
+                                        ? null
+                                        : theme.colorScheme.primary,
                                   ),
                                 ),
                               );

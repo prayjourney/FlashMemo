@@ -63,6 +63,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final theme = Theme.of(context);
     final isLight = theme.brightness == Brightness.light;
     final themeState = ref.watch(themeProvider);
+    final isMinimal = themeState.themeMode == AppThemeMode.minimal;
 
     return Scaffold(
       body: Stack(
@@ -78,6 +79,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                         context,
                         title: '外观',
                         isLight: isLight,
+                        isMinimal: isMinimal,
                         children: [
                           _buildSettingItem(
                             context,
@@ -116,6 +118,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                         context,
                         title: '词典',
                         isLight: isLight,
+                        isMinimal: isMinimal,
                         children: [
                           _buildPhoneticBracketItem(context, isLight),
                         ],
@@ -128,6 +131,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                         context,
                         title: '语音',
                         isLight: isLight,
+                        isMinimal: isMinimal,
                         children: [
                           _buildSettingItem(
                             context,
@@ -148,6 +152,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                         context,
                         title: '通知',
                         isLight: isLight,
+                        isMinimal: isMinimal,
                         children: [
                           _buildNotificationItem(context, isLight),
                         ],
@@ -227,6 +232,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     BuildContext context, {
     required String title,
     required bool isLight,
+    required bool isMinimal,
     required List<Widget> children,
   }) {
     final theme = Theme.of(context);
@@ -238,7 +244,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           child: Text(
             title,
             style: theme.textTheme.titleLarge?.copyWith(
-              color: Theme.of(context).colorScheme.primary,
+              color: isMinimal
+                  ? null
+                  : Theme.of(context).colorScheme.primary,
             ),
           ),
         ),

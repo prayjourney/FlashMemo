@@ -1,20 +1,22 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/theme/theme_provider.dart';
 import '../../../core/utils/logger.dart';
 import '../../../data/repositories/study_log_repository.dart';
 import '../../../domain/services/achievement_service.dart';
 
 /// 成就展示页面
 /// 展示所有成就的定义、解锁状态和当前进度
-class AchievementScreen extends StatefulWidget {
+class AchievementScreen extends ConsumerStatefulWidget {
   const AchievementScreen({super.key});
 
   @override
-  State<AchievementScreen> createState() => _AchievementScreenState();
+  ConsumerState<AchievementScreen> createState() => _AchievementScreenState();
 }
 
-class _AchievementScreenState extends State<AchievementScreen> {
+class _AchievementScreenState extends ConsumerState<AchievementScreen> {
   final AchievementService _achievementService = AchievementService();
   final StudyLogRepository _studyLogRepository = StudyLogRepository();
 
@@ -142,6 +144,7 @@ class _AchievementScreenState extends State<AchievementScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isLight = theme.brightness == Brightness.light;
+    final isMinimal = ref.watch(themeProvider).themeMode == AppThemeMode.minimal;
     final achievements = _achievementService.achievements;
     final unlockedCount = _unlockedKeys.length;
     final totalCount = achievements.length;
@@ -161,7 +164,7 @@ class _AchievementScreenState extends State<AchievementScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           // 成就概览
-                          _buildSectionTitle(theme, '成就概览'),
+                          _buildSectionTitle(theme, isMinimal, '成就概览'),
                           const SizedBox(height: 12),
                           // 顶部进度概览
                           _buildProgressOverview(
@@ -597,10 +600,14 @@ class _AchievementScreenState extends State<AchievementScreen> {
     );
   }
 
-  Widget _buildSectionTitle(ThemeData theme, String title) {
+  Widget _buildSectionTitle(ThemeData theme, bool isMinimal, String title) {
     return Text(
       title,
-      style: theme.textTheme.titleLarge,
+      style: theme.textTheme.titleLarge?.copyWith(
+        color: isMinimal
+            ? null
+            : theme.colorScheme.primary,
+      ),
     );
   }
 }

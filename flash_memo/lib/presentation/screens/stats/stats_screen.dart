@@ -1,6 +1,8 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/theme/theme_provider.dart';
 import '../../../core/utils/logger.dart';
 import '../../../data/models/study_log_model.dart';
 import '../../../data/repositories/review_repository.dart';
@@ -14,14 +16,14 @@ import '../../../domain/services/share_report_service.dart';
 
 /// 统计页面
 /// 展示学习数据统计：今日概况、打卡热力图、学习趋势
-class StatsScreen extends StatefulWidget {
+class StatsScreen extends ConsumerStatefulWidget {
   const StatsScreen({super.key});
 
   @override
-  State<StatsScreen> createState() => _StatsScreenState();
+  ConsumerState<StatsScreen> createState() => _StatsScreenState();
 }
 
-class _StatsScreenState extends State<StatsScreen> {
+class _StatsScreenState extends ConsumerState<StatsScreen> {
   final StudyLogRepository _studyLogRepository = StudyLogRepository();
   final ReviewRepository _reviewRepository = ReviewRepository();
   final ShareReportService _shareService = ShareReportService();
@@ -108,6 +110,7 @@ class _StatsScreenState extends State<StatsScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isLight = theme.brightness == Brightness.light;
+    final isMinimal = ref.watch(themeProvider).themeMode == AppThemeMode.minimal;
     final todayLog = _getTodayLog();
 
     return Scaffold(
@@ -125,43 +128,43 @@ class _StatsScreenState extends State<StatsScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           // 打卡日历
-                          _buildSectionTitle(theme, '打卡日历'),
+                          _buildSectionTitle(theme, isMinimal, '打卡日历'),
                           const SizedBox(height: 12),
                           _buildHeatmap(theme, isLight),
                           const SizedBox(height: 32),
 
                           // 今日概况
-                          _buildSectionTitle(theme, '今日学习'),
+                          _buildSectionTitle(theme, isMinimal, '今日学习'),
                           const SizedBox(height: 12),
                           _buildTodayCard(theme, isLight, todayLog),
                           const SizedBox(height: 32),
 
                           // 累计数据
-                          _buildSectionTitle(theme, '累计数据'),
+                          _buildSectionTitle(theme, isMinimal, '累计数据'),
                           const SizedBox(height: 12),
                           _buildSummaryGrid(theme, isLight),
                           const SizedBox(height: 32),
 
                           // 近 7 天趋势
-                          _buildSectionTitle(theme, '近 7 天趋势'),
+                          _buildSectionTitle(theme, isMinimal, '近 7 天趋势'),
                           const SizedBox(height: 12),
                           _buildWeeklyBarChart(theme, isLight),
                           const SizedBox(height: 32),
 
                           // 近 7 天学习时长
-                          _buildSectionTitle(theme, '近 7 天学习时长'),
+                          _buildSectionTitle(theme, isMinimal, '近 7 天学习时长'),
                           const SizedBox(height: 12),
                           _buildDurationChart(theme, isLight),
                           const SizedBox(height: 32),
 
                           // 近 30 天趋势
-                          _buildSectionTitle(theme, '近 30 天趋势'),
+                          _buildSectionTitle(theme, isMinimal, '近 30 天趋势'),
                           const SizedBox(height: 12),
                           _buildMonthlyLineChart(theme, isLight),
                           const SizedBox(height: 32),
 
                           // 掌握度分布
-                          _buildSectionTitle(theme, '掌握度分布'),
+                          _buildSectionTitle(theme, isMinimal, '掌握度分布'),
                           const SizedBox(height: 12),
                           _buildMasteryPieChart(theme, isLight),
                           const SizedBox(height: 32),
@@ -262,10 +265,14 @@ class _StatsScreenState extends State<StatsScreen> {
     );
   }
 
-  Widget _buildSectionTitle(ThemeData theme, String title) {
+  Widget _buildSectionTitle(ThemeData theme, bool isMinimal, String title) {
     return Text(
       title,
-      style: theme.textTheme.titleLarge,
+      style: theme.textTheme.titleLarge?.copyWith(
+        color: isMinimal
+            ? null
+            : theme.colorScheme.primary,
+      ),
     );
   }
 

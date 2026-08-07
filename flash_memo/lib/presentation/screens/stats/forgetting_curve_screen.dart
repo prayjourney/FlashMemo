@@ -3,21 +3,23 @@ import 'dart:math' show exp;
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/theme/app_theme.dart';
+import '../../../core/theme/theme_provider.dart';
 import '../../../core/utils/logger.dart';
 import '../../../data/repositories/review_repository.dart';
 
 /// 遗忘曲线可视化页面
 /// 展示艾宾浩斯遗忘曲线理论、SM-2 间隔增长、以及用户实际记忆状态
-class ForgettingCurveScreen extends StatefulWidget {
+class ForgettingCurveScreen extends ConsumerStatefulWidget {
   const ForgettingCurveScreen({super.key});
 
   @override
-  State<ForgettingCurveScreen> createState() => _ForgettingCurveScreenState();
+  ConsumerState<ForgettingCurveScreen> createState() => _ForgettingCurveScreenState();
 }
 
-class _ForgettingCurveScreenState extends State<ForgettingCurveScreen> {
+class _ForgettingCurveScreenState extends ConsumerState<ForgettingCurveScreen> {
   final ReviewRepository _reviewRepository = ReviewRepository();
 
   bool _isLoading = true;
@@ -54,6 +56,7 @@ class _ForgettingCurveScreenState extends State<ForgettingCurveScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isLight = theme.brightness == Brightness.light;
+    final isMinimal = ref.watch(themeProvider).themeMode == AppThemeMode.minimal;
 
     return Scaffold(
       body: Stack(
@@ -70,14 +73,14 @@ class _ForgettingCurveScreenState extends State<ForgettingCurveScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           // 记忆概览
-                          _buildSectionTitle(theme, '记忆概览'),
+                          _buildSectionTitle(theme, isMinimal, '记忆概览'),
                           const SizedBox(height: 12),
                           // 记忆健康度概览
                           _buildHealthCard(theme, isLight),
                           const SizedBox(height: 32),
 
                           // 理论遗忘曲线
-                          _buildSectionTitle(theme, '艾宾浩斯遗忘曲线'),
+                          _buildSectionTitle(theme, isMinimal, '艾宾浩斯遗忘曲线'),
                           const SizedBox(height: 8),
                           _buildSubtitle(
                             theme,
@@ -88,7 +91,7 @@ class _ForgettingCurveScreenState extends State<ForgettingCurveScreen> {
                           const SizedBox(height: 32),
 
                           // SM-2 间隔增长
-                          _buildSectionTitle(theme, 'SM-2 间隔增长'),
+                          _buildSectionTitle(theme, isMinimal, 'SM-2 间隔增长'),
                           const SizedBox(height: 8),
                           _buildSubtitle(
                             theme,
@@ -99,7 +102,7 @@ class _ForgettingCurveScreenState extends State<ForgettingCurveScreen> {
                           const SizedBox(height: 32),
 
                           // 间隔分布
-                          _buildSectionTitle(theme, '单词间隔分布'),
+                          _buildSectionTitle(theme, isMinimal, '单词间隔分布'),
                           const SizedBox(height: 8),
                           _buildSubtitle(
                             theme,
@@ -179,10 +182,14 @@ class _ForgettingCurveScreenState extends State<ForgettingCurveScreen> {
     );
   }
 
-  Widget _buildSectionTitle(ThemeData theme, String title) {
+  Widget _buildSectionTitle(ThemeData theme, bool isMinimal, String title) {
     return Text(
       title,
-      style: theme.textTheme.titleLarge,
+      style: theme.textTheme.titleLarge?.copyWith(
+        color: isMinimal
+            ? null
+            : theme.colorScheme.primary,
+      ),
     );
   }
 
