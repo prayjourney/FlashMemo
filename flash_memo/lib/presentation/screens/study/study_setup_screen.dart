@@ -682,9 +682,9 @@ class _StudySetupScreenState extends ConsumerState<StudySetupScreen> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceAround,
                 children: [
-                  _buildPlanStatItem('每日新词', '$_planDailyCount', theme),
-                  _buildPlanStatItem('待复习', '$_planDueCount', theme),
-                  _buildPlanStatItem('新词余量', '$_planNewCount', theme),
+                  _buildPlanStatItem('每日新词', '$_planDailyCount', theme, isMinimal),
+                  _buildPlanStatItem('待复习', '$_planDueCount', theme, isMinimal),
+                  _buildPlanStatItem('新词余量', '$_planNewCount', theme, isMinimal),
                 ],
               ),
             ],
@@ -695,10 +695,25 @@ class _StudySetupScreenState extends ConsumerState<StudySetupScreen> {
         // 开始学习按钮
         SizedBox(
           width: double.infinity,
-          child: CupertinoButton.filled(
-            onPressed: _startStudy,
-            child: const Text('开始学习'),
-          ),
+          child: isMinimal
+              ? CupertinoButton(
+                  color: theme.colorScheme.primary.withOpacity(0.12),
+                  borderRadius: BorderRadius.circular(8),
+                  onPressed: _startStudy,
+                  child: Text(
+                    '开始学习',
+                    style: TextStyle(
+                      color: isLight
+                          ? Colors.black87
+                          : Colors.white,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                )
+              : CupertinoButton.filled(
+                  onPressed: _startStudy,
+                  child: const Text('开始学习'),
+                ),
         ),
         const SizedBox(height: 12),
 
@@ -732,14 +747,15 @@ class _StudySetupScreenState extends ConsumerState<StudySetupScreen> {
     );
   }
 
-  Widget _buildPlanStatItem(String label, String value, ThemeData theme) {
-    final isLight = theme.brightness == Brightness.light;
+  Widget _buildPlanStatItem(String label, String value, ThemeData theme, bool isMinimal) {
     return Column(
       children: [
         Text(
           value,
           style: theme.textTheme.displayMedium?.copyWith(
-            color: theme.colorScheme.primary,
+            color: isMinimal
+                ? theme.colorScheme.primary.withOpacity(0.7)
+                : theme.colorScheme.primary,
           ),
         ),
         const SizedBox(height: 4),
@@ -831,10 +847,25 @@ class _StudySetupScreenState extends ConsumerState<StudySetupScreen> {
         // 开始学习按钮
         SizedBox(
           width: double.infinity,
-          child: CupertinoButton.filled(
-            onPressed: _startStudy,
-            child: const Text('开始学习'),
-          ),
+          child: isMinimal
+              ? CupertinoButton(
+                  color: theme.colorScheme.primary.withOpacity(0.12),
+                  borderRadius: BorderRadius.circular(8),
+                  onPressed: _startStudy,
+                  child: Text(
+                    '开始学习',
+                    style: TextStyle(
+                      color: isLight
+                          ? Colors.black87
+                          : Colors.white,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                )
+              : CupertinoButton.filled(
+                  onPressed: _startStudy,
+                  child: const Text('开始学习'),
+                ),
         ),
       ],
     );
