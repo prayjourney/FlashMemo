@@ -702,7 +702,7 @@ class _StudySetupScreenState extends ConsumerState<StudySetupScreen> {
                   onPressed: _startStudy,
                   child: Text(
                     '开始学习',
-                    style: TextStyle(
+                    style: theme.textTheme.labelLarge?.copyWith(
                       color: isLight
                           ? Colors.black87
                           : Colors.white,
@@ -854,7 +854,7 @@ class _StudySetupScreenState extends ConsumerState<StudySetupScreen> {
                   onPressed: _startStudy,
                   child: Text(
                     '开始学习',
-                    style: TextStyle(
+                    style: theme.textTheme.labelLarge?.copyWith(
                       color: isLight
                           ? Colors.black87
                           : Colors.white,
