@@ -718,7 +718,7 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
             child: Text(
               '${day.date.day}',
               style: theme.textTheme.bodySmall?.copyWith(
-                fontWeight: day.count > 0 ? FontWeight.w600 : FontWeight.normal,
+                fontWeight: day.count > 0 ? FontWeight.w500 : FontWeight.normal,
                 color: textColor,
               ),
             ),

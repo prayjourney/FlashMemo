@@ -343,7 +343,7 @@ class _StudyPlanScreenState extends ConsumerState<StudyPlanScreen> {
                                 ? (AppLocalizations.of(context)?.defaultDeck ?? deck.name)
                                 : deck.name,
                             style: theme.textTheme.titleLarge?.copyWith(
-                              fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
+                              fontWeight: isSelected ? FontWeight.w500 : FontWeight.normal,
                               color: isSelected
                                   ? accentColor
                                   : (isLight
@@ -405,7 +405,7 @@ class _StudyPlanScreenState extends ConsumerState<StudyPlanScreen> {
                         Text(
                           '扩展单词本',
                           style: theme.textTheme.titleLarge?.copyWith(
-                            fontWeight: _useExpansionDeck ? FontWeight.w600 : FontWeight.normal,
+                            fontWeight: _useExpansionDeck ? FontWeight.w500 : FontWeight.normal,
                             color: _useExpansionDeck
                                 ? Theme.of(context).colorScheme.primary
                                 : (isLight
@@ -472,7 +472,7 @@ class _StudyPlanScreenState extends ConsumerState<StudyPlanScreen> {
                           Text(
                             deck.name,
                             style: theme.textTheme.titleLarge?.copyWith(
-                              fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
+                              fontWeight: isSelected ? FontWeight.w500 : FontWeight.normal,
                               color: isSelected
                                   ? accentColor
                                   : (isLight
@@ -588,7 +588,7 @@ class _StudyPlanScreenState extends ConsumerState<StudyPlanScreen> {
                     child: Text(
                       option.label,
                       style: theme.textTheme.titleLarge?.copyWith(
-                        fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
+                        fontWeight: isSelected ? FontWeight.w500 : FontWeight.normal,
                         color: isSelected
                             ? option.color
                             : (isLight

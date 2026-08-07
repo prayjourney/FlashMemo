@@ -73,7 +73,7 @@ class AppTheme {
         centerTitle: true,
         titleTextStyle: TextStyle(
           fontSize: 17,
-          fontWeight: FontWeight.w600,
+          fontWeight: FontWeight.w500,
           color: lightTextPrimary,
           letterSpacing: -0.01,
           fontFamily: _getFontFamily(),
@@ -99,7 +99,7 @@ class AppTheme {
           ),
           textStyle: TextStyle(
             fontSize: 15,
-            fontWeight: FontWeight.w600,
+            fontWeight: FontWeight.w500,
             letterSpacing: -0.01,
             fontFamily: _getFontFamily(),
           ),
@@ -115,7 +115,7 @@ class AppTheme {
           side: BorderSide(color: accentColor.withOpacity(0.3), width: 1),
           textStyle: TextStyle(
             fontSize: 15,
-            fontWeight: FontWeight.w600,
+            fontWeight: FontWeight.w500,
             letterSpacing: -0.01,
             fontFamily: _getFontFamily(),
           ),
@@ -127,7 +127,7 @@ class AppTheme {
           minimumSize: const Size(0, 36),
           textStyle: TextStyle(
             fontSize: 15,
-            fontWeight: FontWeight.w600,
+            fontWeight: FontWeight.w500,
             fontFamily: _getFontFamily(),
           ),
         ),
@@ -208,7 +208,7 @@ class AppTheme {
         centerTitle: true,
         titleTextStyle: TextStyle(
           fontSize: 17,
-          fontWeight: FontWeight.w600,
+          fontWeight: FontWeight.w500,
           color: darkTextPrimary,
           letterSpacing: -0.01,
           fontFamily: _getFontFamily(),
@@ -234,7 +234,7 @@ class AppTheme {
           ),
           textStyle: TextStyle(
             fontSize: 15,
-            fontWeight: FontWeight.w600,
+            fontWeight: FontWeight.w500,
             letterSpacing: -0.01,
             fontFamily: _getFontFamily(),
           ),
@@ -250,7 +250,7 @@ class AppTheme {
           side: BorderSide(color: accentColor.withOpacity(0.3), width: 1),
           textStyle: TextStyle(
             fontSize: 15,
-            fontWeight: FontWeight.w600,
+            fontWeight: FontWeight.w500,
             letterSpacing: -0.01,
             fontFamily: _getFontFamily(),
           ),
@@ -262,7 +262,7 @@ class AppTheme {
           minimumSize: const Size(0, 36),
           textStyle: TextStyle(
             fontSize: 15,
-            fontWeight: FontWeight.w600,
+            fontWeight: FontWeight.w500,
             fontFamily: _getFontFamily(),
           ),
         ),
@@ -351,21 +351,21 @@ class AppTheme {
       // 标题层级：Section 标题、卡片标题
       headlineLarge: TextStyle(
         fontSize: 22,
-        fontWeight: FontWeight.w600,
+        fontWeight: FontWeight.w500,
         color: color,
         letterSpacing: -0.01,
         height: 1.25,
       ),
       headlineMedium: TextStyle(
         fontSize: 20,
-        fontWeight: FontWeight.w600,
+        fontWeight: FontWeight.w500,
         color: color,
         letterSpacing: -0.01,
         height: 1.25,
       ),
       headlineSmall: TextStyle(
         fontSize: 18,
-        fontWeight: FontWeight.w600,
+        fontWeight: FontWeight.w500,
         color: color,
         letterSpacing: -0.01,
         height: 1.3,
@@ -373,21 +373,21 @@ class AppTheme {
       // 小标题层级：导航栏、按钮、列表主项
       titleLarge: TextStyle(
         fontSize: 17,
-        fontWeight: FontWeight.w600,
+        fontWeight: FontWeight.w500,
         color: color,
         letterSpacing: -0.01,
         height: 1.3,
       ),
       titleMedium: TextStyle(
         fontSize: 15,
-        fontWeight: FontWeight.w600,
+        fontWeight: FontWeight.w500,
         color: color,
         letterSpacing: -0.01,
         height: 1.3,
       ),
       titleSmall: TextStyle(
         fontSize: 13,
-        fontWeight: FontWeight.w600,
+        fontWeight: FontWeight.w500,
         color: color,
         letterSpacing: 0,
         height: 1.3,

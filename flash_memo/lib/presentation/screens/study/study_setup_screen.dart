@@ -1026,7 +1026,7 @@ class _StudySetupScreenState extends ConsumerState<StudySetupScreen> {
                               ? (AppLocalizations.of(context)?.defaultDeck ?? deck.name)
                               : deck.name,
                           style: theme.textTheme.titleLarge?.copyWith(
-                            fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
+                            fontWeight: isSelected ? FontWeight.w500 : FontWeight.normal,
                             color: isSelected
                                 ? accentColor
                                 : (isLight

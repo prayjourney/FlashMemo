@@ -391,7 +391,7 @@ class _ForgettingCurveScreenState extends ConsumerState<ForgettingCurveScreen> {
                         return LineTooltipItem(
                           '第${spot.x.toInt()}天\n$label: ${(spot.y * 100).toStringAsFixed(0)}%',
                           theme.textTheme.labelSmall?.copyWith(
-                            fontWeight: FontWeight.w600,
+                            fontWeight: FontWeight.w500,
                             color: isLight ? Colors.white : Colors.black,
                           ) ?? const TextStyle(),
                         );
@@ -579,7 +579,7 @@ class _ForgettingCurveScreenState extends ConsumerState<ForgettingCurveScreen> {
                         return LineTooltipItem(
                           '第${spot.x.toInt()}次复习\n$label: ${spot.y.toInt()}天',
                           theme.textTheme.labelSmall?.copyWith(
-                            fontWeight: FontWeight.w600,
+                            fontWeight: FontWeight.w500,
                             color: isLight ? Colors.white : Colors.black,
                           ) ?? const TextStyle(),
                         );
@@ -797,7 +797,7 @@ class _ForgettingCurveScreenState extends ConsumerState<ForgettingCurveScreen> {
                       return BarTooltipItem(
                         '$label\n${rod.toY.toInt()} 词',
                         theme.textTheme.labelMedium?.copyWith(
-                          fontWeight: FontWeight.w600,
+                          fontWeight: FontWeight.w500,
                           color: isLight ? Colors.white : Colors.black,
                         ) ?? const TextStyle(),
                       );

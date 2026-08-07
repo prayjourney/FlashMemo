@@ -105,8 +105,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                               item.label!,
                               style: theme.textTheme.labelSmall?.copyWith(
                                 fontWeight: isSelected
-                                    ? FontWeight.w600
-                                    : FontWeight.w500,
+                                    ? FontWeight.w500
+                                    : FontWeight.w400,
                                 color: isSelected
                                     ? (isMinimal
                                         ? theme.colorScheme.primary.withOpacity(0.7)
