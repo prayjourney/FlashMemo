@@ -270,7 +270,7 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
       title,
       style: theme.textTheme.titleLarge?.copyWith(
         color: isMinimal
-            ? null
+            ? theme.colorScheme.primary.withOpacity(0.7)
             : theme.colorScheme.primary,
       ),
     );

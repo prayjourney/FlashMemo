@@ -245,7 +245,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             title,
             style: theme.textTheme.titleLarge?.copyWith(
               color: isMinimal
-                  ? null
+                  ? Theme.of(context).colorScheme.primary.withOpacity(0.7)
                   : Theme.of(context).colorScheme.primary,
             ),
           ),

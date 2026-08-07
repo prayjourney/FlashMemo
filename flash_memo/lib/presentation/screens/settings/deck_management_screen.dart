@@ -41,7 +41,7 @@ class DeckManagementScreen extends ConsumerWidget {
                                   '我的单词本',
                                   style: theme.textTheme.titleLarge?.copyWith(
                                     color: isMinimal
-                                        ? null
+                                        ? theme.colorScheme.primary.withOpacity(0.7)
                                         : theme.colorScheme.primary,
                                   ),
                                 ),

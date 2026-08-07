@@ -74,7 +74,7 @@ class DeckListScreen extends ConsumerWidget {
           Text(
             '单词本',
             style: theme.textTheme.displayMedium?.copyWith(
-              color: isMinimal ? null : Theme.of(context).colorScheme.primary,
+              color: isMinimal ? Theme.of(context).colorScheme.primary.withOpacity(0.7) : Theme.of(context).colorScheme.primary,
             ),
           ),
           const SizedBox(height: 8),

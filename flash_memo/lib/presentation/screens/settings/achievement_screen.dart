@@ -605,7 +605,7 @@ class _AchievementScreenState extends ConsumerState<AchievementScreen> {
       title,
       style: theme.textTheme.titleLarge?.copyWith(
         color: isMinimal
-            ? null
+            ? theme.colorScheme.primary.withOpacity(0.7)
             : theme.colorScheme.primary,
       ),
     );

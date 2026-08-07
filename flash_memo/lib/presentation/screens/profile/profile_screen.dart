@@ -33,7 +33,7 @@ class ProfileScreen extends ConsumerWidget {
                 Text(
                   '我的',
                   style: theme.textTheme.displayMedium?.copyWith(
-                    color: isMinimal ? null : theme.colorScheme.primary,
+                    color: isMinimal ? theme.colorScheme.primary.withOpacity(0.7) : theme.colorScheme.primary,
                   ),
                 ),
                 const SizedBox(height: 8),
@@ -56,6 +56,7 @@ class ProfileScreen extends ConsumerWidget {
             iconBgColor: const Color(0xFF34C759).withOpacity(0.12),
             title: '统计',
             subtitle: '学习数据与打卡记录',
+            isMinimal: isMinimal,
             onTap: () => _navigate(context, const StatsScreen()),
           ),
           _buildMenuItem(
@@ -65,6 +66,7 @@ class ProfileScreen extends ConsumerWidget {
             iconBgColor: const Color(0xFF007AFF).withOpacity(0.12),
             title: '学习计划',
             subtitle: '配置每日学习目标',
+            isMinimal: isMinimal,
             onTap: () => _navigate(context, const StudyPlanScreen()),
           ),
           _buildMenuItem(
@@ -74,6 +76,7 @@ class ProfileScreen extends ConsumerWidget {
             iconBgColor: const Color(0xFF007AFF).withOpacity(0.12),
             title: '单词本',
             subtitle: '创建、编辑与删除单词本',
+            isMinimal: isMinimal,
             onTap: () => _navigate(context, const DeckManagementScreen()),
           ),
           _buildMenuItem(
@@ -83,6 +86,7 @@ class ProfileScreen extends ConsumerWidget {
             iconBgColor: const Color(0xFFFF9500).withOpacity(0.12),
             title: '我的成就',
             subtitle: '学习成就与里程碑',
+            isMinimal: isMinimal,
             onTap: () => _navigate(context, const AchievementScreen()),
           ),
           _buildMenuItem(
@@ -92,6 +96,7 @@ class ProfileScreen extends ConsumerWidget {
             iconBgColor: const Color(0xFFAF52DE).withOpacity(0.12),
             title: '记忆科学',
             subtitle: '遗忘曲线与记忆规律',
+            isMinimal: isMinimal,
             onTap: () => _navigate(context, const ForgettingCurveScreen()),
           ),
           const SizedBox(height: 16),
@@ -103,6 +108,7 @@ class ProfileScreen extends ConsumerWidget {
             iconBgColor: const Color(0xFF5856D6).withOpacity(0.12),
             title: '设置',
             subtitle: '主题、通知与偏好',
+            isMinimal: isMinimal,
             onTap: () => _navigate(context, const SettingsScreen()),
           ),
           _buildMenuItem(
@@ -112,6 +118,7 @@ class ProfileScreen extends ConsumerWidget {
             iconBgColor: const Color(0xFF5AC8FA).withOpacity(0.12),
             title: '数据管理',
             subtitle: '导出与备份（即将上线）',
+            isMinimal: isMinimal,
             onTap: () {},
           ),
           _buildMenuItem(
@@ -121,6 +128,7 @@ class ProfileScreen extends ConsumerWidget {
             iconBgColor: const Color(0xFF8E8E93).withOpacity(0.12),
             title: '关于',
             subtitle: 'FlashMemo v1.0',
+            isMinimal: isMinimal,
             onTap: () => _navigate(context, const AboutScreen()),
           ),
         ],
@@ -135,7 +143,7 @@ class ProfileScreen extends ConsumerWidget {
         title,
         style: theme.textTheme.titleLarge?.copyWith(
           color: isMinimal
-              ? null
+              ? theme.colorScheme.primary.withOpacity(0.7)
               : theme.colorScheme.primary,
         ),
       ),
@@ -150,10 +158,10 @@ class ProfileScreen extends ConsumerWidget {
     required String title,
     required String subtitle,
     required VoidCallback onTap,
+    required bool isMinimal,
   }) {
     final theme = Theme.of(context);
     final isLight = theme.brightness == Brightness.light;
-
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
       decoration: BoxDecoration(

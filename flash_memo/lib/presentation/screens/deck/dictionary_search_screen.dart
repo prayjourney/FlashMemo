@@ -248,7 +248,7 @@ class _DictionarySearchScreenState extends ConsumerState<DictionarySearchScreen>
                       Text(
                         '查词',
                         style: theme.textTheme.displayMedium?.copyWith(
-                          color: isMinimal ? null : theme.colorScheme.primary,
+                          color: isMinimal ? theme.colorScheme.primary.withOpacity(0.7) : theme.colorScheme.primary,
                         ),
                       ),
                     ],

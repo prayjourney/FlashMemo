@@ -54,6 +54,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final themeNotifier = ref.read(themeProvider.notifier);
     final brightness = themeNotifier.getBrightness(context);
     final isLight = brightness == Brightness.light;
+    final isMinimal = ref.watch(themeProvider).themeMode == AppThemeMode.minimal;
 
     return Scaffold(
       body: _screens[_currentIndex],
@@ -92,7 +93,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                               (item.icon as Icon).icon,
                               size: isSelected ? 22 : 20,
                               color: isSelected
-                                  ? theme.colorScheme.primary
+                                  ? (isMinimal
+                                      ? theme.colorScheme.primary.withOpacity(0.7)
+                                      : theme.colorScheme.primary)
                                   : (isLight
                                       ? AppTheme.lightTextSecondary
                                       : AppTheme.darkTextSecondary),
@@ -105,7 +108,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                     ? FontWeight.w600
                                     : FontWeight.w500,
                                 color: isSelected
-                                    ? theme.colorScheme.primary
+                                    ? (isMinimal
+                                        ? theme.colorScheme.primary.withOpacity(0.7)
+                                        : theme.colorScheme.primary)
                                     : (isLight
                                         ? AppTheme.lightTextSecondary
                                         : AppTheme.darkTextSecondary),

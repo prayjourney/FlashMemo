@@ -599,7 +599,7 @@ class _StudySetupScreenState extends ConsumerState<StudySetupScreen> {
             Text(
               '今日学习计划',
               style: theme.textTheme.displayMedium?.copyWith(
-                color: isMinimal ? null : theme.colorScheme.primary,
+                color: isMinimal ? theme.colorScheme.primary.withOpacity(0.7) : theme.colorScheme.primary,
               ),
             ),
             _buildStreakBadge(isLight),
