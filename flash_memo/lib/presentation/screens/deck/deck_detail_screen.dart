@@ -762,7 +762,7 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
                           children: [
                             Text(
                               word.term,
-                              style: theme.textTheme.displayMedium,
+                              style: theme.textTheme.headlineLarge,
                             ),
                             const Spacer(),
                             _buildCefrTag(word.wordDifficulty, theme),

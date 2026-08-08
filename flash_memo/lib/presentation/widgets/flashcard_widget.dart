@@ -146,7 +146,7 @@ class _FlashcardWidgetState extends ConsumerState<FlashcardWidget>
             const Spacer(),
             Text(
               widget.word.term,
-              style: theme.textTheme.displayLarge,
+              style: theme.textTheme.displayMedium,
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 16),
