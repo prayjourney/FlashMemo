@@ -627,8 +627,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 
   String _getTtsVoiceText(String ttsVoice) {
     switch (ttsVoice) {
-      case 'uk': return '英式';
       case 'us': return '美式';
+      case 'uk': return '英式';
       case 'both': return '两者';
       default: return '美式';
     }
@@ -641,17 +641,17 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       actions: [
         CustomActionSheetAction(
           onPressed: () {
-            _setSetting('tts_voice', 'uk');
-            Navigator.pop(context);
-          },
-          child: const Text('英式'),
-        ),
-        CustomActionSheetAction(
-          onPressed: () {
             _setSetting('tts_voice', 'us');
             Navigator.pop(context);
           },
           child: const Text('美式'),
+        ),
+        CustomActionSheetAction(
+          onPressed: () {
+            _setSetting('tts_voice', 'uk');
+            Navigator.pop(context);
+          },
+          child: const Text('英式'),
         ),
         CustomActionSheetAction(
           onPressed: () {
