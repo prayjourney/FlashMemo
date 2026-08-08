@@ -82,7 +82,7 @@ class DeckManagementScreen extends ConsumerWidget {
                     children: [
                       Text(
                         '单词本',
-                        style: theme.textTheme.titleMedium?.copyWith(
+                        style: theme.textTheme.titleLarge?.copyWith(
                           color: isLight
                               ? AppTheme.lightTextSecondary
                               : AppTheme.darkTextSecondary,

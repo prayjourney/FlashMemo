@@ -215,7 +215,7 @@ class _StudyPlanScreenState extends ConsumerState<StudyPlanScreen> {
                     children: [
                       Text(
                         '学习计划',
-                        style: theme.textTheme.titleMedium?.copyWith(
+                        style: theme.textTheme.titleLarge?.copyWith(
                           color: isLight
                               ? AppTheme.lightTextSecondary
                               : AppTheme.darkTextSecondary,

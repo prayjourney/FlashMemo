@@ -200,7 +200,7 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
                     children: [
                       Text(
                         '统计',
-                        style: theme.textTheme.titleMedium?.copyWith(
+                        style: theme.textTheme.titleLarge?.copyWith(
                           color: isLight
                               ? AppTheme.lightTextSecondary
                               : AppTheme.darkTextSecondary,

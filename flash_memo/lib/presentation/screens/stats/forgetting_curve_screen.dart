@@ -141,7 +141,7 @@ class _ForgettingCurveScreenState extends ConsumerState<ForgettingCurveScreen> {
                     children: [
                       Text(
                         '遗忘曲线',
-                        style: theme.textTheme.titleMedium?.copyWith(
+                        style: theme.textTheme.titleLarge?.copyWith(
                           color: isLight
                               ? AppTheme.lightTextSecondary
                               : AppTheme.darkTextSecondary,

@@ -207,7 +207,7 @@ class _AchievementScreenState extends ConsumerState<AchievementScreen> {
                     children: [
                       Text(
                         '我的成就',
-                        style: theme.textTheme.titleMedium?.copyWith(
+                        style: theme.textTheme.titleLarge?.copyWith(
                           color: isLight
                               ? AppTheme.lightTextSecondary
                               : AppTheme.darkTextSecondary,
