@@ -10,6 +10,7 @@ class DatabaseConstants {
   static const String tableStudyLogs = 'study_logs';
   static const String tableAchievements = 'achievements';
   static const String tableSettings = 'settings';
+  static const String tableUserWordMeta = 'user_word_meta';
 
   // dictionary.db 表名
   static const String tableDict = 'dict';
@@ -79,4 +80,13 @@ class DatabaseFields {
   static const String translation = 'translation';
   static const String example = 'example';
   static const String frequency = 'frequency';
+
+  // user_word_meta 表字段
+  static const String customDefinition = 'custom_definition';
+  static const String customExample = 'custom_example';
+  static const String customPhonetic = 'custom_phonetic';
+  static const String customPhoneticUs = 'custom_phonetic_us';
+
+  // words 表假删除字段
+  static const String deletedAt = 'deleted_at';
 }

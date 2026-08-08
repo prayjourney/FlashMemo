@@ -54,6 +54,7 @@ class WordModel {
     );
   }
 
+  /// 只包含 words 表字段，用于插入/更新数据库
   Map<String, dynamic> toMap() {
     return {
       'id': id,
@@ -62,12 +63,7 @@ class WordModel {
       'phonetic': phonetic,
       'phonetic_us': phoneticUs,
       'definition': definition,
-      'example_sentence': exampleSentence,
       'source': source,
-      'is_starred': isStarred ? 1 : 0,
-      'note': note,
-      'tag': tag,
-      'difficulty': difficulty,
       'word_difficulty': wordDifficulty,
       'create_time': createTime,
       'update_time': updateTime,

@@ -138,7 +138,7 @@ class ReviewRepository {
       List<dynamic> whereArgs = [now];
 
       if (deckId != null) {
-        // 需要关联 words 表筛选 deck_id
+        // 需要关联 words 表筛选 deck_id（过滤已删除单词）
         final results = await db.rawQuery('''
           SELECT r.${DatabaseFields.wordId}
           FROM ${DatabaseConstants.tableReviews} r
@@ -146,6 +146,7 @@ class ReviewRepository {
             ON r.${DatabaseFields.wordId} = w.${DatabaseFields.id}
           WHERE r.${DatabaseFields.nextReviewTime} <= ?
             AND w.${DatabaseFields.deckId} = ?
+            AND w.${DatabaseFields.deletedAt} IS NULL
           ORDER BY r.${DatabaseFields.nextReviewTime} ASC
           LIMIT ?
         ''', [now, deckId, limit]);
@@ -178,7 +179,7 @@ class ReviewRepository {
     try {
       final db = await _db;
 
-      String whereClause = 'w.${DatabaseFields.deckId} = ? AND r.${DatabaseFields.id} IS NULL';
+      String whereClause = 'w.${DatabaseFields.deckId} = ? AND w.${DatabaseFields.deletedAt} IS NULL AND r.${DatabaseFields.id} IS NULL';
       List<dynamic> whereArgs = [deckId];
 
       if (minCefr != null) {
@@ -216,6 +217,7 @@ class ReviewRepository {
         INNER JOIN ${DatabaseConstants.tableWords} w
           ON r.${DatabaseFields.wordId} = w.${DatabaseFields.id}
         WHERE w.${DatabaseFields.deckId} = ?
+          AND w.${DatabaseFields.deletedAt} IS NULL
         ORDER BY r.${DatabaseFields.nextReviewTime} ASC
       ''', [deckId]);
       return results.map((map) => ReviewModel.fromMap(map)).toList();
@@ -236,6 +238,7 @@ class ReviewRepository {
         INNER JOIN ${DatabaseConstants.tableWords} w
           ON r.${DatabaseFields.wordId} = w.${DatabaseFields.id}
         WHERE w.${DatabaseFields.deckId} = ?
+          AND w.${DatabaseFields.deletedAt} IS NULL
           AND r.${DatabaseFields.nextReviewTime} <= ?
       ''', [deckId, now]);
       return (results.first['count'] as int?) ?? 0;
@@ -255,7 +258,7 @@ class ReviewRepository {
     try {
       final db = await _db;
 
-      String whereClause = 'w.${DatabaseFields.deckId} = ? AND r.${DatabaseFields.id} IS NULL';
+      String whereClause = 'w.${DatabaseFields.deckId} = ? AND w.${DatabaseFields.deletedAt} IS NULL AND r.${DatabaseFields.id} IS NULL';
       List<dynamic> whereArgs = [deckId];
 
       if (minCefr != null) {
@@ -342,6 +345,7 @@ class ReviewRepository {
         FROM ${DatabaseConstants.tableReviews} r
         INNER JOIN ${DatabaseConstants.tableWords} w
           ON r.${DatabaseFields.wordId} = w.${DatabaseFields.id}
+        WHERE w.${DatabaseFields.deletedAt} IS NULL
         ORDER BY r.${DatabaseFields.interval} DESC
       ''');
       return results;

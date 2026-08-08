@@ -65,16 +65,31 @@ class AppDatabase {
         ${DatabaseFields.phonetic} TEXT,
         ${DatabaseFields.phoneticUs} TEXT,
         ${DatabaseFields.definition} TEXT NOT NULL,
-        ${DatabaseFields.exampleSentence} TEXT,
         ${DatabaseFields.source} INTEGER DEFAULT 0,
-        ${DatabaseFields.isStarred} INTEGER DEFAULT 0,
-        ${DatabaseFields.note} TEXT,
-        ${DatabaseFields.tag} TEXT,
-        ${DatabaseFields.difficulty} INTEGER DEFAULT 0,
         ${DatabaseFields.wordDifficulty} INTEGER DEFAULT 2,
+        ${DatabaseFields.deletedAt} TEXT,
         ${DatabaseFields.createTime} TEXT,
         ${DatabaseFields.updateTime} TEXT,
         FOREIGN KEY (${DatabaseFields.deckId}) REFERENCES ${DatabaseConstants.tableDecks}(${DatabaseFields.id})
+      )
+    ''');
+
+    // 创建用户全局单词数据表
+    await db.execute('''
+      CREATE TABLE ${DatabaseConstants.tableUserWordMeta} (
+        ${DatabaseFields.id} INTEGER PRIMARY KEY AUTOINCREMENT,
+        ${DatabaseFields.term} TEXT NOT NULL UNIQUE,
+        ${DatabaseFields.note} TEXT,
+        ${DatabaseFields.tag} TEXT,
+        ${DatabaseFields.isStarred} INTEGER DEFAULT 0,
+        ${DatabaseFields.customDefinition} TEXT,
+        ${DatabaseFields.customExample} TEXT,
+        ${DatabaseFields.customPhonetic} TEXT,
+        ${DatabaseFields.customPhoneticUs} TEXT,
+        ${DatabaseFields.difficulty} INTEGER DEFAULT 0,
+        ${DatabaseFields.status} INTEGER DEFAULT 0,
+        ${DatabaseFields.createTime} TEXT,
+        ${DatabaseFields.updateTime} TEXT
       )
     ''');
 
@@ -466,6 +481,147 @@ class AppDatabase {
       );
       AppLogger.i('数据库升级: 收藏单词本已改名为我的收藏');
     }
+    if (oldVersion < 13) {
+      // v12 -> v13: 数据架构隔离改造
+      // 目标：
+      // 1. 创建 user_word_meta 表，全局存储用户数据（笔记/标签/收藏/复习难度）
+      // 2. 将 words 表中的用户数据迁移到 user_word_meta
+      // 3. 重建 words 表，去掉用户数据字段和例句字段，加 deleted_at
+      AppLogger.i('数据库升级: 开始数据架构隔离改造(v13)...');
+
+      await db.execute('PRAGMA foreign_keys = OFF');
+
+      try {
+        // 1. 创建 user_word_meta 表
+        await db.execute('''
+          CREATE TABLE ${DatabaseConstants.tableUserWordMeta} (
+            ${DatabaseFields.id} INTEGER PRIMARY KEY AUTOINCREMENT,
+            ${DatabaseFields.term} TEXT NOT NULL UNIQUE,
+            ${DatabaseFields.note} TEXT,
+            ${DatabaseFields.tag} TEXT,
+            ${DatabaseFields.isStarred} INTEGER DEFAULT 0,
+            ${DatabaseFields.customDefinition} TEXT,
+            ${DatabaseFields.customExample} TEXT,
+            ${DatabaseFields.customPhonetic} TEXT,
+            ${DatabaseFields.customPhoneticUs} TEXT,
+            ${DatabaseFields.difficulty} INTEGER DEFAULT 0,
+            ${DatabaseFields.status} INTEGER DEFAULT 0,
+            ${DatabaseFields.createTime} TEXT,
+            ${DatabaseFields.updateTime} TEXT
+          )
+        ''');
+        AppLogger.i('数据库升级: user_word_meta 表创建完成');
+
+        // 2. 迁移 words 表中的用户数据到 user_word_meta
+        final now = DateTime.now().toIso8601String();
+        final migratedCount = await db.rawInsert('''
+          INSERT OR IGNORE INTO ${DatabaseConstants.tableUserWordMeta} (
+            ${DatabaseFields.term},
+            ${DatabaseFields.note},
+            ${DatabaseFields.tag},
+            ${DatabaseFields.isStarred},
+            ${DatabaseFields.difficulty},
+            ${DatabaseFields.status},
+            ${DatabaseFields.createTime},
+            ${DatabaseFields.updateTime}
+          )
+          SELECT
+            ${DatabaseFields.term},
+            MAX(${DatabaseFields.note}) as ${DatabaseFields.note},
+            MAX(${DatabaseFields.tag}) as ${DatabaseFields.tag},
+            MAX(${DatabaseFields.isStarred}) as ${DatabaseFields.isStarred},
+            MAX(${DatabaseFields.difficulty}) as ${DatabaseFields.difficulty},
+            0 as ${DatabaseFields.status},
+            ? as ${DatabaseFields.createTime},
+            ? as ${DatabaseFields.updateTime}
+          FROM ${DatabaseConstants.tableWords}
+          GROUP BY ${DatabaseFields.term}
+        ''', [now, now]);
+        AppLogger.i('数据库升级: 已迁移 $migratedCount 条用户数据到 user_word_meta');
+
+        // 3. 备份旧 words 表
+        await db.execute(
+          'ALTER TABLE ${DatabaseConstants.tableWords} RENAME TO words_old',
+        );
+        AppLogger.i('数据库升级: 旧 words 表已备份为 words_old');
+
+        // 4. 创建新的 words 表
+        await db.execute('''
+          CREATE TABLE ${DatabaseConstants.tableWords} (
+            ${DatabaseFields.id} INTEGER PRIMARY KEY AUTOINCREMENT,
+            ${DatabaseFields.deckId} INTEGER NOT NULL,
+            ${DatabaseFields.term} TEXT NOT NULL,
+            ${DatabaseFields.phonetic} TEXT,
+            ${DatabaseFields.phoneticUs} TEXT,
+            ${DatabaseFields.definition} TEXT NOT NULL,
+            ${DatabaseFields.source} INTEGER DEFAULT 0,
+            ${DatabaseFields.wordDifficulty} INTEGER DEFAULT 2,
+            ${DatabaseFields.deletedAt} TEXT,
+            ${DatabaseFields.createTime} TEXT,
+            ${DatabaseFields.updateTime} TEXT,
+            FOREIGN KEY (${DatabaseFields.deckId}) REFERENCES ${DatabaseConstants.tableDecks}(${DatabaseFields.id})
+          )
+        ''');
+        AppLogger.i('数据库升级: 新 words 表创建完成');
+
+        // 5. 迁移数据到新 words 表（保留 id，丢弃用户数据字段和例句字段）
+        final wordsCount = await db.rawInsert('''
+          INSERT INTO ${DatabaseConstants.tableWords} (
+            ${DatabaseFields.id},
+            ${DatabaseFields.deckId},
+            ${DatabaseFields.term},
+            ${DatabaseFields.phonetic},
+            ${DatabaseFields.phoneticUs},
+            ${DatabaseFields.definition},
+            ${DatabaseFields.source},
+            ${DatabaseFields.wordDifficulty},
+            ${DatabaseFields.deletedAt},
+            ${DatabaseFields.createTime},
+            ${DatabaseFields.updateTime}
+          )
+          SELECT
+            ${DatabaseFields.id},
+            ${DatabaseFields.deckId},
+            ${DatabaseFields.term},
+            ${DatabaseFields.phonetic},
+            ${DatabaseFields.phoneticUs},
+            ${DatabaseFields.definition},
+            ${DatabaseFields.source},
+            ${DatabaseFields.wordDifficulty},
+            NULL as ${DatabaseFields.deletedAt},
+            ${DatabaseFields.createTime},
+            ${DatabaseFields.updateTime}
+          FROM words_old
+        ''');
+        AppLogger.i('数据库升级: 已迁移 $wordsCount 条单词数据到新 words 表');
+
+        // 6. 删除旧 words 表
+        await db.execute('DROP TABLE words_old');
+        AppLogger.i('数据库升级: 旧 words 表已删除');
+
+        // 7. 更新各单词本计数
+        final decks = await db.query(DatabaseConstants.tableDecks);
+        for (final deck in decks) {
+          final deckId = deck[DatabaseFields.id] as int;
+          final countResult = await db.rawQuery(
+            'SELECT COUNT(*) as count FROM ${DatabaseConstants.tableWords} WHERE ${DatabaseFields.deckId} = ? AND ${DatabaseFields.deletedAt} IS NULL',
+            [deckId],
+          );
+          final newCount = Sqflite.firstIntValue(countResult) ?? 0;
+          await db.update(
+            DatabaseConstants.tableDecks,
+            {DatabaseFields.wordCount: newCount},
+            where: '${DatabaseFields.id} = ?',
+            whereArgs: [deckId],
+          );
+        }
+        AppLogger.i('数据库升级: 单词本计数已更新');
+      } finally {
+        await db.execute('PRAGMA foreign_keys = ON');
+      }
+
+      AppLogger.i('数据库升级: 数据架构隔离改造完成(v13)');
+    }
   }
 
   /// 数据库打开回调
@@ -753,10 +909,7 @@ class AppDatabase {
             DatabaseFields.phonetic: map['phonetic'] as String?,
             DatabaseFields.phoneticUs: map['phonetic_us'] as String?,
             DatabaseFields.definition: map['definition'] as String,
-            DatabaseFields.exampleSentence: map['example_sentence'] as String?,
             DatabaseFields.source: 1, // 1=从词典/数据文件导入
-            DatabaseFields.isStarred: 0,
-            DatabaseFields.note: map['note'] as String?,
             DatabaseFields.wordDifficulty: map['word_difficulty'] as int? ?? 2,
             DatabaseFields.createTime: now,
             DatabaseFields.updateTime: now,

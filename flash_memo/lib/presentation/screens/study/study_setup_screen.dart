@@ -409,7 +409,6 @@ class _StudySetupScreenState extends ConsumerState<StudySetupScreen> {
           term: entry.word,
           phonetic: entry.phonetic,
           definition: entry.translation ?? entry.definition ?? '',
-          exampleSentence: entry.example,
           source: 1,
           wordDifficulty: wordDifficulty,
         );

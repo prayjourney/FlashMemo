@@ -2,6 +2,7 @@ import 'package:sqflite/sqflite.dart';
 import '../../core/constants/database_constants.dart';
 import '../../core/utils/logger.dart';
 import '../database/app_database.dart';
+import '../models/user_word_meta_model.dart';
 import '../models/word_model.dart';
 import 'deck_repository.dart';
 
@@ -12,17 +13,20 @@ class WordRepository {
 
   Future<Database> get _db async => _appDatabase.database;
 
-  /// 获取单词本下的所有单词
+  /// 获取单词本下的所有单词（自动 JOIN user_word_meta 填充用户数据）
   Future<List<WordModel>> getWordsByDeckId(int deckId, {int? limit}) async {
     try {
       final db = await _db;
-      final maps = await db.query(
-        DatabaseConstants.tableWords,
-        where: '${DatabaseFields.deckId} = ?',
-        whereArgs: [deckId],
-        orderBy: '${DatabaseFields.createTime} DESC',
-        limit: limit,
-      );
+      final sql = '''
+        SELECT w.*, m.note, m.tag, m.is_starred, m.difficulty,
+               m.custom_example as example_sentence
+        FROM ${DatabaseConstants.tableWords} w
+        LEFT JOIN ${DatabaseConstants.tableUserWordMeta} m ON w.${DatabaseFields.term} = m.${DatabaseFields.term}
+        WHERE w.${DatabaseFields.deckId} = ? AND w.${DatabaseFields.deletedAt} IS NULL
+        ORDER BY w.${DatabaseFields.createTime} DESC
+        ${limit != null ? 'LIMIT $limit' : ''}
+      ''';
+      final maps = await db.rawQuery(sql, [deckId]);
       return maps.map((map) => WordModel.fromMap(map)).toList();
     } catch (e, stackTrace) {
       AppLogger.e('获取单词列表失败: deckId=$deckId', error: e, stackTrace: stackTrace);
@@ -30,16 +34,18 @@ class WordRepository {
     }
   }
 
-  /// 根据 ID 获取单词
+  /// 根据 ID 获取单词（自动 JOIN user_word_meta）
   Future<WordModel?> getWordById(int id) async {
     try {
       final db = await _db;
-      final maps = await db.query(
-        DatabaseConstants.tableWords,
-        where: '${DatabaseFields.id} = ?',
-        whereArgs: [id],
-        limit: 1,
-      );
+      final maps = await db.rawQuery('''
+        SELECT w.*, m.note, m.tag, m.is_starred, m.difficulty,
+               m.custom_example as example_sentence
+        FROM ${DatabaseConstants.tableWords} w
+        LEFT JOIN ${DatabaseConstants.tableUserWordMeta} m ON w.${DatabaseFields.term} = m.${DatabaseFields.term}
+        WHERE w.${DatabaseFields.id} = ? AND w.${DatabaseFields.deletedAt} IS NULL
+        LIMIT 1
+      ''', [id]);
       if (maps.isNotEmpty) {
         return WordModel.fromMap(maps.first);
       }
@@ -50,17 +56,14 @@ class WordRepository {
     }
   }
 
-  /// 创建单词
+  /// 创建单词（只写入 words 表，用户数据通过 user_word_meta 管理）
   Future<int> createWord({
     required int deckId,
     required String term,
     String? phonetic,
     String? phoneticUs,
     required String definition,
-    String? exampleSentence,
     int source = 0,
-    String? tag,
-    int difficulty = 0,
     int? wordDifficulty,
   }) async {
     try {
@@ -72,10 +75,7 @@ class WordRepository {
         DatabaseFields.phonetic: phonetic,
         DatabaseFields.phoneticUs: phoneticUs,
         DatabaseFields.definition: definition,
-        DatabaseFields.exampleSentence: exampleSentence,
         DatabaseFields.source: source,
-        DatabaseFields.tag: tag,
-        DatabaseFields.difficulty: difficulty,
         DatabaseFields.wordDifficulty: wordDifficulty ?? 2,
         DatabaseFields.createTime: now,
         DatabaseFields.updateTime: now,
@@ -88,14 +88,11 @@ class WordRepository {
     }
   }
 
-  /// 更新单词
+  /// 更新单词（只更新 words 表字段，用户数据通过 user_word_meta 管理）
   Future<bool> updateWord(int id, {
     String? term,
     String? phonetic,
     String? definition,
-    String? exampleSentence,
-    String? tag,
-    int? difficulty,
   }) async {
     try {
       final db = await _db;
@@ -106,16 +103,11 @@ class WordRepository {
       if (term != null) updateData[DatabaseFields.term] = term;
       if (phonetic != null) updateData[DatabaseFields.phonetic] = phonetic;
       if (definition != null) updateData[DatabaseFields.definition] = definition;
-      if (exampleSentence != null) {
-        updateData[DatabaseFields.exampleSentence] = exampleSentence;
-      }
-      if (tag != null) updateData[DatabaseFields.tag] = tag;
-      if (difficulty != null) updateData[DatabaseFields.difficulty] = difficulty;
 
       final count = await db.update(
         DatabaseConstants.tableWords,
         updateData,
-        where: '${DatabaseFields.id} = ?',
+        where: '${DatabaseFields.id} = ? AND ${DatabaseFields.deletedAt} IS NULL',
         whereArgs: [id],
       );
       AppLogger.i('更新单词成功: id=$id');
@@ -126,23 +118,21 @@ class WordRepository {
     }
   }
 
-  /// 删除单词
+  /// 删除单词（假删除：标记 deleted_at，保留复习记录供恢复）
   Future<bool> deleteWord(int id) async {
     try {
       final db = await _db;
-      // 先删除关联的复习记录
-      await db.delete(
-        DatabaseConstants.tableReviews,
-        where: '${DatabaseFields.wordId} = ?',
-        whereArgs: [id],
-      );
-      // 删除单词
-      final count = await db.delete(
+      final now = DateTime.now().toIso8601String();
+      final count = await db.update(
         DatabaseConstants.tableWords,
-        where: '${DatabaseFields.id} = ?',
+        {
+          DatabaseFields.deletedAt: now,
+          DatabaseFields.updateTime: now,
+        },
+        where: '${DatabaseFields.id} = ? AND ${DatabaseFields.deletedAt} IS NULL',
         whereArgs: [id],
       );
-      AppLogger.i('删除单词成功: id=$id');
+      AppLogger.i('假删除单词成功: id=$id');
       return count > 0;
     } catch (e, stackTrace) {
       AppLogger.e('删除单词失败: id=$id', error: e, stackTrace: stackTrace);
@@ -150,120 +140,88 @@ class WordRepository {
     }
   }
 
-  /// 更新单词笔记
-  Future<bool> updateNote(int wordId, String? note) async {
+  /// 更新单词笔记（操作 user_word_meta 表，全局共享）
+  Future<bool> updateNote(String term, String? note) async {
     try {
       final db = await _db;
-      final now = DateTime.now().toIso8601String();
-      final count = await db.update(
-        DatabaseConstants.tableWords,
-        {
-          DatabaseFields.note: note,
-          DatabaseFields.updateTime: now,
-        },
-        where: '${DatabaseFields.id} = ?',
-        whereArgs: [wordId],
-      );
-      AppLogger.i('更新笔记成功: wordId=$wordId');
-      return count > 0;
+      await _upsertUserWordMeta(db, term, note: note);
+      AppLogger.i('更新笔记成功: term=$term');
+      return true;
     } catch (e, stackTrace) {
-      AppLogger.e('更新笔记失败: wordId=$wordId', error: e, stackTrace: stackTrace);
+      AppLogger.e('更新笔记失败: term=$term', error: e, stackTrace: stackTrace);
       return false;
     }
   }
 
-  /// 切换单词标星状态
-  /// 标星时自动复制到收藏单词本，取消时自动从收藏单词本移除
+  /// 切换单词标星状态（双写：user_word_meta + 收藏单词本）
   Future<bool> toggleStar(int wordId, bool isStarred) async {
     try {
       final db = await _db;
-      final now = DateTime.now().toIso8601String();
-      final count = await db.update(
-        DatabaseConstants.tableWords,
-        {
-          DatabaseFields.isStarred: isStarred ? 1 : 0,
-          DatabaseFields.updateTime: now,
-        },
-        where: '${DatabaseFields.id} = ?',
-        whereArgs: [wordId],
-      );
-
-      // 同步到收藏单词本
       final word = await getWordById(wordId);
-      if (word != null) {
-        final deckRepo = DeckRepository();
-        final favoriteDeck = await deckRepo.getFavoriteDeck();
-        if (favoriteDeck != null) {
-          if (isStarred) {
-            // 检查收藏单词本中是否已有该单词
-            final existing = await db.query(
-              DatabaseConstants.tableWords,
-              where: '${DatabaseFields.deckId} = ? AND ${DatabaseFields.term} = ?',
-              whereArgs: [favoriteDeck.id, word.term],
-              limit: 1,
-            );
-            if (existing.isEmpty) {
-              await db.insert(DatabaseConstants.tableWords, {
-                DatabaseFields.deckId: favoriteDeck.id,
-                DatabaseFields.term: word.term,
-                DatabaseFields.phonetic: word.phonetic,
-                DatabaseFields.phoneticUs: word.phoneticUs,
-                DatabaseFields.definition: word.definition,
-                DatabaseFields.exampleSentence: word.exampleSentence,
-                DatabaseFields.source: word.source,
-                DatabaseFields.isStarred: 1,
-                DatabaseFields.note: word.note,
-                DatabaseFields.tag: word.tag,
-                DatabaseFields.difficulty: word.difficulty,
-                DatabaseFields.wordDifficulty: word.wordDifficulty,
-                DatabaseFields.createTime: now,
-                DatabaseFields.updateTime: now,
-              });
-              await deckRepo.updateWordCount(favoriteDeck.id);
-            }
-          } else {
-            // 从收藏单词本中删除
-            await db.delete(
-              DatabaseConstants.tableWords,
-              where: '${DatabaseFields.deckId} = ? AND ${DatabaseFields.term} = ?',
-              whereArgs: [favoriteDeck.id, word.term],
-            );
+      if (word == null) return false;
+
+      // 1. 更新 user_word_meta
+      await _upsertUserWordMeta(db, word.term, isStarred: isStarred);
+
+      // 2. 同步到收藏单词本
+      final deckRepo = DeckRepository();
+      final favoriteDeck = await deckRepo.getFavoriteDeck();
+      if (favoriteDeck != null) {
+        if (isStarred) {
+          final existing = await db.query(
+            DatabaseConstants.tableWords,
+            where: '${DatabaseFields.deckId} = ? AND ${DatabaseFields.term} = ? AND ${DatabaseFields.deletedAt} IS NULL',
+            whereArgs: [favoriteDeck.id, word.term],
+            limit: 1,
+          );
+          if (existing.isEmpty) {
+            final now = DateTime.now().toIso8601String();
+            await db.insert(DatabaseConstants.tableWords, {
+              DatabaseFields.deckId: favoriteDeck.id,
+              DatabaseFields.term: word.term,
+              DatabaseFields.phonetic: word.phonetic,
+              DatabaseFields.phoneticUs: word.phoneticUs,
+              DatabaseFields.definition: word.definition,
+              DatabaseFields.source: word.source,
+              DatabaseFields.wordDifficulty: word.wordDifficulty,
+              DatabaseFields.createTime: now,
+              DatabaseFields.updateTime: now,
+            });
             await deckRepo.updateWordCount(favoriteDeck.id);
           }
+        } else {
+          // 从收藏单词本中物理删除（收藏单词本是派生数据）
+          await db.delete(
+            DatabaseConstants.tableWords,
+            where: '${DatabaseFields.deckId} = ? AND ${DatabaseFields.term} = ?',
+            whereArgs: [favoriteDeck.id, word.term],
+          );
+          await deckRepo.updateWordCount(favoriteDeck.id);
         }
       }
 
-      AppLogger.i('标星状态更新: wordId=$wordId, isStarred=$isStarred');
-      return count > 0;
+      AppLogger.i('标星状态更新: wordId=$wordId, term=${word.term}, isStarred=$isStarred');
+      return true;
     } catch (e, stackTrace) {
       AppLogger.e('标星失败: wordId=$wordId', error: e, stackTrace: stackTrace);
       return false;
     }
   }
 
-  /// 从收藏单词本中删除单词，并同步取消原单词的标星状态
+  /// 从收藏单词本中删除单词，并同步取消标星状态
   Future<bool> removeFromFavoriteDeck(int favoriteDeckId, String term) async {
     try {
       final db = await _db;
 
-      // 1. 从收藏单词本删除
+      // 1. 从收藏单词本物理删除（派生数据）
       await db.delete(
         DatabaseConstants.tableWords,
         where: '${DatabaseFields.deckId} = ? AND ${DatabaseFields.term} = ?',
         whereArgs: [favoriteDeckId, term],
       );
 
-      // 2. 取消原单词的标星状态
-      final now = DateTime.now().toIso8601String();
-      await db.update(
-        DatabaseConstants.tableWords,
-        {
-          DatabaseFields.isStarred: 0,
-          DatabaseFields.updateTime: now,
-        },
-        where: '${DatabaseFields.term} = ? AND ${DatabaseFields.isStarred} = ?',
-        whereArgs: [term, 1],
-      );
+      // 2. 取消 user_word_meta 标星状态
+      await _upsertUserWordMeta(db, term, isStarred: false);
 
       // 3. 更新收藏单词本计数
       final deckRepo = DeckRepository();
@@ -277,17 +235,20 @@ class WordRepository {
     }
   }
 
-  /// 获取单词本中的标星单词
+  /// 获取单词本中的标星单词（通过 user_word_meta 全局标星状态）
   Future<List<WordModel>> getStarredWordsByDeckId(int deckId, {int? limit}) async {
     try {
       final db = await _db;
-      final maps = await db.query(
-        DatabaseConstants.tableWords,
-        where: '${DatabaseFields.deckId} = ? AND ${DatabaseFields.isStarred} = ?',
-        whereArgs: [deckId, 1],
-        orderBy: '${DatabaseFields.updateTime} DESC',
-        limit: limit,
-      );
+      final sql = '''
+        SELECT w.*, m.note, m.tag, m.is_starred, m.difficulty,
+               m.custom_example as example_sentence
+        FROM ${DatabaseConstants.tableWords} w
+        INNER JOIN ${DatabaseConstants.tableUserWordMeta} m ON w.${DatabaseFields.term} = m.${DatabaseFields.term}
+        WHERE w.${DatabaseFields.deckId} = ? AND m.${DatabaseFields.isStarred} = 1 AND w.${DatabaseFields.deletedAt} IS NULL
+        ORDER BY w.${DatabaseFields.updateTime} DESC
+        ${limit != null ? 'LIMIT $limit' : ''}
+      ''';
+      final maps = await db.rawQuery(sql, [deckId]);
       return maps.map((map) => WordModel.fromMap(map)).toList();
     } catch (e, stackTrace) {
       AppLogger.e('获取标星单词失败: deckId=$deckId', error: e, stackTrace: stackTrace);
@@ -304,14 +265,19 @@ class WordRepository {
   }) async {
     try {
       final db = await _db;
-      final maps = await db.query(
-        DatabaseConstants.tableWords,
-        where:
-            '${DatabaseFields.deckId} = ? AND ${DatabaseFields.wordDifficulty} >= ? AND ${DatabaseFields.wordDifficulty} <= ?',
-        whereArgs: [deckId, minCefr, maxCefr],
-        orderBy: DatabaseFields.createTime,
-        limit: limit,
-      );
+      final sql = '''
+        SELECT w.*, m.note, m.tag, m.is_starred, m.difficulty,
+               m.custom_example as example_sentence
+        FROM ${DatabaseConstants.tableWords} w
+        LEFT JOIN ${DatabaseConstants.tableUserWordMeta} m ON w.${DatabaseFields.term} = m.${DatabaseFields.term}
+        WHERE w.${DatabaseFields.deckId} = ?
+          AND w.${DatabaseFields.wordDifficulty} >= ?
+          AND w.${DatabaseFields.wordDifficulty} <= ?
+          AND w.${DatabaseFields.deletedAt} IS NULL
+        ORDER BY w.${DatabaseFields.createTime}
+        ${limit != null ? 'LIMIT $limit' : ''}
+      ''';
+      final maps = await db.rawQuery(sql, [deckId, minCefr, maxCefr]);
       return maps.map((map) => WordModel.fromMap(map)).toList();
     } catch (e, stackTrace) {
       AppLogger.e(
@@ -327,13 +293,16 @@ class WordRepository {
   Future<List<WordModel>> searchWordsInDeck(int deckId, String keyword, {int? limit}) async {
     try {
       final db = await _db;
-      final maps = await db.query(
-        DatabaseConstants.tableWords,
-        where: '${DatabaseFields.deckId} = ? AND ${DatabaseFields.term} LIKE ?',
-        whereArgs: [deckId, '%$keyword%'],
-        orderBy: DatabaseFields.term,
-        limit: limit,
-      );
+      final sql = '''
+        SELECT w.*, m.note, m.tag, m.is_starred, m.difficulty,
+               m.custom_example as example_sentence
+        FROM ${DatabaseConstants.tableWords} w
+        LEFT JOIN ${DatabaseConstants.tableUserWordMeta} m ON w.${DatabaseFields.term} = m.${DatabaseFields.term}
+        WHERE w.${DatabaseFields.deckId} = ? AND w.${DatabaseFields.term} LIKE ? AND w.${DatabaseFields.deletedAt} IS NULL
+        ORDER BY w.${DatabaseFields.term}
+        ${limit != null ? 'LIMIT $limit' : ''}
+      ''';
+      final maps = await db.rawQuery(sql, [deckId, '%$keyword%']);
       return maps.map((map) => WordModel.fromMap(map)).toList();
     } catch (e, stackTrace) {
       AppLogger.e('搜索单词失败: deckId=$deckId, keyword=$keyword', error: e, stackTrace: stackTrace);
@@ -345,13 +314,16 @@ class WordRepository {
   Future<List<WordModel>> getRandomWordsByDeckId(int deckId, {int limit = 20}) async {
     try {
       final db = await _db;
-      final maps = await db.query(
-        DatabaseConstants.tableWords,
-        where: '${DatabaseFields.deckId} = ?',
-        whereArgs: [deckId],
-        orderBy: 'RANDOM()',
-        limit: limit,
-      );
+      final sql = '''
+        SELECT w.*, m.note, m.tag, m.is_starred, m.difficulty,
+               m.custom_example as example_sentence
+        FROM ${DatabaseConstants.tableWords} w
+        LEFT JOIN ${DatabaseConstants.tableUserWordMeta} m ON w.${DatabaseFields.term} = m.${DatabaseFields.term}
+        WHERE w.${DatabaseFields.deckId} = ? AND w.${DatabaseFields.deletedAt} IS NULL
+        ORDER BY RANDOM()
+        LIMIT $limit
+      ''';
+      final maps = await db.rawQuery(sql, [deckId]);
       return maps.map((map) => WordModel.fromMap(map)).toList();
     } catch (e, stackTrace) {
       AppLogger.e('随机获取单词失败: deckId=$deckId', error: e, stackTrace: stackTrace);
@@ -359,12 +331,12 @@ class WordRepository {
     }
   }
 
-  /// 获取单词本下的单词总数
+  /// 获取单词本下的单词总数（不含已删除）
   Future<int> getWordCountByDeckId(int deckId) async {
     try {
       final db = await _db;
       final result = await db.rawQuery(
-        'SELECT COUNT(*) as count FROM ${DatabaseConstants.tableWords} WHERE ${DatabaseFields.deckId} = ?',
+        'SELECT COUNT(*) as count FROM ${DatabaseConstants.tableWords} WHERE ${DatabaseFields.deckId} = ? AND ${DatabaseFields.deletedAt} IS NULL',
         [deckId],
       );
       return Sqflite.firstIntValue(result) ?? 0;
@@ -374,14 +346,16 @@ class WordRepository {
     }
   }
 
-  /// 获取单词本下的星标单词数
+  /// 获取单词本下的星标单词数（通过 user_word_meta）
   Future<int> getStarredWordCountByDeckId(int deckId) async {
     try {
       final db = await _db;
-      final result = await db.rawQuery(
-        'SELECT COUNT(*) as count FROM ${DatabaseConstants.tableWords} WHERE ${DatabaseFields.deckId} = ? AND ${DatabaseFields.isStarred} = 1',
-        [deckId],
-      );
+      final result = await db.rawQuery('''
+        SELECT COUNT(*) as count
+        FROM ${DatabaseConstants.tableWords} w
+        INNER JOIN ${DatabaseConstants.tableUserWordMeta} m ON w.${DatabaseFields.term} = m.${DatabaseFields.term}
+        WHERE w.${DatabaseFields.deckId} = ? AND m.${DatabaseFields.isStarred} = 1 AND w.${DatabaseFields.deletedAt} IS NULL
+      ''', [deckId]);
       return Sqflite.firstIntValue(result) ?? 0;
     } catch (e, stackTrace) {
       AppLogger.e('获取星标单词数失败: deckId=$deckId', error: e, stackTrace: stackTrace);
@@ -389,16 +363,18 @@ class WordRepository {
     }
   }
 
-  /// 按单词term查找（不限制单词本）
+  /// 按单词 term 查找（不限制单词本，取第一个未删除的）
   Future<WordModel?> findWordByTerm(String term) async {
     try {
       final db = await _db;
-      final maps = await db.query(
-        DatabaseConstants.tableWords,
-        where: '${DatabaseFields.term} = ?',
-        whereArgs: [term],
-        limit: 1,
-      );
+      final maps = await db.rawQuery('''
+        SELECT w.*, m.note, m.tag, m.is_starred, m.difficulty,
+               m.custom_example as example_sentence
+        FROM ${DatabaseConstants.tableWords} w
+        LEFT JOIN ${DatabaseConstants.tableUserWordMeta} m ON w.${DatabaseFields.term} = m.${DatabaseFields.term}
+        WHERE w.${DatabaseFields.term} = ? AND w.${DatabaseFields.deletedAt} IS NULL
+        LIMIT 1
+      ''', [term]);
       if (maps.isNotEmpty) {
         return WordModel.fromMap(maps.first);
       }
@@ -406,6 +382,97 @@ class WordRepository {
     } catch (e, stackTrace) {
       AppLogger.e('查找单词失败: term=$term', error: e, stackTrace: stackTrace);
       return null;
+    }
+  }
+
+  // ==================== user_word_meta 操作 ====================
+
+  /// 更新用户全局单词数据（标签、难度等）
+  Future<bool> updateUserWordMeta(
+    String term, {
+    String? note,
+    String? tag,
+    bool? isStarred,
+    int? difficulty,
+  }) async {
+    try {
+      final db = await _db;
+      await _upsertUserWordMeta(db, term,
+          note: note, tag: tag, isStarred: isStarred, difficulty: difficulty);
+      return true;
+    } catch (e, stackTrace) {
+      AppLogger.e('更新用户单词数据失败: term=$term', error: e, stackTrace: stackTrace);
+      return false;
+    }
+  }
+
+  /// 获取用户全局单词数据
+  Future<UserWordMetaModel?> getUserWordMetaByTerm(String term) async {
+    try {
+      final db = await _db;
+      final maps = await db.query(
+        DatabaseConstants.tableUserWordMeta,
+        where: '${DatabaseFields.term} = ?',
+        whereArgs: [term],
+        limit: 1,
+      );
+      if (maps.isNotEmpty) {
+        return UserWordMetaModel.fromMap(maps.first);
+      }
+      return null;
+    } catch (e, stackTrace) {
+      AppLogger.e('获取用户单词数据失败: term=$term', error: e, stackTrace: stackTrace);
+      return null;
+    }
+  }
+
+  /// UPSERT user_word_meta：存在则更新指定字段，不存在则插入
+  Future<void> _upsertUserWordMeta(
+    Database db,
+    String term, {
+    String? note,
+    String? tag,
+    bool? isStarred,
+    int? difficulty,
+  }) async {
+    final now = DateTime.now().toIso8601String();
+    final existing = await db.query(
+      DatabaseConstants.tableUserWordMeta,
+      where: '${DatabaseFields.term} = ?',
+      whereArgs: [term],
+      limit: 1,
+    );
+
+    if (existing.isNotEmpty) {
+      // 更新
+      final updateData = <String, dynamic>{
+        DatabaseFields.updateTime: now,
+      };
+      if (note != null) updateData[DatabaseFields.note] = note;
+      if (tag != null) updateData[DatabaseFields.tag] = tag;
+      if (isStarred != null) updateData[DatabaseFields.isStarred] = isStarred ? 1 : 0;
+      if (difficulty != null) updateData[DatabaseFields.difficulty] = difficulty;
+
+      if (updateData.length > 1) {
+        await db.update(
+          DatabaseConstants.tableUserWordMeta,
+          updateData,
+          where: '${DatabaseFields.term} = ?',
+          whereArgs: [term],
+        );
+      }
+    } else {
+      // 插入
+      await db.insert(DatabaseConstants.tableUserWordMeta, {
+        DatabaseFields.term: term,
+        DatabaseFields.note: note,
+        DatabaseFields.tag: tag,
+        DatabaseFields.isStarred: isStarred != null ? (isStarred ? 1 : 0) : 0,
+        DatabaseFields.difficulty: difficulty ?? 0,
+        DatabaseFields.status: 0,
+        DatabaseFields.createTime: now,
+        DatabaseFields.updateTime: now,
+      });
     }
   }
 }

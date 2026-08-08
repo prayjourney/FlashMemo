@@ -113,7 +113,6 @@ class _BatchAddWordsScreenState extends State<BatchAddWordsScreen> {
           phonetic: entry.phonetic,
           phoneticUs: entry.phoneticUs,
           definition: entry.definition ?? entry.translation ?? entry.word,
-          exampleSentence: entry.example,
           source: 1, // 从词典导入
         );
 

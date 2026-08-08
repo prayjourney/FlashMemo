@@ -176,7 +176,7 @@ class DeckRepository {
     }
   }
 
-  /// 删除单词本
+  /// 删除单词本（假删除：标记 words.deleted_at，保留用户数据）
   Future<bool> deleteDeck(int id) async {
     try {
       final db = await _db;
@@ -186,10 +186,15 @@ class DeckRepository {
         AppLogger.w('不能删除系统单词本: id=$id');
         return false;
       }
-      // 先删除该单词本下的所有单词（级联删除）
-      await db.delete(
+      final now = DateTime.now().toIso8601String();
+      // 假删除该单词本下的所有单词
+      await db.update(
         DatabaseConstants.tableWords,
-        where: '${DatabaseFields.deckId} = ?',
+        {
+          DatabaseFields.deletedAt: now,
+          DatabaseFields.updateTime: now,
+        },
+        where: '${DatabaseFields.deckId} = ? AND ${DatabaseFields.deletedAt} IS NULL',
         whereArgs: [id],
       );
       // 删除单词本
@@ -206,12 +211,12 @@ class DeckRepository {
     }
   }
 
-  /// 更新单词本单词数量
+  /// 更新单词本单词数量（不含已删除）
   Future<bool> updateWordCount(int deckId) async {
     try {
       final db = await _db;
       final result = await db.rawQuery(
-        'SELECT COUNT(*) as count FROM ${DatabaseConstants.tableWords} WHERE ${DatabaseFields.deckId} = ?',
+        'SELECT COUNT(*) as count FROM ${DatabaseConstants.tableWords} WHERE ${DatabaseFields.deckId} = ? AND ${DatabaseFields.deletedAt} IS NULL',
         [deckId],
       );
       final count = (result.first['count'] as int?) ?? 0;

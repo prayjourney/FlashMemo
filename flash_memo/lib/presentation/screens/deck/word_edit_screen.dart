@@ -144,18 +144,24 @@ class _WordEditScreenState extends ConsumerState<WordEditScreen> {
 
     try {
       if (_isEditMode) {
-        // 编辑模式：更新笔记、标签和难度
-        final success = await _wordRepository.updateWord(
-          widget.word!.id,
-          tag: tag.isEmpty ? null : tag,
-          difficulty: _difficulty,
-        );
-        if (success && note != (widget.word!.note ?? '')) {
-          await _wordRepository.updateNote(
-            widget.word!.id,
-            note.isEmpty ? null : note,
+        // 编辑模式：更新用户数据到 user_word_meta
+        final term = widget.word!.term;
+        bool success = true;
+
+        // 更新笔记
+        if (note != (widget.word!.note ?? '')) {
+          success = await _wordRepository.updateNote(term, note.isEmpty ? null : note);
+        }
+
+        // 更新标签和难度
+        if (success) {
+          success = await _wordRepository.updateUserWordMeta(
+            term,
+            tag: tag.isEmpty ? null : tag,
+            difficulty: _difficulty == 0 ? null : _difficulty,
           );
         }
+
         if (success && mounted) {
           Navigator.pop(context, true);
         }
@@ -176,24 +182,25 @@ class _WordEditScreenState extends ConsumerState<WordEditScreen> {
             ? '${entry.phonetic ?? ''} / ${entry.phoneticUs}'
             : (entry.phonetic ?? '');
         final definition = entry.definition ?? entry.translation ?? '';
-        final example = entry.example ?? '';
 
         final wordId = await _wordRepository.createWord(
           deckId: widget.deck.id,
           term: term,
           phonetic: phonetic.isNotEmpty ? phonetic : null,
           definition: definition,
-          exampleSentence: example.isNotEmpty ? example : null,
           source: 0, // 手动输入
-          tag: tag.isNotEmpty ? tag : null,
-          difficulty: _difficulty,
         );
 
         if (wordId > 0) {
           await _reviewRepository.createReview(wordId);
-          // 若用户填写了笔记，更新笔记
-          if (note.isNotEmpty) {
-            await _wordRepository.updateNote(wordId, note);
+          // 更新用户数据到 user_word_meta
+          if (note.isNotEmpty || tag.isNotEmpty || _difficulty > 0) {
+            await _wordRepository.updateUserWordMeta(
+              term,
+              note: note.isEmpty ? null : note,
+              tag: tag.isEmpty ? null : tag,
+              difficulty: _difficulty == 0 ? null : _difficulty,
+            );
           }
         }
 

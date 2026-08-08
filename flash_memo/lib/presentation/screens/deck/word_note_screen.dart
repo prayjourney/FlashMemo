@@ -51,7 +51,7 @@ class _WordNoteScreenState extends ConsumerState<WordNoteScreen> {
     final note = trimmed.isEmpty ? null : trimmed;
 
     setState(() => _isSaving = true);
-    final success = await _wordRepository.updateNote(widget.word.id, note);
+    final success = await _wordRepository.updateNote(widget.word.term, note);
     setState(() => _isSaving = false);
 
     if (success && mounted) {
