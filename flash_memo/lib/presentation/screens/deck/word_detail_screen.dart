@@ -224,42 +224,32 @@ class _WordDetailScreenState extends ConsumerState<WordDetailScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      entry.example!,
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        height: 1.5,
-                        color: isLight
-                            ? AppTheme.lightTextPrimary
-                            : AppTheme.darkTextPrimary,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    InkWell(
-                      onTap: _onSpeakExample,
-                      borderRadius: BorderRadius.circular(20),
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 12,
-                          vertical: 6,
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(
-                              CupertinoIcons.speaker_2_fill,
-                              size: 14,
-                              color: theme.colorScheme.primary,
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        Expanded(
+                          child: Text(
+                            entry.example!,
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              height: 1.5,
+                              color: isLight
+                                  ? AppTheme.lightTextPrimary
+                                  : AppTheme.darkTextPrimary,
                             ),
-                            const SizedBox(width: 6),
-                            Text(
-                              '朗读例句',
-                              style: theme.textTheme.labelSmall?.copyWith(
-                                color: theme.colorScheme.primary,
-                              ),
-                            ),
-                          ],
+                          ),
                         ),
-                      ),
+                        const SizedBox(width: 8),
+                        GestureDetector(
+                          onTap: _onSpeakExample,
+                          child: Icon(
+                            CupertinoIcons.speaker_2_fill,
+                            size: 16,
+                            color: isLight
+                                ? AppTheme.lightTextSecondary
+                                : AppTheme.darkTextSecondary,
+                          ),
+                        ),
+                      ],
                     ),
                   ],
                 ),
@@ -432,16 +422,19 @@ class _WordDetailScreenState extends ConsumerState<WordDetailScreen> {
       'C' => const Color(0xFFFF3B30),
       _ => const Color(0xFF34C759),
     };
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-      decoration: BoxDecoration(
-        color: color.withOpacity(0.12),
-        borderRadius: BorderRadius.circular(4),
-      ),
-      child: Text(
-        displayLevel,
-        style: theme.textTheme.labelSmall?.copyWith(
-          color: color,
+    return Transform.translate(
+      offset: const Offset(0, 3),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+        decoration: BoxDecoration(
+          color: color.withOpacity(0.12),
+          borderRadius: BorderRadius.circular(4),
+        ),
+        child: Text(
+          displayLevel,
+          style: theme.textTheme.labelSmall?.copyWith(
+            color: color,
+          ),
         ),
       ),
     );
