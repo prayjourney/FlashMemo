@@ -7,7 +7,6 @@ import '../../../core/utils/logger.dart';
 import '../../../data/models/deck_model.dart';
 import '../../../data/models/dict_entry_model.dart';
 import '../../../data/repositories/deck_repository.dart';
-import '../../../data/repositories/dictionary_repository.dart';
 import '../../../data/repositories/review_repository.dart';
 import '../../../data/repositories/word_repository.dart';
 import '../../../data/repositories/settings_repository.dart';
@@ -33,7 +32,6 @@ class _WordDetailScreenState extends ConsumerState<WordDetailScreen> {
   final DeckRepository _deckRepository = DeckRepository();
   final WordRepository _wordRepository = WordRepository();
   final ReviewRepository _reviewRepository = ReviewRepository();
-  final DictionaryRepository _dictionaryRepository = DictionaryRepository();
   final SettingsRepository _settingsRepository = SettingsRepository();
 
   String? _playingVoice;
@@ -77,8 +75,20 @@ class _WordDetailScreenState extends ConsumerState<WordDetailScreen> {
     final decks = await _deckRepository.getAllDecks();
     if (!mounted) return;
 
-    if (decks.isEmpty) {
-      _showTip('请先创建一个单词本');
+    // 过滤出可手动添加的单词本：排除默认、收藏、扩展
+    final addableDecks = decks.where((deck) {
+      if (deck.isDefault) return false;
+      if (deck.name == '我的收藏') return false;
+      if (deck.name == '扩展单词本') return false;
+      return true;
+    }).toList();
+
+    if (addableDecks.isEmpty) {
+      // 自动创建「我的单词本」并直接添加
+      final newDeck = await _deckRepository.getOrCreateDefaultUserDeck();
+      if (!mounted) return;
+      await _addWordToDeck(newDeck);
+      _showTip('已自动创建「我的单词本」并添加');
       return;
     }
 
@@ -86,21 +96,15 @@ class _WordDetailScreenState extends ConsumerState<WordDetailScreen> {
       context: context,
       title: '将「${widget.entry.word}」添加到',
       message: '选择一个单词本',
-      actions: decks
-          .where((deck) => !deck.isDefault && !deck.isSystem && deck.name != '我的收藏')
-          .map((deck) {
-            return CustomActionSheetAction(
-              onPressed: () async {
-                Navigator.pop(context);
-                await _addWordToDeck(deck);
-              },
-              child: Text(
-                deck.isDefault
-                    ? (AppLocalizations.of(context)?.defaultDeck ?? deck.name)
-                    : deck.name,
-              ),
-            );
-          }).toList(),
+      actions: addableDecks.map((deck) {
+        return CustomActionSheetAction(
+          onPressed: () async {
+            Navigator.pop(context);
+            await _addWordToDeck(deck);
+          },
+          child: Text(deck.name),
+        );
+      }).toList(),
       cancelButton: CustomActionSheetAction(
         onPressed: () => Navigator.pop(context),
         child: const Text('取消'),

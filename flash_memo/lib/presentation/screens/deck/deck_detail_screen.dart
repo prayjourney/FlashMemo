@@ -47,6 +47,9 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
   /// 判断当前单词本是否为收藏单词本
   bool get _isFavoriteDeck => widget.deck.name == '我的收藏';
 
+  /// 判断当前单词本是否为默认单词本
+  bool get _isDefaultDeck => widget.deck.isDefault;
+
   @override
   void initState() {
     super.initState();
@@ -391,6 +394,7 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
                             isLight: isLight,
                             usePhoneticBracket: ref.watch(phoneticDisplayProvider),
                             ttsVoice: _ttsVoice,
+                            canDelete: !_isDefaultDeck,
                             onToggleStar: () => _toggleStar(word),
                             onEdit: () async {
                               final result = await Navigator.push<bool>(
@@ -633,7 +637,11 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
           ),
           const SizedBox(height: 4),
           Text(
-            isSearching ? '尝试其他关键词' : '点击右上角添加单词',
+            isSearching
+                ? '尝试其他关键词'
+                : (widget.deck.isDefault || widget.deck.isSystem)
+                    ? '暂无单词'
+                    : '点击右上角添加单词',
             style: theme.textTheme.bodySmall,
           ),
         ],
@@ -698,6 +706,11 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
   }
 
   Future<void> _deleteWord(WordModel word) async {
+    if (_isDefaultDeck) {
+      _showTip('默认单词本不支持删除单词');
+      return;
+    }
+
     final confirmed = await showCupertinoDialog<bool>(
       context: context,
       builder: (_) => CupertinoAlertDialog(
@@ -1023,6 +1036,7 @@ class _WordListTile extends StatelessWidget {
   final bool isLight;
   final bool usePhoneticBracket;
   final String ttsVoice;
+  final bool canDelete;
   final VoidCallback onToggleStar;
   final VoidCallback onEdit;
   final VoidCallback onDelete;
@@ -1035,6 +1049,7 @@ class _WordListTile extends StatelessWidget {
     required this.isLight,
     required this.usePhoneticBracket,
     required this.ttsVoice,
+    this.canDelete = true,
     required this.onToggleStar,
     required this.onEdit,
     required this.onDelete,
@@ -1055,7 +1070,7 @@ class _WordListTile extends StatelessWidget {
     return Slidable(
       endActionPane: ActionPane(
         motion: const BehindMotion(),
-        extentRatio: 0.45,
+        extentRatio: canDelete ? 0.45 : 0.30,
         children: [
           SlidableAction(
             onPressed: (_) => onNote(),
@@ -1071,13 +1086,14 @@ class _WordListTile extends StatelessWidget {
             icon: CupertinoIcons.pencil,
             label: '编辑',
           ),
-          SlidableAction(
-            onPressed: (_) => onDelete(),
-            backgroundColor: Colors.red,
-            foregroundColor: Colors.white,
-            icon: CupertinoIcons.delete,
-            label: '删除',
-          ),
+          if (canDelete)
+            SlidableAction(
+              onPressed: (_) => onDelete(),
+              backgroundColor: Colors.red,
+              foregroundColor: Colors.white,
+              icon: CupertinoIcons.delete,
+              label: '删除',
+            ),
         ],
       ),
       child: Container(

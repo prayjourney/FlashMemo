@@ -130,6 +130,48 @@ class DeckRepository {
     }
   }
 
+  /// 获取或创建默认用户单词本
+  /// 如果没有用户自建单词本，自动创建一个「我的单词本」
+  Future<DeckModel> getOrCreateDefaultUserDeck() async {
+    try {
+      final db = await _db;
+      // 查找已有的用户自建单词本
+      final maps = await db.query(
+        DatabaseConstants.tableDecks,
+        where: '${DatabaseFields.isSystem} = ? AND ${DatabaseFields.isDefault} = ?',
+        whereArgs: [0, 0],
+        orderBy: '${DatabaseFields.createTime} ASC',
+        limit: 1,
+      );
+      if (maps.isNotEmpty) {
+        return DeckModel.fromMap(maps.first);
+      }
+      // 创建默认用户单词本
+      final now = DateTime.now().toIso8601String();
+      final id = await db.insert(DatabaseConstants.tableDecks, {
+        DatabaseFields.name: '我的单词本',
+        DatabaseFields.description: '手动添加的单词',
+        DatabaseFields.color: 0,
+        DatabaseFields.isDefault: 0,
+        DatabaseFields.isSystem: 0,
+        DatabaseFields.wordCount: 0,
+        DatabaseFields.createTime: now,
+        DatabaseFields.updateTime: now,
+      });
+      final newMap = await db.query(
+        DatabaseConstants.tableDecks,
+        where: '${DatabaseFields.id} = ?',
+        whereArgs: [id],
+        limit: 1,
+      );
+      AppLogger.i('自动创建默认用户单词本: id=$id');
+      return DeckModel.fromMap(newMap.first);
+    } catch (e, stackTrace) {
+      AppLogger.e('获取或创建默认用户单词本失败', error: e, stackTrace: stackTrace);
+      rethrow;
+    }
+  }
+
   /// 获取收藏单词本
   Future<DeckModel?> getFavoriteDeck() async {
     try {

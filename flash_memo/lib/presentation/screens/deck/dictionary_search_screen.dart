@@ -143,8 +143,20 @@ class _DictionarySearchScreenState extends ConsumerState<DictionarySearchScreen>
     final decks = await _deckRepository.getAllDecks();
     if (!mounted) return;
 
-    if (decks.isEmpty) {
-      _showTip('请先创建一个单词本');
+    // 过滤出可手动添加的单词本：排除默认、收藏、扩展
+    final addableDecks = decks.where((deck) {
+      if (deck.isDefault) return false;
+      if (deck.name == '我的收藏') return false;
+      if (deck.name == '扩展单词本') return false;
+      return true;
+    }).toList();
+
+    if (addableDecks.isEmpty) {
+      // 自动创建「我的单词本」并直接添加
+      final newDeck = await _deckRepository.getOrCreateDefaultUserDeck();
+      if (!mounted) return;
+      await _addWordToDeck(entry, newDeck);
+      _showTip('已自动创建「我的单词本」并添加');
       return;
     }
 
@@ -152,21 +164,15 @@ class _DictionarySearchScreenState extends ConsumerState<DictionarySearchScreen>
       context: context,
       title: '将「${entry.word}」添加到',
       message: '选择一个单词本',
-      actions: decks
-          .where((deck) => !deck.isDefault && !deck.isSystem && deck.name != '我的收藏')
-          .map((deck) {
-            return CustomActionSheetAction(
-              onPressed: () async {
-                Navigator.pop(context);
-                await _addWordToDeck(entry, deck);
-              },
-              child: Text(
-                deck.isDefault
-                    ? (AppLocalizations.of(context)?.defaultDeck ?? deck.name)
-                    : deck.name,
-              ),
-            );
-          }).toList(),
+      actions: addableDecks.map((deck) {
+        return CustomActionSheetAction(
+          onPressed: () async {
+            Navigator.pop(context);
+            await _addWordToDeck(entry, deck);
+          },
+          child: Text(deck.name),
+        );
+      }).toList(),
       cancelButton: CustomActionSheetAction(
         onPressed: () => Navigator.pop(context),
         child: const Text('取消'),
@@ -501,12 +507,11 @@ class _DictResultCardState extends State<_DictResultCard> {
         setState(() => _isStarred = newState);
       }
     } else {
-      // 单词不存在，先创建到默认单词本，再标星
-      final defaultDeck = await _deckRepository.getDefaultDeck();
-      if (defaultDeck == null) return;
+      // 单词不存在，先创建到「我的单词本」，再标星
+      final userDeck = await _deckRepository.getOrCreateDefaultUserDeck();
 
       final newWordId = await _wordRepository.createWord(
-        deckId: defaultDeck.id,
+        deckId: userDeck.id,
         term: widget.entry.word,
         phonetic: widget.entry.phonetic,
         phoneticUs: widget.entry.phoneticUs,
