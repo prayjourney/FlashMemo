@@ -432,7 +432,7 @@ class _FlashcardWidgetState extends ConsumerState<FlashcardWidget>
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
         Container(
-          height: 28,
+          height: 34,
           alignment: Alignment.center,
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
@@ -442,42 +442,44 @@ class _FlashcardWidgetState extends ConsumerState<FlashcardWidget>
             ),
             child: Text(
               label,
-              style: theme.textTheme.labelSmall?.copyWith(
+              style: TextStyle(
+                fontSize: 16,
                 color: theme.colorScheme.primary,
               ),
             ),
           ),
         ),
-        const SizedBox(width: 12),
+        const SizedBox(width: 16),
         SizedBox(
-          height: 28,
+          height: 34,
           child: Center(
             child: Transform.translate(
               offset: const Offset(0, -2),
               child: Text(
                 displayPhonetic,
-                style: theme.textTheme.bodyLarge?.copyWith(
+                style: TextStyle(
+                  fontSize: 18,
                   color: theme.colorScheme.primary,
                 ),
               ),
             ),
           ),
         ),
-        const SizedBox(width: 12),
+        const SizedBox(width: 16),
         GestureDetector(
           onTap: () => TtsService.instance.speak(
             widget.word.term,
             overrideVoice: voice,
           ),
           child: Container(
-            padding: const EdgeInsets.all(6),
+            padding: const EdgeInsets.all(8),
             decoration: BoxDecoration(
               color: theme.colorScheme.primary.withOpacity(0.1),
               shape: BoxShape.circle,
             ),
             child: Icon(
               CupertinoIcons.speaker_2_fill,
-              size: 16,
+              size: 18,
               color: theme.colorScheme.primary,
             ),
           ),

@@ -463,40 +463,54 @@ class _WordDetailScreenState extends ConsumerState<WordDetailScreen> {
 
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
+      crossAxisAlignment: CrossAxisAlignment.center,
       children: [
         Container(
-          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-          decoration: BoxDecoration(
-            color: isUs
-                ? theme.colorScheme.primary.withOpacity(0.12)
-                : theme.colorScheme.primary.withOpacity(0.06),
-            borderRadius: BorderRadius.circular(4),
-          ),
-          child: Text(
-            label,
-            style: theme.textTheme.labelSmall?.copyWith(
+          height: 34,
+          alignment: Alignment.center,
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+            decoration: BoxDecoration(
               color: isUs
-                  ? theme.colorScheme.primary
-                  : theme.colorScheme.primary.withOpacity(0.5),
+                  ? theme.colorScheme.primary.withOpacity(0.12)
+                  : theme.colorScheme.primary.withOpacity(0.06),
+              borderRadius: BorderRadius.circular(4),
+            ),
+            child: Text(
+              label,
+              style: TextStyle(
+                fontSize: 16,
+                color: isUs
+                    ? theme.colorScheme.primary
+                    : theme.colorScheme.primary.withOpacity(0.5),
+              ),
             ),
           ),
         ),
-        const SizedBox(width: 10),
-        Text(
-          formatPhonetic(phonetic, ref.watch(phoneticDisplayProvider)),
-          style: theme.textTheme.bodyLarge?.copyWith(
-            color: isUs
-                ? theme.colorScheme.primary
-                : theme.colorScheme.primary.withOpacity(0.5),
-            fontFamily: 'serif',
+        const SizedBox(width: 16),
+        SizedBox(
+          height: 34,
+          child: Center(
+            child: Transform.translate(
+              offset: const Offset(0, -2),
+              child: Text(
+                formatPhonetic(phonetic, ref.watch(phoneticDisplayProvider)),
+                style: TextStyle(
+                  fontSize: 18,
+                  color: isUs
+                      ? theme.colorScheme.primary
+                      : theme.colorScheme.primary.withOpacity(0.5),
+                ),
+              ),
+            ),
           ),
         ),
         if (voice != null) ...[
-          const SizedBox(width: 12),
+          const SizedBox(width: 16),
           GestureDetector(
             onTap: () => _onSpeak(voice),
             child: Container(
-              padding: const EdgeInsets.all(7),
+              padding: const EdgeInsets.all(8),
               decoration: BoxDecoration(
                 color: isPlayingThis
                     ? theme.colorScheme.primary.withOpacity(0.2)
@@ -507,7 +521,7 @@ class _WordDetailScreenState extends ConsumerState<WordDetailScreen> {
                 isPlayingThis
                     ? CupertinoIcons.volume_up
                     : CupertinoIcons.speaker_2_fill,
-                size: 16,
+                size: 18,
                 color: theme.colorScheme.primary,
               ),
             ),
