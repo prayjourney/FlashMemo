@@ -57,7 +57,7 @@ class RatingButtons extends ConsumerWidget {
       child: IgnorePointer(
         ignoring: !isVisible || !isEnabled,
         child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
           decoration: BoxDecoration(
             color: isLight
                 ? AppTheme.lightSurface
@@ -182,7 +182,7 @@ class _RatingButtonState extends ConsumerState<_RatingButton>
           );
         },
         child: Container(
-          padding: const EdgeInsets.symmetric(vertical: 12),
+          padding: const EdgeInsets.symmetric(vertical: 18),
           decoration: BoxDecoration(
             color: widget.isEnabled
                 ? widget.color.withOpacity(isLight ? 0.1 : 0.2)

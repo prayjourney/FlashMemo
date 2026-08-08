@@ -201,7 +201,7 @@ class _StudyCompleteScreenState extends ConsumerState<StudyCompleteScreen>
                       style: FilledButton.styleFrom(
                         padding: const EdgeInsets.symmetric(
                           horizontal: 32,
-                          vertical: 16,
+                          vertical: 26,
                         ),
                       ),
                       child: const Text('返回首页'),

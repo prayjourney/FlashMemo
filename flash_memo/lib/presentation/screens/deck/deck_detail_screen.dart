@@ -261,10 +261,6 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
                   style: FilledButton.styleFrom(
                     backgroundColor: accentColor,
                     foregroundColor: Colors.white,
-                    padding: const EdgeInsets.symmetric(vertical: 14),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16),
-                    ),
                   ),
                 ),
               ),
@@ -285,7 +281,6 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
                   label: const Text('随机复习'),
                   style: OutlinedButton.styleFrom(
                     foregroundColor: accentColor,
-                    padding: const EdgeInsets.symmetric(vertical: 14),
                     side: BorderSide(color: accentColor),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(999),

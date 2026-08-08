@@ -696,32 +696,25 @@ class _StudySetupScreenState extends ConsumerState<StudySetupScreen> {
         SizedBox(
           width: double.infinity,
           child: isMinimal
-              ? Container(
-                  decoration: BoxDecoration(
-                    border: Border.all(
-                      color: theme.colorScheme.primary.withOpacity(0.3),
-                    ),
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: CupertinoButton(
-                    color: theme.colorScheme.primary.withOpacity(0.12),
-                    borderRadius: BorderRadius.circular(8),
-                    onPressed: _startStudy,
-                    padding: const EdgeInsets.symmetric(vertical: 14),
-                    child: Text(
-                      '开始学习',
-                      style: theme.textTheme.labelLarge?.copyWith(
-                        fontSize: 16,
-                        color: isLight
-                            ? Colors.black87
-                            : Colors.white,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                  ),
-                )
-              : CupertinoButton.filled(
+              ? FilledButton(
                   onPressed: _startStudy,
+                  style: FilledButton.styleFrom(
+                    backgroundColor: theme.colorScheme.primary.withOpacity(0.12),
+                    foregroundColor: isLight
+                        ? Colors.black87
+                        : Colors.white,
+                    padding: const EdgeInsets.symmetric(vertical: 26),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                  ),
+                  child: const Text('开始学习'),
+                )
+              : FilledButton(
+                  onPressed: _startStudy,
+                  style: FilledButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(vertical: 26),
+                  ),
                   child: const Text('开始学习'),
                 ),
         ),
@@ -745,12 +738,6 @@ class _StudySetupScreenState extends ConsumerState<StudySetupScreen> {
               }
             },
             child: const Text('修改计划'),
-            style: OutlinedButton.styleFrom(
-              padding: const EdgeInsets.symmetric(vertical: 14),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(10),
-              ),
-            ),
           ),
         ),
       ],
@@ -858,32 +845,25 @@ class _StudySetupScreenState extends ConsumerState<StudySetupScreen> {
         SizedBox(
           width: double.infinity,
           child: isMinimal
-              ? Container(
-                  decoration: BoxDecoration(
-                    border: Border.all(
-                      color: theme.colorScheme.primary.withOpacity(0.3),
-                    ),
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: CupertinoButton(
-                    color: theme.colorScheme.primary.withOpacity(0.12),
-                    borderRadius: BorderRadius.circular(8),
-                    onPressed: _startStudy,
-                    padding: const EdgeInsets.symmetric(vertical: 14),
-                    child: Text(
-                      '开始学习',
-                      style: theme.textTheme.labelLarge?.copyWith(
-                        fontSize: 16,
-                        color: isLight
-                            ? Colors.black87
-                            : Colors.white,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                  ),
-                )
-              : CupertinoButton.filled(
+              ? FilledButton(
                   onPressed: _startStudy,
+                  style: FilledButton.styleFrom(
+                    backgroundColor: theme.colorScheme.primary.withOpacity(0.12),
+                    foregroundColor: isLight
+                        ? Colors.black87
+                        : Colors.white,
+                    padding: const EdgeInsets.symmetric(vertical: 26),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                  ),
+                  child: const Text('开始学习'),
+                )
+              : FilledButton(
+                  onPressed: _startStudy,
+                  style: FilledButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(vertical: 26),
+                  ),
                   child: const Text('开始学习'),
                 ),
         ),

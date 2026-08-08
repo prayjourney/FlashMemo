@@ -196,16 +196,12 @@ class _StudyPlanScreenState extends ConsumerState<StudyPlanScreen> {
                                 ),
                               ),
                               padding: WidgetStateProperty.all(
-                                const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                                const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
                               ),
                               minimumSize: WidgetStateProperty.all(const Size(0, 40)),
                               overlayColor: WidgetStateProperty.all(Colors.transparent),
                               elevation: WidgetStateProperty.all(0),
-                              textStyle: WidgetStateProperty.all(
-                                theme.textTheme.bodyMedium?.copyWith(
-                                  fontWeight: FontWeight.w500,
-                                ),
-                              ),
+
                             ),
                             child: Text(_hasPlan ? '更新计划' : '保存计划'),
                           ),
@@ -218,12 +214,7 @@ class _StudyPlanScreenState extends ConsumerState<StudyPlanScreen> {
                             width: double.infinity,
                             child: OutlinedButton(
                               onPressed: _clearPlan,
-                              child: Text(
-                                '清除计划',
-                                style: theme.textTheme.bodyMedium?.copyWith(
-                                  fontWeight: FontWeight.w500,
-                                ),
-                              ),
+                              child: const Text('清除计划'),
                             ),
                           ),
                       ],
