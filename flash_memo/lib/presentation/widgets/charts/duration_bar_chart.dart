@@ -53,7 +53,7 @@ class DurationBarChart extends StatelessWidget {
                 return BarTooltipItem(
                   timeText,
                   theme.textTheme.labelMedium?.copyWith(
-                    fontWeight: FontWeight.w600,
+                    fontWeight: FontWeight.w500,
                     color: isLight ? Colors.white : Colors.black,
                   ) ?? const TextStyle(),
                 );

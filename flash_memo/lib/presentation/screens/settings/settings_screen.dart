@@ -431,6 +431,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                         color: isLight
                             ? AppTheme.lightTextSecondary
                             : AppTheme.darkTextSecondary,
+                        fontFamily: AppTheme.getFontFamily(),
                       ),
                     ),
                     onPressed: () => Navigator.pop(context),
@@ -440,7 +441,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       '完成',
                       style: TextStyle(
                         color: Theme.of(context).colorScheme.primary,
-                        fontWeight: FontWeight.w500
+                        fontWeight: FontWeight.w500,
+                        fontFamily: AppTheme.getFontFamily(),
                       ),
                     ),
                     onPressed: () async {

@@ -22,7 +22,7 @@ class AppTheme {
   /// 获取跨平台中文字体族
   /// iOS / macOS 使用系统默认字体（PingFang SC / .SF）
   /// Android / Windows 使用思源黑体（Noto Sans SC）
-  static String? _getFontFamily() {
+  static String? getFontFamily() {
     if (Platform.isIOS || Platform.isMacOS) {
       return null;
     }
@@ -55,7 +55,7 @@ class AppTheme {
 
     return ThemeData(
       useMaterial3: true,
-      fontFamily: _getFontFamily(),
+      fontFamily: getFontFamily(),
       brightness: Brightness.light,
       colorScheme: ColorScheme.light(
         primary: accentColor,
@@ -76,7 +76,7 @@ class AppTheme {
           fontWeight: FontWeight.w500,
           color: lightTextPrimary,
           letterSpacing: -0.01,
-          fontFamily: _getFontFamily(),
+          fontFamily: getFontFamily(),
         ),
         toolbarHeight: 48,
       ),
@@ -85,8 +85,8 @@ class AppTheme {
         selectedItemColor: accentColor,
         unselectedItemColor: lightTextSecondary,
         type: BottomNavigationBarType.fixed,
-        selectedLabelStyle: TextStyle(fontSize: 11, fontFamily: _getFontFamily()),
-        unselectedLabelStyle: TextStyle(fontSize: 11, fontFamily: _getFontFamily()),
+        selectedLabelStyle: TextStyle(fontSize: 11, fontFamily: getFontFamily()),
+        unselectedLabelStyle: TextStyle(fontSize: 11, fontFamily: getFontFamily()),
         elevation: 0,
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
@@ -101,7 +101,7 @@ class AppTheme {
             fontSize: 15,
             fontWeight: FontWeight.w500,
             letterSpacing: -0.01,
-            fontFamily: _getFontFamily(),
+            fontFamily: getFontFamily(),
           ),
         ),
       ),
@@ -117,7 +117,7 @@ class AppTheme {
             fontSize: 15,
             fontWeight: FontWeight.w500,
             letterSpacing: -0.01,
-            fontFamily: _getFontFamily(),
+            fontFamily: getFontFamily(),
           ),
         ),
       ),
@@ -128,7 +128,7 @@ class AppTheme {
           textStyle: TextStyle(
             fontSize: 15,
             fontWeight: FontWeight.w500,
-            fontFamily: _getFontFamily(),
+            fontFamily: getFontFamily(),
           ),
         ),
       ),
@@ -159,7 +159,7 @@ class AppTheme {
         hintStyle: TextStyle(
           fontSize: 15,
           color: lightTextSecondary.withOpacity(0.6),
-          fontFamily: _getFontFamily(),
+          fontFamily: getFontFamily(),
         ),
       ),
       listTileTheme: ListTileThemeData(
@@ -190,7 +190,7 @@ class AppTheme {
 
     return ThemeData(
       useMaterial3: true,
-      fontFamily: _getFontFamily(),
+      fontFamily: getFontFamily(),
       brightness: Brightness.dark,
       colorScheme: ColorScheme.dark(
         primary: accentColor,
@@ -211,7 +211,7 @@ class AppTheme {
           fontWeight: FontWeight.w500,
           color: darkTextPrimary,
           letterSpacing: -0.01,
-          fontFamily: _getFontFamily(),
+          fontFamily: getFontFamily(),
         ),
         toolbarHeight: 48,
       ),
@@ -220,8 +220,8 @@ class AppTheme {
         selectedItemColor: accentColor,
         unselectedItemColor: darkTextSecondary,
         type: BottomNavigationBarType.fixed,
-        selectedLabelStyle: TextStyle(fontSize: 11, fontFamily: _getFontFamily()),
-        unselectedLabelStyle: TextStyle(fontSize: 11, fontFamily: _getFontFamily()),
+        selectedLabelStyle: TextStyle(fontSize: 11, fontFamily: getFontFamily()),
+        unselectedLabelStyle: TextStyle(fontSize: 11, fontFamily: getFontFamily()),
         elevation: 0,
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
@@ -236,7 +236,7 @@ class AppTheme {
             fontSize: 15,
             fontWeight: FontWeight.w500,
             letterSpacing: -0.01,
-            fontFamily: _getFontFamily(),
+            fontFamily: getFontFamily(),
           ),
         ),
       ),
@@ -252,7 +252,7 @@ class AppTheme {
             fontSize: 15,
             fontWeight: FontWeight.w500,
             letterSpacing: -0.01,
-            fontFamily: _getFontFamily(),
+            fontFamily: getFontFamily(),
           ),
         ),
       ),
@@ -263,7 +263,7 @@ class AppTheme {
           textStyle: TextStyle(
             fontSize: 15,
             fontWeight: FontWeight.w500,
-            fontFamily: _getFontFamily(),
+            fontFamily: getFontFamily(),
           ),
         ),
       ),
@@ -294,7 +294,7 @@ class AppTheme {
         hintStyle: TextStyle(
           fontSize: 15,
           color: darkTextSecondary.withOpacity(0.6),
-          fontFamily: _getFontFamily(),
+          fontFamily: getFontFamily(),
         ),
       ),
       listTileTheme: ListTileThemeData(
@@ -459,7 +459,7 @@ class AppTheme {
         textStyle: TextStyle(
           fontSize: 17,
           color: isLight ? lightTextPrimary : darkTextPrimary,
-          fontFamily: _getFontFamily(),
+          fontFamily: getFontFamily(),
         ),
       ),
     );

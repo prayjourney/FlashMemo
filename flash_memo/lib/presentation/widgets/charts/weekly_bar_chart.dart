@@ -41,7 +41,7 @@ class WeeklyBarChart extends StatelessWidget {
                 return BarTooltipItem(
                   '$label: $value',
                   theme.textTheme.labelMedium?.copyWith(
-                    fontWeight: FontWeight.w600,
+                    fontWeight: FontWeight.w500,
                     color: isLight ? Colors.white : Colors.black,
                   ) ?? const TextStyle(),
                 );

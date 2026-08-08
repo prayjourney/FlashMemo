@@ -1,5 +1,6 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import '../../core/theme/app_theme.dart';
 
 
 
@@ -118,7 +119,7 @@ class StudyReportCard extends StatelessWidget {
               'FlashMemo',
               style: TextStyle(
                 fontSize: 20,
-                fontWeight: FontWeight.w600,
+                fontWeight: FontWeight.w500,
                 color: Colors.white,
                 letterSpacing: -0.02,
               ),
@@ -138,6 +139,7 @@ class StudyReportCard extends StatelessWidget {
               fontSize: 13,
               fontWeight: FontWeight.w500,
               color: Colors.white.withOpacity(0.85),
+              fontFamily: AppTheme.getFontFamily(),
             ),
           ),
         ),
@@ -230,7 +232,7 @@ class StudyReportCard extends StatelessWidget {
               value,
               style: const TextStyle(
                 fontSize: 36,
-                fontWeight: FontWeight.w600,
+                fontWeight: FontWeight.w500,
                 color: Colors.white,
                 letterSpacing: -0.02,
                 height: 1.1,
@@ -244,6 +246,7 @@ class StudyReportCard extends StatelessWidget {
                   fontSize: 15,
                   fontWeight: FontWeight.w500,
                   color: Colors.white.withOpacity(0.7),
+                  fontFamily: AppTheme.getFontFamily(),
                 ),
               ),
             ],
@@ -286,6 +289,7 @@ class StudyReportCard extends StatelessWidget {
             fontSize: 12,
             fontWeight: FontWeight.w500,
             color: Colors.white.withOpacity(0.5),
+            fontFamily: AppTheme.getFontFamily(),
           ),
         ),
         const SizedBox(height: 16),
@@ -324,6 +328,7 @@ class StudyReportCard extends StatelessWidget {
                             style: TextStyle(
                               fontSize: isCompact ? 8 : 10,
                               color: Colors.white.withOpacity(0.45),
+                              fontFamily: AppTheme.getFontFamily(),
                             ),
                           )
                         : null,
@@ -362,13 +367,14 @@ class StudyReportCard extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 16),
-        const Text(
+        Text(
           '每天进步一点点',
           style: TextStyle(
             fontSize: 18,
-            fontWeight: FontWeight.w600,
+            fontWeight: FontWeight.w500,
             color: Colors.white,
             letterSpacing: -0.01,
+            fontFamily: AppTheme.getFontFamily(),
           ),
         ),
         const SizedBox(height: 6),
@@ -377,6 +383,7 @@ class StudyReportCard extends StatelessWidget {
           style: TextStyle(
             fontSize: 12,
             color: Colors.white.withOpacity(0.5),
+            fontFamily: AppTheme.getFontFamily(),
           ),
         ),
       ],

@@ -56,7 +56,7 @@ class MasteryPieChart extends StatelessWidget {
                   title: '${(percentage * 100).toStringAsFixed(0)}%',
                   radius: 50,
                   titleStyle: theme.textTheme.labelSmall?.copyWith(
-                    fontWeight: FontWeight.bold,
+                    fontWeight: FontWeight.w500,
                     color: isLight ? Colors.white : Colors.black,
                   ),
                   badgeWidget: percentage > 0.05

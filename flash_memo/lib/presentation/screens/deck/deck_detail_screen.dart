@@ -310,6 +310,7 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
             },
             style: TextStyle(
               color: isLight ? Colors.black : Colors.white,
+              fontFamily: AppTheme.getFontFamily(),
             ),
           ),
 
@@ -342,7 +343,7 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
                       Text(
                         _getFilterButtonLabel(),
                         style: theme.textTheme.labelSmall?.copyWith(
-                          fontWeight: _currentFilter == 'all' ? FontWeight.w400 : FontWeight.w600,
+                          fontWeight: _currentFilter == 'all' ? FontWeight.w400 : FontWeight.w500,
                           color: _currentFilter == 'all'
                               ? (isLight ? AppTheme.lightTextSecondary : AppTheme.darkTextSecondary)
                               : theme.colorScheme.primary,

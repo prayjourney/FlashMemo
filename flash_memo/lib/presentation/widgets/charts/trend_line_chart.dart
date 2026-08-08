@@ -46,7 +46,7 @@ class TrendLineChart extends StatelessWidget {
                   return LineTooltipItem(
                     '${stat.label}\n总量: ${stat.totalWords}',
                     theme.textTheme.labelMedium?.copyWith(
-                      fontWeight: FontWeight.w600,
+                      fontWeight: FontWeight.w500,
                       color: isLight ? Colors.white : Colors.black,
                     ) ?? const TextStyle(),
                   );
