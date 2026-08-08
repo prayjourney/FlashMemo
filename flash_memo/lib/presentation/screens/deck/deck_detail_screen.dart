@@ -719,6 +719,7 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
+      constraints: const BoxConstraints(maxWidth: double.infinity),
       builder: (context) {
         return DraggableScrollableSheet(
           initialChildSize: 0.55,
@@ -730,6 +731,7 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
             final phoneticUs = word.phoneticUs;
             final useBracket = ref.watch(phoneticDisplayProvider);
             return Container(
+              width: double.infinity,
               decoration: BoxDecoration(
                 color: Theme.of(context).scaffoldBackgroundColor,
                 borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),

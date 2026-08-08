@@ -739,6 +739,7 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
+      constraints: const BoxConstraints(maxWidth: double.infinity),
       builder: (context) => SafeArea(
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 16),
