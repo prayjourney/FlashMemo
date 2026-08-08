@@ -429,34 +429,63 @@ class _FlashcardWidgetState extends ConsumerState<FlashcardWidget>
 
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
+      crossAxisAlignment: CrossAxisAlignment.center,
       children: [
         Container(
-          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-          decoration: BoxDecoration(
-            color: theme.colorScheme.primary.withOpacity(0.12),
-            borderRadius: BorderRadius.circular(4),
-          ),
-          child: Text(
-            label,
-            style: theme.textTheme.labelSmall?.copyWith(
-              color: theme.colorScheme.primary,
+          height: 28,
+          alignment: Alignment.center,
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+            decoration: BoxDecoration(
+              color: theme.colorScheme.primary.withOpacity(0.12),
+              borderRadius: BorderRadius.circular(4),
+            ),
+            child: Text(
+              label,
+              style: theme.textTheme.labelSmall?.copyWith(
+                color: theme.colorScheme.primary,
+              ),
             ),
           ),
         ),
-        const SizedBox(width: 8),
-        Text(
-          displayPhonetic,
-          style: theme.textTheme.bodyLarge?.copyWith(
-            color: theme.colorScheme.primary,
-            fontFamily: 'serif',
+        const SizedBox(width: 12),
+        SizedBox(
+          height: 28,
+          child: Center(
+            child: Transform.translate(
+              offset: const Offset(0, -2),
+              child: Text(
+                displayPhonetic,
+                style: theme.textTheme.bodyLarge?.copyWith(
+                  color: theme.colorScheme.primary,
+                ),
+                strutStyle: const StrutStyle(
+                  fontSize: 16,
+                  height: 1.0,
+                  forceStrutHeight: true,
+                  leadingDistribution: TextLeadingDistribution.even,
+                ),
+              ),
+            ),
           ),
         ),
-        IconButton(
-          icon: const Icon(CupertinoIcons.speaker_2_fill, size: 20),
-          color: theme.colorScheme.primary,
-          onPressed: () => TtsService.instance.speak(
+        const SizedBox(width: 12),
+        GestureDetector(
+          onTap: () => TtsService.instance.speak(
             widget.word.term,
             overrideVoice: voice,
+          ),
+          child: Container(
+            padding: const EdgeInsets.all(6),
+            decoration: BoxDecoration(
+              color: theme.colorScheme.primary.withOpacity(0.1),
+              shape: BoxShape.circle,
+            ),
+            child: Icon(
+              CupertinoIcons.speaker_2_fill,
+              size: 16,
+              color: theme.colorScheme.primary,
+            ),
           ),
         ),
       ],
