@@ -39,6 +39,7 @@ class _FlashcardWidgetState extends ConsumerState<FlashcardWidget>
     with SingleTickerProviderStateMixin {
   late AnimationController _controller;
   late Animation<double> _animation;
+  String? _playingVoice;
 
   @override
   void initState() {
@@ -77,6 +78,17 @@ class _FlashcardWidgetState extends ConsumerState<FlashcardWidget>
   void dispose() {
     _controller.dispose();
     super.dispose();
+  }
+
+  Future<void> _onSpeak(String voice) async {
+    if (_playingVoice != null) return;
+    setState(() => _playingVoice = voice);
+    await TtsService.instance.speak(
+      widget.word.term,
+      overrideVoice: voice,
+    );
+    await Future.delayed(const Duration(milliseconds: 500));
+    if (mounted) setState(() => _playingVoice = null);
   }
 
   @override
@@ -425,6 +437,7 @@ class _FlashcardWidgetState extends ConsumerState<FlashcardWidget>
     if (phonetic == null || phonetic.isEmpty) return const SizedBox.shrink();
 
     final isUs = label == 'US';
+    final isPlayingThis = _playingVoice == voice;
     final useBracket = ref.watch(phoneticDisplayProvider);
     final displayPhonetic = formatPhonetic(phonetic, useBracket);
 
@@ -474,18 +487,19 @@ class _FlashcardWidgetState extends ConsumerState<FlashcardWidget>
         ),
         const SizedBox(width: 16),
         GestureDetector(
-          onTap: () => TtsService.instance.speak(
-            widget.word.term,
-            overrideVoice: voice,
-          ),
+          onTap: () => _onSpeak(voice),
           child: Container(
             padding: const EdgeInsets.all(8),
             decoration: BoxDecoration(
-              color: theme.colorScheme.primary.withOpacity(0.1),
+              color: isPlayingThis
+                  ? theme.colorScheme.primary.withOpacity(0.2)
+                  : theme.colorScheme.primary.withOpacity(0.1),
               shape: BoxShape.circle,
             ),
             child: Icon(
-              CupertinoIcons.speaker_2_fill,
+              isPlayingThis
+                  ? CupertinoIcons.volume_up
+                  : CupertinoIcons.speaker_2_fill,
               size: 18,
               color: isUs
                   ? theme.colorScheme.primary
