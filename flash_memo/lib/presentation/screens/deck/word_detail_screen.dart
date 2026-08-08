@@ -457,8 +457,13 @@ class _WordDetailScreenState extends ConsumerState<WordDetailScreen> {
       return const SizedBox.shrink();
     }
 
-    final isUs = label == 'US';
     final isPlayingThis = voice != null && _playingVoice == voice;
+    final isPrimary = switch (_ttsVoice) {
+      'us' => label == 'US',
+      'uk' => label == 'UK',
+      'both' => label == 'US',
+      _ => label == 'US',
+    };
 
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
@@ -470,7 +475,7 @@ class _WordDetailScreenState extends ConsumerState<WordDetailScreen> {
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
             decoration: BoxDecoration(
-              color: isUs
+              color: isPrimary
                   ? theme.colorScheme.primary.withOpacity(0.12)
                   : theme.colorScheme.primary.withOpacity(0.06),
               borderRadius: BorderRadius.circular(4),
@@ -479,7 +484,7 @@ class _WordDetailScreenState extends ConsumerState<WordDetailScreen> {
               label,
               style: TextStyle(
                 fontSize: 16,
-                color: isUs
+                color: isPrimary
                     ? theme.colorScheme.primary
                     : theme.colorScheme.primary.withOpacity(0.5),
               ),
@@ -496,7 +501,7 @@ class _WordDetailScreenState extends ConsumerState<WordDetailScreen> {
                 formatPhonetic(phonetic, ref.watch(phoneticDisplayProvider)),
                 style: TextStyle(
                   fontSize: 18,
-                  color: isUs
+                  color: isPrimary
                       ? theme.colorScheme.primary
                       : theme.colorScheme.primary.withOpacity(0.5),
                 ),

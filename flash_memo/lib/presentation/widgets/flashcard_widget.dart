@@ -409,20 +409,20 @@ class _FlashcardWidgetState extends ConsumerState<FlashcardWidget>
     final uk = widget.word.phonetic;
     final us = widget.word.phoneticUs;
 
-    // 根据 TTS 语音配置决定显示内容
+    // 根据 TTS 语音配置决定显示内容和主次颜色
     switch (widget.ttsVoice) {
       case 'uk':
-        return _buildPhoneticItem('UK', uk, theme, voice: 'uk');
+        return _buildPhoneticItem('UK', uk, theme, voice: 'uk', isPrimary: true);
       case 'us':
-        return _buildPhoneticItem('US', us ?? uk, theme, voice: 'us');
+        return _buildPhoneticItem('US', us ?? uk, theme, voice: 'us', isPrimary: true);
       case 'both':
       default:
         final usDisplay = (us != null && us.isNotEmpty) ? us : uk;
         return Column(
           children: [
-            _buildPhoneticItem('US', usDisplay, theme, voice: 'us'),
+            _buildPhoneticItem('US', usDisplay, theme, voice: 'us', isPrimary: true),
             const SizedBox(height: 8),
-            _buildPhoneticItem('UK', uk, theme, voice: 'uk'),
+            _buildPhoneticItem('UK', uk, theme, voice: 'uk', isPrimary: false),
           ],
         );
     }
@@ -433,10 +433,10 @@ class _FlashcardWidgetState extends ConsumerState<FlashcardWidget>
     String? phonetic,
     ThemeData theme, {
     required String voice,
+    required bool isPrimary,
   }) {
     if (phonetic == null || phonetic.isEmpty) return const SizedBox.shrink();
 
-    final isUs = label == 'US';
     final isPlayingThis = _playingVoice == voice;
     final useBracket = ref.watch(phoneticDisplayProvider);
     final displayPhonetic = formatPhonetic(phonetic, useBracket);
@@ -451,7 +451,7 @@ class _FlashcardWidgetState extends ConsumerState<FlashcardWidget>
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
             decoration: BoxDecoration(
-              color: isUs
+              color: isPrimary
                   ? theme.colorScheme.primary.withOpacity(0.12)
                   : theme.colorScheme.primary.withOpacity(0.06),
               borderRadius: BorderRadius.circular(4),
@@ -460,7 +460,7 @@ class _FlashcardWidgetState extends ConsumerState<FlashcardWidget>
               label,
               style: TextStyle(
                 fontSize: 16,
-                color: isUs
+                color: isPrimary
                     ? theme.colorScheme.primary
                     : theme.colorScheme.primary.withOpacity(0.5),
               ),
@@ -477,7 +477,7 @@ class _FlashcardWidgetState extends ConsumerState<FlashcardWidget>
                 displayPhonetic,
                 style: TextStyle(
                   fontSize: 18,
-                  color: isUs
+                  color: isPrimary
                       ? theme.colorScheme.primary
                       : theme.colorScheme.primary.withOpacity(0.5),
                 ),
@@ -501,7 +501,7 @@ class _FlashcardWidgetState extends ConsumerState<FlashcardWidget>
                   ? CupertinoIcons.volume_up
                   : CupertinoIcons.speaker_2_fill,
               size: 18,
-              color: isUs
+              color: isPrimary
                   ? theme.colorScheme.primary
                   : theme.colorScheme.primary.withOpacity(0.5),
             ),

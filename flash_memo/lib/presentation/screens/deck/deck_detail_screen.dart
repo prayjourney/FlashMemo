@@ -770,7 +770,7 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
                             ),
                           ],
                         ),
-                        // 音标（美前英后，超宽自动换行）
+                        // 音标（根据 TTS 设置显示，美前英后，超宽自动换行）
                         Padding(
                           padding: const EdgeInsets.only(top: 8),
                           child: Wrap(
@@ -780,21 +780,25 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
                             runSpacing: 8,
                             children: [
                               // 美音
-                              if (phoneticUs != null && phoneticUs.isNotEmpty)
-                                _buildPreviewPhoneticItem(
-                                  label: 'US',
-                                  phonetic: formatPhonetic(phoneticUs, useBracket),
-                                  isLight: isLight,
-                                  onSpeak: () => TtsService.instance.speak(word.term, overrideVoice: 'us'),
-                                ),
+                              if (_ttsVoice == 'us' || _ttsVoice == 'both')
+                                if (phoneticUs != null && phoneticUs.isNotEmpty)
+                                  _buildPreviewPhoneticItem(
+                                    label: 'US',
+                                    phonetic: formatPhonetic(phoneticUs, useBracket),
+                                    isLight: isLight,
+                                    isPrimary: _ttsVoice == 'us' || _ttsVoice == 'both',
+                                    onSpeak: () => TtsService.instance.speak(word.term, overrideVoice: 'us'),
+                                  ),
                               // 英音
-                              if (phonetic != null && phonetic.isNotEmpty)
-                                _buildPreviewPhoneticItem(
-                                  label: 'UK',
-                                  phonetic: formatPhonetic(phonetic, useBracket),
-                                  isLight: isLight,
-                                  onSpeak: () => TtsService.instance.speak(word.term, overrideVoice: 'uk'),
-                                ),
+                              if (_ttsVoice == 'uk' || _ttsVoice == 'both')
+                                if (phonetic != null && phonetic.isNotEmpty)
+                                  _buildPreviewPhoneticItem(
+                                    label: 'UK',
+                                    phonetic: formatPhonetic(phonetic, useBracket),
+                                    isLight: isLight,
+                                    isPrimary: _ttsVoice == 'uk',
+                                    onSpeak: () => TtsService.instance.speak(word.term, overrideVoice: 'uk'),
+                                  ),
                             ],
                           ),
                         ),
@@ -865,9 +869,11 @@ Widget _buildPreviewPhoneticItem({
   required String label,
   required String phonetic,
   required bool isLight,
+  required bool isPrimary,
   required VoidCallback onSpeak,
 }) {
   final theme = Theme.of(context);
+  final primaryColor = theme.colorScheme.primary;
   return Row(
     mainAxisSize: MainAxisSize.min,
     crossAxisAlignment: CrossAxisAlignment.center,
@@ -875,13 +881,17 @@ Widget _buildPreviewPhoneticItem({
       Container(
         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
         decoration: BoxDecoration(
-          color: const Color(0xFF007AFF).withOpacity(0.1),
+          color: isPrimary
+              ? primaryColor.withOpacity(0.12)
+              : primaryColor.withOpacity(0.06),
           borderRadius: BorderRadius.circular(4),
         ),
         child: Text(
           label,
           style: theme.textTheme.labelSmall?.copyWith(
-            color: const Color(0xFF007AFF),
+            color: isPrimary
+                ? primaryColor
+                : primaryColor.withOpacity(0.5),
           ),
         ),
       ),
@@ -891,9 +901,9 @@ Widget _buildPreviewPhoneticItem({
         child: Text(
           phonetic,
           style: theme.textTheme.labelSmall?.copyWith(
-            color: isLight
-                ? AppTheme.lightTextSecondary
-                : AppTheme.darkTextSecondary,
+            color: isPrimary
+                ? primaryColor
+                : primaryColor.withOpacity(0.5),
           ),
         ),
       ),
@@ -903,9 +913,9 @@ Widget _buildPreviewPhoneticItem({
         child: Icon(
           CupertinoIcons.speaker_2_fill,
           size: 14,
-          color: isLight
-              ? AppTheme.lightTextSecondary
-              : AppTheme.darkTextSecondary,
+          color: isPrimary
+              ? primaryColor
+              : primaryColor.withOpacity(0.5),
         ),
       ),
     ],
