@@ -408,7 +408,7 @@ class AppTheme {
         height: 1.5,
       ),
       bodySmall: TextStyle(
-        fontSize: 13,
+        fontSize: 12,
         fontWeight: FontWeight.w400,
         color: secondaryColor,
         letterSpacing: 0,
