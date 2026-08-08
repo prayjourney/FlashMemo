@@ -378,14 +378,14 @@ class _FlashcardWidgetState extends ConsumerState<FlashcardWidget>
       _ => ('A1', const Color(0xFF34C759)),
     };
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
       decoration: BoxDecoration(
         color: color.withOpacity(0.12),
-        borderRadius: BorderRadius.circular(6),
+        borderRadius: BorderRadius.circular(4),
       ),
       child: Text(
         label,
-        style: theme.textTheme.titleSmall?.copyWith(
+        style: theme.textTheme.labelSmall?.copyWith(
           color: color,
         ),
       ),
@@ -434,7 +434,7 @@ class _FlashcardWidgetState extends ConsumerState<FlashcardWidget>
           ),
           child: Text(
             label,
-            style: theme.textTheme.titleSmall?.copyWith(
+            style: theme.textTheme.labelSmall?.copyWith(
               color: theme.colorScheme.primary,
             ),
           ),
