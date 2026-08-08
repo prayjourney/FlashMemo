@@ -10,6 +10,7 @@ import '../../../data/repositories/deck_repository.dart';
 import '../../../data/repositories/review_repository.dart';
 import '../../../data/repositories/word_repository.dart';
 import '../../../data/repositories/settings_repository.dart';
+import '../../../domain/providers/deck_provider.dart';
 import '../../../domain/services/tts_service.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../widgets/custom_action_sheet.dart';
@@ -85,10 +86,14 @@ class _WordDetailScreenState extends ConsumerState<WordDetailScreen> {
 
     if (addableDecks.isEmpty) {
       // 自动创建「我的单词本」并直接添加
+      final deckNotifier = ref.read(deckListProvider.notifier);
       final newDeck = await _deckRepository.getOrCreateDefaultUserDeck();
       if (!mounted) return;
       await _addWordToDeck(newDeck);
-      _showTip('已自动创建「我的单词本」并添加');
+      if (mounted) {
+        _showTip('已自动创建「我的单词本」并添加');
+        deckNotifier.loadDecks();
+      }
       return;
     }
 

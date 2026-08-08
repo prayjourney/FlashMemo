@@ -14,6 +14,7 @@ import '../../../data/repositories/word_repository.dart';
 import '../../../data/repositories/review_repository.dart';
 import '../../../data/repositories/search_history_repository.dart';
 import '../../../data/repositories/settings_repository.dart';
+import '../../../domain/providers/deck_provider.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../widgets/custom_action_sheet.dart';
 import '../../widgets/empty_state_widget.dart';
@@ -153,10 +154,14 @@ class _DictionarySearchScreenState extends ConsumerState<DictionarySearchScreen>
 
     if (addableDecks.isEmpty) {
       // 自动创建「我的单词本」并直接添加
+      final deckNotifier = ref.read(deckListProvider.notifier);
       final newDeck = await _deckRepository.getOrCreateDefaultUserDeck();
       if (!mounted) return;
       await _addWordToDeck(entry, newDeck);
-      _showTip('已自动创建「我的单词本」并添加');
+      if (mounted) {
+        _showTip('已自动创建「我的单词本」并添加');
+        deckNotifier.loadDecks();
+      }
       return;
     }
 
@@ -452,7 +457,7 @@ class _DictionarySearchScreenState extends ConsumerState<DictionarySearchScreen>
 }
 
 /// 词典搜索结果卡片（与单词本列表项布局保持一致）
-class _DictResultCard extends StatefulWidget {
+class _DictResultCard extends ConsumerStatefulWidget {
   final DictEntryModel entry;
   final bool isLight;
   final bool usePhoneticBracket;
@@ -470,10 +475,10 @@ class _DictResultCard extends StatefulWidget {
   });
 
   @override
-  State<_DictResultCard> createState() => _DictResultCardState();
+  ConsumerState<_DictResultCard> createState() => _DictResultCardState();
 }
 
-class _DictResultCardState extends State<_DictResultCard> {
+class _DictResultCardState extends ConsumerState<_DictResultCard> {
   final WordRepository _wordRepository = WordRepository();
   final DeckRepository _deckRepository = DeckRepository();
 
@@ -501,13 +506,16 @@ class _DictResultCardState extends State<_DictResultCard> {
 
     if (_wordId != null) {
       // 单词已存在，直接切换标星状态
+      final deckNotifier = ref.read(deckListProvider.notifier);
       final newState = !_isStarred!;
       final success = await _wordRepository.toggleStar(_wordId!, newState);
       if (success && mounted) {
         setState(() => _isStarred = newState);
+        deckNotifier.loadDecks();
       }
     } else {
       // 单词不存在，先创建到「我的单词本」，再标星
+      final deckNotifier = ref.read(deckListProvider.notifier);
       final userDeck = await _deckRepository.getOrCreateDefaultUserDeck();
 
       final newWordId = await _wordRepository.createWord(
@@ -526,6 +534,7 @@ class _DictResultCardState extends State<_DictResultCard> {
             _isStarred = true;
             _wordId = newWordId;
           });
+          deckNotifier.loadDecks();
         }
       }
     }

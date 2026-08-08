@@ -151,6 +151,7 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
   }
 
   Future<void> _toggleStar(WordModel word) async {
+    final deckNotifier = ref.read(deckListProvider.notifier);
     final newState = !word.isStarred;
     final success = await _wordRepository.toggleStar(word.id, newState);
     if (success && mounted) {
@@ -168,6 +169,7 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
           _words.removeWhere((w) => w.id == word.id);
         }
       });
+      deckNotifier.loadDecks();
     }
   }
 
