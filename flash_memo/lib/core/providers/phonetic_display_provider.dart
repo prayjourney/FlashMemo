@@ -27,9 +27,11 @@ final phoneticDisplayProvider = StateNotifierProvider<PhoneticDisplayNotifier, b
 );
 
 /// 根据设置格式化音标文本
+/// useBracket=false（默认）→ 方括号 [wɪð]
+/// useBracket=true（开启）→ 斜杠 /wɪð/
 String formatPhonetic(String? phonetic, bool useBracket) {
   if (phonetic == null || phonetic.isEmpty) return '';
-  return useBracket ? '[$phonetic]' : phonetic;
+  return useBracket ? '/$phonetic/' : '[$phonetic]';
 }
 
 /// 获取列表项显示用的音标文本

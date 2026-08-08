@@ -389,7 +389,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       ),
       title: const Text('音标括号'),
       subtitle: Text(
-        useBracket ? '显示为 [wɪð]' : '显示为 wɪð',
+        useBracket ? '显示为 /wɪð/' : '显示为 [wɪð]',
         style: theme.textTheme.labelSmall,
       ),
       trailing: CupertinoSwitch(

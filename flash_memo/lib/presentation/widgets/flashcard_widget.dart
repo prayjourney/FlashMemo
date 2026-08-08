@@ -1,6 +1,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../core/providers/phonetic_display_provider.dart';
 import '../../core/theme/animation_config_provider.dart';
 import '../../core/theme/app_theme.dart';
 import '../../data/models/word_model.dart';
@@ -423,6 +424,9 @@ class _FlashcardWidgetState extends ConsumerState<FlashcardWidget>
   }) {
     if (phonetic == null || phonetic.isEmpty) return const SizedBox.shrink();
 
+    final useBracket = ref.watch(phoneticDisplayProvider);
+    final displayPhonetic = formatPhonetic(phonetic, useBracket);
+
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
@@ -441,7 +445,7 @@ class _FlashcardWidgetState extends ConsumerState<FlashcardWidget>
         ),
         const SizedBox(width: 8),
         Text(
-          phonetic,
+          displayPhonetic,
           style: theme.textTheme.bodyLarge?.copyWith(
             color: theme.colorScheme.primary,
           ),
