@@ -1088,20 +1088,35 @@ class _WordListTile extends StatelessWidget {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              // 星标按钮
-              IconButton(
-                icon: Icon(
-                  word.isStarred ? CupertinoIcons.star_fill : CupertinoIcons.star,
-                  color: word.isStarred
-                      ? const Color(0xFFFF9500)
-                      : (isLight
-                          ? AppTheme.lightTextTertiary
-                          : AppTheme.darkTextTertiary),
-                  size: 20,
+              // 星标按钮（圆形背景，增强视觉重量和对齐）
+              GestureDetector(
+                onTap: onToggleStar,
+                child: Transform.translate(
+                  offset: const Offset(-3, 0),
+                  child: Container(
+                    width: 28,
+                    height: 28,
+                  decoration: BoxDecoration(
+                    color: word.isStarred
+                        ? const Color(0xFFFF9500).withOpacity(0.12)
+                        : (isLight
+                            ? AppTheme.lightTextSecondary.withOpacity(0.08)
+                            : AppTheme.darkTextSecondary.withOpacity(0.08)),
+                    shape: BoxShape.circle,
+                  ),
+                  child: Center(
+                    child: Icon(
+                      word.isStarred ? CupertinoIcons.star_fill : CupertinoIcons.star,
+                      color: word.isStarred
+                          ? const Color(0xFFFF9500)
+                          : (isLight
+                              ? AppTheme.lightTextTertiary
+                              : AppTheme.darkTextTertiary),
+                      size: 18,
+                    ),
+                  ),
+                  ),
                 ),
-                onPressed: onToggleStar,
-                tooltip: word.isStarred ? '取消星标' : '标星',
-                visualDensity: VisualDensity.compact,
               ),
               const SizedBox(width: 4),
               // 单词信息
