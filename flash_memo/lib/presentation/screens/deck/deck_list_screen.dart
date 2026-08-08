@@ -158,7 +158,7 @@ class _DeckCard extends StatelessWidget {
                       deck.isDefault
                           ? (AppLocalizations.of(context)?.defaultDeck ?? deck.name)
                           : deck.name,
-                      style: theme.textTheme.titleLarge,
+                      style: theme.textTheme.titleMedium,
                     ),
                     if (deck.description != null && deck.description!.isNotEmpty)
                       Padding(
@@ -176,8 +176,8 @@ class _DeckCard extends StatelessWidget {
               Padding(
                 padding: const EdgeInsets.only(left: 8),
                 child: Text(
-                  '${deck.wordCount} 个单词',
-                  style: theme.textTheme.labelSmall,
+                  '${deck.wordCount} 词',
+                  style: theme.textTheme.bodySmall,
                 ),
               ),
             ],

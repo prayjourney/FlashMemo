@@ -212,11 +212,11 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
                               widget.deck.isDefault
                                   ? (AppLocalizations.of(context)?.defaultDeck ?? widget.deck.name)
                                   : widget.deck.name,
-                              style: theme.textTheme.titleLarge,
+                              style: theme.textTheme.titleMedium,
                             ),
                           ),
                           Text(
-                            '$_totalCount 个单词',
+                            '$_totalCount 词',
                             style: theme.textTheme.bodySmall,
                           ),
                         ],
@@ -227,7 +227,7 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
                           padding: const EdgeInsets.only(top: 4),
                           child: Text(
                             widget.deck.description!,
-                            style: theme.textTheme.bodyMedium?.copyWith(
+                            style: theme.textTheme.bodySmall?.copyWith(
                               color: isLight
                                   ? AppTheme.lightTextSecondary
                                   : AppTheme.darkTextSecondary,
