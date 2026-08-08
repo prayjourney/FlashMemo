@@ -484,7 +484,7 @@ class _WordDetailScreenState extends ConsumerState<WordDetailScreen> {
         const SizedBox(width: 10),
         Text(
           formatPhonetic(phonetic, ref.watch(phoneticDisplayProvider)),
-          style: theme.textTheme.labelLarge?.copyWith(
+          style: theme.textTheme.bodyLarge?.copyWith(
             color: isUs
                 ? theme.colorScheme.primary
                 : theme.colorScheme.primary.withOpacity(0.5),

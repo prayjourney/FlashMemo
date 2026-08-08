@@ -885,7 +885,7 @@ Widget _buildPreviewPhoneticItem({
       const SizedBox(width: 8),
       Text(
         phonetic,
-        style: theme.textTheme.labelLarge?.copyWith(
+        style: theme.textTheme.bodyLarge?.copyWith(
           color: isLight
               ? AppTheme.lightTextSecondary
               : AppTheme.darkTextSecondary,

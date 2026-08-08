@@ -446,7 +446,7 @@ class _FlashcardWidgetState extends ConsumerState<FlashcardWidget>
         const SizedBox(width: 8),
         Text(
           displayPhonetic,
-          style: theme.textTheme.labelLarge?.copyWith(
+          style: theme.textTheme.bodyLarge?.copyWith(
             color: theme.colorScheme.primary,
             fontFamily: 'serif',
           ),
