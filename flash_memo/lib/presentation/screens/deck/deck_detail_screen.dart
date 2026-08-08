@@ -901,9 +901,9 @@ Widget _buildPreviewPhoneticItem({
         child: Text(
           phonetic,
           style: theme.textTheme.labelSmall?.copyWith(
-            color: isPrimary
-                ? primaryColor
-                : primaryColor.withOpacity(0.5),
+            color: isLight
+                ? AppTheme.lightTextSecondary
+                : AppTheme.darkTextSecondary,
           ),
         ),
       ),
@@ -913,9 +913,9 @@ Widget _buildPreviewPhoneticItem({
         child: Icon(
           CupertinoIcons.speaker_2_fill,
           size: 14,
-          color: isPrimary
-              ? primaryColor
-              : primaryColor.withOpacity(0.5),
+          color: isLight
+              ? AppTheme.lightTextSecondary
+              : AppTheme.darkTextSecondary,
         ),
       ),
     ],
