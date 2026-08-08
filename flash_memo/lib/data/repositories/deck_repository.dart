@@ -29,12 +29,14 @@ class DeckRepository {
         orderBy: '${DatabaseFields.createTime} DESC',
       );
       final decks = maps.map((map) => DeckModel.fromMap(map)).toList();
-      // 按优先级排序：默认(1) → 扩展(2) → 自建(3)
+      // 按优先级排序：默认(0) → 扩展(1) → 我的收藏(2) → 自建(3)
       decks.sort((a, b) {
         int priority(DeckModel d) {
           if (d.isDefault) return 0;
-          if (d.isSystem) return 1;
-          return 2;
+          if (d.name == '扩展单词本' && d.isSystem) return 1;
+          if (d.name == '我的收藏' && d.isSystem) return 2;
+          if (d.isSystem) return 3;
+          return 4;
         }
         return priority(a).compareTo(priority(b));
       });
@@ -114,8 +116,8 @@ class DeckRepository {
       final db = await _db;
       final maps = await db.query(
         DatabaseConstants.tableDecks,
-        where: '${DatabaseFields.isSystem} = ? AND ${DatabaseFields.isDefault} = ?',
-        whereArgs: [1, 0],
+        where: '${DatabaseFields.name} = ? AND ${DatabaseFields.isSystem} = ?',
+        whereArgs: ['扩展单词本', 1],
         limit: 1,
       );
       if (maps.isNotEmpty) {
@@ -124,6 +126,26 @@ class DeckRepository {
       return null;
     } catch (e, stackTrace) {
       AppLogger.e('获取扩展单词本失败', error: e, stackTrace: stackTrace);
+      return null;
+    }
+  }
+
+  /// 获取收藏单词本
+  Future<DeckModel?> getFavoriteDeck() async {
+    try {
+      final db = await _db;
+      final maps = await db.query(
+        DatabaseConstants.tableDecks,
+        where: '${DatabaseFields.name} = ? AND ${DatabaseFields.isSystem} = ?',
+        whereArgs: ['我的收藏', 1],
+        limit: 1,
+      );
+      if (maps.isNotEmpty) {
+        return DeckModel.fromMap(maps.first);
+      }
+      return null;
+    } catch (e, stackTrace) {
+      AppLogger.e('获取收藏单词本失败', error: e, stackTrace: stackTrace);
       return null;
     }
   }

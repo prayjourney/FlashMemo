@@ -44,6 +44,9 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
   int _starredCount = 0;
   String _ttsVoice = 'us';
 
+  /// 判断当前单词本是否为收藏单词本
+  bool get _isFavoriteDeck => widget.deck.name == '我的收藏' && widget.deck.isSystem;
+
   @override
   void initState() {
     super.initState();
@@ -157,6 +160,10 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
         if (_currentFilter == 'starred' && !newState) {
           _words.removeWhere((w) => w.id == word.id);
         }
+        // 如果在收藏单词本中取消标星，从列表移除（因为已从收藏单词本删除）
+        if (_isFavoriteDeck && !newState) {
+          _words.removeWhere((w) => w.id == word.id);
+        }
       });
     }
   }
@@ -183,7 +190,9 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
             margin: const EdgeInsets.only(bottom: 16),
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: accentColor.withOpacity(0.1),
+              color: _isFavoriteDeck
+                  ? const Color(0xFFFF9500).withOpacity(0.1)
+                  : accentColor.withOpacity(0.1),
               borderRadius: BorderRadius.circular(16),
             ),
             child: Row(
@@ -192,12 +201,14 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
                   width: 56,
                   height: 56,
                   decoration: BoxDecoration(
-                    color: accentColor.withOpacity(0.2),
+                    color: _isFavoriteDeck
+                        ? const Color(0xFFFF9500).withOpacity(0.2)
+                        : accentColor.withOpacity(0.2),
                     borderRadius: BorderRadius.circular(16),
                   ),
                   child: Icon(
-                    CupertinoIcons.folder_fill,
-                    color: accentColor,
+                    _isFavoriteDeck ? CupertinoIcons.star_fill : CupertinoIcons.folder_fill,
+                    color: _isFavoriteDeck ? const Color(0xFFFF9500) : accentColor,
                     size: 28,
                   ),
                 ),
@@ -212,7 +223,7 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
                             child: Text(
                               widget.deck.isDefault
                                   ? (AppLocalizations.of(context)?.defaultDeck ?? widget.deck.name)
-                                  : widget.deck.name,
+                                  : (_isFavoriteDeck ? '我的收藏' : widget.deck.name),
                               style: theme.textTheme.titleMedium,
                             ),
                           ),
@@ -223,7 +234,8 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
                         ],
                       ),
                       if (widget.deck.description != null &&
-                          widget.deck.description!.isNotEmpty)
+                          widget.deck.description!.isNotEmpty &&
+                          !_isFavoriteDeck)
                         Padding(
                           padding: const EdgeInsets.only(top: 4),
                           child: Text(
@@ -395,7 +407,7 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
                                 ref.read(deckListProvider.notifier).refreshWordCount(widget.deck.id);
                               }
                             },
-                            onDelete: () => _deleteWord(word.id),
+                            onDelete: () => _deleteWord(word),
                             onPreview: () => _showPreviewSheet(word, isLight),
                             onShare: () => _shareWord(word),
                             onNote: () async {
@@ -474,7 +486,7 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
                     ),
                   ),
                 ),
-                if (!widget.deck.isDefault && !widget.deck.isSystem)
+                if (!widget.deck.isDefault && (!widget.deck.isSystem || _isFavoriteDeck))
                   Align(
                     alignment: Alignment.centerRight,
                     child: Container(
@@ -685,7 +697,7 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
     );
   }
 
-  Future<void> _deleteWord(int wordId) async {
+  Future<void> _deleteWord(WordModel word) async {
     final confirmed = await showCupertinoDialog<bool>(
       context: context,
       builder: (_) => CupertinoAlertDialog(
@@ -706,7 +718,11 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
     );
 
     if (confirmed == true) {
-      await _wordRepository.deleteWord(wordId);
+      if (_isFavoriteDeck) {
+        await _wordRepository.removeFromFavoriteDeck(widget.deck.id, word.term);
+      } else {
+        await _wordRepository.deleteWord(word.id);
+      }
       await _loadWords();
       ref.read(deckListProvider.notifier).refreshWordCount(widget.deck.id);
     }

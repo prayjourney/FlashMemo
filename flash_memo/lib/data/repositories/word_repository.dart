@@ -3,6 +3,7 @@ import '../../core/constants/database_constants.dart';
 import '../../core/utils/logger.dart';
 import '../database/app_database.dart';
 import '../models/word_model.dart';
+import 'deck_repository.dart';
 
 /// 单词数据仓库
 /// 封装单词的 CRUD 操作
@@ -172,6 +173,7 @@ class WordRepository {
   }
 
   /// 切换单词标星状态
+  /// 标星时自动复制到收藏单词本，取消时自动从收藏单词本移除
   Future<bool> toggleStar(int wordId, bool isStarred) async {
     try {
       final db = await _db;
@@ -185,10 +187,92 @@ class WordRepository {
         where: '${DatabaseFields.id} = ?',
         whereArgs: [wordId],
       );
+
+      // 同步到收藏单词本
+      final word = await getWordById(wordId);
+      if (word != null) {
+        final deckRepo = DeckRepository();
+        final favoriteDeck = await deckRepo.getFavoriteDeck();
+        if (favoriteDeck != null) {
+          if (isStarred) {
+            // 检查收藏单词本中是否已有该单词
+            final existing = await db.query(
+              DatabaseConstants.tableWords,
+              where: '${DatabaseFields.deckId} = ? AND ${DatabaseFields.term} = ?',
+              whereArgs: [favoriteDeck.id, word.term],
+              limit: 1,
+            );
+            if (existing.isEmpty) {
+              await db.insert(DatabaseConstants.tableWords, {
+                DatabaseFields.deckId: favoriteDeck.id,
+                DatabaseFields.term: word.term,
+                DatabaseFields.phonetic: word.phonetic,
+                DatabaseFields.phoneticUs: word.phoneticUs,
+                DatabaseFields.definition: word.definition,
+                DatabaseFields.exampleSentence: word.exampleSentence,
+                DatabaseFields.source: word.source,
+                DatabaseFields.isStarred: 1,
+                DatabaseFields.note: word.note,
+                DatabaseFields.tag: word.tag,
+                DatabaseFields.difficulty: word.difficulty,
+                DatabaseFields.wordDifficulty: word.wordDifficulty,
+                DatabaseFields.createTime: now,
+                DatabaseFields.updateTime: now,
+              });
+              await deckRepo.updateWordCount(favoriteDeck.id);
+            }
+          } else {
+            // 从收藏单词本中删除
+            await db.delete(
+              DatabaseConstants.tableWords,
+              where: '${DatabaseFields.deckId} = ? AND ${DatabaseFields.term} = ?',
+              whereArgs: [favoriteDeck.id, word.term],
+            );
+            await deckRepo.updateWordCount(favoriteDeck.id);
+          }
+        }
+      }
+
       AppLogger.i('标星状态更新: wordId=$wordId, isStarred=$isStarred');
       return count > 0;
     } catch (e, stackTrace) {
       AppLogger.e('标星失败: wordId=$wordId', error: e, stackTrace: stackTrace);
+      return false;
+    }
+  }
+
+  /// 从收藏单词本中删除单词，并同步取消原单词的标星状态
+  Future<bool> removeFromFavoriteDeck(int favoriteDeckId, String term) async {
+    try {
+      final db = await _db;
+
+      // 1. 从收藏单词本删除
+      await db.delete(
+        DatabaseConstants.tableWords,
+        where: '${DatabaseFields.deckId} = ? AND ${DatabaseFields.term} = ?',
+        whereArgs: [favoriteDeckId, term],
+      );
+
+      // 2. 取消原单词的标星状态
+      final now = DateTime.now().toIso8601String();
+      await db.update(
+        DatabaseConstants.tableWords,
+        {
+          DatabaseFields.isStarred: 0,
+          DatabaseFields.updateTime: now,
+        },
+        where: '${DatabaseFields.term} = ? AND ${DatabaseFields.isStarred} = ?',
+        whereArgs: [term, 1],
+      );
+
+      // 3. 更新收藏单词本计数
+      final deckRepo = DeckRepository();
+      await deckRepo.updateWordCount(favoriteDeckId);
+
+      AppLogger.i('从收藏单词本移除: term=$term');
+      return true;
+    } catch (e, stackTrace) {
+      AppLogger.e('从收藏单词本移除失败: term=$term', error: e, stackTrace: stackTrace);
       return false;
     }
   }

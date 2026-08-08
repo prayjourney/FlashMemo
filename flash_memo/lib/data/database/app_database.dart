@@ -146,6 +146,9 @@ class AppDatabase {
     // 插入默认单词到默认单词本
     await _insertDefaultWords(db, defaultDeckId);
 
+    // 插入收藏单词本
+    await _insertFavoriteDeck(db);
+
     AppLogger.i('应用数据库表创建完成');
   }
 
@@ -375,6 +378,94 @@ class AppDatabase {
       );
       AppLogger.i('数据库升级: 已添加 is_system 字段并标记默认单词本');
     }
+    if (oldVersion < 11) {
+      // v10 -> v11: 创建收藏单词本，并迁移已有星标单词
+      final existing = await db.query(
+        DatabaseConstants.tableDecks,
+        where: '${DatabaseFields.name} = ? AND ${DatabaseFields.isSystem} = ?',
+        whereArgs: ['收藏', 1],
+        limit: 1,
+      );
+      int favoriteDeckId;
+      if (existing.isEmpty) {
+        final now = DateTime.now().toIso8601String();
+        favoriteDeckId = await db.insert(DatabaseConstants.tableDecks, {
+          DatabaseFields.name: '收藏',
+          DatabaseFields.description: '收藏的单词',
+          DatabaseFields.color: 0,
+          DatabaseFields.isDefault: 0,
+          DatabaseFields.isSystem: 1,
+          DatabaseFields.wordCount: 0,
+          DatabaseFields.createTime: now,
+          DatabaseFields.updateTime: now,
+        });
+        AppLogger.i('数据库升级: 收藏单词本创建完成: id=$favoriteDeckId');
+      } else {
+        favoriteDeckId = existing.first[DatabaseFields.id] as int;
+      }
+
+      // 迁移已有星标单词到收藏单词本
+      final starredWords = await db.query(
+        DatabaseConstants.tableWords,
+        where: '${DatabaseFields.isStarred} = ?',
+        whereArgs: [1],
+      );
+
+      var copiedCount = 0;
+      for (final wordMap in starredWords) {
+        final term = wordMap[DatabaseFields.term] as String;
+        final checkResult = await db.query(
+          DatabaseConstants.tableWords,
+          where: '${DatabaseFields.deckId} = ? AND ${DatabaseFields.term} = ?',
+          whereArgs: [favoriteDeckId, term],
+          limit: 1,
+        );
+        if (checkResult.isEmpty) {
+          await db.insert(DatabaseConstants.tableWords, {
+            DatabaseFields.deckId: favoriteDeckId,
+            DatabaseFields.term: term,
+            DatabaseFields.phonetic: wordMap[DatabaseFields.phonetic],
+            DatabaseFields.phoneticUs: wordMap[DatabaseFields.phoneticUs],
+            DatabaseFields.definition: wordMap[DatabaseFields.definition],
+            DatabaseFields.exampleSentence: wordMap[DatabaseFields.exampleSentence],
+            DatabaseFields.source: wordMap[DatabaseFields.source],
+            DatabaseFields.isStarred: 1,
+            DatabaseFields.note: wordMap[DatabaseFields.note],
+            DatabaseFields.tag: wordMap[DatabaseFields.tag],
+            DatabaseFields.difficulty: wordMap[DatabaseFields.difficulty],
+            DatabaseFields.wordDifficulty: wordMap[DatabaseFields.wordDifficulty],
+            DatabaseFields.createTime: wordMap[DatabaseFields.createTime],
+            DatabaseFields.updateTime: wordMap[DatabaseFields.updateTime],
+          });
+          copiedCount++;
+        }
+      }
+
+      // 更新收藏单词本计数
+      final countResult = await db.rawQuery(
+        'SELECT COUNT(*) as count FROM ${DatabaseConstants.tableWords} WHERE ${DatabaseFields.deckId} = ?',
+        [favoriteDeckId],
+      );
+      final newCount = Sqflite.firstIntValue(countResult) ?? 0;
+      await db.update(
+        DatabaseConstants.tableDecks,
+        {DatabaseFields.wordCount: newCount},
+        where: '${DatabaseFields.id} = ?',
+        whereArgs: [favoriteDeckId],
+      );
+
+      AppLogger.i('数据库升级: 已迁移 $copiedCount 个星标单词到收藏单词本');
+    }
+    if (oldVersion < 12) {
+      // v11 -> v12: 收藏单词本改名"我的收藏"
+      await db.update(
+        DatabaseConstants.tableDecks,
+        {DatabaseFields.name: '我的收藏'},
+        where: '${DatabaseFields.name} = ? AND ${DatabaseFields.isSystem} = ?',
+        whereArgs: ['收藏', 1],
+      );
+      AppLogger.i('数据库升级: 收藏单词本已改名为我的收藏');
+    }
   }
 
   /// 数据库打开回调
@@ -401,6 +492,9 @@ class AppDatabase {
         await _insertDefaultWords(db, deckId);
       }
     }
+
+    // 确保收藏单词本存在
+    await _ensureFavoriteDeck(db);
 
     // 确保扩展单词本系统单词本存在
     await _ensureExpansionDeck(db);
@@ -473,8 +567,8 @@ class AppDatabase {
 
     final result = await db.query(
       DatabaseConstants.tableDecks,
-      where: '${DatabaseFields.isSystem} = ? AND ${DatabaseFields.isDefault} = ?',
-      whereArgs: [1, 0],
+      where: '${DatabaseFields.name} = ? AND ${DatabaseFields.isSystem} = ?',
+      whereArgs: ['扩展单词本', 1],
       limit: 1,
     );
     if (result.isEmpty) {
@@ -490,6 +584,44 @@ class AppDatabase {
         DatabaseFields.updateTime: now,
       });
       AppLogger.i('扩展单词本系统单词本创建完成: id=$id');
+    }
+  }
+
+  /// 插入收藏单词本
+  Future<int> _insertFavoriteDeck(Database db) async {
+    final now = DateTime.now().toIso8601String();
+    final id = await db.insert(DatabaseConstants.tableDecks, {
+      DatabaseFields.name: '我的收藏',
+      DatabaseFields.description: '收藏的单词',
+      DatabaseFields.color: 0,
+      DatabaseFields.isDefault: 0,
+      DatabaseFields.isSystem: 1,
+      DatabaseFields.wordCount: 0,
+      DatabaseFields.createTime: now,
+      DatabaseFields.updateTime: now,
+    });
+    AppLogger.i('收藏单词本创建完成: id=$id');
+    return id;
+  }
+
+  /// 确保收藏单词本存在
+  Future<void> _ensureFavoriteDeck(Database db) async {
+    // 兼容旧数据：将名称"收藏"更新为"我的收藏"
+    await db.update(
+      DatabaseConstants.tableDecks,
+      {DatabaseFields.name: '我的收藏'},
+      where: '${DatabaseFields.name} = ? AND ${DatabaseFields.isSystem} = ?',
+      whereArgs: ['收藏', 1],
+    );
+
+    final result = await db.query(
+      DatabaseConstants.tableDecks,
+      where: '${DatabaseFields.name} = ? AND ${DatabaseFields.isSystem} = ?',
+      whereArgs: ['我的收藏', 1],
+      limit: 1,
+    );
+    if (result.isEmpty) {
+      await _insertFavoriteDeck(db);
     }
   }
 
