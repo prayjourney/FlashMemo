@@ -264,6 +264,7 @@ class _WordEditScreenState extends ConsumerState<WordEditScreen> {
             onEditingComplete: _lookupDictionary,
             style: TextStyle(
               color: isLight ? Colors.black : Colors.white,
+              fontFamily: AppTheme.getFontFamily(),
             ),
           ),
           if (!_isEditMode)
@@ -338,6 +339,7 @@ class _WordEditScreenState extends ConsumerState<WordEditScreen> {
             maxLines: 4,
             style: TextStyle(
               color: isLight ? Colors.black : Colors.white,
+              fontFamily: AppTheme.getFontFamily(),
             ),
           ),
 
@@ -350,6 +352,7 @@ class _WordEditScreenState extends ConsumerState<WordEditScreen> {
             placeholder: '例如：高频、GRE、口语',
             style: TextStyle(
               color: isLight ? Colors.black : Colors.white,
+              fontFamily: AppTheme.getFontFamily(),
             ),
           ),
 

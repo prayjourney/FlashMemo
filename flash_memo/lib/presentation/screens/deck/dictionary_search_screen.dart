@@ -277,6 +277,7 @@ class _DictionarySearchScreenState extends ConsumerState<DictionarySearchScreen>
                 onSubmitted: _performSearch,
                 style: TextStyle(
                   color: isLight ? Colors.black : Colors.white,
+                  fontFamily: AppTheme.getFontFamily(),
                 ),
               ),
             ),
