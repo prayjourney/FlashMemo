@@ -733,21 +733,21 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
             return Container(
               width: double.infinity,
               decoration: BoxDecoration(
-                color: Theme.of(context).scaffoldBackgroundColor,
+                color: isLight ? const Color(0xFFF2F2F7) : const Color(0xFF1C1C1E),
                 borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
               ),
               child: Column(
                 children: [
-                  // 顶部指示条
+                  // 顶部拖动指示条（iOS 风格：36×5pt，20% 透明度）
                   Container(
-                    margin: const EdgeInsets.only(top: 8),
+                    margin: const EdgeInsets.only(top: 12),
                     width: 36,
-                    height: 4,
+                    height: 5,
                     decoration: BoxDecoration(
                       color: isLight
-                          ? AppTheme.lightTextSecondary.withOpacity(0.3)
-                          : AppTheme.darkTextSecondary.withOpacity(0.3),
-                      borderRadius: BorderRadius.circular(2),
+                          ? const Color(0xFF000000).withOpacity(0.20)
+                          : const Color(0xFFFFFFFF).withOpacity(0.20),
+                      borderRadius: BorderRadius.circular(2.5),
                     ),
                   ),
                   Expanded(

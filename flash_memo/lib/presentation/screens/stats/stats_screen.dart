@@ -735,23 +735,26 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
 
     showModalBottomSheet(
       context: context,
-      backgroundColor: isLight ? AppTheme.lightSurface : AppTheme.darkSurface,
+      backgroundColor: isLight ? const Color(0xFFF2F2F7) : const Color(0xFF1C1C1E),
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
       constraints: const BoxConstraints(maxWidth: double.infinity),
       builder: (context) => SafeArea(
         child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 16),
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
+              // 顶部拖动指示条（iOS 风格：36×5pt，20% 透明度）
               Container(
                 width: 36,
-                height: 4,
+                height: 5,
                 decoration: BoxDecoration(
-                  color: theme.textTheme.bodySmall?.color?.withOpacity(0.2),
-                  borderRadius: BorderRadius.circular(2),
+                  color: theme.brightness == Brightness.light
+                      ? const Color(0xFF000000).withOpacity(0.20)
+                      : const Color(0xFFFFFFFF).withOpacity(0.20),
+                  borderRadius: BorderRadius.circular(2.5),
                 ),
               ),
               const SizedBox(height: 20),

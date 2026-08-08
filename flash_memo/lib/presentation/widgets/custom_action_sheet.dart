@@ -25,22 +25,22 @@ class CustomActionSheet extends StatelessWidget {
       width: double.infinity,
       decoration: BoxDecoration(
         color: isLight ? const Color(0xFFF2F2F7) : const Color(0xFF1C1C1E),
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
       ),
       child: SafeArea(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            // 顶部拖动指示条
+            // 顶部拖动指示条（iOS 风格：36×5pt，20% 透明度）
             Container(
-              margin: const EdgeInsets.only(top: 8),
+              margin: const EdgeInsets.only(top: 12),
               width: 36,
-              height: 4,
+              height: 5,
               decoration: BoxDecoration(
                 color: isLight
-                    ? Colors.black.withOpacity(0.2)
-                    : Colors.white.withOpacity(0.2),
-                borderRadius: BorderRadius.circular(2),
+                    ? const Color(0xFF000000).withOpacity(0.20)
+                    : const Color(0xFFFFFFFF).withOpacity(0.20),
+                borderRadius: BorderRadius.circular(2.5),
               ),
             ),
             const SizedBox(height: 12),
@@ -83,7 +83,7 @@ class CustomActionSheet extends StatelessWidget {
                   ),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
-                    children: _buildActions(actions),
+                    children: _buildActions(actions, isLight),
                   ),
                 ),
               ),
@@ -108,7 +108,7 @@ class CustomActionSheet extends StatelessWidget {
     );
   }
 
-  List<Widget> _buildActions(List<Widget> actions) {
+  List<Widget> _buildActions(List<Widget> actions, bool isLight) {
     final result = <Widget>[];
     for (var i = 0; i < actions.length; i++) {
       result.add(actions[i]);
@@ -118,7 +118,9 @@ class CustomActionSheet extends StatelessWidget {
             height: 1,
             indent: 16,
             endIndent: 16,
-            color: Colors.grey.withOpacity(0.2),
+            color: isLight
+                ? const Color(0xFFC6C6C8)
+                : const Color(0xFF38383A),
           ),
         );
       }

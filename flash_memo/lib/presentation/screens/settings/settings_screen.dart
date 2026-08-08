@@ -512,7 +512,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   void _showThemeModePicker(BuildContext context, WidgetRef ref) {
     showCustomActionSheet(
       context: context,
-      title: '选择主题模式',
       actions: [
         CustomActionSheetAction(
           onPressed: () async {
@@ -553,7 +552,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   void _showAccentColorPicker(BuildContext context, WidgetRef ref) {
     showCustomActionSheet(
       context: context,
-      title: '选择主题色',
       actions: [
         _buildColorAction(context, ref, '蓝色', 'blue', Colors.blue),
         _buildColorAction(context, ref, '绿色', 'green', Colors.green),
@@ -601,7 +599,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   void _showAnimationStylePicker(BuildContext context) {
     showCustomActionSheet(
       context: context,
-      title: '选择动画风格',
       actions: [
         CustomActionSheetAction(
           onPressed: () {
@@ -637,7 +634,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   void _showTtsVoicePicker(BuildContext context) {
     showCustomActionSheet(
       context: context,
-      title: '选择发音偏好',
       actions: [
         CustomActionSheetAction(
           onPressed: () {
