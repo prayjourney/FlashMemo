@@ -927,7 +927,7 @@ Widget _buildPreviewPhoneticItem({
         const SizedBox(height: 6),
         Container(
           width: double.infinity,
-          padding: const EdgeInsets.all(14),
+          padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
             color: isLight ? AppTheme.lightSurface : AppTheme.darkSurface,
             borderRadius: BorderRadius.circular(16),
