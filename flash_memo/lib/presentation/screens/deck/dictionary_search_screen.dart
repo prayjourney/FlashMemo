@@ -546,8 +546,9 @@ class _DictResultCard extends StatelessWidget {
                     Text(
                       phoneticText,
                       style: theme.textTheme.labelSmall?.copyWith(
-                        color: theme.colorScheme.primary,
-                        fontFamily: 'serif',
+                        color: isLight
+                            ? AppTheme.lightTextSecondary
+                            : AppTheme.darkTextSecondary,
                         height: 1.4,
                       ),
                     ),
