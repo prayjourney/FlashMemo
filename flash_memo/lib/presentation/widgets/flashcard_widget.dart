@@ -459,12 +459,6 @@ class _FlashcardWidgetState extends ConsumerState<FlashcardWidget>
                 style: theme.textTheme.bodyLarge?.copyWith(
                   color: theme.colorScheme.primary,
                 ),
-                strutStyle: const StrutStyle(
-                  fontSize: 16,
-                  height: 1.0,
-                  forceStrutHeight: true,
-                  leadingDistribution: TextLeadingDistribution.even,
-                ),
               ),
             ),
           ),
