@@ -86,19 +86,21 @@ class _WordDetailScreenState extends ConsumerState<WordDetailScreen> {
       context: context,
       title: '将「${widget.entry.word}」添加到',
       message: '选择一个单词本',
-      actions: decks.map((deck) {
-        return CustomActionSheetAction(
-          onPressed: () async {
-            Navigator.pop(context);
-            await _addWordToDeck(deck);
-          },
-          child: Text(
-            deck.isDefault
-                ? (AppLocalizations.of(context)?.defaultDeck ?? deck.name)
-                : deck.name,
-          ),
-        );
-      }).toList(),
+      actions: decks
+          .where((deck) => !deck.isDefault && !deck.isSystem && deck.name != '我的收藏')
+          .map((deck) {
+            return CustomActionSheetAction(
+              onPressed: () async {
+                Navigator.pop(context);
+                await _addWordToDeck(deck);
+              },
+              child: Text(
+                deck.isDefault
+                    ? (AppLocalizations.of(context)?.defaultDeck ?? deck.name)
+                    : deck.name,
+              ),
+            );
+          }).toList(),
       cancelButton: CustomActionSheetAction(
         onPressed: () => Navigator.pop(context),
         child: const Text('取消'),

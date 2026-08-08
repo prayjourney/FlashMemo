@@ -78,6 +78,7 @@ class CustomActionSheet extends StatelessWidget {
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 child: Container(
+                  width: double.infinity,
                   decoration: BoxDecoration(
                     color: isLight ? Colors.white : const Color(0xFF2C2C2E),
                     borderRadius: BorderRadius.circular(12),
