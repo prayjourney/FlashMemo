@@ -550,7 +550,6 @@ class _DictResultCard extends StatelessWidget {
                         color: isLight
                             ? AppTheme.lightTextSecondary
                             : AppTheme.darkTextSecondary,
-                        fontFamily: 'serif',
                         height: 1.4,
                       ),
                     ),
