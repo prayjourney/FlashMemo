@@ -973,11 +973,11 @@ Widget _buildCefrTag(int level, ThemeData theme) {
     padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
     decoration: BoxDecoration(
       color: color.withOpacity(0.12),
-      borderRadius: BorderRadius.circular(5),
+      borderRadius: BorderRadius.circular(4),
     ),
     child: Text(
       label,
-      style: theme.textTheme.titleSmall?.copyWith(
+      style: theme.textTheme.labelSmall?.copyWith(
         color: color,
       ),
     ),

@@ -381,57 +381,41 @@ class _WordDetailScreenState extends ConsumerState<WordDetailScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          // 单词
-          Text(
-            widget.entry.word,
-            style: theme.textTheme.displayMedium,
+          // 单词 + 难度等级
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                widget.entry.word,
+                style: theme.textTheme.displayMedium,
+              ),
+              if (cefrLevel != null && cefrLevel.isNotEmpty) ...[
+                const SizedBox(width: 10),
+                _buildCefrTag(cefrLevel, theme),
+              ],
+            ],
           ),
           const SizedBox(height: 12),
 
-          // 音标 + 发音按钮 + 难度等级
-          _buildPhoneticSection(theme, uk, us, cefrLevel),
+          // 音标 + 发音按钮
+          _buildPhoneticSection(theme, uk, us),
         ],
       ),
     );
   }
 
-  Widget _buildPhoneticSection(ThemeData theme, String? uk, String? us, String? cefrLevel) {
-    final cefrTag = (cefrLevel != null && cefrLevel.isNotEmpty)
-        ? Padding(
-            padding: const EdgeInsets.only(left: 12),
-            child: _buildCefrTag(cefrLevel, theme),
-          )
-        : null;
-
+  Widget _buildPhoneticSection(ThemeData theme, String? uk, String? us) {
     switch (_ttsVoice) {
       case 'uk':
-        return Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            _buildPhoneticRow('UK', uk, theme, voice: 'uk'),
-            if (cefrTag != null) cefrTag,
-          ],
-        );
+        return _buildPhoneticRow('UK', uk, theme, voice: 'uk');
       case 'us':
-        return Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            _buildPhoneticRow('US', us ?? uk, theme, voice: 'us'),
-            if (cefrTag != null) cefrTag,
-          ],
-        );
+        return _buildPhoneticRow('US', us ?? uk, theme, voice: 'us');
       case 'both':
       default:
         final ukDisplay = (uk != null && uk.isNotEmpty) ? uk : us;
         return Column(
           children: [
-            Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                _buildPhoneticRow('US', us ?? uk, theme, voice: 'us'),
-                if (cefrTag != null) cefrTag,
-              ],
-            ),
+            _buildPhoneticRow('US', us ?? uk, theme, voice: 'us'),
             const SizedBox(height: 8),
             _buildPhoneticRow('UK', ukDisplay, theme, voice: 'uk'),
           ],
@@ -441,7 +425,8 @@ class _WordDetailScreenState extends ConsumerState<WordDetailScreen> {
 
   /// CEFR 难度等级标签
   Widget _buildCefrTag(String level, ThemeData theme) {
-    final first = level.isNotEmpty ? level[0].toUpperCase() : '';
+    final displayLevel = level.toUpperCase();
+    final first = displayLevel.isNotEmpty ? displayLevel[0] : '';
     final color = switch (first) {
       'A' => const Color(0xFF34C759),
       'B' => const Color(0xFFFF9500),
@@ -449,14 +434,14 @@ class _WordDetailScreenState extends ConsumerState<WordDetailScreen> {
       _ => const Color(0xFF34C759),
     };
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
       decoration: BoxDecoration(
         color: color.withOpacity(0.12),
-        borderRadius: BorderRadius.circular(6),
+        borderRadius: BorderRadius.circular(4),
       ),
       child: Text(
-        level,
-        style: theme.textTheme.labelLarge?.copyWith(
+        displayLevel,
+        style: theme.textTheme.labelSmall?.copyWith(
           color: color,
         ),
       ),

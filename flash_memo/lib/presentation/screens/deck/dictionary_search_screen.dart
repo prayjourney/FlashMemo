@@ -560,11 +560,11 @@ class _DictResultCard extends StatelessWidget {
                       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                       decoration: BoxDecoration(
                         color: cefrColor.withOpacity(0.12),
-                        borderRadius: BorderRadius.circular(5),
+                        borderRadius: BorderRadius.circular(4),
                       ),
                       child: Text(
                         cefrLabel,
-                        style: theme.textTheme.titleSmall?.copyWith(
+                        style: theme.textTheme.labelSmall?.copyWith(
                           color: cefrColor,
                         ),
                       ),
