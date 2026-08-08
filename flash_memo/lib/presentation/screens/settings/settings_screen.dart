@@ -414,14 +414,26 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     showCupertinoModalPopup(
       context: context,
       builder: (_) => Container(
-        height: 260,
+        height: 280,
         decoration: BoxDecoration(
-          color: isLight ? AppTheme.lightSurface : AppTheme.darkSurface,
-          borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
+          color: isLight ? const Color(0xFFF2F2F7) : const Color(0xFF1C1C1E),
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
         ),
         child: SafeArea(
           child: Column(
             children: [
+              // 顶部拖动指示条（iOS 风格：36×5pt，20% 透明度）
+              Container(
+                margin: const EdgeInsets.only(top: 12),
+                width: 36,
+                height: 5,
+                decoration: BoxDecoration(
+                  color: isLight
+                      ? const Color(0xFF000000).withOpacity(0.20)
+                      : const Color(0xFFFFFFFF).withOpacity(0.20),
+                  borderRadius: BorderRadius.circular(2.5),
+                ),
+              ),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 child: Row(
@@ -430,43 +442,44 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     CupertinoButton(
                       child: Text(
                         '取消',
-                      style: TextStyle(
-                        color: isLight
-                            ? AppTheme.lightTextSecondary
-                            : AppTheme.darkTextSecondary,
-                        fontFamily: AppTheme.getFontFamily(),
+                        style: TextStyle(
+                          fontSize: 17,
+                          color: isLight
+                              ? AppTheme.lightTextSecondary
+                              : AppTheme.darkTextSecondary,
+                          fontFamily: AppTheme.getFontFamily(),
+                        ),
                       ),
+                      onPressed: () => Navigator.pop(context),
                     ),
-                    onPressed: () => Navigator.pop(context),
-                  ),
-                  CupertinoButton(
-                    child: Text(
-                      '完成',
-                      style: TextStyle(
-                        color: Theme.of(context).colorScheme.primary,
-                        fontWeight: FontWeight.w500,
-                        fontFamily: AppTheme.getFontFamily(),
+                    CupertinoButton(
+                      child: Text(
+                        '完成',
+                        style: TextStyle(
+                          fontSize: 17,
+                          color: Theme.of(context).colorScheme.primary,
+                          fontFamily: AppTheme.getFontFamily(),
+                        ),
                       ),
+                      onPressed: () async {
+                        final timeStr =
+                            '${selectedHour.toString().padLeft(2, '0')}:${selectedMinute.toString().padLeft(2, '0')}';
+                        Navigator.pop(context);
+                        await _settingsRepository.setSetting(
+                          'notification_time',
+                          timeStr,
+                        );
+                        setState(() => _notificationTime = timeStr);
+                        if (_notificationEnabled) {
+                          await NotificationService()
+                              .scheduleDailyNotification(timeStr);
+                        }
+                      },
                     ),
-                    onPressed: () async {
-                      final timeStr =
-                          '${selectedHour.toString().padLeft(2, '0')}:${selectedMinute.toString().padLeft(2, '0')}';
-                      Navigator.pop(context);
-                      await _settingsRepository.setSetting(
-                        'notification_time',
-                        timeStr,
-                      );
-                      setState(() => _notificationTime = timeStr);
-                      if (_notificationEnabled) {
-                        await NotificationService()
-                            .scheduleDailyNotification(timeStr);
-                      }
-                    },
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ),
-            Expanded(
+              Expanded(
                 child: CupertinoDatePicker(
                   mode: CupertinoDatePickerMode.time,
                   initialDateTime: DateTime(
