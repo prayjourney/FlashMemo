@@ -885,10 +885,11 @@ Widget _buildPreviewPhoneticItem({
       const SizedBox(width: 8),
       Text(
         phonetic,
-        style: theme.textTheme.bodyLarge?.copyWith(
+        style: theme.textTheme.labelLarge?.copyWith(
           color: isLight
               ? AppTheme.lightTextSecondary
               : AppTheme.darkTextSecondary,
+          fontFamily: 'serif',
         ),
       ),
       const SizedBox(width: 6),
@@ -1157,6 +1158,7 @@ class _WordListTile extends StatelessWidget {
                         color: isLight
                             ? AppTheme.lightTextSecondary
                             : AppTheme.darkTextSecondary,
+                        fontFamily: 'serif',
                         height: 1.4,
                       ),
                     ),
