@@ -447,7 +447,7 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
                   widget.deck.isDefault
                       ? (AppLocalizations.of(context)?.defaultDeck ?? widget.deck.name)
                       : widget.deck.name,
-                  style: theme.textTheme.titleMedium?.copyWith(
+                  style: theme.textTheme.titleLarge?.copyWith(
                     color: isLight
                         ? AppTheme.lightTextSecondary
                         : AppTheme.darkTextSecondary,

@@ -298,7 +298,7 @@ class _WordDetailScreenState extends ConsumerState<WordDetailScreen> {
                       // 标题绝对居中
                       Text(
                         '单词详情',
-                        style: theme.textTheme.titleMedium?.copyWith(
+                        style: theme.textTheme.titleLarge?.copyWith(
                           color: isLight
                               ? AppTheme.lightTextSecondary
                               : AppTheme.darkTextSecondary,

@@ -120,7 +120,7 @@ class AboutScreen extends StatelessWidget {
                     children: [
                       Text(
                         '关于',
-                        style: theme.textTheme.titleMedium?.copyWith(
+                        style: theme.textTheme.titleLarge?.copyWith(
                           color: isLight
                               ? AppTheme.lightTextSecondary
                               : AppTheme.darkTextSecondary,
