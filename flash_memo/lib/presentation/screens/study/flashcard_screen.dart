@@ -1,5 +1,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../core/theme/animation_config_provider.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/logger.dart';
 import '../../../core/utils/sm2_algorithm.dart';
@@ -20,7 +22,7 @@ import 'study_complete_screen.dart';
 
 /// 闪卡学习页面
 /// 展示今日需要复习和新学的单词，支持3D翻转查看释义
-class FlashcardScreen extends StatefulWidget {
+class FlashcardScreen extends ConsumerStatefulWidget {
   final DeckModel deck;
   final int newWordCount;
   final int reviewCount;
@@ -35,10 +37,10 @@ class FlashcardScreen extends StatefulWidget {
   });
 
   @override
-  State<FlashcardScreen> createState() => _FlashcardScreenState();
+  ConsumerState<FlashcardScreen> createState() => _FlashcardScreenState();
 }
 
-class _FlashcardScreenState extends State<FlashcardScreen> {
+class _FlashcardScreenState extends ConsumerState<FlashcardScreen> {
   final WordRepository _wordRepository = WordRepository();
   final ReviewRepository _reviewRepository = ReviewRepository();
   final StudyLogRepository _studyLogRepository = StudyLogRepository();
@@ -464,6 +466,7 @@ class _FlashcardScreenState extends State<FlashcardScreen> {
 
   /// 学习主体：闪卡 + 控制按钮
   Widget _buildStudyBody(ThemeData theme, bool isLight) {
+    final config = ref.watch(animationConfigProvider).config;
     final currentWord = _words[_currentIndex];
 
     // 导航栏(60) + 进度条(3) = 63，Padding top 72 使间距为 12px，与单词本详情页一致
@@ -473,15 +476,66 @@ class _FlashcardScreenState extends State<FlashcardScreen> {
         Expanded(
           child: Padding(
             padding: const EdgeInsets.fromLTRB(16, 72, 16, 0),
-            child: FlashcardWidget(
-              word: currentWord,
-              difficultyLevel: _difficultyLevel,
-              isFlipped: _isFlipped,
-              onFlip: _onFlip,
-              onSpeak: _onSpeak,
-              onSpeakExample: _onSpeakExample,
-              onToggleStar: _toggleStar,
-              ttsVoice: _ttsVoice,
+            child: AnimatedSwitcher(
+              duration: config.cardSwitchDuration,
+              switchInCurve: config.cardSwitchInCurve,
+              switchOutCurve: config.cardSwitchOutCurve,
+              transitionBuilder: (Widget child, Animation<double> animation) {
+                final isEntering =
+                    (child.key as ValueKey<int>).value == _currentIndex;
+                final slideOffset = config.cardSwitchSlideOffset;
+
+                final offsetTween = isEntering
+                    ? Tween<Offset>(
+                        begin: Offset(slideOffset, 0),
+                        end: Offset.zero,
+                      )
+                    : Tween<Offset>(
+                        begin: Offset.zero,
+                        end: Offset(-slideOffset, 0),
+                      );
+
+                final scaleTween = isEntering
+                    ? Tween<double>(
+                        begin: config.cardSwitchScaleBegin,
+                        end: 1.0,
+                      )
+                    : Tween<double>(
+                        begin: 1.0,
+                        end: config.cardSwitchScaleBegin,
+                      );
+
+                return FadeTransition(
+                  opacity: animation,
+                  child: SlideTransition(
+                    position: offsetTween.animate(animation),
+                    child: ScaleTransition(
+                      scale: scaleTween.animate(animation),
+                      child: child,
+                    ),
+                  ),
+                );
+              },
+              layoutBuilder: (currentChild, previousChildren) {
+                return Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    ...previousChildren,
+                    if (currentChild != null) currentChild,
+                  ],
+                );
+              },
+              child: FlashcardWidget(
+                key: ValueKey<int>(_currentIndex),
+                word: currentWord,
+                difficultyLevel: _difficultyLevel,
+                isFlipped: _isFlipped,
+                onFlip: _onFlip,
+                onSpeak: _onSpeak,
+                onSpeakExample: _onSpeakExample,
+                onToggleStar: _toggleStar,
+                ttsVoice: _ttsVoice,
+              ),
             ),
           ),
         ),

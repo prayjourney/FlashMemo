@@ -40,6 +40,28 @@ class AnimationConfig {
       isFancy ? Curves.easeInOutBack : Curves.easeInOut;
 
   // ─────────────────────────────────────────────
+  // 卡片切换动画（点击评级后切换到下一张）
+  // ─────────────────────────────────────────────
+
+  /// 卡片切换时长
+  Duration get cardSwitchDuration =>
+      isFancy ? const Duration(milliseconds: 400) : const Duration(milliseconds: 220);
+
+  /// 卡片切换位移比例（相对于卡片宽度）
+  double get cardSwitchSlideOffset => isFancy ? 0.45 : 0.3;
+
+  /// 卡片切换起始缩放比例
+  double get cardSwitchScaleBegin => isFancy ? 0.92 : 0.95;
+
+  /// 卡片切换进入曲线
+  Curve get cardSwitchInCurve =>
+      isFancy ? Curves.easeOutCubic : Curves.easeOut;
+
+  /// 卡片切换退出曲线
+  Curve get cardSwitchOutCurve =>
+      isFancy ? Curves.easeInCubic : Curves.easeIn;
+
+  // ─────────────────────────────────────────────
   // 评级按钮动画
   // ─────────────────────────────────────────────
 
