@@ -171,7 +171,7 @@ class _StudySetupScreenState extends ConsumerState<StudySetupScreen> {
                       resumeData: pauseData,
                     ),
                   ),
-                );
+                ).then((_) => _loadStreak());
               }
             },
             isDefaultAction: true,
@@ -535,7 +535,7 @@ class _StudySetupScreenState extends ConsumerState<StudySetupScreen> {
           reviewCount: reviewCount,
         ),
       ),
-    );
+    ).then((_) => _loadStreak());
   }
 
   void _showSelectDeckHint() {
