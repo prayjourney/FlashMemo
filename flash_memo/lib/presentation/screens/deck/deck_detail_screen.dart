@@ -868,6 +868,7 @@ Widget _buildPreviewPhoneticItem({
   final theme = Theme.of(context);
   return Row(
     mainAxisSize: MainAxisSize.min,
+    crossAxisAlignment: CrossAxisAlignment.center,
     children: [
       Container(
         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
@@ -883,13 +884,15 @@ Widget _buildPreviewPhoneticItem({
         ),
       ),
       const SizedBox(width: 8),
-      Text(
-        phonetic,
-        style: theme.textTheme.bodyLarge?.copyWith(
-          color: isLight
-              ? AppTheme.lightTextSecondary
-              : AppTheme.darkTextSecondary,
-          fontFamily: 'serif',
+      Transform.translate(
+        offset: const Offset(0, -1),
+        child: Text(
+          phonetic,
+          style: theme.textTheme.labelSmall?.copyWith(
+            color: isLight
+                ? AppTheme.lightTextSecondary
+                : AppTheme.darkTextSecondary,
+          ),
         ),
       ),
       const SizedBox(width: 6),
@@ -897,7 +900,7 @@ Widget _buildPreviewPhoneticItem({
         onTap: onSpeak,
         child: Icon(
           CupertinoIcons.speaker_2_fill,
-          size: 16,
+          size: 14,
           color: isLight
               ? AppTheme.lightTextSecondary
               : AppTheme.darkTextSecondary,
