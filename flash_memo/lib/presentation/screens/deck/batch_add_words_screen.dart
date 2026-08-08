@@ -174,6 +174,7 @@ class _BatchAddWordsScreenState extends State<BatchAddWordsScreen> {
     showDialog(
       context: context,
       builder: (_) => AlertDialog(
+        insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
         title: const Text('批量添加结果'),
         content: SizedBox(
           width: 400,
