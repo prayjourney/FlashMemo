@@ -445,7 +445,7 @@ class _DictionarySearchScreenState extends ConsumerState<DictionarySearchScreen>
 }
 
 /// 词典搜索结果卡片（与单词本列表项布局保持一致）
-class _DictResultCard extends StatelessWidget {
+class _DictResultCard extends StatefulWidget {
   final DictEntryModel entry;
   final bool isLight;
   final bool usePhoneticBracket;
@@ -461,6 +461,70 @@ class _DictResultCard extends StatelessWidget {
     required this.onTap,
     this.onLongPress,
   });
+
+  @override
+  State<_DictResultCard> createState() => _DictResultCardState();
+}
+
+class _DictResultCardState extends State<_DictResultCard> {
+  final WordRepository _wordRepository = WordRepository();
+  final DeckRepository _deckRepository = DeckRepository();
+
+  bool? _isStarred;
+  int? _wordId;
+
+  @override
+  void initState() {
+    super.initState();
+    _checkStarStatus();
+  }
+
+  Future<void> _checkStarStatus() async {
+    final word = await _wordRepository.findWordByTerm(widget.entry.word);
+    if (mounted) {
+      setState(() {
+        _isStarred = word?.isStarred ?? false;
+        _wordId = word?.id;
+      });
+    }
+  }
+
+  Future<void> _toggleStar() async {
+    if (_isStarred == null) return;
+
+    if (_wordId != null) {
+      // 单词已存在，直接切换标星状态
+      final newState = !_isStarred!;
+      final success = await _wordRepository.toggleStar(_wordId!, newState);
+      if (success && mounted) {
+        setState(() => _isStarred = newState);
+      }
+    } else {
+      // 单词不存在，先创建到默认单词本，再标星
+      final defaultDeck = await _deckRepository.getDefaultDeck();
+      if (defaultDeck == null) return;
+
+      final newWordId = await _wordRepository.createWord(
+        deckId: defaultDeck.id,
+        term: widget.entry.word,
+        phonetic: widget.entry.phonetic,
+        phoneticUs: widget.entry.phoneticUs,
+        definition: widget.entry.translation ?? widget.entry.definition ?? '',
+        exampleSentence: widget.entry.example,
+        source: 1,
+      );
+
+      if (newWordId > 0) {
+        await _wordRepository.toggleStar(newWordId, true);
+        if (mounted) {
+          setState(() {
+            _isStarred = true;
+            _wordId = newWordId;
+          });
+        }
+      }
+    }
+  }
 
   (String, Color) _getCefrInfo(String? level) {
     final upper = level?.toUpperCase();
@@ -478,22 +542,23 @@ class _DictResultCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final definition = entry.translation ?? entry.definition ?? '暂无释义';
+    final definition = widget.entry.translation ?? widget.entry.definition ?? '暂无释义';
     final phoneticText = getListPhoneticText(
-      ttsVoice: ttsVoice,
-      phonetic: entry.phonetic,
-      phoneticUs: entry.phoneticUs,
-      useBracket: usePhoneticBracket,
+      ttsVoice: widget.ttsVoice,
+      phonetic: widget.entry.phonetic,
+      phoneticUs: widget.entry.phoneticUs,
+      useBracket: widget.usePhoneticBracket,
     );
-    final (cefrLabel, cefrColor) = _getCefrInfo(entry.cefrLevel);
+    final (cefrLabel, cefrColor) = _getCefrInfo(widget.entry.cefrLevel);
     final showCefr = cefrLabel.isNotEmpty;
+    final isStarred = _isStarred ?? false;
 
     return Container(
       margin: const EdgeInsets.symmetric(vertical: 6),
       decoration: BoxDecoration(
-        color: isLight ? AppTheme.lightSurface : AppTheme.darkSurface,
+        color: widget.isLight ? AppTheme.lightSurface : AppTheme.darkSurface,
         borderRadius: BorderRadius.circular(16),
-        border: isLight
+        border: widget.isLight
             ? Border.all(
                 color: AppTheme.lightTextSecondary.withOpacity(0.08),
                 width: 0.5,
@@ -504,27 +569,58 @@ class _DictResultCard extends StatelessWidget {
               ),
       ),
       child: InkWell(
-        onTap: onTap,
-        onLongPress: onLongPress,
+        onTap: widget.onTap,
+        onLongPress: widget.onLongPress,
         borderRadius: BorderRadius.circular(16),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
+              // 星标按钮
+              GestureDetector(
+                onTap: _toggleStar,
+                child: Transform.translate(
+                  offset: const Offset(-3, 0),
+                  child: Container(
+                    width: 28,
+                    height: 28,
+                    decoration: BoxDecoration(
+                      color: isStarred
+                          ? const Color(0xFFFF9500).withOpacity(0.12)
+                          : (widget.isLight
+                              ? AppTheme.lightTextSecondary.withOpacity(0.08)
+                              : AppTheme.darkTextSecondary.withOpacity(0.08)),
+                      shape: BoxShape.circle,
+                    ),
+                    child: Center(
+                      child: Icon(
+                        isStarred ? CupertinoIcons.star_fill : CupertinoIcons.star,
+                        color: isStarred
+                            ? const Color(0xFFFF9500)
+                            : (widget.isLight
+                                ? AppTheme.lightTextTertiary
+                                : AppTheme.darkTextTertiary),
+                        size: 18,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 4),
               // 左侧：单词 + 释义
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      entry.word,
+                      widget.entry.word,
                       style: theme.textTheme.titleMedium,
                     ),
                     Text(
                       definition.replaceAll(r'\n', '\n'),
                       style: theme.textTheme.bodySmall?.copyWith(
-                        color: isLight
+                        color: widget.isLight
                             ? AppTheme.lightTextSecondary
                             : AppTheme.darkTextSecondary,
                       ),
@@ -544,7 +640,7 @@ class _DictResultCard extends StatelessWidget {
                     Text(
                       phoneticText,
                       style: theme.textTheme.labelSmall?.copyWith(
-                        color: isLight
+                        color: widget.isLight
                             ? AppTheme.lightTextSecondary
                             : AppTheme.darkTextSecondary,
                         height: 1.4,

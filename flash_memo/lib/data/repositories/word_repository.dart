@@ -388,4 +388,24 @@ class WordRepository {
       return 0;
     }
   }
+
+  /// 按单词term查找（不限制单词本）
+  Future<WordModel?> findWordByTerm(String term) async {
+    try {
+      final db = await _db;
+      final maps = await db.query(
+        DatabaseConstants.tableWords,
+        where: '${DatabaseFields.term} = ?',
+        whereArgs: [term],
+        limit: 1,
+      );
+      if (maps.isNotEmpty) {
+        return WordModel.fromMap(maps.first);
+      }
+      return null;
+    } catch (e, stackTrace) {
+      AppLogger.e('查找单词失败: term=$term', error: e, stackTrace: stackTrace);
+      return null;
+    }
+  }
 }
