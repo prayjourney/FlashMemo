@@ -365,10 +365,11 @@ class _WordDetailScreenState extends ConsumerState<WordDetailScreen> {
     );
   }
 
-  /// 单词标题栏（单词 + 音标 + 发音按钮）
+  /// 单词标题栏（单词 + 音标 + 发音按钮 + 难度等级）
   Widget _buildWordHeader(ThemeData theme, bool isLight) {
     final uk = widget.entry.phonetic;
     final us = widget.entry.phoneticUs;
+    final cefrLevel = widget.entry.cefrLevel;
 
     return Container(
       width: double.infinity,
@@ -387,30 +388,79 @@ class _WordDetailScreenState extends ConsumerState<WordDetailScreen> {
           ),
           const SizedBox(height: 12),
 
-          // 音标 + 发音按钮
-          _buildPhoneticSection(theme, uk, us),
+          // 音标 + 发音按钮 + 难度等级
+          _buildPhoneticSection(theme, uk, us, cefrLevel),
         ],
       ),
     );
   }
 
-  Widget _buildPhoneticSection(ThemeData theme, String? uk, String? us) {
+  Widget _buildPhoneticSection(ThemeData theme, String? uk, String? us, String? cefrLevel) {
+    final cefrTag = (cefrLevel != null && cefrLevel.isNotEmpty)
+        ? Padding(
+            padding: const EdgeInsets.only(left: 12),
+            child: _buildCefrTag(cefrLevel, theme),
+          )
+        : null;
+
     switch (_ttsVoice) {
       case 'uk':
-        return _buildPhoneticRow('UK', uk, theme, voice: 'uk');
+        return Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            _buildPhoneticRow('UK', uk, theme, voice: 'uk'),
+            if (cefrTag != null) cefrTag,
+          ],
+        );
       case 'us':
-        return _buildPhoneticRow('US', us ?? uk, theme, voice: 'us');
+        return Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            _buildPhoneticRow('US', us ?? uk, theme, voice: 'us'),
+            if (cefrTag != null) cefrTag,
+          ],
+        );
       case 'both':
       default:
         final ukDisplay = (uk != null && uk.isNotEmpty) ? uk : us;
         return Column(
           children: [
-            _buildPhoneticRow('US', us ?? uk, theme, voice: 'us'),
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                _buildPhoneticRow('US', us ?? uk, theme, voice: 'us'),
+                if (cefrTag != null) cefrTag,
+              ],
+            ),
             const SizedBox(height: 8),
             _buildPhoneticRow('UK', ukDisplay, theme, voice: 'uk'),
           ],
         );
     }
+  }
+
+  /// CEFR 难度等级标签
+  Widget _buildCefrTag(String level, ThemeData theme) {
+    final first = level.isNotEmpty ? level[0].toUpperCase() : '';
+    final color = switch (first) {
+      'A' => const Color(0xFF34C759),
+      'B' => const Color(0xFFFF9500),
+      'C' => const Color(0xFFFF3B30),
+      _ => const Color(0xFF34C759),
+    };
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      decoration: BoxDecoration(
+        color: color.withOpacity(0.12),
+        borderRadius: BorderRadius.circular(6),
+      ),
+      child: Text(
+        level,
+        style: theme.textTheme.labelLarge?.copyWith(
+          color: color,
+        ),
+      ),
+    );
   }
 
   Widget _buildPhoneticRow(

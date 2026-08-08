@@ -446,7 +446,7 @@ class _DictionarySearchScreenState extends ConsumerState<DictionarySearchScreen>
   }
 }
 
-/// 词典搜索结果卡片
+/// 词典搜索结果卡片（与单词本列表项布局保持一致）
 class _DictResultCard extends StatelessWidget {
   final DictEntryModel entry;
   final bool isLight;
@@ -464,6 +464,19 @@ class _DictResultCard extends StatelessWidget {
     this.onLongPress,
   });
 
+  (String, Color) _getCefrInfo(String? level) {
+    final upper = level?.toUpperCase();
+    return switch (upper) {
+      'A1' => ('A1', const Color(0xFF34C759)),
+      'A2' => ('A2', const Color(0xFF34C759)),
+      'B1' => ('B1', const Color(0xFFFF9500)),
+      'B2' => ('B2', const Color(0xFFFF9500)),
+      'C1' => ('C1', const Color(0xFFFF3B30)),
+      'C2' => ('C2', const Color(0xFFFF3B30)),
+      _ => ('', Colors.transparent),
+    };
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -474,9 +487,11 @@ class _DictResultCard extends StatelessWidget {
       phoneticUs: entry.phoneticUs,
       useBracket: usePhoneticBracket,
     );
+    final (cefrLabel, cefrColor) = _getCefrInfo(entry.cefrLevel);
+    final showCefr = cefrLabel.isNotEmpty;
 
     return Container(
-      margin: const EdgeInsets.only(bottom: 8),
+      margin: const EdgeInsets.symmetric(vertical: 6),
       decoration: BoxDecoration(
         color: isLight ? AppTheme.lightSurface : AppTheme.darkSurface,
         borderRadius: BorderRadius.circular(16),
@@ -495,38 +510,64 @@ class _DictResultCard extends StatelessWidget {
         onLongPress: onLongPress,
         borderRadius: BorderRadius.circular(16),
         child: Padding(
-          padding: const EdgeInsets.all(14),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
+              // 左侧：单词 + 释义
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
                       entry.word,
-                      style: theme.textTheme.titleLarge,
+                      style: theme.textTheme.titleMedium,
                     ),
-                  ),
+                    Text(
+                      definition.replaceAll(r'\n', '\n'),
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: isLight
+                            ? AppTheme.lightTextSecondary
+                            : AppTheme.darkTextSecondary,
+                      ),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 8),
+              // 右侧：音标 + CEFR
+              Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
                   if (phoneticText.isNotEmpty)
                     Text(
                       phoneticText,
-                      style: theme.textTheme.labelLarge?.copyWith(
-                        color: Theme.of(context).colorScheme.primary,
+                      style: theme.textTheme.labelSmall?.copyWith(
+                        color: theme.colorScheme.primary,
                         fontFamily: 'serif',
+                        height: 1.4,
+                      ),
+                    ),
+                  if (phoneticText.isNotEmpty && showCefr)
+                    const SizedBox(height: 4),
+                  if (showCefr)
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                      decoration: BoxDecoration(
+                        color: cefrColor.withOpacity(0.12),
+                        borderRadius: BorderRadius.circular(5),
+                      ),
+                      child: Text(
+                        cefrLabel,
+                        style: theme.textTheme.titleSmall?.copyWith(
+                          color: cefrColor,
+                        ),
                       ),
                     ),
                 ],
-              ),
-              const SizedBox(height: 4),
-              Text(
-                definition.replaceAll(r'\n', '\n'),
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: isLight
-                      ? AppTheme.lightTextSecondary
-                      : AppTheme.darkTextSecondary,
-                ),
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
               ),
             ],
           ),
