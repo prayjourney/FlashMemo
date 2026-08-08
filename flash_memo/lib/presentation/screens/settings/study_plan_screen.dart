@@ -342,7 +342,7 @@ class _StudyPlanScreenState extends ConsumerState<StudyPlanScreen> {
                             deck.isDefault
                                 ? (AppLocalizations.of(context)?.defaultDeck ?? deck.name)
                                 : deck.name,
-                            style: theme.textTheme.titleLarge?.copyWith(
+                            style: theme.textTheme.titleMedium?.copyWith(
                               fontWeight: isSelected ? FontWeight.w500 : FontWeight.normal,
                               color: isSelected
                                   ? accentColor
@@ -404,7 +404,7 @@ class _StudyPlanScreenState extends ConsumerState<StudyPlanScreen> {
                       children: [
                         Text(
                           '扩展单词本',
-                          style: theme.textTheme.titleLarge?.copyWith(
+                          style: theme.textTheme.titleMedium?.copyWith(
                             fontWeight: _useExpansionDeck ? FontWeight.w500 : FontWeight.normal,
                             color: _useExpansionDeck
                                 ? Theme.of(context).colorScheme.primary
@@ -471,7 +471,7 @@ class _StudyPlanScreenState extends ConsumerState<StudyPlanScreen> {
                         children: [
                           Text(
                             deck.name,
-                            style: theme.textTheme.titleLarge?.copyWith(
+                            style: theme.textTheme.titleMedium?.copyWith(
                               fontWeight: isSelected ? FontWeight.w500 : FontWeight.normal,
                               color: isSelected
                                   ? accentColor
@@ -516,7 +516,7 @@ class _StudyPlanScreenState extends ConsumerState<StudyPlanScreen> {
         children: [
           Text(
             '每天学习',
-            style: theme.textTheme.bodyLarge,
+            style: theme.textTheme.bodyMedium,
           ),
           Row(
             children: [
@@ -587,7 +587,7 @@ class _StudyPlanScreenState extends ConsumerState<StudyPlanScreen> {
                   Expanded(
                     child: Text(
                       option.label,
-                      style: theme.textTheme.titleLarge?.copyWith(
+                      style: theme.textTheme.titleMedium?.copyWith(
                         fontWeight: isSelected ? FontWeight.w500 : FontWeight.normal,
                         color: isSelected
                             ? option.color
