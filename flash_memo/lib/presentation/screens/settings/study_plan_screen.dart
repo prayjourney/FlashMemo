@@ -172,7 +172,12 @@ class _StudyPlanScreenState extends ConsumerState<StudyPlanScreen> {
                           width: double.infinity,
                           child: ElevatedButton(
                             onPressed: _savePlan,
-                            child: Text(_hasPlan ? '更新计划' : '保存计划'),
+                            child: Text(
+                              _hasPlan ? '更新计划' : '保存计划',
+                              style: theme.textTheme.bodyMedium?.copyWith(
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
                           ),
                         ),
                         const SizedBox(height: 12),
@@ -183,7 +188,12 @@ class _StudyPlanScreenState extends ConsumerState<StudyPlanScreen> {
                             width: double.infinity,
                             child: OutlinedButton(
                               onPressed: _clearPlan,
-                              child: const Text('清除计划'),
+                              child: Text(
+                                '清除计划',
+                                style: theme.textTheme.bodyMedium?.copyWith(
+                                  fontWeight: FontWeight.w500,
+                                ),
+                              ),
                             ),
                           ),
                       ],
@@ -515,13 +525,13 @@ class _StudyPlanScreenState extends ConsumerState<StudyPlanScreen> {
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Text(
-            '每天学习',
+            '学习数量',
             style: theme.textTheme.bodyMedium,
           ),
           Row(
             children: [
               IconButton(
-                icon: const Icon(CupertinoIcons.minus_circle),
+                icon: const Icon(CupertinoIcons.minus_circle, size: 20),
                 onPressed: _dailyCount > 1
                     ? () => setState(() => _dailyCount--)
                     : null,
@@ -529,10 +539,10 @@ class _StudyPlanScreenState extends ConsumerState<StudyPlanScreen> {
               ),
               Text(
                 '$_dailyCount',
-                style: theme.textTheme.titleLarge,
+                style: theme.textTheme.titleMedium,
               ),
               IconButton(
-                icon: const Icon(CupertinoIcons.plus_circle),
+                icon: const Icon(CupertinoIcons.plus_circle, size: 20),
                 onPressed: () => setState(() => _dailyCount++),
                 color: theme.colorScheme.primary,
               ),
