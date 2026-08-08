@@ -919,8 +919,9 @@ Widget _buildPreviewPhoneticItem({
       children: [
         Text(
           title,
-          style: theme.textTheme.titleLarge?.copyWith(
-            color: accentColor ?? (isLight ? AppTheme.lightTextSecondary : AppTheme.darkTextSecondary),
+          style: theme.textTheme.titleMedium?.copyWith(
+            fontWeight: FontWeight.w600,
+            color: accentColor ?? (isLight ? AppTheme.lightTextPrimary : AppTheme.darkTextPrimary),
           ),
         ),
         const SizedBox(height: 6),

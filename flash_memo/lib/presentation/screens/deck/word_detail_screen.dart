@@ -199,8 +199,8 @@ class _WordDetailScreenState extends ConsumerState<WordDetailScreen> {
                 ),
                 child: Text(
                   definition.replaceAll(r'\n', '\n'),
-                  style: theme.textTheme.bodyLarge?.copyWith(
-                    height: 1.6,
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    height: 1.5,
                     color: isLight
                         ? AppTheme.lightTextPrimary
                         : AppTheme.darkTextPrimary,
@@ -227,10 +227,10 @@ class _WordDetailScreenState extends ConsumerState<WordDetailScreen> {
                     Text(
                       entry.example!,
                       style: theme.textTheme.bodyMedium?.copyWith(
-                        height: 1.6,
+                        height: 1.5,
                         color: isLight
-                            ? AppTheme.lightTextSecondary
-                            : AppTheme.darkTextSecondary,
+                            ? AppTheme.lightTextPrimary
+                            : AppTheme.darkTextPrimary,
                       ),
                     ),
                     const SizedBox(height: 8),
@@ -534,10 +534,11 @@ class _WordDetailScreenState extends ConsumerState<WordDetailScreen> {
   Widget _buildSectionTitle(String title, ThemeData theme, bool isLight) {
     return Text(
       title,
-      style: theme.textTheme.titleLarge?.copyWith(
+      style: theme.textTheme.titleMedium?.copyWith(
+        fontWeight: FontWeight.w600,
         color: isLight
-            ? AppTheme.lightTextSecondary
-            : AppTheme.darkTextSecondary,
+            ? AppTheme.lightTextPrimary
+            : AppTheme.darkTextPrimary,
       ),
     );
   }
