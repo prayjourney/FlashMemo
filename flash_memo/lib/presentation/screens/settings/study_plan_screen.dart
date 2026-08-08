@@ -170,14 +170,44 @@ class _StudyPlanScreenState extends ConsumerState<StudyPlanScreen> {
                         // 保存按钮
                         SizedBox(
                           width: double.infinity,
-                          child: ElevatedButton(
+                          child: TextButton(
                             onPressed: _savePlan,
-                            child: Text(
-                              _hasPlan ? '更新计划' : '保存计划',
-                              style: theme.textTheme.bodyMedium?.copyWith(
-                                fontWeight: FontWeight.w500,
+                            style: ButtonStyle(
+                              backgroundColor: WidgetStateProperty.resolveWith((states) {
+                                if (states.contains(WidgetState.pressed) ||
+                                    states.contains(WidgetState.hovered)) {
+                                  return Colors.transparent;
+                                }
+                                return theme.colorScheme.primary.withOpacity(0.12);
+                              }),
+                              foregroundColor: WidgetStateProperty.all(
+                                isLight
+                                    ? AppTheme.lightTextPrimary
+                                    : AppTheme.darkTextPrimary,
+                              ),
+                              side: WidgetStateProperty.all(
+                                BorderSide(
+                                  color: theme.colorScheme.primary.withOpacity(0.3),
+                                ),
+                              ),
+                              shape: WidgetStateProperty.all(
+                                RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(10),
+                                ),
+                              ),
+                              padding: WidgetStateProperty.all(
+                                const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                              ),
+                              minimumSize: WidgetStateProperty.all(const Size(0, 40)),
+                              overlayColor: WidgetStateProperty.all(Colors.transparent),
+                              elevation: WidgetStateProperty.all(0),
+                              textStyle: WidgetStateProperty.all(
+                                theme.textTheme.bodyMedium?.copyWith(
+                                  fontWeight: FontWeight.w500,
+                                ),
                               ),
                             ),
+                            child: Text(_hasPlan ? '更新计划' : '保存计划'),
                           ),
                         ),
                         const SizedBox(height: 12),

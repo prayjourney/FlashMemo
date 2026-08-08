@@ -748,7 +748,7 @@ class _StudySetupScreenState extends ConsumerState<StudySetupScreen> {
             style: OutlinedButton.styleFrom(
               padding: const EdgeInsets.symmetric(vertical: 14),
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(999),
+                borderRadius: BorderRadius.circular(10),
               ),
             ),
           ),

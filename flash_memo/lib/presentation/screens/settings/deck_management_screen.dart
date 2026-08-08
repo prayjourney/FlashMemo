@@ -378,7 +378,7 @@ class _DeckManagementCard extends StatelessWidget {
                       deck.isDefault
                           ? (AppLocalizations.of(context)?.defaultDeck ?? deck.name)
                           : deck.name,
-                      style: theme.textTheme.titleLarge,
+                      style: theme.textTheme.titleMedium,
                     ),
                     if (deck.description != null && deck.description!.isNotEmpty)
                       Padding(
