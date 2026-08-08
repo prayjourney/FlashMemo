@@ -84,25 +84,22 @@ class _StudyCompleteScreenState extends ConsumerState<StudyCompleteScreen>
     final milestone = _getMilestoneText();
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('学习完成'),
-        automaticallyImplyLeading: false,
-      ),
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(24),
-          child: ConstrainedBox(
-            constraints: BoxConstraints(
-              minHeight: MediaQuery.of(context).size.height -
-                  kToolbarHeight -
-                  MediaQuery.of(context).padding.top -
-                  MediaQuery.of(context).padding.bottom -
-                  48,
-            ),
-            child: IntrinsicHeight(
-              child: Column(
-                children: [
-                  const SizedBox(height: 32),
+      body: Stack(
+        children: [
+          SafeArea(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(24),
+              child: ConstrainedBox(
+                constraints: BoxConstraints(
+                  minHeight: MediaQuery.of(context).size.height -
+                      MediaQuery.of(context).padding.top -
+                      MediaQuery.of(context).padding.bottom -
+                      48,
+                ),
+                child: IntrinsicHeight(
+                  child: Column(
+                    children: [
+                      const SizedBox(height: 72),
 
                   // 完成图标
                   Icon(
@@ -150,7 +147,7 @@ class _StudyCompleteScreenState extends ConsumerState<StudyCompleteScreen>
                       children: [
                         Text(
                           widget.deckName,
-                          style: theme.textTheme.headlineLarge,
+                          style: theme.textTheme.titleMedium,
                         ),
                         const SizedBox(height: 24),
                         Row(
@@ -197,10 +194,16 @@ class _StudyCompleteScreenState extends ConsumerState<StudyCompleteScreen>
                   // 返回按钮
                   SizedBox(
                     width: double.infinity,
-                    child: CupertinoButton.filled(
+                    child: FilledButton(
                       onPressed: () {
                         Navigator.pop(context);
                       },
+                      style: FilledButton.styleFrom(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 32,
+                          vertical: 16,
+                        ),
+                      ),
                       child: const Text('返回首页'),
                     ),
                   ),
@@ -209,7 +212,47 @@ class _StudyCompleteScreenState extends ConsumerState<StudyCompleteScreen>
             ),
           ),
         ),
-      ),
+        ),
+        // 自定义导航栏
+        Positioned(
+          top: 0,
+          left: 0,
+          right: 0,
+          child: SafeArea(
+            bottom: false,
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+              decoration: BoxDecoration(
+                color: isLight
+                    ? AppTheme.lightBackground
+                    : AppTheme.darkBackground,
+                border: Border(
+                  bottom: BorderSide(
+                    color: isLight
+                        ? const Color(0xFFD1D1D6)
+                        : const Color(0xFF48484A),
+                    width: 1,
+                  ),
+                ),
+              ),
+              child: SizedBox(
+                height: 40,
+                child: Center(
+                  child: Text(
+                    '学习完成',
+                    style: theme.textTheme.titleLarge?.copyWith(
+                      color: isLight
+                          ? AppTheme.lightTextSecondary
+                          : AppTheme.darkTextSecondary,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
+    ),
     );
   }
 
@@ -222,6 +265,7 @@ class _StudyCompleteScreenState extends ConsumerState<StudyCompleteScreen>
       children: [
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
+          crossAxisAlignment: CrossAxisAlignment.center,
           children: [
             Container(
               width: 40,
@@ -237,41 +281,29 @@ class _StudyCompleteScreenState extends ConsumerState<StudyCompleteScreen>
               ),
             ),
             const SizedBox(width: 12),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  '连续打卡',
-                  style: theme.textTheme.bodyLarge?.copyWith(
-                    color: isLight
-                        ? AppTheme.lightTextSecondary
-                        : AppTheme.darkTextSecondary,
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.baseline,
-                  textBaseline: TextBaseline.alphabetic,
-                  children: [
-                    Text(
-                      '${widget.streakDays}',
-                      style: theme.textTheme.displayMedium?.copyWith(
-                        color: const Color(0xFFFF3B30),
-                        height: 1.2,
-                      ),
-                    ),
-                    const SizedBox(width: 4),
-                    Text(
-                      '天',
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        color: isLight
-                            ? AppTheme.lightTextSecondary
-                            : AppTheme.darkTextSecondary,
-                      ),
-                    ),
-                  ],
-                ),
-              ],
+            Text(
+              '连续打卡',
+              style: theme.textTheme.bodyLarge?.copyWith(
+                color: isLight
+                    ? AppTheme.lightTextSecondary
+                    : AppTheme.darkTextSecondary,
+              ),
+            ),
+            const SizedBox(width: 4),
+            Text(
+              '${widget.streakDays}',
+              style: theme.textTheme.bodyLarge?.copyWith(
+                color: const Color(0xFFFF3B30),
+              ),
+            ),
+            const SizedBox(width: 4),
+            Text(
+              '天',
+              style: theme.textTheme.bodyLarge?.copyWith(
+                color: isLight
+                    ? AppTheme.lightTextSecondary
+                    : AppTheme.darkTextSecondary,
+              ),
             ),
           ],
         ),
@@ -327,16 +359,14 @@ class _StudyCompleteScreenState extends ConsumerState<StudyCompleteScreen>
           const SizedBox(height: 10),
           Text(
             value,
-            style: theme.textTheme.headlineLarge?.copyWith(
+            style: theme.textTheme.titleMedium?.copyWith(
               color: color,
             ),
           ),
           const SizedBox(height: 4),
           Text(
             label,
-            style: theme.textTheme.bodySmall?.copyWith(
-              color: theme.textTheme.bodySmall?.color?.withOpacity(0.7),
-            ),
+            style: theme.textTheme.bodySmall,
           ),
         ],
       ),
