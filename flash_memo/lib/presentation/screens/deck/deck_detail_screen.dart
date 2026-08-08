@@ -754,7 +754,7 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
                   Expanded(
                     child: ListView(
                       controller: scrollController,
-                      padding: const EdgeInsets.all(20),
+                      padding: const EdgeInsets.all(16),
                       children: [
                         // 单词标题行 + CEFR（最右）
                         Row(
@@ -765,7 +765,10 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
                               style: theme.textTheme.headlineLarge,
                             ),
                             const Spacer(),
-                            _buildCefrTag(word.wordDifficulty, theme),
+                            Transform.translate(
+                              offset: const Offset(0, 1),
+                              child: _buildCefrTag(word.wordDifficulty, theme),
+                            ),
                           ],
                         ),
                         // 音标（美前英后，超宽自动换行）
@@ -774,7 +777,7 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
                           child: Wrap(
                             alignment: WrapAlignment.start,
                             crossAxisAlignment: WrapCrossAlignment.center,
-                            spacing: 20,
+                            spacing: 16,
                             runSpacing: 8,
                             children: [
                               // 美音
