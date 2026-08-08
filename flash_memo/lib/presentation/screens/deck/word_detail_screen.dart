@@ -13,6 +13,7 @@ import '../../../data/repositories/word_repository.dart';
 import '../../../data/repositories/settings_repository.dart';
 import '../../../domain/services/tts_service.dart';
 import '../../../l10n/generated/app_localizations.dart';
+import '../../widgets/custom_action_sheet.dart';
 
 /// 词典单词详情页
 /// 展示单词的音标、释义、例句，支持发音和加入单词本
@@ -81,28 +82,26 @@ class _WordDetailScreenState extends ConsumerState<WordDetailScreen> {
       return;
     }
 
-    showCupertinoModalPopup<void>(
+    showCustomActionSheet<void>(
       context: context,
-      builder: (context) => CupertinoActionSheet(
-        title: Text('将「${widget.entry.word}」添加到'),
-        message: const Text('选择一个单词本'),
-        actions: decks.map((deck) {
-          return CupertinoActionSheetAction(
-            onPressed: () async {
-              Navigator.pop(context);
-              await _addWordToDeck(deck);
-            },
-            child: Text(
-              deck.isDefault
-                  ? (AppLocalizations.of(context)?.defaultDeck ?? deck.name)
-                  : deck.name,
-            ),
-          );
-        }).toList(),
-        cancelButton: CupertinoActionSheetAction(
-          onPressed: () => Navigator.pop(context),
-          child: const Text('取消'),
-        ),
+      title: '将「${widget.entry.word}」添加到',
+      message: '选择一个单词本',
+      actions: decks.map((deck) {
+        return CustomActionSheetAction(
+          onPressed: () async {
+            Navigator.pop(context);
+            await _addWordToDeck(deck);
+          },
+          child: Text(
+            deck.isDefault
+                ? (AppLocalizations.of(context)?.defaultDeck ?? deck.name)
+                : deck.name,
+          ),
+        );
+      }).toList(),
+      cancelButton: CustomActionSheetAction(
+        onPressed: () => Navigator.pop(context),
+        child: const Text('取消'),
       ),
     );
   }

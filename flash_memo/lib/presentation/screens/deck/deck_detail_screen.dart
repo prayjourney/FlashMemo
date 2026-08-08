@@ -19,6 +19,7 @@ import 'word_edit_screen.dart';
 import 'word_note_screen.dart';
 import 'package:flutter_slidable/flutter_slidable.dart';
 import 'package:share_plus/share_plus.dart';
+import '../../widgets/custom_action_sheet.dart';
 
 /// 单词本详情页面
 /// 展示单词本信息和单词列表
@@ -538,64 +539,62 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
   }
 
   void _showFilterPicker(BuildContext context) {
-    showCupertinoModalPopup<void>(
+    showCustomActionSheet<void>(
       context: context,
-      builder: (context) => CupertinoActionSheet(
-        title: const Text('筛选单词'),
-        actions: [
-          CupertinoActionSheetAction(
-            onPressed: () {
-              Navigator.pop(context);
-              setState(() => _currentFilter = 'all');
-              _performSearch(_searchController.text);
-            },
-            child: const Text('全部'),
-          ),
-          CupertinoActionSheetAction(
-            onPressed: () {
-              Navigator.pop(context);
-              setState(() => _currentFilter = 'starred');
-              _performSearch(_searchController.text);
-            },
-            child: const Text('星标'),
-          ),
-          CupertinoActionSheetAction(
-            onPressed: () {
-              Navigator.pop(context);
-              setState(() => _currentFilter = 'noted');
-              _performSearch(_searchController.text);
-            },
-            child: const Text('笔记'),
-          ),
-          CupertinoActionSheetAction(
-            onPressed: () {
-              Navigator.pop(context);
-              setState(() => _currentFilter = 'beginner');
-              _performSearch(_searchController.text);
-            },
-            child: const Text('初级 (A1-A2)'),
-          ),
-          CupertinoActionSheetAction(
-            onPressed: () {
-              Navigator.pop(context);
-              setState(() => _currentFilter = 'intermediate');
-              _performSearch(_searchController.text);
-            },
-            child: const Text('中级 (B1-B2)'),
-          ),
-          CupertinoActionSheetAction(
-            onPressed: () {
-              Navigator.pop(context);
-              setState(() => _currentFilter = 'advanced');
-              _performSearch(_searchController.text);
-            },
-            child: const Text('高级 (C1-C2)'),
-          ),
-        ],
-        cancelButton: CupertinoActionSheetAction(
-          onPressed: () => Navigator.pop(context),
-          child: const Text('取消'),
+      title: '筛选单词',
+      actions: [
+        CustomActionSheetAction(
+          onPressed: () {
+            Navigator.pop(context);
+            setState(() => _currentFilter = 'all');
+            _performSearch(_searchController.text);
+          },
+          child: const Text('全部'),
         ),
+        CustomActionSheetAction(
+          onPressed: () {
+            Navigator.pop(context);
+            setState(() => _currentFilter = 'starred');
+            _performSearch(_searchController.text);
+          },
+          child: const Text('星标'),
+        ),
+        CustomActionSheetAction(
+          onPressed: () {
+            Navigator.pop(context);
+            setState(() => _currentFilter = 'noted');
+            _performSearch(_searchController.text);
+          },
+          child: const Text('笔记'),
+        ),
+        CustomActionSheetAction(
+          onPressed: () {
+            Navigator.pop(context);
+            setState(() => _currentFilter = 'beginner');
+            _performSearch(_searchController.text);
+          },
+          child: const Text('初级 (A1-A2)'),
+        ),
+        CustomActionSheetAction(
+          onPressed: () {
+            Navigator.pop(context);
+            setState(() => _currentFilter = 'intermediate');
+            _performSearch(_searchController.text);
+          },
+          child: const Text('中级 (B1-B2)'),
+        ),
+        CustomActionSheetAction(
+          onPressed: () {
+            Navigator.pop(context);
+            setState(() => _currentFilter = 'advanced');
+            _performSearch(_searchController.text);
+          },
+          child: const Text('高级 (C1-C2)'),
+        ),
+      ],
+      cancelButton: CustomActionSheetAction(
+        onPressed: () => Navigator.pop(context),
+        child: const Text('取消'),
       ),
     );
   }
@@ -642,48 +641,46 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
   }
 
   void _showAddWordMenu() {
-    showCupertinoModalPopup<void>(
+    showCustomActionSheet<void>(
       context: context,
-      builder: (context) => CupertinoActionSheet(
-        title: const Text('添加单词'),
-        actions: [
-          CupertinoActionSheetAction(
-            onPressed: () async {
-              Navigator.pop(context);
-              final result = await Navigator.push<bool>(
-                context,
-                MaterialPageRoute(
-                  builder: (_) => WordEditScreen(deck: widget.deck),
-                ),
-              );
-              if (result == true) {
-                await _loadWords();
-                ref.read(deckListProvider.notifier).refreshWordCount(widget.deck.id);
-              }
-            },
-            child: const Text('添加单词'),
-          ),
-          CupertinoActionSheetAction(
-            onPressed: () async {
-              Navigator.pop(context);
-              final result = await Navigator.push<bool>(
-                context,
-                MaterialPageRoute(
-                  builder: (_) => BatchAddWordsScreen(deck: widget.deck),
-                ),
-              );
-              if (result == true || result == null) {
-                await _loadWords();
-                ref.read(deckListProvider.notifier).refreshWordCount(widget.deck.id);
-              }
-            },
-            child: const Text('批量添加'),
-          ),
-        ],
-        cancelButton: CupertinoActionSheetAction(
-          onPressed: () => Navigator.pop(context),
-          child: const Text('取消'),
+      title: '添加单词',
+      actions: [
+        CustomActionSheetAction(
+          onPressed: () async {
+            Navigator.pop(context);
+            final result = await Navigator.push<bool>(
+              context,
+              MaterialPageRoute(
+                builder: (_) => WordEditScreen(deck: widget.deck),
+              ),
+            );
+            if (result == true) {
+              await _loadWords();
+              ref.read(deckListProvider.notifier).refreshWordCount(widget.deck.id);
+            }
+          },
+          child: const Text('添加单词'),
         ),
+        CustomActionSheetAction(
+          onPressed: () async {
+            Navigator.pop(context);
+            final result = await Navigator.push<bool>(
+              context,
+              MaterialPageRoute(
+                builder: (_) => BatchAddWordsScreen(deck: widget.deck),
+              ),
+            );
+            if (result == true || result == null) {
+              await _loadWords();
+              ref.read(deckListProvider.notifier).refreshWordCount(widget.deck.id);
+            }
+          },
+          child: const Text('批量添加'),
+        ),
+      ],
+      cancelButton: CustomActionSheetAction(
+        onPressed: () => Navigator.pop(context),
+        child: const Text('取消'),
       ),
     );
   }

@@ -15,6 +15,7 @@ import '../../../data/repositories/review_repository.dart';
 import '../../../data/repositories/search_history_repository.dart';
 import '../../../data/repositories/settings_repository.dart';
 import '../../../l10n/generated/app_localizations.dart';
+import '../../widgets/custom_action_sheet.dart';
 import '../../widgets/empty_state_widget.dart';
 import 'word_detail_screen.dart';
 
@@ -147,28 +148,26 @@ class _DictionarySearchScreenState extends ConsumerState<DictionarySearchScreen>
       return;
     }
 
-    showCupertinoModalPopup<void>(
+    showCustomActionSheet<void>(
       context: context,
-      builder: (context) => CupertinoActionSheet(
-        title: Text('将「${entry.word}」添加到'),
-        message: const Text('选择一个单词本'),
-        actions: decks.map((deck) {
-          return CupertinoActionSheetAction(
-            onPressed: () async {
-              Navigator.pop(context);
-              await _addWordToDeck(entry, deck);
-            },
-            child: Text(
-              deck.isDefault
-                  ? (AppLocalizations.of(context)?.defaultDeck ?? deck.name)
-                  : deck.name,
-            ),
-          );
-        }).toList(),
-        cancelButton: CupertinoActionSheetAction(
-          onPressed: () => Navigator.pop(context),
-          child: const Text('取消'),
-        ),
+      title: '将「${entry.word}」添加到',
+      message: '选择一个单词本',
+      actions: decks.map((deck) {
+        return CustomActionSheetAction(
+          onPressed: () async {
+            Navigator.pop(context);
+            await _addWordToDeck(entry, deck);
+          },
+          child: Text(
+            deck.isDefault
+                ? (AppLocalizations.of(context)?.defaultDeck ?? deck.name)
+                : deck.name,
+          ),
+        );
+      }).toList(),
+      cancelButton: CustomActionSheetAction(
+        onPressed: () => Navigator.pop(context),
+        child: const Text('取消'),
       ),
     );
   }
@@ -397,25 +396,23 @@ class _DictionarySearchScreenState extends ConsumerState<DictionarySearchScreen>
                   return GestureDetector(
                     onTap: () => _onHistoryTap(item),
                     onLongPress: () {
-                      showCupertinoModalPopup<void>(
+                      showCustomActionSheet<void>(
                         context: context,
-                        builder: (context) => CupertinoActionSheet(
-                          title: Text('删除「$item」？'),
-                          actions: [
-                            CupertinoActionSheetAction(
-                              onPressed: () async {
-                                Navigator.pop(context);
-                                await _searchHistoryRepository.remove(item);
-                                await _loadHistory();
-                              },
-                              isDestructiveAction: true,
-                              child: const Text('删除'),
-                            ),
-                          ],
-                          cancelButton: CupertinoActionSheetAction(
-                            onPressed: () => Navigator.pop(context),
-                            child: const Text('取消'),
+                        title: '删除「$item」？',
+                        actions: [
+                          CustomActionSheetAction(
+                            onPressed: () async {
+                              Navigator.pop(context);
+                              await _searchHistoryRepository.remove(item);
+                              await _loadHistory();
+                            },
+                            isDestructive: true,
+                            child: const Text('删除'),
                           ),
+                        ],
+                        cancelButton: CustomActionSheetAction(
+                          onPressed: () => Navigator.pop(context),
+                          child: const Text('取消'),
                         ),
                       );
                     },

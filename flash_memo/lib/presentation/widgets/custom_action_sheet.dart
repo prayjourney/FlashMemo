@@ -1,0 +1,183 @@
+import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
+
+/// 全宽贴边的自定义底部操作弹窗（替代 CupertinoActionSheet）
+class CustomActionSheet extends StatelessWidget {
+  final String? title;
+  final String? message;
+  final List<Widget> actions;
+  final Widget? cancelButton;
+
+  const CustomActionSheet({
+    super.key,
+    this.title,
+    this.message,
+    required this.actions,
+    this.cancelButton,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isLight = theme.brightness == Brightness.light;
+
+    return Container(
+      width: double.infinity,
+      decoration: BoxDecoration(
+        color: isLight ? const Color(0xFFF2F2F7) : const Color(0xFF1C1C1E),
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
+      ),
+      child: SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            // 顶部拖动指示条
+            Container(
+              margin: const EdgeInsets.only(top: 8),
+              width: 36,
+              height: 4,
+              decoration: BoxDecoration(
+                color: isLight
+                    ? Colors.black.withOpacity(0.2)
+                    : Colors.white.withOpacity(0.2),
+                borderRadius: BorderRadius.circular(2),
+              ),
+            ),
+            const SizedBox(height: 12),
+            // 标题区域
+            if (title != null || message != null)
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                child: Column(
+                  children: [
+                    if (title != null)
+                      Text(
+                        title!,
+                        style: theme.textTheme.titleMedium?.copyWith(
+                          fontWeight: FontWeight.w600,
+                          color: isLight ? Colors.black87 : Colors.white70,
+                        ),
+                        textAlign: TextAlign.center,
+                      ),
+                    if (message != null) ...[
+                      const SizedBox(height: 4),
+                      Text(
+                        message!,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: isLight ? Colors.black54 : Colors.white54,
+                        ),
+                        textAlign: TextAlign.center,
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            // 选项列表（圆角卡片）
+            if (actions.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: Container(
+                  decoration: BoxDecoration(
+                    color: isLight ? Colors.white : const Color(0xFF2C2C2E),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: _buildActions(actions),
+                  ),
+                ),
+              ),
+            const SizedBox(height: 8),
+            // 取消按钮
+            if (cancelButton != null)
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: Container(
+                  width: double.infinity,
+                  decoration: BoxDecoration(
+                    color: isLight ? Colors.white : const Color(0xFF2C2C2E),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: cancelButton,
+                ),
+              ),
+            const SizedBox(height: 16),
+          ],
+        ),
+      ),
+    );
+  }
+
+  List<Widget> _buildActions(List<Widget> actions) {
+    final result = <Widget>[];
+    for (var i = 0; i < actions.length; i++) {
+      result.add(actions[i]);
+      if (i < actions.length - 1) {
+        result.add(
+          Divider(
+            height: 1,
+            indent: 16,
+            endIndent: 16,
+            color: Colors.grey.withOpacity(0.2),
+          ),
+        );
+      }
+    }
+    return result;
+  }
+}
+
+/// 选项按钮样式
+class CustomActionSheetAction extends StatelessWidget {
+  final VoidCallback onPressed;
+  final Widget child;
+  final bool isDestructive;
+
+  const CustomActionSheetAction({
+    super.key,
+    required this.onPressed,
+    required this.child,
+    this.isDestructive = false,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return CupertinoButton(
+      padding: const EdgeInsets.symmetric(vertical: 14),
+      onPressed: onPressed,
+      child: DefaultTextStyle(
+        style: theme.textTheme.bodyLarge?.copyWith(
+              color: isDestructive
+                  ? const Color(0xFFFF3B30)
+                  : theme.colorScheme.primary,
+              fontWeight: FontWeight.w400,
+            ) ??
+            const TextStyle(),
+        child: child,
+      ),
+    );
+  }
+}
+
+/// 辅助函数：显示全宽底部操作弹窗
+Future<T?> showCustomActionSheet<T>({
+  required BuildContext context,
+  String? title,
+  String? message,
+  required List<Widget> actions,
+  Widget? cancelButton,
+}) {
+  return showModalBottomSheet<T>(
+    context: context,
+    backgroundColor: Colors.transparent,
+    isScrollControlled: true,
+    constraints: const BoxConstraints(maxWidth: double.infinity),
+    builder: (context) => CustomActionSheet(
+      title: title,
+      message: message,
+      actions: actions,
+      cancelButton: cancelButton,
+    ),
+  );
+}

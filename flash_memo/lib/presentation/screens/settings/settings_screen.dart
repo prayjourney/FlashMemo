@@ -7,6 +7,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/theme_provider.dart';
 import '../../../data/repositories/settings_repository.dart';
 import '../../../domain/services/notification_service.dart';
+import '../../widgets/custom_action_sheet.dart';
 
 /// 设置页面
 /// 主题、动画风格、每日目标、通知等配置（持久化到数据库）
@@ -509,76 +510,72 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   }
 
   void _showThemeModePicker(BuildContext context, WidgetRef ref) {
-    showCupertinoModalPopup(
+    showCustomActionSheet(
       context: context,
-      builder: (_) => CupertinoActionSheet(
-        title: const Text('选择主题模式'),
-        actions: [
-          CupertinoActionSheetAction(
-            onPressed: () async {
-              await ref.read(themeProvider.notifier).setThemeMode(AppThemeMode.minimal);
-              if (context.mounted) Navigator.pop(context);
-            },
-            child: const Text('简约'),
-          ),
-          CupertinoActionSheetAction(
-            onPressed: () async {
-              await ref.read(themeProvider.notifier).setThemeMode(AppThemeMode.light);
-              if (context.mounted) Navigator.pop(context);
-            },
-            child: const Text('明亮'),
-          ),
-          CupertinoActionSheetAction(
-            onPressed: () async {
-              await ref.read(themeProvider.notifier).setThemeMode(AppThemeMode.dark);
-              if (context.mounted) Navigator.pop(context);
-            },
-            child: const Text('暗黑'),
-          ),
-          CupertinoActionSheetAction(
-            onPressed: () async {
-              await ref.read(themeProvider.notifier).setThemeMode(AppThemeMode.system);
-              if (context.mounted) Navigator.pop(context);
-            },
-            child: const Text('跟随系统'),
-          ),
-        ],
-        cancelButton: CupertinoActionSheetAction(
-          onPressed: () => Navigator.pop(context),
-          child: const Text('取消'),
+      title: '选择主题模式',
+      actions: [
+        CustomActionSheetAction(
+          onPressed: () async {
+            await ref.read(themeProvider.notifier).setThemeMode(AppThemeMode.minimal);
+            if (context.mounted) Navigator.pop(context);
+          },
+          child: const Text('简约'),
         ),
+        CustomActionSheetAction(
+          onPressed: () async {
+            await ref.read(themeProvider.notifier).setThemeMode(AppThemeMode.light);
+            if (context.mounted) Navigator.pop(context);
+          },
+          child: const Text('明亮'),
+        ),
+        CustomActionSheetAction(
+          onPressed: () async {
+            await ref.read(themeProvider.notifier).setThemeMode(AppThemeMode.dark);
+            if (context.mounted) Navigator.pop(context);
+          },
+          child: const Text('暗黑'),
+        ),
+        CustomActionSheetAction(
+          onPressed: () async {
+            await ref.read(themeProvider.notifier).setThemeMode(AppThemeMode.system);
+            if (context.mounted) Navigator.pop(context);
+          },
+          child: const Text('跟随系统'),
+        ),
+      ],
+      cancelButton: CustomActionSheetAction(
+        onPressed: () => Navigator.pop(context),
+        child: const Text('取消'),
       ),
     );
   }
 
   void _showAccentColorPicker(BuildContext context, WidgetRef ref) {
-    showCupertinoModalPopup(
+    showCustomActionSheet(
       context: context,
-      builder: (_) => CupertinoActionSheet(
-        title: const Text('选择主题色'),
-        actions: [
-          _buildColorAction(context, ref, '蓝色', 'blue', Colors.blue),
-          _buildColorAction(context, ref, '绿色', 'green', Colors.green),
-          _buildColorAction(context, ref, '橙色', 'orange', Colors.orange),
-          _buildColorAction(context, ref, '粉色', 'pink', Colors.pink),
-          _buildColorAction(context, ref, '紫色', 'purple', Colors.purple),
-        ],
-        cancelButton: CupertinoActionSheetAction(
-          onPressed: () => Navigator.pop(context),
-          child: const Text('取消'),
-        ),
+      title: '选择主题色',
+      actions: [
+        _buildColorAction(context, ref, '蓝色', 'blue', Colors.blue),
+        _buildColorAction(context, ref, '绿色', 'green', Colors.green),
+        _buildColorAction(context, ref, '橙色', 'orange', Colors.orange),
+        _buildColorAction(context, ref, '粉色', 'pink', Colors.pink),
+        _buildColorAction(context, ref, '紫色', 'purple', Colors.purple),
+      ],
+      cancelButton: CustomActionSheetAction(
+        onPressed: () => Navigator.pop(context),
+        child: const Text('取消'),
       ),
     );
   }
 
-  CupertinoActionSheetAction _buildColorAction(
+  CustomActionSheetAction _buildColorAction(
     BuildContext context,
     WidgetRef ref,
     String label,
     String colorKey,
     Color color,
   ) {
-    return CupertinoActionSheetAction(
+    return CustomActionSheetAction(
       onPressed: () async {
         await ref.read(themeProvider.notifier).setAccentColor(colorKey);
         if (context.mounted) Navigator.pop(context);
@@ -602,30 +599,28 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   }
 
   void _showAnimationStylePicker(BuildContext context) {
-    showCupertinoModalPopup(
+    showCustomActionSheet(
       context: context,
-      builder: (_) => CupertinoActionSheet(
-        title: const Text('选择动画风格'),
-        actions: [
-          CupertinoActionSheetAction(
-            onPressed: () {
-              _setSetting('animation_style', 'basic');
-              Navigator.pop(context);
-            },
-            child: const Text('基础'),
-          ),
-          CupertinoActionSheetAction(
-            onPressed: () {
-              _setSetting('animation_style', 'fancy');
-              Navigator.pop(context);
-            },
-            child: const Text('华丽'),
-          ),
-        ],
-        cancelButton: CupertinoActionSheetAction(
-          onPressed: () => Navigator.pop(context),
-          child: const Text('取消'),
+      title: '选择动画风格',
+      actions: [
+        CustomActionSheetAction(
+          onPressed: () {
+            _setSetting('animation_style', 'basic');
+            Navigator.pop(context);
+          },
+          child: const Text('基础'),
         ),
+        CustomActionSheetAction(
+          onPressed: () {
+            _setSetting('animation_style', 'fancy');
+            Navigator.pop(context);
+          },
+          child: const Text('华丽'),
+        ),
+      ],
+      cancelButton: CustomActionSheetAction(
+        onPressed: () => Navigator.pop(context),
+        child: const Text('取消'),
       ),
     );
   }
@@ -640,37 +635,35 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   }
 
   void _showTtsVoicePicker(BuildContext context) {
-    showCupertinoModalPopup(
+    showCustomActionSheet(
       context: context,
-      builder: (_) => CupertinoActionSheet(
-        title: const Text('选择发音偏好'),
-        actions: [
-          CupertinoActionSheetAction(
-            onPressed: () {
-              _setSetting('tts_voice', 'uk');
-              Navigator.pop(context);
-            },
-            child: const Text('英式'),
-          ),
-          CupertinoActionSheetAction(
-            onPressed: () {
-              _setSetting('tts_voice', 'us');
-              Navigator.pop(context);
-            },
-            child: const Text('美式'),
-          ),
-          CupertinoActionSheetAction(
-            onPressed: () {
-              _setSetting('tts_voice', 'both');
-              Navigator.pop(context);
-            },
-            child: const Text('两者（同时显示）'),
-          ),
-        ],
-        cancelButton: CupertinoActionSheetAction(
-          onPressed: () => Navigator.pop(context),
-          child: const Text('取消'),
+      title: '选择发音偏好',
+      actions: [
+        CustomActionSheetAction(
+          onPressed: () {
+            _setSetting('tts_voice', 'uk');
+            Navigator.pop(context);
+          },
+          child: const Text('英式'),
         ),
+        CustomActionSheetAction(
+          onPressed: () {
+            _setSetting('tts_voice', 'us');
+            Navigator.pop(context);
+          },
+          child: const Text('美式'),
+        ),
+        CustomActionSheetAction(
+          onPressed: () {
+            _setSetting('tts_voice', 'both');
+            Navigator.pop(context);
+          },
+          child: const Text('两者（同时显示）'),
+        ),
+      ],
+      cancelButton: CustomActionSheetAction(
+        onPressed: () => Navigator.pop(context),
+        child: const Text('取消'),
       ),
     );
   }
