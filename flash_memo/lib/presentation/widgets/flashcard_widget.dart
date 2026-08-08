@@ -409,7 +409,7 @@ class _FlashcardWidgetState extends ConsumerState<FlashcardWidget>
         return Column(
           children: [
             _buildPhoneticItem('US', usDisplay, theme, voice: 'us'),
-            const SizedBox(height: 6),
+            const SizedBox(height: 8),
             _buildPhoneticItem('UK', uk, theme, voice: 'uk'),
           ],
         );
@@ -424,6 +424,7 @@ class _FlashcardWidgetState extends ConsumerState<FlashcardWidget>
   }) {
     if (phonetic == null || phonetic.isEmpty) return const SizedBox.shrink();
 
+    final isUs = label == 'US';
     final useBracket = ref.watch(phoneticDisplayProvider);
     final displayPhonetic = formatPhonetic(phonetic, useBracket);
 
@@ -437,14 +438,18 @@ class _FlashcardWidgetState extends ConsumerState<FlashcardWidget>
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
             decoration: BoxDecoration(
-              color: theme.colorScheme.primary.withOpacity(0.12),
+              color: isUs
+                  ? theme.colorScheme.primary.withOpacity(0.12)
+                  : theme.colorScheme.primary.withOpacity(0.06),
               borderRadius: BorderRadius.circular(4),
             ),
             child: Text(
               label,
               style: TextStyle(
                 fontSize: 16,
-                color: theme.colorScheme.primary,
+                color: isUs
+                    ? theme.colorScheme.primary
+                    : theme.colorScheme.primary.withOpacity(0.5),
               ),
             ),
           ),
@@ -459,7 +464,9 @@ class _FlashcardWidgetState extends ConsumerState<FlashcardWidget>
                 displayPhonetic,
                 style: TextStyle(
                   fontSize: 18,
-                  color: theme.colorScheme.primary,
+                  color: isUs
+                      ? theme.colorScheme.primary
+                      : theme.colorScheme.primary.withOpacity(0.5),
                 ),
               ),
             ),
@@ -480,7 +487,9 @@ class _FlashcardWidgetState extends ConsumerState<FlashcardWidget>
             child: Icon(
               CupertinoIcons.speaker_2_fill,
               size: 18,
-              color: theme.colorScheme.primary,
+              color: isUs
+                  ? theme.colorScheme.primary
+                  : theme.colorScheme.primary.withOpacity(0.5),
             ),
           ),
         ),
