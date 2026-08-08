@@ -305,6 +305,7 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
             },
             style: TextStyle(
               color: isLight ? Colors.black : Colors.white,
+              fontSize: 15,
               fontFamily: AppTheme.getFontFamily(),
             ),
           ),
