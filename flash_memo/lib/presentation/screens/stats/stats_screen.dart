@@ -757,16 +757,20 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
                   borderRadius: BorderRadius.circular(2.5),
                 ),
               ),
-              const SizedBox(height: 20),
+              const SizedBox(height: 4),
               Text(
                 '分享学习报告',
-                style: theme.textTheme.headlineSmall,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  fontWeight: FontWeight.w400,
+                  color: isLight ? Colors.black54 : Colors.white60,
+                ),
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: 2),
               Text(
                 '生成精美的学习数据卡片，分享给好友',
                 style: theme.textTheme.bodySmall?.copyWith(
-                  color: theme.textTheme.bodySmall?.color?.withOpacity(0.6),
+                  fontWeight: FontWeight.w400,
+                  color: isLight ? Colors.black38 : Colors.white38,
                 ),
               ),
               const SizedBox(height: 24),

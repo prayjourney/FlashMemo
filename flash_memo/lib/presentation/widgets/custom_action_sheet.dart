@@ -44,27 +44,28 @@ class CustomActionSheet extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 12),
-            // 标题区域
+            // 标题区域（iOS 风格：小号、常规字重、浅灰色）
             if (title != null || message != null)
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
                 child: Column(
                   children: [
                     if (title != null)
                       Text(
                         title!,
-                        style: theme.textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.w600,
-                          color: isLight ? Colors.black87 : Colors.white70,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          fontWeight: FontWeight.w400,
+                          color: isLight ? Colors.black54 : Colors.white60,
                         ),
                         textAlign: TextAlign.center,
                       ),
                     if (message != null) ...[
-                      const SizedBox(height: 4),
+                      const SizedBox(height: 2),
                       Text(
                         message!,
                         style: theme.textTheme.bodySmall?.copyWith(
-                          color: isLight ? Colors.black54 : Colors.white54,
+                          fontWeight: FontWeight.w400,
+                          color: isLight ? Colors.black38 : Colors.white38,
                         ),
                         textAlign: TextAlign.center,
                       ),
@@ -146,10 +147,11 @@ class CustomActionSheetAction extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return CupertinoButton(
-      padding: const EdgeInsets.symmetric(vertical: 14),
+      padding: const EdgeInsets.symmetric(vertical: 16),
       onPressed: onPressed,
       child: DefaultTextStyle(
         style: theme.textTheme.bodyLarge?.copyWith(
+              fontSize: 17,
               color: isDestructive
                   ? const Color(0xFFFF3B30)
                   : theme.colorScheme.primary,

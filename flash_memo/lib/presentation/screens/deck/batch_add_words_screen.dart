@@ -171,20 +171,19 @@ class _BatchAddWordsScreenState extends State<BatchAddWordsScreen> {
     final theme = Theme.of(context);
     final isLight = theme.brightness == Brightness.light;
 
-    showDialog(
+    showCupertinoDialog(
       context: context,
-      builder: (_) => AlertDialog(
-        insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
+      builder: (_) => CupertinoAlertDialog(
         title: const Text('批量添加结果'),
-        content: SizedBox(
-          width: 400,
+        content: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              const SizedBox(height: 12),
               Row(
                 children: [
-                  Icon(CupertinoIcons.checkmark_circle_fill, color: const Color(0xFF34C759)),
+                  const Icon(CupertinoIcons.checkmark_circle_fill, color: Color(0xFF34C759), size: 18),
                   const SizedBox(width: 8),
                   Text('成功添加 $addedCount 个单词'),
                 ],
@@ -192,7 +191,7 @@ class _BatchAddWordsScreenState extends State<BatchAddWordsScreen> {
               const SizedBox(height: 8),
               Row(
                 children: [
-                  Icon(CupertinoIcons.arrow_2_circlepath, color: const Color(0xFFFF9500)),
+                  const Icon(CupertinoIcons.arrow_2_circlepath, color: Color(0xFFFF9500), size: 18),
                   const SizedBox(width: 8),
                   Text('跳过 $duplicateCount 个已存在'),
                 ],
@@ -200,44 +199,41 @@ class _BatchAddWordsScreenState extends State<BatchAddWordsScreen> {
               const SizedBox(height: 8),
               Row(
                 children: [
-                  Icon(CupertinoIcons.xmark_circle_fill, color: const Color(0xFFFF3B30)),
+                  const Icon(CupertinoIcons.xmark_circle_fill, color: Color(0xFFFF3B30), size: 18),
                   const SizedBox(width: 8),
                   Text('未找到 $notFoundCount 个单词'),
                 ],
               ),
               if (notFoundWords.isNotEmpty) ...[
-                const SizedBox(height: 16),
+                const SizedBox(height: 12),
                 Text(
-                  '以下单词未在词典中找到，建议检查拼写或手动添加：',
+                  '以下单词未找到：',
                   style: theme.textTheme.labelSmall?.copyWith(
                     color: isLight ? AppTheme.lightTextSecondary : AppTheme.darkTextSecondary,
                   ),
                 ),
-                const SizedBox(height: 8),
-                Container(
-                  constraints: const BoxConstraints(maxHeight: 150),
-                  decoration: BoxDecoration(
-                    color: isLight ? AppTheme.lightSurface : AppTheme.darkSurface,
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: ListView.builder(
-                    shrinkWrap: true,
-                    itemCount: notFoundWords.length,
-                    itemBuilder: (_, index) => Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-                      child: Text(
-                        notFoundWords[index],
-                        style: theme.textTheme.labelLarge,
-                      ),
+                const SizedBox(height: 4),
+                Wrap(
+                  spacing: 6,
+                  runSpacing: 4,
+                  children: notFoundWords.map((w) => Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                    decoration: BoxDecoration(
+                      color: isLight ? AppTheme.lightSurface : AppTheme.darkSurface,
+                      borderRadius: BorderRadius.circular(4),
                     ),
-                  ),
+                    child: Text(
+                      w,
+                      style: theme.textTheme.labelSmall,
+                    ),
+                  )).toList(),
                 ),
               ],
             ],
           ),
         ),
         actions: [
-          TextButton(
+          CupertinoDialogAction(
             onPressed: () => Navigator.pop(context),
             child: const Text('确定'),
           ),
