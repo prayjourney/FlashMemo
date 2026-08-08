@@ -106,7 +106,7 @@ class _DeckCard extends StatelessWidget {
   });
 
   /// 判断是否为收藏单词本
-  bool get _isFavoriteDeck => deck.name == '我的收藏' && deck.isSystem;
+  bool get _isFavoriteDeck => deck.name == '我的收藏';
 
   /// 获取显示名称
   String _getDisplayName(BuildContext context) {

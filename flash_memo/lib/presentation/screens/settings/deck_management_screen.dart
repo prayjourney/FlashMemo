@@ -328,12 +328,29 @@ class _DeckManagementCard extends StatelessWidget {
     required this.onDelete,
   });
 
+  /// 判断是否为收藏单词本
+  bool get _isFavoriteDeck => deck.name == '我的收藏';
+
+  /// 获取显示名称
+  String _getDisplayName(BuildContext context) {
+    if (deck.isDefault) {
+      return AppLocalizations.of(context)?.defaultDeck ?? deck.name;
+    }
+    if (_isFavoriteDeck) {
+      return '我的收藏';
+    }
+    return deck.name;
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final accentColor = AppTheme.accentColors.values.elementAt(
-      deck.color % AppTheme.accentColors.length,
-    );
+    final isFavorite = _isFavoriteDeck;
+    final accentColor = isFavorite
+        ? const Color(0xFFFF9500)
+        : AppTheme.accentColors.values.elementAt(
+            deck.color % AppTheme.accentColors.length,
+          );
 
     final card = Container(
       margin: const EdgeInsets.symmetric(vertical: 4),
@@ -363,7 +380,7 @@ class _DeckManagementCard extends StatelessWidget {
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Icon(
-                  CupertinoIcons.folder_fill,
+                  isFavorite ? CupertinoIcons.star_fill : CupertinoIcons.folder_fill,
                   color: accentColor,
                   size: 20,
                 ),
@@ -375,12 +392,10 @@ class _DeckManagementCard extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
-                      deck.isDefault
-                          ? (AppLocalizations.of(context)?.defaultDeck ?? deck.name)
-                          : deck.name,
+                      _getDisplayName(context),
                       style: theme.textTheme.titleMedium,
                     ),
-                    if (deck.description != null && deck.description!.isNotEmpty)
+                    if (deck.description != null && deck.description!.isNotEmpty && !isFavorite)
                       Padding(
                         padding: const EdgeInsets.only(top: 4),
                         child: Text(

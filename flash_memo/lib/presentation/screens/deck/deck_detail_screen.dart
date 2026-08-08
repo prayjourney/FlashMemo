@@ -45,7 +45,7 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
   String _ttsVoice = 'us';
 
   /// 判断当前单词本是否为收藏单词本
-  bool get _isFavoriteDeck => widget.deck.name == '我的收藏' && widget.deck.isSystem;
+  bool get _isFavoriteDeck => widget.deck.name == '我的收藏';
 
   @override
   void initState() {
@@ -486,7 +486,7 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
                     ),
                   ),
                 ),
-                if (!widget.deck.isDefault && (!widget.deck.isSystem || _isFavoriteDeck))
+                if (!widget.deck.isDefault && !widget.deck.isSystem)
                   Align(
                     alignment: Alignment.centerRight,
                     child: Container(

@@ -33,8 +33,8 @@ class DeckRepository {
       decks.sort((a, b) {
         int priority(DeckModel d) {
           if (d.isDefault) return 0;
-          if (d.name == '扩展单词本' && d.isSystem) return 1;
-          if (d.name == '我的收藏' && d.isSystem) return 2;
+          if (d.name == '扩展单词本') return 1;
+          if (d.name == '我的收藏') return 2;
           if (d.isSystem) return 3;
           return 4;
         }
