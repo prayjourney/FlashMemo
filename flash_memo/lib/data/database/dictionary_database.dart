@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:sqflite/sqflite.dart';
 import '../../core/constants/database_constants.dart';
 import '../../core/utils/logger.dart';
@@ -13,8 +15,33 @@ class DictionaryDatabase {
 
   /// 获取数据库实例
   Future<Database> get database async {
+    if (_database != null) {
+      // 先验证现有连接是否仍然有效
+      final isValid = await _validateDatabase(_database!);
+      if (!isValid) {
+        AppLogger.w('词典数据库连接已失效，准备重新初始化');
+        await close();
+      }
+    }
     _database ??= await _initDatabase();
     return _database!;
+  }
+
+  /// 验证数据库连接是否有效
+  Future<bool> _validateDatabase(Database db) async {
+    try {
+      final result = await db.rawQuery(
+        "SELECT COUNT(*) as c FROM sqlite_master WHERE type='table' AND name='${DatabaseConstants.tableDict}'",
+      );
+      final tableCount = (result.first['c'] as num?)?.toInt() ?? 0;
+      if (tableCount == 0) return false;
+
+      final rowResult = await db.rawQuery('SELECT COUNT(*) as c FROM ${DatabaseConstants.tableDict}');
+      final rowCount = (rowResult.first['c'] as num?)?.toInt() ?? 0;
+      return rowCount >= 500;
+    } catch (e) {
+      return false;
+    }
   }
 
   /// 初始化词典数据库
@@ -23,10 +50,44 @@ class DictionaryDatabase {
 
     AppLogger.i('初始化词典数据库: $path');
 
+    // 确保数据库文件存在且有效，若无效则自动重新拷贝
+    final dbFileExists = await _ensureDatabaseFileValid(path);
+    if (!dbFileExists) {
+      throw Exception('词典数据库文件不可用，且无法从 assets 恢复');
+    }
+
     return openDatabase(
       path,
       readOnly: true,
     );
+  }
+
+  /// 确保数据库文件有效，无效时尝试从 assets 重新拷贝
+  Future<bool> _ensureDatabaseFileValid(String path) async {
+    try {
+      final dbFile = File(path);
+      if (await dbFile.exists()) {
+        // 尝试打开并验证
+        try {
+          final db = await openDatabase(path, readOnly: true);
+          final isValid = await _validateDatabase(db);
+          await db.close();
+          if (isValid) {
+            return true;
+          }
+          AppLogger.w('现有词典数据库无效，准备从 assets 重新拷贝');
+        } catch (e) {
+          AppLogger.w('现有词典数据库打开失败，准备从 assets 重新拷贝: $e');
+        }
+      }
+
+      // 重新拷贝
+      await DatabaseHelper.instance.copyDictionaryDatabase();
+      return true;
+    } catch (e, stackTrace) {
+      AppLogger.e('确保词典数据库有效失败', error: e, stackTrace: stackTrace);
+      return false;
+    }
   }
 
   /// 根据单词精确查询
