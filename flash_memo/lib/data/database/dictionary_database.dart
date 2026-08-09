@@ -89,7 +89,7 @@ class DictionaryDatabase {
     }
   }
 
-  /// 按 CEFR 等级范围和词频取前 N 个单词（排除人名/地名/姓氏）
+  /// 按 CEFR 等级范围随机取前 N 个单词（排除人名/地名/姓氏等专有名词）
   Future<List<Map<String, dynamic>>> getTopWordsByCefrRange(
     String minCefr,
     String maxCefr, {
@@ -97,11 +97,42 @@ class DictionaryDatabase {
   }) async {
     try {
       final db = await database;
+      const translation = DatabaseFields.translation;
       final results = await db.query(
         DatabaseConstants.tableDict,
-        where: "cefr_level >= ? AND cefr_level <= ? AND ${DatabaseFields.translation} NOT LIKE '%人名%' AND ${DatabaseFields.translation} NOT LIKE '%地名%' AND ${DatabaseFields.translation} NOT LIKE '%姓氏%'",
+        where: "cefr_level >= ? AND cefr_level <= ?"
+            " AND $translation NOT LIKE '%人名%'"
+            " AND $translation NOT LIKE '%地名%'"
+            " AND $translation NOT LIKE '%姓氏%'"
+            " AND $translation NOT LIKE '%（男子%'"
+            " AND $translation NOT LIKE '%（女子%'"
+            " AND $translation NOT LIKE '%（姓%'"
+            " AND $translation NOT LIKE '%（美国%'"
+            " AND $translation NOT LIKE '%（英国%'"
+            " AND $translation NOT LIKE '%（中国%'"
+            " AND $translation NOT LIKE '%（法国%'"
+            " AND $translation NOT LIKE '%（日本%'"
+            " AND $translation NOT LIKE '%郡名%'"
+            " AND $translation NOT LIKE '%市名%'"
+            " AND $translation NOT LIKE '%州名%'"
+            " AND $translation NOT LIKE '%国名%'"
+            " AND $translation NOT LIKE '%省名%'"
+            " AND $translation NOT LIKE '%（英格兰%'"
+            " AND $translation NOT LIKE '%（苏格兰%'"
+            " AND $translation NOT LIKE '%（威尔士%'"
+            " AND $translation NOT LIKE '%（爱尔兰%'"
+            " AND $translation NOT LIKE '%（希腊%'"
+            " AND $translation NOT LIKE '%（罗马%'"
+            " AND $translation NOT LIKE '%（德国%'"
+            " AND $translation NOT LIKE '%（意大利%'"
+            " AND $translation NOT LIKE '%（印度%'"
+            " AND $translation NOT LIKE '%（俄国%'"
+            " AND $translation NOT LIKE '%（西班牙%'"
+            " AND $translation NOT LIKE '%（葡萄牙%'"
+            " AND $translation NOT LIKE '%（圣经%'"
+            " AND $translation NOT LIKE '%（基督教%'",
         whereArgs: [minCefr, maxCefr],
-        orderBy: '${DatabaseFields.frequency} ASC',
+        orderBy: 'RANDOM()',
         limit: limit,
       );
       return results;
