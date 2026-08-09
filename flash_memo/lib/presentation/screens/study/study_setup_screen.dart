@@ -813,13 +813,13 @@ class _StudySetupScreenState extends ConsumerState<StudySetupScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          '学习来源',
-                          style: theme.textTheme.bodySmall,
+                          sourceName,
+                          style: theme.textTheme.titleLarge,
                         ),
                         const SizedBox(height: 2),
                         Text(
-                          sourceName,
-                          style: theme.textTheme.titleLarge,
+                          '学习来源',
+                          style: theme.textTheme.bodySmall,
                         ),
                         if (_isExpansionPlan) ...[
                           const SizedBox(height: 8),
