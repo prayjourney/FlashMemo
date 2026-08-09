@@ -19,7 +19,7 @@ class WordRepository {
       final db = await _db;
       final sql = '''
         SELECT w.*, m.note, m.tag, m.is_starred, m.difficulty,
-               m.custom_example as example_sentence
+               COALESCE(m.custom_example, w.example_sentence) as example_sentence
         FROM ${DatabaseConstants.tableWords} w
         LEFT JOIN ${DatabaseConstants.tableUserWordMeta} m ON w.${DatabaseFields.term} = m.${DatabaseFields.term}
         WHERE w.${DatabaseFields.deckId} = ? AND w.${DatabaseFields.deletedAt} IS NULL
@@ -40,7 +40,7 @@ class WordRepository {
       final db = await _db;
       final maps = await db.rawQuery('''
         SELECT w.*, m.note, m.tag, m.is_starred, m.difficulty,
-               m.custom_example as example_sentence
+               COALESCE(m.custom_example, w.example_sentence) as example_sentence
         FROM ${DatabaseConstants.tableWords} w
         LEFT JOIN ${DatabaseConstants.tableUserWordMeta} m ON w.${DatabaseFields.term} = m.${DatabaseFields.term}
         WHERE w.${DatabaseFields.id} = ? AND w.${DatabaseFields.deletedAt} IS NULL
@@ -241,7 +241,7 @@ class WordRepository {
       final db = await _db;
       final sql = '''
         SELECT w.*, m.note, m.tag, m.is_starred, m.difficulty,
-               m.custom_example as example_sentence
+               COALESCE(m.custom_example, w.example_sentence) as example_sentence
         FROM ${DatabaseConstants.tableWords} w
         INNER JOIN ${DatabaseConstants.tableUserWordMeta} m ON w.${DatabaseFields.term} = m.${DatabaseFields.term}
         WHERE w.${DatabaseFields.deckId} = ? AND m.${DatabaseFields.isStarred} = 1 AND w.${DatabaseFields.deletedAt} IS NULL
@@ -267,7 +267,7 @@ class WordRepository {
       final db = await _db;
       final sql = '''
         SELECT w.*, m.note, m.tag, m.is_starred, m.difficulty,
-               m.custom_example as example_sentence
+               COALESCE(m.custom_example, w.example_sentence) as example_sentence
         FROM ${DatabaseConstants.tableWords} w
         LEFT JOIN ${DatabaseConstants.tableUserWordMeta} m ON w.${DatabaseFields.term} = m.${DatabaseFields.term}
         WHERE w.${DatabaseFields.deckId} = ?
@@ -295,7 +295,7 @@ class WordRepository {
       final db = await _db;
       final sql = '''
         SELECT w.*, m.note, m.tag, m.is_starred, m.difficulty,
-               m.custom_example as example_sentence
+               COALESCE(m.custom_example, w.example_sentence) as example_sentence
         FROM ${DatabaseConstants.tableWords} w
         LEFT JOIN ${DatabaseConstants.tableUserWordMeta} m ON w.${DatabaseFields.term} = m.${DatabaseFields.term}
         WHERE w.${DatabaseFields.deckId} = ? AND w.${DatabaseFields.term} LIKE ? AND w.${DatabaseFields.deletedAt} IS NULL
@@ -316,7 +316,7 @@ class WordRepository {
       final db = await _db;
       final sql = '''
         SELECT w.*, m.note, m.tag, m.is_starred, m.difficulty,
-               m.custom_example as example_sentence
+               COALESCE(m.custom_example, w.example_sentence) as example_sentence
         FROM ${DatabaseConstants.tableWords} w
         LEFT JOIN ${DatabaseConstants.tableUserWordMeta} m ON w.${DatabaseFields.term} = m.${DatabaseFields.term}
         WHERE w.${DatabaseFields.deckId} = ? AND w.${DatabaseFields.deletedAt} IS NULL
@@ -369,7 +369,7 @@ class WordRepository {
       final db = await _db;
       final maps = await db.rawQuery('''
         SELECT w.*, m.note, m.tag, m.is_starred, m.difficulty,
-               m.custom_example as example_sentence
+               COALESCE(m.custom_example, w.example_sentence) as example_sentence
         FROM ${DatabaseConstants.tableWords} w
         LEFT JOIN ${DatabaseConstants.tableUserWordMeta} m ON w.${DatabaseFields.term} = m.${DatabaseFields.term}
         WHERE w.${DatabaseFields.term} = ? AND w.${DatabaseFields.deletedAt} IS NULL

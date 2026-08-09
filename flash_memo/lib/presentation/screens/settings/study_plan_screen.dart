@@ -461,8 +461,8 @@ class _StudyPlanScreenState extends ConsumerState<StudyPlanScreen> {
               ),
             ),
           ),
-          // 用户自建单词本
-          ...decks.where((d) => !d.isSystem && !d.isDefault).map((deck) {
+          // 其他单词本（含用户自建、我的收藏等）
+          ...decks.where((d) => !d.isDefault && d.name != '扩展单词本').map((deck) {
             final isSelected = !_useExpansionDeck && _selectedDeck?.id == deck.id;
             final accentColor = AppTheme.accentColors.values.elementAt(
               deck.color % AppTheme.accentColors.length,

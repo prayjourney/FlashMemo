@@ -65,6 +65,7 @@ class AppDatabase {
         ${DatabaseFields.phonetic} TEXT,
         ${DatabaseFields.phoneticUs} TEXT,
         ${DatabaseFields.definition} TEXT NOT NULL,
+        ${DatabaseFields.exampleSentence} TEXT,
         ${DatabaseFields.source} INTEGER DEFAULT 0,
         ${DatabaseFields.wordDifficulty} INTEGER DEFAULT 2,
         ${DatabaseFields.deletedAt} TEXT,
@@ -622,6 +623,52 @@ class AppDatabase {
 
       AppLogger.i('数据库升级: 数据架构隔离改造完成(v13)');
     }
+    if (oldVersion < 14) {
+      // v13 -> v14: 给 words 表添加 example_sentence 字段，并补全默认单词本例句
+      await db.execute(
+        'ALTER TABLE ${DatabaseConstants.tableWords} ADD COLUMN ${DatabaseFields.exampleSentence} TEXT',
+      );
+      AppLogger.i('数据库升级: 已添加 example_sentence 字段(v14)');
+
+      // 补全默认单词本的例句
+      final deckResult = await db.query(
+        DatabaseConstants.tableDecks,
+        where: '${DatabaseFields.isDefault} = ?',
+        whereArgs: [1],
+        limit: 1,
+      );
+      if (deckResult.isNotEmpty) {
+        final deckId = deckResult.first[DatabaseFields.id] as int;
+
+        final jsonString = await rootBundle.loadString('assets/data/default_words.json');
+        final List<dynamic> words = jsonDecode(jsonString) as List<dynamic>;
+
+        var updatedCount = 0;
+        final now = DateTime.now().toIso8601String();
+
+        for (final word in words) {
+          final map = word as Map<String, dynamic>;
+          final term = map['term'] as String;
+          final exampleSentence = map['example_sentence'] as String?;
+
+          final updateResult = await db.update(
+            DatabaseConstants.tableWords,
+            {
+              DatabaseFields.exampleSentence: exampleSentence,
+              DatabaseFields.updateTime: now,
+            },
+            where: '${DatabaseFields.deckId} = ? AND ${DatabaseFields.term} = ?',
+            whereArgs: [deckId, term],
+          );
+
+          if (updateResult > 0) {
+            updatedCount++;
+          }
+        }
+
+        AppLogger.i('数据库升级: 默认单词本例句补全完成(v14)，更新 $updatedCount 个单词');
+      }
+    }
   }
 
   /// 数据库打开回调
@@ -909,6 +956,7 @@ class AppDatabase {
             DatabaseFields.phonetic: map['phonetic'] as String?,
             DatabaseFields.phoneticUs: map['phonetic_us'] as String?,
             DatabaseFields.definition: map['definition'] as String,
+            DatabaseFields.exampleSentence: map['example_sentence'] as String?,
             DatabaseFields.source: 1, // 1=从词典/数据文件导入
             DatabaseFields.wordDifficulty: map['word_difficulty'] as int? ?? 2,
             DatabaseFields.createTime: now,
