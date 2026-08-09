@@ -1,5 +1,6 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/providers/phonetic_display_provider.dart';
 import '../../core/theme/animation_config_provider.dart';
@@ -91,6 +92,17 @@ class _FlashcardWidgetState extends ConsumerState<FlashcardWidget>
     if (mounted) setState(() => _playingVoice = null);
   }
 
+  void _copyWord() {
+    Clipboard.setData(ClipboardData(text: widget.word.term));
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('已复制'),
+        duration: Duration(seconds: 1),
+        behavior: SnackBarBehavior.floating,
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -144,10 +156,13 @@ class _FlashcardWidgetState extends ConsumerState<FlashcardWidget>
         child: Column(
           children: [
             const Spacer(),
-            Text(
-              widget.word.term,
-              style: theme.textTheme.displayMedium,
-              textAlign: TextAlign.center,
+            GestureDetector(
+              onTap: _copyWord,
+              child: Text(
+                widget.word.term,
+                style: theme.textTheme.displayMedium,
+                textAlign: TextAlign.center,
+              ),
             ),
             const SizedBox(height: 16),
             if (widget.word.phonetic != null &&
@@ -211,14 +226,17 @@ class _FlashcardWidgetState extends ConsumerState<FlashcardWidget>
                   ),
                   const SizedBox(width: 12),
                 ],
-                Text(
-                  widget.word.term,
-                  style: theme.textTheme.headlineLarge?.copyWith(
-                    color: isLight
-                        ? AppTheme.lightTextSecondary
-                        : AppTheme.darkTextSecondary,
+                GestureDetector(
+                  onTap: _copyWord,
+                  child: Text(
+                    widget.word.term,
+                    style: theme.textTheme.headlineLarge?.copyWith(
+                      color: isLight
+                          ? AppTheme.lightTextSecondary
+                          : AppTheme.darkTextSecondary,
+                    ),
+                    textAlign: TextAlign.center,
                   ),
-                  textAlign: TextAlign.center,
                 ),
                 const SizedBox(width: 12),
                 SizedBox(
