@@ -171,6 +171,7 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
           _words.removeWhere((w) => w.id == word.id);
         }
       });
+      await _loadWords();
       deckNotifier.loadDecks();
     }
   }
