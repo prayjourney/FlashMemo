@@ -194,17 +194,7 @@ class _FlashcardWidgetState extends ConsumerState<FlashcardWidget>
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Text(
-                  widget.word.term,
-                  style: theme.textTheme.headlineLarge?.copyWith(
-                    color: isLight
-                        ? AppTheme.lightTextSecondary
-                        : AppTheme.darkTextSecondary,
-                  ),
-                  textAlign: TextAlign.center,
-                ),
                 if (widget.onToggleStar != null) ...[
-                  const SizedBox(width: 12),
                   IconButton(
                     icon: Icon(
                       widget.word.isStarred
@@ -219,50 +209,69 @@ class _FlashcardWidgetState extends ConsumerState<FlashcardWidget>
                     onPressed: widget.onToggleStar,
                     tooltip: widget.word.isStarred ? '取消星标' : '标星',
                   ),
+                  const SizedBox(width: 12),
                 ],
+                Text(
+                  widget.word.term,
+                  style: theme.textTheme.headlineLarge?.copyWith(
+                    color: isLight
+                        ? AppTheme.lightTextSecondary
+                        : AppTheme.darkTextSecondary,
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(width: 12),
+                SizedBox(
+                  width: 48,
+                  child: Center(
+                    child: Transform.translate(
+                      offset: const Offset(0, 2),
+                      child: _buildCefrTag(widget.word.wordDifficulty, theme),
+                    ),
+                  ),
+                ),
               ],
             ),
-            // CEFR 等级标签 + 原有标签和复习难度
-            Padding(
-              padding: const EdgeInsets.only(bottom: 16),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  // CEFR 标签
-                  _buildCefrTag(widget.word.wordDifficulty, theme),
-                  if (widget.word.tag != null && widget.word.tag!.isNotEmpty) ...[
-                    const SizedBox(width: 8),
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFF007AFF).withOpacity(0.1),
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: Text(
-                        widget.word.tag!,
-                        style: theme.textTheme.labelSmall?.copyWith(
-                          color: const Color(0xFF007AFF),
+            // 原有标签和复习难度
+            if (widget.word.tag != null && widget.word.tag!.isNotEmpty || widget.word.difficulty > 0)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 16),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    if (widget.word.tag != null && widget.word.tag!.isNotEmpty) ...[
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFF007AFF).withOpacity(0.1),
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: Text(
+                          widget.word.tag!,
+                          style: theme.textTheme.labelSmall?.copyWith(
+                            color: const Color(0xFF007AFF),
+                          ),
                         ),
                       ),
-                    ),
-                  ],
-                  if (widget.word.difficulty > 0) ...[
-                    const SizedBox(width: 8),
-                    Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: List.generate(
-                        widget.word.difficulty,
-                        (_) => const Icon(
-                          CupertinoIcons.star_fill,
-                          size: 14,
-                          color: Color(0xFFFF9500),
+                    ],
+                    if (widget.word.tag != null && widget.word.tag!.isNotEmpty && widget.word.difficulty > 0)
+                      const SizedBox(width: 8),
+                    if (widget.word.difficulty > 0) ...[
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: List.generate(
+                          widget.word.difficulty,
+                          (_) => const Icon(
+                            CupertinoIcons.star_fill,
+                            size: 14,
+                            color: Color(0xFFFF9500),
+                          ),
                         ),
                       ),
-                    ),
+                    ],
                   ],
-                ],
+                ),
               ),
-            ),
             const SizedBox(height: 24),
             // 根据难度等级显示对应释义
             Text(
