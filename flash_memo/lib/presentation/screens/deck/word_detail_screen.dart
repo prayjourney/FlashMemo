@@ -80,7 +80,7 @@ class _WordDetailScreenState extends ConsumerState<WordDetailScreen> {
     // 过滤出可手动添加的单词本：排除默认、收藏、扩展
     final addableDecks = decks.where((deck) {
       if (deck.isDefault) return false;
-      if (deck.name == '我的收藏') return false;
+      if (deck.name == '收藏单词本') return false;
       if (deck.name == '扩展单词本') return false;
       return true;
     }).toList();

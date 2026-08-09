@@ -182,7 +182,7 @@ class DeckRepository {
       final maps = await db.query(
         DatabaseConstants.tableDecks,
         where: '${DatabaseFields.name} = ? AND ${DatabaseFields.isSystem} = ?',
-        whereArgs: ['我的收藏', 1],
+        whereArgs: ['收藏单词本', 1],
         limit: 1,
       );
       if (maps.isNotEmpty) {

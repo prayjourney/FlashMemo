@@ -750,6 +750,19 @@ class AppDatabase {
       }
       AppLogger.i('数据库升级: 已初始化 ${userDecks.length} 个自建单词本的排序(v17)');
     }
+    if (oldVersion < 18) {
+      // v17 -> v18: 收藏单词本改名"收藏单词本"，并更新描述
+      await db.update(
+        DatabaseConstants.tableDecks,
+        {
+          DatabaseFields.name: '收藏单词本',
+          DatabaseFields.description: '从词典或单词详情页收藏的单词',
+        },
+        where: '${DatabaseFields.name} = ? AND ${DatabaseFields.isSystem} = ?',
+        whereArgs: ['我的收藏', 1],
+      );
+      AppLogger.i('数据库升级: 收藏单词本已改名为收藏单词本(v18)');
+    }
   }
 
   /// 数据库打开回调
@@ -876,8 +889,8 @@ class AppDatabase {
   Future<int> _insertFavoriteDeck(Database db) async {
     final now = DateTime.now().toIso8601String();
     final id = await db.insert(DatabaseConstants.tableDecks, {
-      DatabaseFields.name: '我的收藏',
-      DatabaseFields.description: '收藏的单词',
+      DatabaseFields.name: '收藏单词本',
+      DatabaseFields.description: '从词典或单词详情页收藏的单词',
       DatabaseFields.color: 0,
       DatabaseFields.isDefault: 0,
       DatabaseFields.isSystem: 1,
@@ -892,18 +905,21 @@ class AppDatabase {
 
   /// 确保收藏单词本存在
   Future<void> _ensureFavoriteDeck(Database db) async {
-    // 兼容旧数据：将名称"收藏"更新为"我的收藏"
+    // 兼容旧数据：将名称"收藏"或"我的收藏"更新为"收藏单词本"
     await db.update(
       DatabaseConstants.tableDecks,
-      {DatabaseFields.name: '我的收藏'},
-      where: '${DatabaseFields.name} = ? AND ${DatabaseFields.isSystem} = ?',
-      whereArgs: ['收藏', 1],
+      {
+        DatabaseFields.name: '收藏单词本',
+        DatabaseFields.description: '从词典或单词详情页收藏的单词',
+      },
+      where: '${DatabaseFields.name} IN (?, ?) AND ${DatabaseFields.isSystem} = ?',
+      whereArgs: ['收藏', '我的收藏', 1],
     );
 
     final result = await db.query(
       DatabaseConstants.tableDecks,
       where: '${DatabaseFields.name} = ? AND ${DatabaseFields.isSystem} = ?',
-      whereArgs: ['我的收藏', 1],
+      whereArgs: ['收藏单词本', 1],
       limit: 1,
     );
     if (result.isEmpty) {

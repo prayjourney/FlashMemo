@@ -45,7 +45,7 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
   String _ttsVoice = 'us';
 
   /// 判断当前单词本是否为收藏单词本
-  bool get _isFavoriteDeck => widget.deck.name == '我的收藏';
+  bool get _isFavoriteDeck => widget.deck.name == '收藏单词本';
 
   /// 判断当前单词本是否为默认单词本
   bool get _isDefaultDeck => widget.deck.isDefault;
@@ -228,7 +228,7 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
                             child: Text(
                               widget.deck.isDefault
                                   ? (AppLocalizations.of(context)?.defaultDeck ?? widget.deck.name)
-                                  : (_isFavoriteDeck ? '我的收藏' : widget.deck.name),
+                                  : (_isFavoriteDeck ? '收藏单词本' : widget.deck.name),
                               style: theme.textTheme.titleMedium,
                             ),
                           ),
@@ -239,8 +239,7 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
                         ],
                       ),
                       if (widget.deck.description != null &&
-                          widget.deck.description!.isNotEmpty &&
-                          !_isFavoriteDeck)
+                          widget.deck.description!.isNotEmpty)
                         Padding(
                           padding: const EdgeInsets.only(top: 4),
                           child: Text(
