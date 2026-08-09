@@ -408,6 +408,7 @@ class _StudySetupScreenState extends ConsumerState<StudySetupScreen> {
           deckId: expansionDeck.id,
           term: entry.word,
           phonetic: entry.phonetic,
+          phoneticUs: entry.phoneticUs,
           definition: entry.translation ?? entry.definition ?? '',
           source: 1,
           wordDifficulty: wordDifficulty,

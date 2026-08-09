@@ -5,6 +5,7 @@ import 'package:sqflite/sqflite.dart';
 import '../../core/constants/app_constants.dart';
 import '../../core/constants/database_constants.dart';
 import '../../core/utils/logger.dart';
+import '../../data/repositories/dictionary_repository.dart';
 import 'database_helper.dart';
 
 /// 用户数据库管理类
@@ -668,6 +669,41 @@ class AppDatabase {
 
         AppLogger.i('数据库升级: 默认单词本例句补全完成(v14)，更新 $updatedCount 个单词');
       }
+    }
+    if (oldVersion < 15) {
+      // v14 -> v15: 给所有没有例句的单词从词典数据库补全例句
+      AppLogger.i('数据库升级: 开始补全所有单词例句(v15)...');
+      final words = await db.query(
+        DatabaseConstants.tableWords,
+        where: '${DatabaseFields.exampleSentence} IS NULL OR ${DatabaseFields.exampleSentence} = ?',
+        whereArgs: [''],
+      );
+
+      final dictRepo = DictionaryRepository();
+      var updatedCount = 0;
+      for (final word in words) {
+        final term = word[DatabaseFields.term] as String;
+        final entry = await dictRepo.lookup(term);
+        if (entry != null && entry.example != null && entry.example!.isNotEmpty) {
+          await db.update(
+            DatabaseConstants.tableWords,
+            {DatabaseFields.exampleSentence: entry.example},
+            where: '${DatabaseFields.id} = ?',
+            whereArgs: [word[DatabaseFields.id]],
+          );
+          updatedCount++;
+        }
+      }
+
+      AppLogger.i('数据库升级: 已补全 $updatedCount 个单词的例句(v15)');
+    }
+    if (oldVersion < 16) {
+      // v15 -> v16: 清理 words 表中的 example_sentence 冗余数据
+      // 例句改为查询时从 dict 表动态获取，words 表不再存储
+      final result = await db.rawUpdate(
+        'UPDATE ${DatabaseConstants.tableWords} SET ${DatabaseFields.exampleSentence} = NULL',
+      );
+      AppLogger.i('数据库升级: 已清理 $result 个单词的冗余例句数据(v16)，例句改为从 dict 表查询');
     }
   }
 

@@ -5,6 +5,7 @@ import '../database/app_database.dart';
 import '../models/user_word_meta_model.dart';
 import '../models/word_model.dart';
 import 'deck_repository.dart';
+import 'dictionary_repository.dart';
 
 /// 单词数据仓库
 /// 封装单词的 CRUD 操作
@@ -19,7 +20,7 @@ class WordRepository {
       final db = await _db;
       final sql = '''
         SELECT w.*, m.note, m.tag, m.is_starred, m.difficulty,
-               COALESCE(m.custom_example, w.example_sentence) as example_sentence
+               m.custom_example as example_sentence
         FROM ${DatabaseConstants.tableWords} w
         LEFT JOIN ${DatabaseConstants.tableUserWordMeta} m ON w.${DatabaseFields.term} = m.${DatabaseFields.term}
         WHERE w.${DatabaseFields.deckId} = ? AND w.${DatabaseFields.deletedAt} IS NULL
@@ -34,20 +35,29 @@ class WordRepository {
     }
   }
 
-  /// 根据 ID 获取单词（自动 JOIN user_word_meta）
+  /// 根据 ID 获取单词（自动 JOIN user_word_meta，例句为空时回查 dict）
   Future<WordModel?> getWordById(int id) async {
     try {
       final db = await _db;
       final maps = await db.rawQuery('''
         SELECT w.*, m.note, m.tag, m.is_starred, m.difficulty,
-               COALESCE(m.custom_example, w.example_sentence) as example_sentence
+               m.custom_example as example_sentence
         FROM ${DatabaseConstants.tableWords} w
         LEFT JOIN ${DatabaseConstants.tableUserWordMeta} m ON w.${DatabaseFields.term} = m.${DatabaseFields.term}
         WHERE w.${DatabaseFields.id} = ? AND w.${DatabaseFields.deletedAt} IS NULL
         LIMIT 1
       ''', [id]);
       if (maps.isNotEmpty) {
-        return WordModel.fromMap(maps.first);
+        var word = WordModel.fromMap(maps.first);
+        // 用户未自定义例句时，回查词典获取默认例句
+        if (word.exampleSentence == null || word.exampleSentence!.isEmpty) {
+          final dictInfo = await DictionaryRepository().getQuickInfo(word.term);
+          final dictExample = dictInfo['example'];
+          if (dictExample != null && dictExample.isNotEmpty) {
+            word = word.copyWith(exampleSentence: dictExample);
+          }
+        }
+        return word;
       }
       return null;
     } catch (e, stackTrace) {
@@ -241,7 +251,7 @@ class WordRepository {
       final db = await _db;
       final sql = '''
         SELECT w.*, m.note, m.tag, m.is_starred, m.difficulty,
-               COALESCE(m.custom_example, w.example_sentence) as example_sentence
+               m.custom_example as example_sentence
         FROM ${DatabaseConstants.tableWords} w
         INNER JOIN ${DatabaseConstants.tableUserWordMeta} m ON w.${DatabaseFields.term} = m.${DatabaseFields.term}
         WHERE w.${DatabaseFields.deckId} = ? AND m.${DatabaseFields.isStarred} = 1 AND w.${DatabaseFields.deletedAt} IS NULL
@@ -267,7 +277,7 @@ class WordRepository {
       final db = await _db;
       final sql = '''
         SELECT w.*, m.note, m.tag, m.is_starred, m.difficulty,
-               COALESCE(m.custom_example, w.example_sentence) as example_sentence
+               m.custom_example as example_sentence
         FROM ${DatabaseConstants.tableWords} w
         LEFT JOIN ${DatabaseConstants.tableUserWordMeta} m ON w.${DatabaseFields.term} = m.${DatabaseFields.term}
         WHERE w.${DatabaseFields.deckId} = ?
@@ -295,7 +305,7 @@ class WordRepository {
       final db = await _db;
       final sql = '''
         SELECT w.*, m.note, m.tag, m.is_starred, m.difficulty,
-               COALESCE(m.custom_example, w.example_sentence) as example_sentence
+               m.custom_example as example_sentence
         FROM ${DatabaseConstants.tableWords} w
         LEFT JOIN ${DatabaseConstants.tableUserWordMeta} m ON w.${DatabaseFields.term} = m.${DatabaseFields.term}
         WHERE w.${DatabaseFields.deckId} = ? AND w.${DatabaseFields.term} LIKE ? AND w.${DatabaseFields.deletedAt} IS NULL
@@ -316,7 +326,7 @@ class WordRepository {
       final db = await _db;
       final sql = '''
         SELECT w.*, m.note, m.tag, m.is_starred, m.difficulty,
-               COALESCE(m.custom_example, w.example_sentence) as example_sentence
+               m.custom_example as example_sentence
         FROM ${DatabaseConstants.tableWords} w
         LEFT JOIN ${DatabaseConstants.tableUserWordMeta} m ON w.${DatabaseFields.term} = m.${DatabaseFields.term}
         WHERE w.${DatabaseFields.deckId} = ? AND w.${DatabaseFields.deletedAt} IS NULL
@@ -369,7 +379,7 @@ class WordRepository {
       final db = await _db;
       final maps = await db.rawQuery('''
         SELECT w.*, m.note, m.tag, m.is_starred, m.difficulty,
-               COALESCE(m.custom_example, w.example_sentence) as example_sentence
+               m.custom_example as example_sentence
         FROM ${DatabaseConstants.tableWords} w
         LEFT JOIN ${DatabaseConstants.tableUserWordMeta} m ON w.${DatabaseFields.term} = m.${DatabaseFields.term}
         WHERE w.${DatabaseFields.term} = ? AND w.${DatabaseFields.deletedAt} IS NULL
