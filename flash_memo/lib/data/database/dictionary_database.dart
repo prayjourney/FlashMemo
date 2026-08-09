@@ -112,6 +112,7 @@ class DictionaryDatabase {
   }
 
   /// 前缀模糊搜索单词
+  /// 排序规则：精确匹配优先，其余按词频升序
   Future<List<Map<String, dynamic>>> searchWords(
     String keyword, {
     int limit = 30,
@@ -122,7 +123,7 @@ class DictionaryDatabase {
         DatabaseConstants.tableDict,
         where: '${DatabaseFields.word} LIKE ?',
         whereArgs: ['$keyword%'],
-        orderBy: '${DatabaseFields.frequency} ASC',
+        orderBy: "CASE WHEN ${DatabaseFields.word} = '$keyword' THEN 0 ELSE 1 END, ${DatabaseFields.frequency} ASC",
         limit: limit,
       );
 
