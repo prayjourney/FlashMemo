@@ -1,5 +1,6 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/providers/phonetic_display_provider.dart';
 import '../../../core/theme/app_theme.dart';
@@ -385,9 +386,19 @@ class _WordDetailScreenState extends ConsumerState<WordDetailScreen> {
           Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(
-                widget.entry.word,
-                style: theme.textTheme.displayMedium,
+              GestureDetector(
+                onTap: () async {
+                  await Clipboard.setData(
+                    ClipboardData(text: widget.entry.word),
+                  );
+                  if (mounted) {
+                    _showTip('已复制「${widget.entry.word}」');
+                  }
+                },
+                child: Text(
+                  widget.entry.word,
+                  style: theme.textTheme.displayMedium,
+                ),
               ),
               if (cefrLevel != null && cefrLevel.isNotEmpty) ...[
                 const SizedBox(width: 10),
