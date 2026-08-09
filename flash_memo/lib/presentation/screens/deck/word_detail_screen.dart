@@ -179,6 +179,34 @@ class _WordDetailScreenState extends ConsumerState<WordDetailScreen> {
     );
   }
 
+  void _showCopyTip(BuildContext context, String message) {
+    final overlay = Overlay.of(context);
+    late OverlayEntry entry;
+    entry = OverlayEntry(
+      builder: (context) => Positioned(
+        bottom: MediaQuery.of(context).padding.bottom + 10,
+        left: 10,
+        right: 10,
+        child: Material(
+          color: Colors.transparent,
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+            decoration: BoxDecoration(
+              color: const Color(0xFF323232),
+              borderRadius: BorderRadius.circular(4),
+            ),
+            child: Text(
+              message,
+              style: const TextStyle(color: Colors.white, fontSize: 14),
+            ),
+          ),
+        ),
+      ),
+    );
+    overlay.insert(entry);
+    Future.delayed(const Duration(seconds: 1), () => entry.remove());
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -396,7 +424,7 @@ class _WordDetailScreenState extends ConsumerState<WordDetailScreen> {
                     ClipboardData(text: widget.entry.word),
                   );
                   if (mounted) {
-                    _showTip('已复制「${widget.entry.word}」');
+                    _showCopyTip(context, '已复制「${widget.entry.word}」');
                   }
                 },
                 child: Text(

@@ -749,6 +749,35 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
     }
   }
 
+  /// 显示复制成功提示（使用 Overlay，确保在底部弹窗上层可见）
+  void _showCopyToast(BuildContext context, String message) {
+    final overlay = Overlay.of(context);
+    late OverlayEntry entry;
+    entry = OverlayEntry(
+      builder: (context) => Positioned(
+        bottom: MediaQuery.of(context).padding.bottom + 10,
+        left: 10,
+        right: 10,
+        child: Material(
+          color: Colors.transparent,
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+            decoration: BoxDecoration(
+              color: const Color(0xFF323232),
+              borderRadius: BorderRadius.circular(4),
+            ),
+            child: Text(
+              message,
+              style: const TextStyle(color: Colors.white, fontSize: 14),
+            ),
+          ),
+        ),
+      ),
+    );
+    overlay.insert(entry);
+    Future.delayed(const Duration(seconds: 1), () => entry.remove());
+  }
+
   /// 预览单词：底部弹出面板
   void _showPreviewSheet(WordModel word, bool isLight) {
     final theme = Theme.of(context);
@@ -800,13 +829,7 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
                               onTap: () async {
                                 await Clipboard.setData(ClipboardData(text: word.term));
                                 if (context.mounted) {
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    SnackBar(
-                                      content: Text('已复制「$word.term」'),
-                                      behavior: SnackBarBehavior.floating,
-                                      duration: const Duration(seconds: 1),
-                                    ),
-                                  );
+                                  _showCopyToast(context, '已复制「${word.term}」');
                                 }
                               },
                               child: Text(
