@@ -173,7 +173,11 @@ class _DictionarySearchScreenState extends ConsumerState<DictionarySearchScreen>
             Navigator.pop(context);
             await _addWordToDeck(entry, deck);
           },
-          child: Text(deck.name),
+          child: Text(
+            deck.name,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
         );
       }).toList(),
       cancelButton: CustomActionSheetAction(

@@ -1092,6 +1092,8 @@ class _StudySetupScreenState extends ConsumerState<StudySetupScreen> {
                                     ? AppTheme.lightTextPrimary
                                     : AppTheme.darkTextPrimary),
                           ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                         ),
                         if (deck.description != null &&
                             deck.description!.isNotEmpty)

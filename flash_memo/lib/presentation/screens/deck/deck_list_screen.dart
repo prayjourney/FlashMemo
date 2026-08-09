@@ -173,6 +173,8 @@ class _DeckCard extends StatelessWidget {
                         Text(
                           _getDisplayName(context),
                           style: theme.textTheme.titleMedium,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                         ),
                         if (deck.description != null && deck.description!.isNotEmpty)
                           Padding(

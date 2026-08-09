@@ -230,6 +230,8 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
                                   ? (AppLocalizations.of(context)?.defaultDeck ?? widget.deck.name)
                                   : (_isFavoriteDeck ? '收藏单词本' : widget.deck.name),
                               style: theme.textTheme.titleMedium,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
                             ),
                           ),
                           Text(
@@ -249,6 +251,8 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
                                   ? AppTheme.lightTextSecondary
                                   : AppTheme.darkTextSecondary,
                             ),
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
                           ),
                         ),
                     ],
@@ -468,6 +472,8 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
                         ? AppTheme.lightTextSecondary
                         : AppTheme.darkTextSecondary,
                   ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
                 Align(
                   alignment: Alignment.centerLeft,

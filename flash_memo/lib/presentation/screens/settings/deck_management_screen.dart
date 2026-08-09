@@ -313,6 +313,7 @@ class _DeckManagementScreenState extends ConsumerState<DeckManagementScreen> {
                           controller: nameController,
                           placeholder: '单词本名称',
                           autofocus: true,
+                          maxLength: 20,
                           decoration: const BoxDecoration(),
                           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
                           style: theme.textTheme.bodyMedium,
@@ -330,6 +331,7 @@ class _DeckManagementScreenState extends ConsumerState<DeckManagementScreen> {
                         CupertinoTextField(
                           controller: descController,
                           placeholder: '描述（可选）',
+                          maxLength: 50,
                           decoration: const BoxDecoration(),
                           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
                           style: theme.textTheme.bodyMedium,
@@ -377,10 +379,16 @@ class _DeckManagementScreenState extends ConsumerState<DeckManagementScreen> {
                             onPressed: () async {
                               final name = nameController.text.trim();
                               if (name.isEmpty) return;
-                              final success = await onConfirm(
-                                name,
-                                descController.text.trim(),
-                              );
+                              if (name.length > 20) {
+                                _showTip(sheetContext, '名称不能超过20个字符');
+                                return;
+                              }
+                              final desc = descController.text.trim();
+                              if (desc.length > 50) {
+                                _showTip(sheetContext, '描述不能超过50个字符');
+                                return;
+                              }
+                              final success = await onConfirm(name, desc);
                               if (success && sheetContext.mounted) {
                                 Navigator.pop(sheetContext);
                               }
@@ -409,6 +417,16 @@ class _DeckManagementScreenState extends ConsumerState<DeckManagementScreen> {
           ),
         );
       },
+    );
+  }
+
+  void _showTip(BuildContext context, String message) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(message),
+        behavior: SnackBarBehavior.floating,
+        duration: const Duration(seconds: 2),
+      ),
     );
   }
 
@@ -576,6 +594,8 @@ class _DeckManagementCard extends StatelessWidget {
                       Text(
                         _getDisplayName(context),
                         style: theme.textTheme.titleMedium,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                       ),
                       if (deck.description != null && deck.description!.isNotEmpty)
                         Padding(

@@ -106,7 +106,11 @@ class _WordDetailScreenState extends ConsumerState<WordDetailScreen> {
             Navigator.pop(context);
             await _addWordToDeck(deck);
           },
-          child: Text(deck.name),
+          child: Text(
+            deck.name,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
         );
       }).toList(),
       cancelButton: CustomActionSheetAction(
