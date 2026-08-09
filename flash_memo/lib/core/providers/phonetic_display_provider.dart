@@ -31,7 +31,14 @@ final phoneticDisplayProvider = StateNotifierProvider<PhoneticDisplayNotifier, b
 /// useBracket=true（开启）→ 斜杠 /wɪð/
 String formatPhonetic(String? phonetic, bool useBracket) {
   if (phonetic == null || phonetic.isEmpty) return '';
-  return useBracket ? '/$phonetic/' : '[$phonetic]';
+  // 去除原始数据中已有的 [] 或 // 包裹
+  var cleaned = phonetic;
+  if (cleaned.startsWith('[') && cleaned.endsWith(']')) {
+    cleaned = cleaned.substring(1, cleaned.length - 1);
+  } else if (cleaned.startsWith('/') && cleaned.endsWith('/')) {
+    cleaned = cleaned.substring(1, cleaned.length - 1);
+  }
+  return useBracket ? '/$cleaned/' : '[$cleaned]';
 }
 
 /// 获取列表项显示用的音标文本
