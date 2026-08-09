@@ -95,9 +95,9 @@ class _FlashcardWidgetState extends ConsumerState<FlashcardWidget>
   void _copyWord() {
     Clipboard.setData(ClipboardData(text: widget.word.term));
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('已复制'),
-        duration: Duration(seconds: 1),
+      SnackBar(
+        content: Text('已复制「${widget.word.term}」'),
+        duration: const Duration(seconds: 1),
         behavior: SnackBarBehavior.floating,
       ),
     );

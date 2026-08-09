@@ -17,6 +17,7 @@ import '../study/study_setup_screen.dart';
 import 'batch_add_words_screen.dart';
 import 'word_edit_screen.dart';
 import 'word_note_screen.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_slidable/flutter_slidable.dart';
 import 'package:share_plus/share_plus.dart';
 import '../../widgets/custom_action_sheet.dart';
@@ -795,9 +796,23 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
                         Row(
                           crossAxisAlignment: CrossAxisAlignment.center,
                           children: [
-                            Text(
-                              word.term,
-                              style: theme.textTheme.headlineLarge,
+                            GestureDetector(
+                              onTap: () async {
+                                await Clipboard.setData(ClipboardData(text: word.term));
+                                if (context.mounted) {
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    SnackBar(
+                                      content: Text('已复制「$word.term」'),
+                                      behavior: SnackBarBehavior.floating,
+                                      duration: const Duration(seconds: 1),
+                                    ),
+                                  );
+                                }
+                              },
+                              child: Text(
+                                word.term,
+                                style: theme.textTheme.headlineLarge,
+                              ),
                             ),
                             const Spacer(),
                             Transform.translate(
