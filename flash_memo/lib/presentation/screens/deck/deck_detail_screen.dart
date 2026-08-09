@@ -385,49 +385,51 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
                 ? const Center(child: CircularProgressIndicator())
                 : _words.isEmpty
                     ? _buildEmptyState(isLight, _searchController.text.isNotEmpty || _currentFilter != 'all')
-                    : ListView.builder(
-                        padding: EdgeInsets.zero,
-                        itemCount: _words.length,
-                        itemBuilder: (context, index) {
-                          final word = _words[index];
-                          return _WordListTile(
-                            word: word,
-                            isLight: isLight,
-                            usePhoneticBracket: ref.watch(phoneticDisplayProvider),
-                            ttsVoice: _ttsVoice,
-                            canDelete: !_isDefaultDeck,
-                            onToggleStar: () => _toggleStar(word),
-                            onEdit: () async {
-                              final result = await Navigator.push<bool>(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (_) => WordEditScreen(
-                                    deck: widget.deck,
-                                    word: word,
+                    : SlidableAutoCloseBehavior(
+                        child: ListView.builder(
+                          padding: EdgeInsets.zero,
+                          itemCount: _words.length,
+                          itemBuilder: (context, index) {
+                            final word = _words[index];
+                            return _WordListTile(
+                              word: word,
+                              isLight: isLight,
+                              usePhoneticBracket: ref.watch(phoneticDisplayProvider),
+                              ttsVoice: _ttsVoice,
+                              canDelete: !_isDefaultDeck,
+                              onToggleStar: () => _toggleStar(word),
+                              onEdit: () async {
+                                final result = await Navigator.push<bool>(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (_) => WordEditScreen(
+                                      deck: widget.deck,
+                                      word: word,
+                                    ),
                                   ),
-                                ),
-                              );
-                              if (result == true) {
-                                await _loadWords();
-                                ref.read(deckListProvider.notifier).refreshWordCount(widget.deck.id);
-                              }
-                            },
-                            onDelete: () => _deleteWord(word),
-                            onPreview: () => _showPreviewSheet(word, isLight),
-                            onShare: () => _shareWord(word),
-                            onNote: () async {
-                              final result = await Navigator.push<bool>(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (_) => WordNoteScreen(word: word),
-                                ),
-                              );
-                              if (result == true) {
-                                await _loadWords();
-                              }
-                            },
-                          );
-                        },
+                                );
+                                if (result == true) {
+                                  await _loadWords();
+                                  ref.read(deckListProvider.notifier).refreshWordCount(widget.deck.id);
+                                }
+                              },
+                              onDelete: () => _deleteWord(word),
+                              onPreview: () => _showPreviewSheet(word, isLight),
+                              onShare: () => _shareWord(word),
+                              onNote: () async {
+                                final result = await Navigator.push<bool>(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (_) => WordNoteScreen(word: word),
+                                  ),
+                                );
+                                if (result == true) {
+                                  await _loadWords();
+                                }
+                              },
+                            );
+                          },
+                        ),
                       ),
           ),
         ],
@@ -1067,6 +1069,7 @@ class _WordListTile extends StatelessWidget {
       useBracket: usePhoneticBracket,
     );
     return Slidable(
+      groupTag: 'deck_detail_words',
       endActionPane: ActionPane(
         motion: const BehindMotion(),
         extentRatio: canDelete ? 0.45 : 0.30,
