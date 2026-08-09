@@ -240,7 +240,7 @@ class _WordDetailScreenState extends ConsumerState<WordDetailScreen> {
                       children: [
                         Expanded(
                           child: Text(
-                            entry.example!,
+                            entry.example!.replaceAll(r'\n', '\n'),
                             style: theme.textTheme.bodyMedium?.copyWith(
                               height: 1.5,
                               color: isLight

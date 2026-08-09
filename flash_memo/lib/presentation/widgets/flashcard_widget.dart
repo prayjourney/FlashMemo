@@ -367,16 +367,16 @@ class _FlashcardWidgetState extends ConsumerState<FlashcardWidget>
     );
   }
 
-  /// 获取释义
+  /// 获取释义（将转义换行符替换为真实换行）
   String _getDefinition() {
-    return widget.word.definition;
+    return widget.word.definition.replaceAll(r'\n', '\n');
   }
 
-  /// 获取例句
+  /// 获取例句（将转义换行符替换为真实换行）
   String? _getExample() {
     final sentence = widget.word.exampleSentence;
     if (sentence == null || sentence.isEmpty) return null;
-    return sentence;
+    return sentence.replaceAll(r'\n', '\n');
   }
 
   /// CEFR 等级标签
