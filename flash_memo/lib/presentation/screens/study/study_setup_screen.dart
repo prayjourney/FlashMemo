@@ -46,6 +46,12 @@ class _StudySetupScreenState extends ConsumerState<StudySetupScreen> {
   int _streakDays = 0;
   bool _hasStudiedToday = false;
 
+  // 学习统计
+  int _todayWordsNew = 0;
+  int _todayWordsReviewed = 0;
+  int _totalStudyDays = 0;
+  int _totalWordsStudied = 0;
+
   // 学习难度
   int _difficultyLevel = 1;
   String _difficultyLabel = '初级 (A1-A2)';
@@ -63,6 +69,7 @@ class _StudySetupScreenState extends ConsumerState<StudySetupScreen> {
     super.initState();
     _selectedDeck = widget.deck;
     _loadStreak();
+    _loadStudyStats();
     if (_selectedDeck != null) {
       _loadDueCount();
     } else {
@@ -84,6 +91,27 @@ class _StudySetupScreenState extends ConsumerState<StudySetupScreen> {
       }
     } catch (e, stackTrace) {
       AppLogger.e('加载连续打卡数据失败', error: e, stackTrace: stackTrace);
+    }
+  }
+
+  /// 加载学习统计数据
+  Future<void> _loadStudyStats() async {
+    try {
+      final totalDays = await _studyLogRepository.getTotalStudyDays();
+      final totalWords = await _studyLogRepository.getTotalWordsStudied();
+      final today = DateTime.now();
+      final todayStr = '${today.year}-${today.month.toString().padLeft(2, '0')}-${today.day.toString().padLeft(2, '0')}';
+      final todayLog = await _studyLogRepository.getStudyLogByDate(todayStr);
+      if (mounted) {
+        setState(() {
+          _totalStudyDays = totalDays;
+          _totalWordsStudied = totalWords;
+          _todayWordsNew = todayLog?.wordsNew ?? 0;
+          _todayWordsReviewed = todayLog?.wordsReviewed ?? 0;
+        });
+      }
+    } catch (e, stackTrace) {
+      AppLogger.e('加载学习统计失败', error: e, stackTrace: stackTrace);
     }
   }
 
@@ -310,6 +338,58 @@ class _StudySetupScreenState extends ConsumerState<StudySetupScreen> {
           ],
         ),
       ),
+    );
+  }
+
+  /// 构建学习统计徽章
+  Widget _buildStatsCard(bool isLight) {
+    final theme = Theme.of(context);
+    final todayTotal = _todayWordsNew + _todayWordsReviewed;
+    final items = [
+      ('🔥', _totalStudyDays.toString(), '累计天数'),
+      ('📝', _totalWordsStudied.toString(), '累计单词'),
+      ('🎯', todayTotal > 0 ? '$todayTotal' : '0', '今日已学'),
+    ];
+    return Row(
+      children: items.map((item) {
+        final icon = item.$1;
+        final value = item.$2;
+        final label = item.$3;
+        return Expanded(
+          child: Container(
+            margin: const EdgeInsets.symmetric(horizontal: 4),
+            padding: const EdgeInsets.symmetric(vertical: 8),
+            decoration: BoxDecoration(
+              color: theme.colorScheme.primary.withOpacity(isLight ? 0.08 : 0.15),
+              borderRadius: BorderRadius.circular(20),
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text(
+                  icon,
+                  style: const TextStyle(fontSize: 13),
+                ),
+                const SizedBox(width: 6),
+                Text(
+                  value,
+                  style: theme.textTheme.titleSmall?.copyWith(
+                    fontWeight: FontWeight.w600,
+                    color: theme.colorScheme.primary,
+                  ),
+                ),
+                const SizedBox(width: 4),
+                Text(
+                  label,
+                  style: theme.textTheme.labelSmall?.copyWith(
+                    color: theme.colorScheme.primary.withOpacity(0.8),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      }).toList(),
     );
   }
 
@@ -617,7 +697,10 @@ class _StudySetupScreenState extends ConsumerState<StudySetupScreen> {
           reviewCount: reviewCount,
         ),
       ),
-    ).then((_) => _loadStreak());
+    ).then((_) {
+      _loadStreak();
+      _loadStudyStats();
+    });
   }
 
   void _showSelectDeckHint() {
@@ -693,6 +776,8 @@ class _StudySetupScreenState extends ConsumerState<StudySetupScreen> {
                   : AppTheme.darkTextSecondary,
             ),
           ),
+        const SizedBox(height: 16),
+        _buildStatsCard(isLight),
         const SizedBox(height: 24),
 
         // 计划概览卡片
@@ -875,6 +960,8 @@ class _StudySetupScreenState extends ConsumerState<StudySetupScreen> {
                 : AppTheme.darkTextSecondary,
           ),
         ),
+        const SizedBox(height: 16),
+        _buildStatsCard(isLight),
         const SizedBox(height: 24),
 
         // 学习计划提示卡片
