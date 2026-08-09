@@ -292,17 +292,18 @@ class _DeckManagementScreenState extends ConsumerState<DeckManagementScreen> {
                       borderRadius: BorderRadius.circular(2.5),
                     ),
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 4),
                   Text(
                     title,
-                    style: theme.textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.w600,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      fontWeight: FontWeight.w400,
+                      color: isLight ? Colors.black54 : Colors.white60,
                     ),
                   ),
                   const SizedBox(height: 24),
                   Container(
                     decoration: BoxDecoration(
-                      color: isLight ? Colors.white : AppTheme.darkSurface,
+                      color: isLight ? Colors.white : const Color(0xFF2C2C2E),
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Column(
@@ -312,7 +313,7 @@ class _DeckManagementScreenState extends ConsumerState<DeckManagementScreen> {
                           placeholder: '单词本名称',
                           autofocus: true,
                           decoration: const BoxDecoration(),
-                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
                           style: theme.textTheme.bodyMedium,
                           placeholderStyle: theme.textTheme.bodyMedium?.copyWith(
                             color: const Color(0xFF8E8E93),
@@ -329,7 +330,7 @@ class _DeckManagementScreenState extends ConsumerState<DeckManagementScreen> {
                           controller: descController,
                           placeholder: '描述（可选）',
                           decoration: const BoxDecoration(),
-                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
                           style: theme.textTheme.bodyMedium,
                           placeholderStyle: theme.textTheme.bodyMedium?.copyWith(
                             color: const Color(0xFF8E8E93),
@@ -344,13 +345,13 @@ class _DeckManagementScreenState extends ConsumerState<DeckManagementScreen> {
                       Expanded(
                         child: Container(
                           decoration: BoxDecoration(
-                            color: isLight ? Colors.white : AppTheme.darkSurface,
+                            color: isLight ? Colors.white : const Color(0xFF2C2C2E),
                             borderRadius: BorderRadius.circular(12),
                           ),
                           child: TextButton(
                             onPressed: () => Navigator.pop(sheetContext),
                             style: TextButton.styleFrom(
-                              padding: const EdgeInsets.symmetric(vertical: 14),
+                              padding: const EdgeInsets.symmetric(vertical: 16),
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(12),
                               ),
@@ -384,7 +385,7 @@ class _DeckManagementScreenState extends ConsumerState<DeckManagementScreen> {
                               }
                             },
                             style: TextButton.styleFrom(
-                              padding: const EdgeInsets.symmetric(vertical: 14),
+                              padding: const EdgeInsets.symmetric(vertical: 16),
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(12),
                               ),
