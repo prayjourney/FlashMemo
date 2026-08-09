@@ -418,7 +418,9 @@ class _StudySetupScreenState extends ConsumerState<StudySetupScreen> {
       }
 
       // 更新扩展单词本数量
+      final deckNotifier = ref.read(deckListProvider.notifier);
       await _deckRepository.updateWordCount(expansionDeck.id);
+      deckNotifier.loadDecks();
 
       AppLogger.i('扩展单词本学习准备完成: 导入 ${newEntries.length} 个新词');
 

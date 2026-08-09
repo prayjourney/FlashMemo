@@ -154,13 +154,11 @@ class _DictionarySearchScreenState extends ConsumerState<DictionarySearchScreen>
 
     if (addableDecks.isEmpty) {
       // 自动创建「我的单词本」并直接添加
-      final deckNotifier = ref.read(deckListProvider.notifier);
       final newDeck = await _deckRepository.getOrCreateDefaultUserDeck();
       if (!mounted) return;
       await _addWordToDeck(entry, newDeck);
       if (mounted) {
         _showTip('已自动创建「我的单词本」并添加');
-        deckNotifier.loadDecks();
       }
       return;
     }
@@ -187,6 +185,8 @@ class _DictionarySearchScreenState extends ConsumerState<DictionarySearchScreen>
 
   /// 添加单词到单词本
   Future<void> _addWordToDeck(DictEntryModel entry, DeckModel deck) async {
+    final deckNotifier = ref.read(deckListProvider.notifier);
+
     // 先检查是否已存在
     final existing = await _wordRepository.getWordsByDeckId(deck.id);
     final isDuplicate = existing.any((w) => w.term.toLowerCase() == entry.word.toLowerCase());
@@ -221,6 +221,7 @@ class _DictionarySearchScreenState extends ConsumerState<DictionarySearchScreen>
           ? (AppLocalizations.of(context)?.defaultDeck ?? deck.name)
           : deck.name;
       _showTip('已添加到「$displayName」');
+      deckNotifier.loadDecks();
     }
   }
 

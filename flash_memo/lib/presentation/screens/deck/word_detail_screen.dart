@@ -86,13 +86,11 @@ class _WordDetailScreenState extends ConsumerState<WordDetailScreen> {
 
     if (addableDecks.isEmpty) {
       // 自动创建「我的单词本」并直接添加
-      final deckNotifier = ref.read(deckListProvider.notifier);
       final newDeck = await _deckRepository.getOrCreateDefaultUserDeck();
       if (!mounted) return;
       await _addWordToDeck(newDeck);
       if (mounted) {
         _showTip('已自动创建「我的单词本」并添加');
-        deckNotifier.loadDecks();
       }
       return;
     }
@@ -120,6 +118,8 @@ class _WordDetailScreenState extends ConsumerState<WordDetailScreen> {
   /// 添加单词到单词本
   Future<void> _addWordToDeck(DeckModel deck) async {
     try {
+      final deckNotifier = ref.read(deckListProvider.notifier);
+
       // 先检查是否已存在
       final existing = await _wordRepository.getWordsByDeckId(deck.id);
       final isDuplicate = existing.any(
@@ -156,6 +156,7 @@ class _WordDetailScreenState extends ConsumerState<WordDetailScreen> {
             ? (AppLocalizations.of(context)?.defaultDeck ?? deck.name)
             : deck.name;
         _showTip('已添加到「$displayName」');
+        deckNotifier.loadDecks();
       }
     } catch (e, stackTrace) {
       AppLogger.e('添加单词失败', error: e, stackTrace: stackTrace);

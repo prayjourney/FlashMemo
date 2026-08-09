@@ -1,7 +1,10 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/logger.dart';
+import '../../../data/repositories/deck_repository.dart';
+import '../../../domain/providers/deck_provider.dart';
 import '../../../data/models/deck_model.dart';
 import '../../../data/models/dict_entry_model.dart';
 import '../../../data/repositories/dictionary_repository.dart';
@@ -10,20 +13,21 @@ import '../../../data/repositories/word_repository.dart';
 
 /// 批量添加单词页面
 /// 支持多行输入，自动从内置词典补全音标、释义、例句
-class BatchAddWordsScreen extends StatefulWidget {
+class BatchAddWordsScreen extends ConsumerStatefulWidget {
   final DeckModel deck;
 
   const BatchAddWordsScreen({super.key, required this.deck});
 
   @override
-  State<BatchAddWordsScreen> createState() => _BatchAddWordsScreenState();
+  ConsumerState<BatchAddWordsScreen> createState() => _BatchAddWordsScreenState();
 }
 
-class _BatchAddWordsScreenState extends State<BatchAddWordsScreen> {
+class _BatchAddWordsScreenState extends ConsumerState<BatchAddWordsScreen> {
   final TextEditingController _controller = TextEditingController();
   final WordRepository _wordRepository = WordRepository();
   final DictionaryRepository _dictRepository = DictionaryRepository();
   final ReviewRepository _reviewRepository = ReviewRepository();
+  final DeckRepository _deckRepository = DeckRepository();
 
   bool _isLoading = false;
   int _parsedCount = 0;
@@ -124,8 +128,15 @@ class _BatchAddWordsScreenState extends State<BatchAddWordsScreen> {
         }
       }
 
+      if (added.isNotEmpty) {
+        await _deckRepository.updateWordCount(widget.deck.id);
+      }
+
       if (mounted) {
         setState(() => _isLoading = false);
+        if (added.isNotEmpty) {
+          ref.read(deckListProvider.notifier).loadDecks();
+        }
         _showResultDialog(
           addedCount: added.length,
           duplicateCount: duplicates.length,

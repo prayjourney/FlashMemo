@@ -12,7 +12,9 @@ import '../../../data/models/word_model.dart';
 import '../../../data/repositories/dictionary_repository.dart';
 import '../../../data/repositories/review_repository.dart';
 import '../../../data/repositories/settings_repository.dart';
+import '../../../data/repositories/deck_repository.dart';
 import '../../../data/repositories/word_repository.dart';
+import '../../../domain/providers/deck_provider.dart';
 
 /// 单词编辑页面
 /// 支持添加新单词和编辑已有单词
@@ -37,6 +39,7 @@ class _WordEditScreenState extends ConsumerState<WordEditScreen> {
   final DictionaryRepository _dictionaryRepository = DictionaryRepository();
   final ReviewRepository _reviewRepository = ReviewRepository();
   final SettingsRepository _settingsRepository = SettingsRepository();
+  final DeckRepository _deckRepository = DeckRepository();
 
   final _termController = TextEditingController();
   final _noteController = TextEditingController();
@@ -167,6 +170,7 @@ class _WordEditScreenState extends ConsumerState<WordEditScreen> {
         }
       } else {
         // 添加模式
+        final deckNotifier = ref.read(deckListProvider.notifier);
         final existing = await _wordRepository.getWordsByDeckId(widget.deck.id);
         final isDuplicate = existing.any(
           (w) => w.term.toLowerCase() == term.toLowerCase(),
@@ -202,9 +206,11 @@ class _WordEditScreenState extends ConsumerState<WordEditScreen> {
               difficulty: _difficulty == 0 ? null : _difficulty,
             );
           }
+          await _deckRepository.updateWordCount(widget.deck.id);
         }
 
         if (mounted) {
+          deckNotifier.loadDecks();
           Navigator.pop(context, true);
         }
       }
