@@ -46,11 +46,9 @@ class DeckListScreen extends ConsumerWidget {
                           ),
                         );
                       },
-
                     );
                   },
                 ),
-      // 添加按钮已移到标题栏右侧
     );
   }
 
@@ -90,7 +88,6 @@ class DeckListScreen extends ConsumerWidget {
       ),
     );
   }
-
 }
 
 /// 单词本卡片组件
@@ -129,7 +126,7 @@ class _DeckCard extends StatelessWidget {
             deck.color % AppTheme.accentColors.length,
           );
 
-    final card = Container(
+    return Container(
       margin: const EdgeInsets.symmetric(vertical: 6),
       decoration: BoxDecoration(
         color: isLight ? AppTheme.lightSurface : AppTheme.darkSurface,
@@ -200,7 +197,5 @@ class _DeckCard extends StatelessWidget {
         ),
       ),
     );
-
-    return card;
   }
 }

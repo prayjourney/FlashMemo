@@ -32,6 +32,7 @@ class DatabaseFields {
   static const String isDefault = 'is_default';
   static const String isSystem = 'is_system';
   static const String wordCount = 'word_count';
+  static const String sortOrder = 'sort_order';
 
   // words 表字段
   static const String deckId = 'deck_id';

@@ -10,17 +10,26 @@ import '../../../l10n/generated/app_localizations.dart';
 import '../../widgets/empty_state_widget.dart';
 
 /// 单词本管理页面
-/// 在设置中管理所有单词本：添加、编辑、删除
-class DeckManagementScreen extends ConsumerWidget {
+/// 在设置中管理所有单词本：添加、编辑、删除、排序
+class DeckManagementScreen extends ConsumerStatefulWidget {
   const DeckManagementScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<DeckManagementScreen> createState() => _DeckManagementScreenState();
+}
+
+class _DeckManagementScreenState extends ConsumerState<DeckManagementScreen> {
+  @override
+  Widget build(BuildContext context) {
     final deckState = ref.watch(deckListProvider);
     final deckNotifier = ref.read(deckListProvider.notifier);
     final theme = Theme.of(context);
     final isLight = theme.brightness == Brightness.light;
     final isMinimal = ref.watch(themeProvider).themeMode == AppThemeMode.minimal;
+
+    // 分离系统单词本和自建单词本
+    final systemDecks = deckState.decks.where((d) => d.isSystem || d.isDefault).toList();
+    final userDecks = deckState.decks.where((d) => !d.isSystem && !d.isDefault).toList();
 
     return Scaffold(
       body: Stack(
@@ -30,12 +39,13 @@ class DeckManagementScreen extends ConsumerWidget {
               : SafeArea(
                   child: deckState.decks.isEmpty
                       ? _buildEmptyState(context)
-                      : ListView.builder(
+                      : SingleChildScrollView(
                           padding: const EdgeInsets.fromLTRB(16, 72, 16, 16),
-                          itemCount: deckState.decks.length + 1,
-                          itemBuilder: (context, index) {
-                            if (index == 0) {
-                              return Padding(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              // 页面标题
+                              Padding(
                                 padding: const EdgeInsets.only(bottom: 8),
                                 child: Text(
                                   '我的单词本',
@@ -45,16 +55,42 @@ class DeckManagementScreen extends ConsumerWidget {
                                         : theme.colorScheme.primary,
                                   ),
                                 ),
-                              );
-                            }
-                            final deck = deckState.decks[index - 1];
-                            return _DeckManagementCard(
-                              deck: deck,
-                              isLight: isLight,
-                              onEdit: () => _showEditDeckDialog(context, deckNotifier, deck),
-                              onDelete: () => _confirmDelete(context, deckNotifier, deck),
-                            );
-                          },
+                              ),
+                              // 系统单词本（固定顺序，不可拖拽）
+                              ...systemDecks.map((deck) => _DeckManagementCard(
+                                    deck: deck,
+                                    isLight: isLight,
+                                    onEdit: () => _showEditDeckDialog(context, deckNotifier, deck),
+                                    onDelete: () => _confirmDelete(context, deckNotifier, deck),
+                                  )),
+                              // 自建单词本区域
+                              if (userDecks.isNotEmpty) ...[
+                                const SizedBox(height: 20),
+                                _buildUserDecksSectionHeader(context, isLight),
+                                const SizedBox(height: 8),
+                                ReorderableListView.builder(
+                                  shrinkWrap: true,
+                                  physics: const NeverScrollableScrollPhysics(),
+                                  itemCount: userDecks.length,
+                                  onReorder: (oldIndex, newIndex) => _handleReorder(userDecks, oldIndex, newIndex),
+                                  proxyDecorator: _proxyDecorator,
+                                  itemBuilder: (context, index) {
+                                    final deck = userDecks[index];
+                                    return _DeckManagementCard(
+                                      key: ValueKey(deck.id),
+                                      index: index,
+                                      deck: deck,
+                                      isLight: isLight,
+                                      showDragHandle: true,
+                                      onEdit: () => _showEditDeckDialog(context, deckNotifier, deck),
+                                      onDelete: () => _confirmDelete(context, deckNotifier, deck),
+                                    );
+                                  },
+                                ),
+                              ],
+                              const SizedBox(height: 32),
+                            ],
+                          ),
                         ),
                 ),
           // 固定导航栏
@@ -144,6 +180,62 @@ class DeckManagementScreen extends ConsumerWidget {
           ),
         ],
       ),
+    );
+  }
+
+  void _handleReorder(List<DeckModel> userDecks, int oldIndex, int newIndex) {
+    if (newIndex > oldIndex) newIndex--;
+    if (oldIndex == newIndex) return;
+
+    final reordered = List<DeckModel>.from(userDecks);
+    final item = reordered.removeAt(oldIndex);
+    reordered.insert(newIndex, item);
+
+    final orderedIds = reordered.map((d) => d.id).toList();
+    ref.read(deckListProvider.notifier).reorderDecks(orderedIds);
+  }
+
+  Widget _proxyDecorator(Widget child, int index, Animation<double> animation) {
+    return AnimatedBuilder(
+      animation: animation,
+      builder: (context, child) {
+        return Material(
+          elevation: 6,
+          borderRadius: BorderRadius.circular(12),
+          color: Colors.transparent,
+          child: child,
+        );
+      },
+      child: child,
+    );
+  }
+
+  Widget _buildUserDecksSectionHeader(BuildContext context, bool isLight) {
+    final theme = Theme.of(context);
+    return Row(
+      children: [
+        Text(
+          '自建单词本',
+          style: theme.textTheme.titleSmall?.copyWith(
+            color: isLight ? AppTheme.lightTextSecondary : AppTheme.darkTextSecondary,
+            fontWeight: FontWeight.w500,
+          ),
+        ),
+        const SizedBox(width: 6),
+        Icon(
+          CupertinoIcons.arrow_up_down_circle,
+          size: 14,
+          color: isLight ? AppTheme.lightTextSecondary : AppTheme.darkTextSecondary,
+        ),
+        const SizedBox(width: 4),
+        Text(
+          '长按拖拽排序',
+          style: theme.textTheme.bodySmall?.copyWith(
+            color: isLight ? AppTheme.lightTextSecondary : AppTheme.darkTextSecondary,
+            fontSize: 12,
+          ),
+        ),
+      ],
     );
   }
 
@@ -316,14 +408,19 @@ class DeckManagementScreen extends ConsumerWidget {
 
 /// 单词本管理卡片
 class _DeckManagementCard extends StatelessWidget {
+  final int? index;
   final DeckModel deck;
   final bool isLight;
+  final bool showDragHandle;
   final VoidCallback onEdit;
   final VoidCallback onDelete;
 
   const _DeckManagementCard({
+    super.key,
+    this.index,
     required this.deck,
     required this.isLight,
+    this.showDragHandle = false,
     required this.onEdit,
     required this.onDelete,
   });
@@ -368,55 +465,68 @@ class _DeckManagementCard extends StatelessWidget {
               ),
       ),
       child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              Container(
-                width: 40,
-                height: 40,
-                decoration: BoxDecoration(
-                  color: accentColor.withOpacity(0.12),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Icon(
-                  isFavorite ? CupertinoIcons.star_fill : CupertinoIcons.folder_fill,
-                  color: accentColor,
-                  size: 20,
-                ),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            Container(
+              width: 40,
+              height: 40,
+              decoration: BoxDecoration(
+                color: accentColor.withOpacity(0.12),
+                borderRadius: BorderRadius.circular(12),
               ),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      _getDisplayName(context),
-                      style: theme.textTheme.titleMedium,
-                    ),
-                    if (deck.description != null && deck.description!.isNotEmpty && !isFavorite)
-                      Padding(
-                        padding: const EdgeInsets.only(top: 4),
-                        child: Text(
-                          deck.description!,
-                          style: theme.textTheme.bodySmall,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
+              child: Icon(
+                isFavorite ? CupertinoIcons.star_fill : CupertinoIcons.folder_fill,
+                color: accentColor,
+                size: 20,
+              ),
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    _getDisplayName(context),
+                    style: theme.textTheme.titleMedium,
+                  ),
+                  if (deck.description != null && deck.description!.isNotEmpty && !isFavorite)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 4),
+                      child: Text(
+                        deck.description!,
+                        style: theme.textTheme.bodySmall,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                       ),
-                  ],
-                ),
+                    ),
+                ],
               ),
+            ),
+            const SizedBox(width: 8),
+            Text(
+              '${deck.wordCount} 词',
+              style: theme.textTheme.bodySmall,
+            ),
+            if (showDragHandle) ...[
               const SizedBox(width: 8),
-              Text(
-                '${deck.wordCount} 词',
-                style: theme.textTheme.bodySmall,
+              ReorderableDragStartListener(
+                index: index ?? 0,
+                child: Icon(
+                  CupertinoIcons.line_horizontal_3,
+                  size: 18,
+                  color: isLight
+                      ? AppTheme.lightTextSecondary.withOpacity(0.4)
+                      : AppTheme.darkTextSecondary.withOpacity(0.4),
+                ),
               ),
             ],
-          ),
+          ],
         ),
-      );
+      ),
+    );
 
     if (deck.isSystem) return card;
 
@@ -446,5 +556,3 @@ class _DeckManagementCard extends StatelessWidget {
     );
   }
 }
-
-

@@ -96,6 +96,26 @@ class DeckListNotifier extends StateNotifier<DeckListState> {
     await _repository.updateWordCount(deckId);
     await loadDecks();
   }
+
+  /// 重新排序单词本（仅调整自建单词本的顺序）
+  /// [orderedDeckIds] 为排序后的自建单词本 ID 列表
+  Future<bool> reorderDecks(List<int> orderedDeckIds) async {
+    try {
+      final orders = <int, int>{};
+      // 自建单词本从 sort_order = 100 开始递增
+      for (var i = 0; i < orderedDeckIds.length; i++) {
+        orders[orderedDeckIds[i]] = 100 + i;
+      }
+      final success = await _repository.updateSortOrders(orders);
+      if (success) {
+        await loadDecks();
+      }
+      return success;
+    } catch (e, stackTrace) {
+      AppLogger.e('重新排序单词本失败', error: e, stackTrace: stackTrace);
+      return false;
+    }
+  }
 }
 
 /// 单词本列表 Provider

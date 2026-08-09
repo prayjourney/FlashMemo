@@ -52,6 +52,7 @@ class AppDatabase {
         ${DatabaseFields.isDefault} INTEGER DEFAULT 0,
         ${DatabaseFields.isSystem} INTEGER DEFAULT 0,
         ${DatabaseFields.wordCount} INTEGER DEFAULT 0,
+        ${DatabaseFields.sortOrder} INTEGER DEFAULT 100,
         ${DatabaseFields.createTime} TEXT,
         ${DatabaseFields.updateTime} TEXT
       )
@@ -705,6 +706,50 @@ class AppDatabase {
       );
       AppLogger.i('数据库升级: 已清理 $result 个单词的冗余例句数据(v16)，例句改为从 dict 表查询');
     }
+    if (oldVersion < 17) {
+      // v16 -> v17: 给 decks 表添加 sort_order 字段，支持单词本手动排序
+      await db.execute(
+        'ALTER TABLE ${DatabaseConstants.tableDecks} ADD COLUMN ${DatabaseFields.sortOrder} INTEGER DEFAULT 100',
+      );
+      AppLogger.i('数据库升级: 已添加 sort_order 字段(v17)');
+
+      // 初始化系统单词本的 sort_order（固定顺序）
+      await db.update(
+        DatabaseConstants.tableDecks,
+        {DatabaseFields.sortOrder: 0},
+        where: '${DatabaseFields.isDefault} = ?',
+        whereArgs: [1],
+      );
+      await db.update(
+        DatabaseConstants.tableDecks,
+        {DatabaseFields.sortOrder: 1},
+        where: '${DatabaseFields.name} = ? AND ${DatabaseFields.isSystem} = ?',
+        whereArgs: ['扩展单词本', 1],
+      );
+      await db.update(
+        DatabaseConstants.tableDecks,
+        {DatabaseFields.sortOrder: 2},
+        where: '${DatabaseFields.name} = ? AND ${DatabaseFields.isSystem} = ?',
+        whereArgs: ['我的收藏', 1],
+      );
+
+      // 初始化用户自建单词本的 sort_order：按创建时间排序，从 100 开始递增
+      final userDecks = await db.query(
+        DatabaseConstants.tableDecks,
+        where: '${DatabaseFields.isSystem} = ? AND ${DatabaseFields.isDefault} = ?',
+        whereArgs: [0, 0],
+        orderBy: '${DatabaseFields.createTime} ASC',
+      );
+      for (var i = 0; i < userDecks.length; i++) {
+        await db.update(
+          DatabaseConstants.tableDecks,
+          {DatabaseFields.sortOrder: 100 + i},
+          where: '${DatabaseFields.id} = ?',
+          whereArgs: [userDecks[i][DatabaseFields.id]],
+        );
+      }
+      AppLogger.i('数据库升级: 已初始化 ${userDecks.length} 个自建单词本的排序(v17)');
+    }
   }
 
   /// 数据库打开回调
@@ -819,6 +864,7 @@ class AppDatabase {
         DatabaseFields.isDefault: 0,
         DatabaseFields.isSystem: 1,
         DatabaseFields.wordCount: 0,
+        DatabaseFields.sortOrder: 1,
         DatabaseFields.createTime: now,
         DatabaseFields.updateTime: now,
       });
@@ -836,6 +882,7 @@ class AppDatabase {
       DatabaseFields.isDefault: 0,
       DatabaseFields.isSystem: 1,
       DatabaseFields.wordCount: 0,
+      DatabaseFields.sortOrder: 2,
       DatabaseFields.createTime: now,
       DatabaseFields.updateTime: now,
     });
@@ -962,6 +1009,7 @@ class AppDatabase {
       DatabaseFields.isDefault: 1,
       DatabaseFields.isSystem: 1,
       DatabaseFields.wordCount: 0,
+      DatabaseFields.sortOrder: 0,
       DatabaseFields.createTime: now,
       DatabaseFields.updateTime: now,
     });

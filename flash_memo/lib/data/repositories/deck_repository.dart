@@ -13,7 +13,7 @@ class DeckRepository {
   Future<Database> get _db async => _appDatabase.database;
 
   /// 获取所有单词本
-  /// 排序规则：默认单词本 → 扩展单词本 → 用户自建单词本
+  /// 排序规则：按 sort_order 升序（系统单词本固定在前，自建单词本可手动调整）
   Future<List<DeckModel>> getAllDecks() async {
     try {
       final db = await _db;
@@ -26,21 +26,9 @@ class DeckRepository {
       );
       final maps = await db.query(
         DatabaseConstants.tableDecks,
-        orderBy: '${DatabaseFields.createTime} DESC',
+        orderBy: '${DatabaseFields.sortOrder} ASC',
       );
-      final decks = maps.map((map) => DeckModel.fromMap(map)).toList();
-      // 按优先级排序：默认(0) → 扩展(1) → 我的收藏(2) → 自建(3)
-      decks.sort((a, b) {
-        int priority(DeckModel d) {
-          if (d.isDefault) return 0;
-          if (d.name == '扩展单词本') return 1;
-          if (d.name == '我的收藏') return 2;
-          if (d.isSystem) return 3;
-          return 4;
-        }
-        return priority(a).compareTo(priority(b));
-      });
-      return decks;
+      return maps.map((map) => DeckModel.fromMap(map)).toList();
     } catch (e, stackTrace) {
       AppLogger.e('获取单词本列表失败', error: e, stackTrace: stackTrace);
       return [];
@@ -92,6 +80,20 @@ class DeckRepository {
     try {
       final db = await _db;
       final now = DateTime.now().toIso8601String();
+
+      // 分配 sort_order：系统单词本固定值，自建单词本取当前最大值 + 1
+      int sortOrder;
+      if (isSystem) {
+        // 系统单词本由调用方或 _onCreate 指定固定 sort_order
+        sortOrder = 0;
+      } else {
+        final result = await db.rawQuery(
+          'SELECT MAX(${DatabaseFields.sortOrder}) as max_sort FROM ${DatabaseConstants.tableDecks}',
+        );
+        final maxSort = (result.first['max_sort'] as int?) ?? 99;
+        sortOrder = maxSort + 1;
+      }
+
       final id = await db.insert(DatabaseConstants.tableDecks, {
         DatabaseFields.name: name,
         DatabaseFields.description: description,
@@ -99,10 +101,11 @@ class DeckRepository {
         DatabaseFields.isDefault: 0,
         DatabaseFields.isSystem: isSystem ? 1 : 0,
         DatabaseFields.wordCount: 0,
+        DatabaseFields.sortOrder: sortOrder,
         DatabaseFields.createTime: now,
         DatabaseFields.updateTime: now,
       });
-      AppLogger.i('创建单词本成功: id=$id, name=$name');
+      AppLogger.i('创建单词本成功: id=$id, name=$name, sort_order=$sortOrder');
       return id;
     } catch (e, stackTrace) {
       AppLogger.e('创建单词本失败: name=$name', error: e, stackTrace: stackTrace);
@@ -249,6 +252,29 @@ class DeckRepository {
       return count > 0;
     } catch (e, stackTrace) {
       AppLogger.e('删除单词本失败: id=$id', error: e, stackTrace: stackTrace);
+      return false;
+    }
+  }
+
+  /// 批量更新单词本排序
+  /// [orders] 为 {deckId: sortOrder} 的映射
+  Future<bool> updateSortOrders(Map<int, int> orders) async {
+    try {
+      final db = await _db;
+      await db.transaction((txn) async {
+        for (final entry in orders.entries) {
+          await txn.update(
+            DatabaseConstants.tableDecks,
+            {DatabaseFields.sortOrder: entry.value},
+            where: '${DatabaseFields.id} = ?',
+            whereArgs: [entry.key],
+          );
+        }
+      });
+      AppLogger.i('更新单词本排序完成: ${orders.length} 个');
+      return true;
+    } catch (e, stackTrace) {
+      AppLogger.e('更新单词本排序失败', error: e, stackTrace: stackTrace);
       return false;
     }
   }
