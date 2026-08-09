@@ -245,115 +245,206 @@ class _DeckManagementScreenState extends ConsumerState<DeckManagementScreen> {
     );
   }
 
-  void _showCreateDeckDialog(BuildContext context, DeckListNotifier notifier) {
-    final nameController = TextEditingController();
-    final descController = TextEditingController();
+  Future<void> _showDeckFormBottomSheet({
+    required BuildContext context,
+    required String title,
+    String? initialName,
+    String? initialDescription,
+    required String confirmText,
+    required Future<bool> Function(String name, String description) onConfirm,
+  }) async {
+    final nameController = TextEditingController(text: initialName ?? '');
+    final descController = TextEditingController(text: initialDescription ?? '');
 
-    showCupertinoDialog(
+    await showModalBottomSheet(
       context: context,
-      builder: (_) => CupertinoAlertDialog(
-        title: const Text('新建单词本'),
-        content: Column(
-          children: [
-            const SizedBox(height: 8),
-            CupertinoTextField(
-              controller: nameController,
-              placeholder: '单词本名称',
-              autofocus: true,
-            ),
-            const SizedBox(height: 8),
-            CupertinoTextField(
-              controller: descController,
-              placeholder: '描述（可选）',
-            ),
-          ],
-        ),
-        actions: [
-          CupertinoDialogAction(
-            isDestructiveAction: true,
-            child: const Text('取消'),
-            onPressed: () => Navigator.pop(context),
-          ),
-          CupertinoDialogAction(
-            child: const Text('创建'),
-            onPressed: () async {
-              final name = nameController.text.trim();
-              if (name.isEmpty) return;
-              final success = await notifier.createDeck(
-                name,
-                description: descController.text.trim(),
-              );
-              if (context.mounted) {
-                if (success) {
-                  Navigator.pop(context);
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text('单词本创建成功'),
-                      behavior: SnackBarBehavior.floating,
-                    ),
-                  );
-                } else {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text('单词本创建失败，请重试'),
-                      behavior: SnackBarBehavior.floating,
-                    ),
-                  );
-                }
-              }
-            },
-          ),
-        ],
+      backgroundColor: Theme.of(context).brightness == Brightness.light
+          ? const Color(0xFFF2F2F7)
+          : const Color(0xFF1C1C1E),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
+      constraints: const BoxConstraints(maxWidth: double.infinity),
+      isScrollControlled: true,
+      builder: (sheetContext) {
+        final theme = Theme.of(sheetContext);
+        final isLight = theme.brightness == Brightness.light;
+
+        return Padding(
+          padding: EdgeInsets.only(
+            bottom: MediaQuery.of(sheetContext).viewInsets.bottom,
+          ),
+          child: SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(
+                    width: 36,
+                    height: 5,
+                    decoration: BoxDecoration(
+                      color: isLight
+                          ? const Color(0xFF000000).withOpacity(0.20)
+                          : const Color(0xFFFFFFFF).withOpacity(0.20),
+                      borderRadius: BorderRadius.circular(2.5),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  Text(
+                    title,
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  const SizedBox(height: 24),
+                  Container(
+                    decoration: BoxDecoration(
+                      color: isLight ? Colors.white : AppTheme.darkSurface,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Column(
+                      children: [
+                        CupertinoTextField(
+                          controller: nameController,
+                          placeholder: '单词本名称',
+                          autofocus: true,
+                          decoration: const BoxDecoration(),
+                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                          style: theme.textTheme.bodyMedium,
+                          placeholderStyle: theme.textTheme.bodyMedium?.copyWith(
+                            color: const Color(0xFF8E8E93),
+                          ),
+                        ),
+                        Divider(
+                          height: 1,
+                          indent: 16,
+                          color: isLight
+                              ? const Color(0xFFE5E5EA)
+                              : Colors.white.withOpacity(0.1),
+                        ),
+                        CupertinoTextField(
+                          controller: descController,
+                          placeholder: '描述（可选）',
+                          decoration: const BoxDecoration(),
+                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                          style: theme.textTheme.bodyMedium,
+                          placeholderStyle: theme.textTheme.bodyMedium?.copyWith(
+                            color: const Color(0xFF8E8E93),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 24),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Container(
+                          decoration: BoxDecoration(
+                            color: isLight ? Colors.white : AppTheme.darkSurface,
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: TextButton(
+                            onPressed: () => Navigator.pop(sheetContext),
+                            style: TextButton.styleFrom(
+                              padding: const EdgeInsets.symmetric(vertical: 14),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                            ),
+                            child: Text(
+                              '取消',
+                              style: theme.textTheme.bodyMedium?.copyWith(
+                                color: const Color(0xFF8E8E93),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Container(
+                          decoration: BoxDecoration(
+                            color: theme.colorScheme.primary,
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: TextButton(
+                            onPressed: () async {
+                              final name = nameController.text.trim();
+                              if (name.isEmpty) return;
+                              final success = await onConfirm(
+                                name,
+                                descController.text.trim(),
+                              );
+                              if (success && sheetContext.mounted) {
+                                Navigator.pop(sheetContext);
+                              }
+                            },
+                            style: TextButton.styleFrom(
+                              padding: const EdgeInsets.symmetric(vertical: 14),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                            ),
+                            child: Text(
+                              confirmText,
+                              style: theme.textTheme.bodyMedium?.copyWith(
+                                color: Colors.white,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  void _showCreateDeckDialog(BuildContext context, DeckListNotifier notifier) {
+    _showDeckFormBottomSheet(
+      context: context,
+      title: '新建单词本',
+      confirmText: '创建',
+      onConfirm: (name, description) async {
+        final success = await notifier.createDeck(
+          name,
+          description: description,
+        );
+        if (success && context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('单词本创建成功'),
+              behavior: SnackBarBehavior.floating,
+            ),
+          );
+        }
+        return success;
+      },
     );
   }
 
   void _showEditDeckDialog(BuildContext context, DeckListNotifier notifier, DeckModel deck) {
-    final nameController = TextEditingController(text: deck.name);
-    final descController = TextEditingController(text: deck.description ?? '');
-
-    showCupertinoDialog(
+    _showDeckFormBottomSheet(
       context: context,
-      builder: (_) => CupertinoAlertDialog(
-        title: const Text('编辑单词本'),
-        content: Column(
-          children: [
-            const SizedBox(height: 8),
-            CupertinoTextField(
-              controller: nameController,
-              placeholder: '单词本名称',
-              autofocus: true,
-            ),
-            const SizedBox(height: 8),
-            CupertinoTextField(
-              controller: descController,
-              placeholder: '描述（可选）',
-            ),
-          ],
-        ),
-        actions: [
-          CupertinoDialogAction(
-            isDestructiveAction: true,
-            child: const Text('取消'),
-            onPressed: () => Navigator.pop(context),
-          ),
-          CupertinoDialogAction(
-            child: const Text('保存'),
-            onPressed: () async {
-              final name = nameController.text.trim();
-              if (name.isEmpty) return;
-              final success = await notifier.updateDeck(
-                deck.id,
-                name: name,
-                description: descController.text.trim(),
-              );
-              if (success && context.mounted) {
-                Navigator.pop(context);
-              }
-            },
-          ),
-        ],
-      ),
+      title: '编辑单词本',
+      initialName: deck.name,
+      initialDescription: deck.description,
+      confirmText: '保存',
+      onConfirm: (name, description) async {
+        return await notifier.updateDeck(
+          deck.id,
+          name: name,
+          description: description,
+        );
+      },
     );
   }
 
