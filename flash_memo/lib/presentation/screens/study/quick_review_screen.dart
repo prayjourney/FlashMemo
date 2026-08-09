@@ -7,6 +7,7 @@ import '../../../data/models/word_model.dart';
 import '../../../data/repositories/settings_repository.dart';
 import '../../../data/repositories/word_repository.dart';
 import '../../../domain/services/tts_service.dart';
+import '../../widgets/custom_action_sheet.dart';
 import '../../widgets/flashcard_widget.dart';
 
 /// 随机快速复习页面
@@ -103,20 +104,17 @@ class _QuickReviewScreenState extends State<QuickReviewScreen> {
 
   /// 显示完成对话框
   void _showCompleteDialog() {
-    showCupertinoDialog(
+    showCustomActionSheet(
       context: context,
-      builder: (_) => CupertinoAlertDialog(
-        title: const Text('复习完成'),
-        content: Text('本次快速复习了 ${_words.length} 个单词'),
-        actions: [
-          CupertinoDialogAction(
-            onPressed: () {
-              Navigator.pop(context);
-              Navigator.pop(context);
-            },
-            child: const Text('确定'),
-          ),
-        ],
+      title: '复习完成',
+      message: '本次快速复习了 ${_words.length} 个单词',
+      actions: [],
+      cancelButton: CustomActionSheetAction(
+        onPressed: () {
+          Navigator.pop(context);
+          Navigator.pop(context);
+        },
+        child: const Text('确定'),
       ),
     );
   }

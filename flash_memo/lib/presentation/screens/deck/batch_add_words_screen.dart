@@ -181,74 +181,128 @@ class _BatchAddWordsScreenState extends ConsumerState<BatchAddWordsScreen> {
     final theme = Theme.of(context);
     final isLight = theme.brightness == Brightness.light;
 
-    showCupertinoDialog(
+    showModalBottomSheet(
       context: context,
-      builder: (_) => CupertinoAlertDialog(
-        title: const Text('批量添加结果'),
-        content: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const SizedBox(height: 12),
-              Row(
-                children: [
-                  const Icon(CupertinoIcons.checkmark_circle_fill, color: Color(0xFF34C759), size: 18),
-                  const SizedBox(width: 8),
-                  Text('成功添加 $addedCount 个单词'),
-                ],
-              ),
-              const SizedBox(height: 8),
-              Row(
-                children: [
-                  const Icon(CupertinoIcons.arrow_2_circlepath, color: Color(0xFFFF9500), size: 18),
-                  const SizedBox(width: 8),
-                  Text('跳过 $duplicateCount 个已存在'),
-                ],
-              ),
-              const SizedBox(height: 8),
-              Row(
-                children: [
-                  const Icon(CupertinoIcons.xmark_circle_fill, color: Color(0xFFFF3B30), size: 18),
-                  const SizedBox(width: 8),
-                  Text('未找到 $notFoundCount 个单词'),
-                ],
-              ),
-              if (notFoundWords.isNotEmpty) ...[
-                const SizedBox(height: 12),
-                Text(
-                  '以下单词未找到：',
-                  style: theme.textTheme.labelSmall?.copyWith(
-                    color: isLight ? AppTheme.lightTextSecondary : AppTheme.darkTextSecondary,
+      backgroundColor: isLight ? const Color(0xFFF2F2F7) : const Color(0xFF1C1C1E),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      constraints: const BoxConstraints(maxWidth: double.infinity),
+      builder: (sheetContext) {
+        return SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  width: 36,
+                  height: 5,
+                  decoration: BoxDecoration(
+                    color: isLight
+                        ? const Color(0xFF000000).withOpacity(0.20)
+                        : const Color(0xFFFFFFFF).withOpacity(0.20),
+                    borderRadius: BorderRadius.circular(2.5),
                   ),
                 ),
                 const SizedBox(height: 4),
-                Wrap(
-                  spacing: 6,
-                  runSpacing: 4,
-                  children: notFoundWords.map((w) => Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                    decoration: BoxDecoration(
-                      color: isLight ? AppTheme.lightSurface : AppTheme.darkSurface,
-                      borderRadius: BorderRadius.circular(4),
+                Text(
+                  '批量添加结果',
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    fontWeight: FontWeight.w400,
+                    color: isLight ? Colors.black54 : Colors.white60,
+                  ),
+                ),
+                const SizedBox(height: 24),
+                Container(
+                  decoration: BoxDecoration(
+                    color: isLight ? Colors.white : const Color(0xFF2C2C2E),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          const Icon(CupertinoIcons.checkmark_circle_fill, color: Color(0xFF34C759), size: 18),
+                          const SizedBox(width: 8),
+                          Text('成功添加 $addedCount 个单词'),
+                        ],
+                      ),
+                      const SizedBox(height: 8),
+                      Row(
+                        children: [
+                          const Icon(CupertinoIcons.arrow_2_circlepath, color: Color(0xFFFF9500), size: 18),
+                          const SizedBox(width: 8),
+                          Text('跳过 $duplicateCount 个已存在'),
+                        ],
+                      ),
+                      const SizedBox(height: 8),
+                      Row(
+                        children: [
+                          const Icon(CupertinoIcons.xmark_circle_fill, color: Color(0xFFFF3B30), size: 18),
+                          const SizedBox(width: 8),
+                          Text('未找到 $notFoundCount 个单词'),
+                        ],
+                      ),
+                      if (notFoundWords.isNotEmpty) ...[
+                        const SizedBox(height: 12),
+                        Text(
+                          '以下单词未找到：',
+                          style: theme.textTheme.labelSmall?.copyWith(
+                            color: isLight ? AppTheme.lightTextSecondary : AppTheme.darkTextSecondary,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Wrap(
+                          spacing: 6,
+                          runSpacing: 4,
+                          children: notFoundWords.map((w) => Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                            decoration: BoxDecoration(
+                              color: isLight ? AppTheme.lightSurface : AppTheme.darkSurface,
+                              borderRadius: BorderRadius.circular(4),
+                            ),
+                            child: Text(
+                              w,
+                              style: theme.textTheme.labelSmall,
+                            ),
+                          )).toList(),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 24),
+                Container(
+                  decoration: BoxDecoration(
+                    color: isLight ? Colors.white : const Color(0xFF2C2C2E),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: TextButton(
+                    onPressed: () => Navigator.pop(sheetContext),
+                    style: TextButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(vertical: 16),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
                     ),
                     child: Text(
-                      w,
-                      style: theme.textTheme.labelSmall,
+                      '确定',
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: theme.colorScheme.primary,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
-                  )).toList(),
+                  ),
                 ),
               ],
-            ],
+            ),
           ),
-        ),
-        actions: [
-          CupertinoDialogAction(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('确定'),
-          ),
-        ],
-      ),
+        );
+      },
     );
   }
 

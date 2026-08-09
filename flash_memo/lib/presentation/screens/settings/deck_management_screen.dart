@@ -7,6 +7,7 @@ import '../../../core/theme/theme_provider.dart';
 import '../../../data/models/deck_model.dart';
 import '../../../domain/providers/deck_provider.dart';
 import '../../../l10n/generated/app_localizations.dart';
+import '../../widgets/custom_action_sheet.dart';
 import '../../widgets/empty_state_widget.dart';
 
 /// 单词本管理页面
@@ -453,17 +454,14 @@ class _DeckManagementScreenState extends ConsumerState<DeckManagementScreen> {
 
   void _confirmDelete(BuildContext context, DeckListNotifier notifier, DeckModel deck) {
     if (deck.isDefault || deck.isSystem) {
-      showCupertinoDialog(
+      showCustomActionSheet(
         context: context,
-        builder: (_) => CupertinoAlertDialog(
-          title: const Text('无法删除'),
-          content: Text(deck.isDefault ? '默认单词本不能删除。' : '系统单词本不能删除。'),
-          actions: [
-            CupertinoDialogAction(
-              onPressed: () => Navigator.pop(context),
-              child: const Text('知道了'),
-            ),
-          ],
+        title: '无法删除',
+        message: deck.isDefault ? '默认单词本不能删除。' : '系统单词本不能删除。',
+        actions: [],
+        cancelButton: CustomActionSheetAction(
+          onPressed: () => Navigator.pop(context),
+          child: const Text('知道了'),
         ),
       );
       return;
@@ -473,25 +471,23 @@ class _DeckManagementScreenState extends ConsumerState<DeckManagementScreen> {
         ? (AppLocalizations.of(context)?.defaultDeck ?? deck.name)
         : deck.name;
 
-    showCupertinoDialog(
+    showCustomActionSheet(
       context: context,
-      builder: (_) => CupertinoAlertDialog(
-        title: const Text('删除单词本'),
-        content: Text('确定要删除「$displayName」吗？此操作不可恢复，单词本中的所有单词也将被删除。'),
-        actions: [
-          CupertinoDialogAction(
-            child: const Text('取消'),
-            onPressed: () => Navigator.pop(context),
-          ),
-          CupertinoDialogAction(
-            isDestructiveAction: true,
-            child: const Text('删除'),
-            onPressed: () async {
-              await notifier.deleteDeck(deck.id);
-              if (context.mounted) Navigator.pop(context);
-            },
-          ),
-        ],
+      title: '删除单词本',
+      message: '确定要删除「$displayName」吗？此操作不可恢复，单词本中的所有单词也将被删除。',
+      actions: [
+        CustomActionSheetAction(
+          onPressed: () async {
+            await notifier.deleteDeck(deck.id);
+            if (context.mounted) Navigator.pop(context);
+          },
+          isDestructive: true,
+          child: const Text('删除'),
+        ),
+      ],
+      cancelButton: CustomActionSheetAction(
+        onPressed: () => Navigator.pop(context),
+        child: const Text('取消'),
       ),
     );
   }

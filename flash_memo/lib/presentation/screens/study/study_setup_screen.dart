@@ -14,6 +14,7 @@ import '../../../data/repositories/study_log_repository.dart';
 import '../../../data/repositories/word_repository.dart';
 import '../../../domain/providers/deck_provider.dart';
 import '../../../l10n/generated/app_localizations.dart';
+import '../../widgets/custom_action_sheet.dart';
 import '../../widgets/empty_state_widget.dart';
 import '../settings/study_plan_screen.dart';
 import '../deck/deck_list_screen.dart';
@@ -119,66 +120,145 @@ class _StudySetupScreenState extends ConsumerState<StudySetupScreen> {
     final isLight = theme.brightness == Brightness.light;
     final percent = (pauseData.progress * 100).round();
 
-    showCupertinoDialog(
+    showModalBottomSheet(
       context: context,
-      barrierDismissible: false,
-      builder: (_) => CupertinoAlertDialog(
-        title: const Text('继续上次学习？'),
-        content: Padding(
-          padding: const EdgeInsets.only(top: 12),
-          child: Column(
-            children: [
-              Text(
-                '上次学习完成了 $percent%，还剩 ${pauseData.remainingCount} 个单词',
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 8),
-              ClipRRect(
-                borderRadius: BorderRadius.circular(4),
-                child: LinearProgressIndicator(
-                  value: pauseData.progress,
-                  backgroundColor: isLight
-                      ? AppTheme.lightBackground
-                      : AppTheme.darkBackground,
-                  valueColor: AlwaysStoppedAnimation<Color>(theme.colorScheme.primary),
-                  minHeight: 6,
-                ),
-              ),
-            ],
-          ),
-        ),
-        actions: [
-          CupertinoDialogAction(
-            onPressed: () async {
-              Navigator.pop(context);
-              await _settingsRepository.setSetting('study_session_pause', '');
-            },
-            isDestructiveAction: true,
-            child: const Text('重新开始'),
-          ),
-          CupertinoDialogAction(
-            onPressed: () async {
-              Navigator.pop(context);
-              final deck = await _deckRepository.getDeckById(pauseData.deckId);
-              if (deck != null && mounted) {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (_) => FlashcardScreen(
-                      deck: deck,
-                      newWordCount: pauseData.newWordCount,
-                      reviewCount: pauseData.reviewCount,
-                      resumeData: pauseData,
-                    ),
-                  ),
-                ).then((_) => _loadStreak());
-              }
-            },
-            isDefaultAction: true,
-            child: const Text('继续学习'),
-          ),
-        ],
+      backgroundColor: isLight ? const Color(0xFFF2F2F7) : const Color(0xFF1C1C1E),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
+      constraints: const BoxConstraints(maxWidth: double.infinity),
+      isDismissible: false,
+      builder: (sheetContext) {
+        return SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  width: 36,
+                  height: 5,
+                  decoration: BoxDecoration(
+                    color: isLight
+                        ? const Color(0xFF000000).withOpacity(0.20)
+                        : const Color(0xFFFFFFFF).withOpacity(0.20),
+                    borderRadius: BorderRadius.circular(2.5),
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  '继续上次学习？',
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    fontWeight: FontWeight.w400,
+                    color: isLight ? Colors.black54 : Colors.white60,
+                  ),
+                ),
+                const SizedBox(height: 24),
+                Container(
+                  decoration: BoxDecoration(
+                    color: isLight ? Colors.white : const Color(0xFF2C2C2E),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    children: [
+                      Text(
+                        '上次学习完成了 $percent%，还剩 ${pauseData.remainingCount} 个单词',
+                        textAlign: TextAlign.center,
+                        style: theme.textTheme.bodyMedium,
+                      ),
+                      const SizedBox(height: 8),
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(4),
+                        child: LinearProgressIndicator(
+                          value: pauseData.progress,
+                          backgroundColor: isLight
+                              ? AppTheme.lightBackground
+                              : AppTheme.darkBackground,
+                          valueColor: AlwaysStoppedAnimation<Color>(theme.colorScheme.primary),
+                          minHeight: 6,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 24),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Container(
+                        decoration: BoxDecoration(
+                          color: isLight ? Colors.white : const Color(0xFF2C2C2E),
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: TextButton(
+                          onPressed: () async {
+                            Navigator.pop(sheetContext);
+                            await _settingsRepository.setSetting('study_session_pause', '');
+                          },
+                          style: TextButton.styleFrom(
+                            padding: const EdgeInsets.symmetric(vertical: 16),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                          ),
+                          child: Text(
+                            '重新开始',
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              color: const Color(0xFFFF3B30),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Container(
+                        decoration: BoxDecoration(
+                          color: theme.colorScheme.primary,
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: TextButton(
+                          onPressed: () async {
+                            Navigator.pop(sheetContext);
+                            final deck = await _deckRepository.getDeckById(pauseData.deckId);
+                            if (deck != null && mounted) {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (_) => FlashcardScreen(
+                                    deck: deck,
+                                    newWordCount: pauseData.newWordCount,
+                                    reviewCount: pauseData.reviewCount,
+                                    resumeData: pauseData,
+                                  ),
+                                ),
+                              ).then((_) => _loadStreak());
+                            }
+                          },
+                          style: TextButton.styleFrom(
+                            padding: const EdgeInsets.symmetric(vertical: 16),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                          ),
+                          child: Text(
+                            '继续学习',
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              color: Colors.white,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        );
+      },
     );
   }
 
@@ -541,17 +621,14 @@ class _StudySetupScreenState extends ConsumerState<StudySetupScreen> {
   }
 
   void _showSelectDeckHint() {
-    showCupertinoDialog(
+    showCustomActionSheet(
       context: context,
-      builder: (_) => CupertinoAlertDialog(
-        title: const Text('请选择单词本'),
-        content: const Text('你需要先选择一个单词本才能开始学习'),
-        actions: [
-          CupertinoDialogAction(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('确定'),
-          ),
-        ],
+      title: '请选择单词本',
+      message: '你需要先选择一个单词本才能开始学习',
+      actions: [],
+      cancelButton: CustomActionSheetAction(
+        onPressed: () => Navigator.pop(context),
+        child: const Text('确定'),
       ),
     );
   }

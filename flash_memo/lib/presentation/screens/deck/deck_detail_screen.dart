@@ -712,22 +712,20 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
       return;
     }
 
-    final confirmed = await showCupertinoDialog<bool>(
+    final confirmed = await showCustomActionSheet<bool>(
       context: context,
-      builder: (_) => CupertinoAlertDialog(
-        title: const Text('删除单词'),
-        content: const Text('确定要删除这个单词吗？'),
-        actions: [
-          CupertinoDialogAction(
-            child: const Text('取消'),
-            onPressed: () => Navigator.pop(context, false),
-          ),
-          CupertinoDialogAction(
-            isDestructiveAction: true,
-            child: const Text('删除'),
-            onPressed: () => Navigator.pop(context, true),
-          ),
-        ],
+      title: '删除单词',
+      message: '确定要删除这个单词吗？',
+      actions: [
+        CustomActionSheetAction(
+          onPressed: () => Navigator.pop(context, true),
+          isDestructive: true,
+          child: const Text('删除'),
+        ),
+      ],
+      cancelButton: CustomActionSheetAction(
+        onPressed: () => Navigator.pop(context, false),
+        child: const Text('取消'),
       ),
     );
 
