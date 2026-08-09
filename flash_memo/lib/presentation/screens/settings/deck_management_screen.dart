@@ -68,26 +68,28 @@ class _DeckManagementScreenState extends ConsumerState<DeckManagementScreen> {
                                 const SizedBox(height: 20),
                                 _buildUserDecksSectionHeader(context, isLight, isMinimal),
                                 const SizedBox(height: 8),
-                                ReorderableListView.builder(
-                                  shrinkWrap: true,
-                                  physics: const NeverScrollableScrollPhysics(),
-                                  buildDefaultDragHandles: false,
-                                  itemCount: userDecks.length,
-                                  onReorder: (oldIndex, newIndex) => _handleReorder(userDecks, oldIndex, newIndex),
-                                  proxyDecorator: _proxyDecorator,
-                                  itemBuilder: (context, index) {
-                                    final deck = userDecks[index];
-                                    return ReorderableDelayedDragStartListener(
-                                      key: ValueKey(deck.id),
-                                      index: index,
-                                      child: _DeckManagementCard(
-                                        deck: deck,
-                                        isLight: isLight,
-                                        onEdit: () => _showEditDeckDialog(context, deckNotifier, deck),
-                                        onDelete: () => _confirmDelete(context, deckNotifier, deck),
-                                      ),
-                                    );
-                                  },
+                                SlidableAutoCloseBehavior(
+                                  child: ReorderableListView.builder(
+                                    shrinkWrap: true,
+                                    physics: const NeverScrollableScrollPhysics(),
+                                    buildDefaultDragHandles: false,
+                                    itemCount: userDecks.length,
+                                    onReorder: (oldIndex, newIndex) => _handleReorder(userDecks, oldIndex, newIndex),
+                                    proxyDecorator: _proxyDecorator,
+                                    itemBuilder: (context, index) {
+                                      final deck = userDecks[index];
+                                      return ReorderableDelayedDragStartListener(
+                                        key: ValueKey(deck.id),
+                                        index: index,
+                                        child: _DeckManagementCard(
+                                          deck: deck,
+                                          isLight: isLight,
+                                          onEdit: () => _showEditDeckDialog(context, deckNotifier, deck),
+                                          onDelete: () => _confirmDelete(context, deckNotifier, deck),
+                                        ),
+                                      );
+                                    },
+                                  ),
                                 ),
                               ],
                               const SizedBox(height: 32),
@@ -619,6 +621,7 @@ class _DeckManagementCard extends StatelessWidget {
     if (deck.isSystem) return card;
 
     return Slidable(
+      groupTag: 'deck_management',
       endActionPane: ActionPane(
         motion: const BehindMotion(),
         extentRatio: deck.isDefault ? 0.25 : 0.5,
