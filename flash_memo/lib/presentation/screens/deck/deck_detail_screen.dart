@@ -21,6 +21,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_slidable/flutter_slidable.dart';
 import 'package:share_plus/share_plus.dart';
 import '../../widgets/custom_action_sheet.dart';
+import '../../../data/repositories/dictionary_repository.dart';
 
 /// 单词本详情页面
 /// 展示单词本信息和单词列表
@@ -419,7 +420,7 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
                                 }
                               },
                               onDelete: () => _deleteWord(word),
-                              onPreview: () => _showPreviewSheet(word, isLight),
+                              onPreview: () async => _showPreviewSheet(word, isLight),
                               onShare: () => _shareWord(word),
                               onNote: () async {
                                 final result = await Navigator.push<bool>(
@@ -779,8 +780,17 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
   }
 
   /// 预览单词：底部弹出面板
-  void _showPreviewSheet(WordModel word, bool isLight) {
+  Future<void> _showPreviewSheet(WordModel word, bool isLight) async {
     final theme = Theme.of(context);
+
+    // 例句为空时回查词典
+    if (word.exampleSentence == null || word.exampleSentence!.isEmpty) {
+      final dictInfo = await DictionaryRepository().getQuickInfo(word.term);
+      final dictExample = dictInfo['example'];
+      if (dictExample != null && dictExample.isNotEmpty) {
+        word = word.copyWith(exampleSentence: dictExample);
+      }
+    }
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
