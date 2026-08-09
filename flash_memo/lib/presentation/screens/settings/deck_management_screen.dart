@@ -66,24 +66,26 @@ class _DeckManagementScreenState extends ConsumerState<DeckManagementScreen> {
                               // 自建单词本区域
                               if (userDecks.isNotEmpty) ...[
                                 const SizedBox(height: 20),
-                                _buildUserDecksSectionHeader(context, isLight),
+                                _buildUserDecksSectionHeader(context, isLight, isMinimal),
                                 const SizedBox(height: 8),
                                 ReorderableListView.builder(
                                   shrinkWrap: true,
                                   physics: const NeverScrollableScrollPhysics(),
+                                  buildDefaultDragHandles: false,
                                   itemCount: userDecks.length,
                                   onReorder: (oldIndex, newIndex) => _handleReorder(userDecks, oldIndex, newIndex),
                                   proxyDecorator: _proxyDecorator,
                                   itemBuilder: (context, index) {
                                     final deck = userDecks[index];
-                                    return _DeckManagementCard(
+                                    return ReorderableDelayedDragStartListener(
                                       key: ValueKey(deck.id),
                                       index: index,
-                                      deck: deck,
-                                      isLight: isLight,
-                                      showDragHandle: true,
-                                      onEdit: () => _showEditDeckDialog(context, deckNotifier, deck),
-                                      onDelete: () => _confirmDelete(context, deckNotifier, deck),
+                                      child: _DeckManagementCard(
+                                        deck: deck,
+                                        isLight: isLight,
+                                        onEdit: () => _showEditDeckDialog(context, deckNotifier, deck),
+                                        onDelete: () => _confirmDelete(context, deckNotifier, deck),
+                                      ),
                                     );
                                   },
                                 ),
@@ -210,29 +212,24 @@ class _DeckManagementScreenState extends ConsumerState<DeckManagementScreen> {
     );
   }
 
-  Widget _buildUserDecksSectionHeader(BuildContext context, bool isLight) {
+  Widget _buildUserDecksSectionHeader(BuildContext context, bool isLight, bool isMinimal) {
     final theme = Theme.of(context);
-    return Row(
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
           '自建单词本',
-          style: theme.textTheme.titleSmall?.copyWith(
-            color: isLight ? AppTheme.lightTextSecondary : AppTheme.darkTextSecondary,
-            fontWeight: FontWeight.w500,
+          style: theme.textTheme.titleLarge?.copyWith(
+            color: isMinimal
+                ? theme.colorScheme.primary.withOpacity(0.7)
+                : theme.colorScheme.primary,
           ),
         ),
-        const SizedBox(width: 6),
-        Icon(
-          CupertinoIcons.arrow_up_down_circle,
-          size: 14,
-          color: isLight ? AppTheme.lightTextSecondary : AppTheme.darkTextSecondary,
-        ),
-        const SizedBox(width: 4),
+        const SizedBox(height: 4),
         Text(
-          '长按拖拽排序',
+          '上下拖动可以排序',
           style: theme.textTheme.bodySmall?.copyWith(
             color: isLight ? AppTheme.lightTextSecondary : AppTheme.darkTextSecondary,
-            fontSize: 12,
           ),
         ),
       ],
@@ -408,19 +405,15 @@ class _DeckManagementScreenState extends ConsumerState<DeckManagementScreen> {
 
 /// 单词本管理卡片
 class _DeckManagementCard extends StatelessWidget {
-  final int? index;
   final DeckModel deck;
   final bool isLight;
-  final bool showDragHandle;
   final VoidCallback onEdit;
   final VoidCallback onDelete;
 
   const _DeckManagementCard({
     super.key,
-    this.index,
     required this.deck,
     required this.isLight,
-    this.showDragHandle = false,
     required this.onEdit,
     required this.onDelete,
   });
@@ -510,19 +503,6 @@ class _DeckManagementCard extends StatelessWidget {
               '${deck.wordCount} 词',
               style: theme.textTheme.bodySmall,
             ),
-            if (showDragHandle) ...[
-              const SizedBox(width: 8),
-              ReorderableDragStartListener(
-                index: index ?? 0,
-                child: Icon(
-                  CupertinoIcons.line_horizontal_3,
-                  size: 18,
-                  color: isLight
-                      ? AppTheme.lightTextSecondary.withOpacity(0.4)
-                      : AppTheme.darkTextSecondary.withOpacity(0.4),
-                ),
-              ),
-            ],
           ],
         ),
       ),
