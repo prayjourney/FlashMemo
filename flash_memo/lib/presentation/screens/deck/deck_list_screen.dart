@@ -144,56 +144,73 @@ class _DeckCard extends StatelessWidget {
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(16),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              Container(
-                width: 40,
-                height: 40,
-                decoration: BoxDecoration(
-                  color: accentColor.withOpacity(0.12),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Icon(
-                  isFavorite ? CupertinoIcons.star_fill : CupertinoIcons.folder_fill,
-                  color: accentColor,
-                  size: 20,
-                ),
-              ),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      _getDisplayName(context),
-                      style: theme.textTheme.titleMedium,
+        child: Stack(
+          children: [
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  Container(
+                    width: 40,
+                    height: 40,
+                    decoration: BoxDecoration(
+                      color: accentColor.withOpacity(0.12),
+                      borderRadius: BorderRadius.circular(12),
                     ),
-                    if (deck.description != null && deck.description!.isNotEmpty)
-                      Padding(
-                        padding: const EdgeInsets.only(top: 2),
-                        child: Text(
-                          deck.description!,
-                          style: theme.textTheme.bodySmall,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
+                    child: Icon(
+                      isFavorite ? CupertinoIcons.star_fill : CupertinoIcons.folder_fill,
+                      color: accentColor,
+                      size: 20,
+                    ),
+                  ),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          _getDisplayName(context),
+                          style: theme.textTheme.titleMedium,
                         ),
-                      ),
-                  ],
+                        if (deck.description != null && deck.description!.isNotEmpty)
+                          Padding(
+                            padding: const EdgeInsets.only(top: 2),
+                            child: Text(
+                              deck.description!,
+                              style: theme.textTheme.bodySmall,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.only(left: 8),
+                    child: Text(
+                      '${deck.wordCount} 词',
+                      style: theme.textTheme.bodySmall,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            // 系统单词本右上角标识
+            if (deck.isSystem)
+              Positioned(
+                top: 8,
+                right: 16,
+                child: Icon(
+                  CupertinoIcons.checkmark_seal_fill,
+                  size: 12,
+                  color: isLight
+                      ? AppTheme.lightTextSecondary.withOpacity(0.35)
+                      : AppTheme.darkTextSecondary.withOpacity(0.35),
                 ),
               ),
-              Padding(
-                padding: const EdgeInsets.only(left: 8),
-                child: Text(
-                  '${deck.wordCount} 词',
-                  style: theme.textTheme.bodySmall,
-                ),
-              ),
-            ],
-          ),
+          ],
         ),
       ),
     );
