@@ -783,13 +783,28 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
   Future<void> _showPreviewSheet(WordModel word, bool isLight) async {
     final theme = Theme.of(context);
 
-    // 例句为空时回查词典
-    if (word.exampleSentence == null || word.exampleSentence!.isEmpty) {
+    // 字段为空时回查词典补全
+    if (word.definition?.isNotEmpty != true ||
+        word.phonetic?.isNotEmpty != true ||
+        word.exampleSentence?.isNotEmpty != true) {
       final dictInfo = await DictionaryRepository().getQuickInfo(word.term);
-      final dictExample = dictInfo['example'];
-      if (dictExample != null && dictExample.isNotEmpty) {
-        word = word.copyWith(exampleSentence: dictExample);
-      }
+      word = word.copyWith(
+        definition: word.definition?.isNotEmpty == true
+            ? word.definition
+            : (dictInfo['definition']?.isNotEmpty == true
+                ? dictInfo['definition']
+                : word.definition),
+        phonetic: word.phonetic?.isNotEmpty == true
+            ? word.phonetic
+            : (dictInfo['phonetic']?.isNotEmpty == true
+                ? dictInfo['phonetic']
+                : word.phonetic),
+        exampleSentence: word.exampleSentence?.isNotEmpty == true
+            ? word.exampleSentence
+            : (dictInfo['example']?.isNotEmpty == true
+                ? dictInfo['example']
+                : word.exampleSentence),
+      );
     }
     showModalBottomSheet(
       context: context,

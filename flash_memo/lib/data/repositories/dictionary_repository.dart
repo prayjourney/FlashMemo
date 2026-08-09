@@ -81,7 +81,7 @@ class DictionaryRepository {
     final entry = await lookup(word);
     return {
       'phonetic': entry?.phonetic,
-      'definition': entry?.definition ?? entry?.translation,
+      'definition': entry?.translation ?? entry?.definition,
       'example': entry?.example,
     };
   }

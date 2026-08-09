@@ -141,7 +141,11 @@ class _WordDetailScreenState extends ConsumerState<WordDetailScreen> {
         term: widget.entry.word,
         phonetic: widget.entry.phonetic,
         phoneticUs: widget.entry.phoneticUs,
-        definition: widget.entry.translation ?? widget.entry.definition ?? '',
+        definition: (widget.entry.translation?.isNotEmpty == true)
+            ? widget.entry.translation!
+            : (widget.entry.definition?.isNotEmpty == true)
+                ? widget.entry.definition!
+                : '',
         source: 1, // 从词典导入
       );
 
@@ -213,8 +217,12 @@ class _WordDetailScreenState extends ConsumerState<WordDetailScreen> {
     final isLight = theme.brightness == Brightness.light;
     final entry = widget.entry;
 
-    final definition = entry.translation ?? entry.definition ?? '';
-    final hasExample = entry.example != null && entry.example!.isNotEmpty;
+    final definition = (entry.translation?.isNotEmpty == true)
+        ? entry.translation!
+        : (entry.definition?.isNotEmpty == true)
+            ? entry.definition!
+            : '';
+    final hasExample = entry.example?.isNotEmpty == true;
 
     return Scaffold(
       body: Stack(

@@ -28,7 +28,28 @@ class WordRepository {
         ${limit != null ? 'LIMIT $limit' : ''}
       ''';
       final maps = await db.rawQuery(sql, [deckId]);
-      return maps.map((map) => WordModel.fromMap(map)).toList();
+      final words = maps.map((map) => WordModel.fromMap(map)).toList();
+      // 字段为空时回查词典补全
+      for (var i = 0; i < words.length; i++) {
+        final word = words[i];
+        if (word.definition?.isNotEmpty != true ||
+            word.phonetic?.isNotEmpty != true) {
+          final dictInfo = await DictionaryRepository().getQuickInfo(word.term);
+          words[i] = word.copyWith(
+            definition: word.definition?.isNotEmpty == true
+                ? word.definition
+                : (dictInfo['definition']?.isNotEmpty == true
+                    ? dictInfo['definition']
+                    : word.definition),
+            phonetic: word.phonetic?.isNotEmpty == true
+                ? word.phonetic
+                : (dictInfo['phonetic']?.isNotEmpty == true
+                    ? dictInfo['phonetic']
+                    : word.phonetic),
+          );
+        }
+      }
+      return words;
     } catch (e, stackTrace) {
       AppLogger.e('获取单词列表失败: deckId=$deckId', error: e, stackTrace: stackTrace);
       return [];
@@ -49,13 +70,28 @@ class WordRepository {
       ''', [id]);
       if (maps.isNotEmpty) {
         var word = WordModel.fromMap(maps.first);
-        // 用户未自定义例句时，回查词典获取默认例句
-        if (word.exampleSentence == null || word.exampleSentence!.isEmpty) {
+        // 字段为空时回查词典补全
+        if (word.definition?.isNotEmpty != true ||
+            word.phonetic?.isNotEmpty != true ||
+            word.exampleSentence?.isNotEmpty != true) {
           final dictInfo = await DictionaryRepository().getQuickInfo(word.term);
-          final dictExample = dictInfo['example'];
-          if (dictExample != null && dictExample.isNotEmpty) {
-            word = word.copyWith(exampleSentence: dictExample);
-          }
+          word = word.copyWith(
+            definition: word.definition?.isNotEmpty == true
+                ? word.definition
+                : (dictInfo['definition']?.isNotEmpty == true
+                    ? dictInfo['definition']
+                    : word.definition),
+            phonetic: word.phonetic?.isNotEmpty == true
+                ? word.phonetic
+                : (dictInfo['phonetic']?.isNotEmpty == true
+                    ? dictInfo['phonetic']
+                    : word.phonetic),
+            exampleSentence: word.exampleSentence?.isNotEmpty == true
+                ? word.exampleSentence
+                : (dictInfo['example']?.isNotEmpty == true
+                    ? dictInfo['example']
+                    : word.exampleSentence),
+          );
         }
         return word;
       }
