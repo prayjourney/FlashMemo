@@ -222,13 +222,23 @@ class _FlashcardWidgetState extends ConsumerState<FlashcardWidget>
                 width: 0.5,
               ),
       ),
-      child: Container(
-        width: double.infinity,
-        padding: const EdgeInsets.all(32),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Row(
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          return Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(32),
+            child: ScrollConfiguration(
+              behavior: ScrollConfiguration.of(context).copyWith(
+                scrollbars: false,
+              ),
+              child: SingleChildScrollView(
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(minHeight: constraints.maxHeight),
+                  child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 if (widget.onToggleStar != null) ...[
@@ -275,7 +285,7 @@ class _FlashcardWidgetState extends ConsumerState<FlashcardWidget>
             // 原有标签和复习难度
             if (widget.word.tag != null && widget.word.tag!.isNotEmpty || widget.word.difficulty > 0)
               Padding(
-                padding: const EdgeInsets.only(bottom: 16),
+                padding: const EdgeInsets.only(top: 8, bottom: 8),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
@@ -312,8 +322,8 @@ class _FlashcardWidgetState extends ConsumerState<FlashcardWidget>
                   ],
                 ),
               ),
-            const SizedBox(height: 24),
-            // 根据难度等级显示对应释义
+            const SizedBox(height: 12),
+            // 释义
             Text(
               _getDefinition(),
               style: theme.textTheme.headlineMedium?.copyWith(
@@ -322,56 +332,8 @@ class _FlashcardWidgetState extends ConsumerState<FlashcardWidget>
               textAlign: TextAlign.center,
             ),
             if (_getExample() != null) ...[
-              const SizedBox(height: 24),
-              Container(
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: theme.colorScheme.primary.withOpacity(0.1),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Column(
-                  children: [
-                    Text(
-                      _getExample()!,
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        fontStyle: FontStyle.italic,
-                        height: 1.5,
-                      ),
-                      textAlign: TextAlign.center,
-                    ),
-                    if (widget.onSpeakExample != null) ...[
-                      const SizedBox(height: 8),
-                      InkWell(
-                        onTap: widget.onSpeakExample,
-                        borderRadius: BorderRadius.circular(20),
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 12,
-                            vertical: 6,
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(
-                                CupertinoIcons.speaker_2_fill,
-                                size: 14,
-                                color: theme.colorScheme.primary,
-                              ),
-                              const SizedBox(width: 4),
-                              Text(
-                                '朗读例句',
-                                style: theme.textTheme.labelSmall?.copyWith(
-                                  color: theme.colorScheme.primary,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ],
-                  ],
-                ),
-              ),
+              const SizedBox(height: 20),
+              _buildExampleSection(theme),
             ],
             // 笔记
             if (widget.word.note != null && widget.word.note!.isNotEmpty) ...[
@@ -413,8 +375,15 @@ class _FlashcardWidgetState extends ConsumerState<FlashcardWidget>
           ],
         ),
       ),
-    );
-  }
+    ),
+  ),
+);
+}
+)
+)
+;
+}
+
 
   /// 获取释义（将转义换行符替换为真实换行）
   String _getDefinition() {
@@ -426,6 +395,91 @@ class _FlashcardWidgetState extends ConsumerState<FlashcardWidget>
     final sentence = widget.word.exampleSentence;
     if (sentence == null || sentence.isEmpty) return null;
     return sentence.replaceAll(r'\n', '\n');
+  }
+
+  /// 拆分例句为英文和中文（按换行符分割）
+  (String, String?) _splitExample(String example) {
+    final lines = example.split('\n').where((l) => l.trim().isNotEmpty).toList();
+    if (lines.length >= 2) {
+      return (lines.first.trim(), lines.skip(1).join('\n').trim());
+    }
+    return (example.trim(), null);
+  }
+
+  /// 例句区域：简约设计，上下细线分隔，朗读按钮为圆形icon
+  Widget _buildExampleSection(ThemeData theme) {
+    final example = _getExample()!;
+    final (english, chinese) = _splitExample(example);
+
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 16),
+      decoration: BoxDecoration(
+        border: Border(
+          top: BorderSide(
+            color: theme.colorScheme.onSurface.withOpacity(0.08),
+            width: 0.5,
+          ),
+          bottom: BorderSide(
+            color: theme.colorScheme.onSurface.withOpacity(0.08),
+            width: 0.5,
+          ),
+        ),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                Text(
+                  english,
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    fontStyle: FontStyle.italic,
+                    height: 1.5,
+                  ),
+                  textAlign: TextAlign.center,
+                  maxLines: 3,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                if (chinese != null) ...[
+                  const SizedBox(height: 4),
+                  Text(
+                    chinese,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: theme.colorScheme.onSurface.withOpacity(0.55),
+                      height: 1.5,
+                    ),
+                    textAlign: TextAlign.center,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ],
+              ],
+            ),
+          ),
+          const SizedBox(width: 8),
+          if (widget.onSpeakExample != null)
+            GestureDetector(
+              onTap: widget.onSpeakExample,
+              child: Container(
+                width: 28,
+                height: 28,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: theme.colorScheme.primary.withOpacity(0.1),
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(
+                  CupertinoIcons.speaker_2_fill,
+                  size: 13,
+                  color: theme.colorScheme.primary,
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
   }
 
   /// CEFR 等级标签
