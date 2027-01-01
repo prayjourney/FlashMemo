@@ -1,16 +1,24 @@
 # FlashMemo iOS 构建
 #
-# 前置条件（仓库私有数据）：
-#   词条数据不进 Git，存放在本仓库的 Release 附件里：
-#     创建一个 tag 为 `dict-data` 的 Release，上传两个文件：
-#       flash_memo/assets/dictionary.db        （5.8 万词条词库）
-#       flash_memo/assets/data/default_words.json（内置默认词表）
-#     （仓库页面 -> Releases -> Draft a new release -> tag 填 dict-data -> 添加附件）
-#   每次更新词条后，替换该 Release 里的附件即可。
+# 前置条件（词条数据隔离）：
+#   词条数据不进本仓库，存放在另一个【私有】数据仓库（如 FlashMemoData）的
+#   仓库根目录，两个文件：
+#       dictionary.db          （5.8 万词条词库）
+#       default_words.json     （内置默认词表）
+#   更新词条 = 在数据仓库网页上重新上传这两个文件。
+#
+#   需要在本仓库（代码仓库）配置两个 Actions Secrets：
+#     （Settings -> Secrets and variables -> Actions -> New repository secret）
+#     DATA_REPO_TOKEN  细粒度 Personal Access Token：
+#       GitHub -> Settings -> Developer settings -> Fine-grained tokens
+#       -> Generate new token:
+#          Repository access 选 "Only select repositories" 并勾选数据仓库
+#          Permissions -> Repository permissions -> Contents: Read-only
+#     DATA_REPO        数据仓库全名，如 你的用户名/FlashMemoData
 #
 # 使用方式（Actions 页面 -> iOS Build -> Run workflow）：
 #   unsigned : 不签名构建，验证流水线与代码可编译（产物无法安装到真机）
-#   signed   : 签名构建，产出真机可安装的 .ipa，需先配置仓库 Secrets：
+#   signed   : 签名构建，产出真机可安装的 .ipa，另需配置仓库 Secrets：
 #     APPLE_CERT_P12_BASE64       Apple 开发证书 .p12 的 base64
 #     APPLE_CERT_P12_PASSWORD     该 .p12 的导出密码
 #     APPLE_PROFILE_BASE64        描述文件 .mobileprovision 的 base64
@@ -54,24 +62,19 @@ jobs:
           channel: stable
           cache: true
 
-      # 词条数据存放在本仓库 tag=dict-data 的 Release 附件中
-      - name: Download word data from Release
+      # 词条数据存放在私有数据仓库（DATA_REPO），用只读令牌拉取
+      - name: Download word data from private data repo
+        env:
+          DATA_REPO: ${{ secrets.DATA_REPO }}
+          DATA_REPO_TOKEN: ${{ secrets.DATA_REPO_TOKEN }}
         run: |
           set -euo pipefail
-          TOKEN="${{ secrets.GITHUB_TOKEN }}"
-          REPO="${{ github.repository }}"
-
-          ASSETS_JSON=$(curl -sSf \
-            -H "Authorization: Bearer $TOKEN" \
-            "https://api.github.com/repos/$REPO/releases/tags/dict-data")
+          if [ -z "$DATA_REPO" ] || [ -z "$DATA_REPO_TOKEN" ]; then
+            echo "::error::未配置 DATA_REPO / DATA_REPO_TOKEN Secrets"
+            exit 1
+          fi
 
           for NAME in dictionary.db default_words.json; do
-            ASSET_ID=$(echo "$ASSETS_JSON" \
-              | jq -r --arg n "$NAME" '.assets[] | select(.name == $n) | .id')
-            if [ -z "$ASSET_ID" ] || [ "$ASSET_ID" = "null" ]; then
-              echo "::error::仓库 dict-data Release 中未找到附件 $NAME"
-              exit 1
-            fi
             if [ "$NAME" = "dictionary.db" ]; then
               DEST="assets/dictionary.db"
               MIN_SIZE=10485760
@@ -79,15 +82,15 @@ jobs:
               DEST="assets/data/default_words.json"
               MIN_SIZE=1048576
             fi
-            curl -sSfL \
-              -H "Authorization: Bearer $TOKEN" \
-              -H "Accept: application/octet-stream" \
-              -o "$DEST" \
-              "https://api.github.com/repos/$REPO/releases/assets/$ASSET_ID"
+
+            STATUS=$(curl -sSfL -o "$DEST" -w '%{http_code}' \
+              -H "Authorization: Bearer $DATA_REPO_TOKEN" \
+              "https://raw.githubusercontent.com/$DATA_REPO/main/$NAME")
+
             SIZE=$(stat -f%z "$DEST")
-            echo "$NAME 下载完成: $((SIZE / 1048576)) MB"
+            echo "$NAME 下载完成: HTTP $STATUS, $((SIZE / 1048576)) MB"
             if [ "$SIZE" -lt "$MIN_SIZE" ]; then
-              echo "::error::$NAME 疑似下载不完整"
+              echo "::error::$NAME 疑似下载不完整（$SIZE 字节），请检查数据仓库内容"
               exit 1
             fi
           done
