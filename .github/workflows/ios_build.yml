@@ -1,8 +1,10 @@
 # FlashMemo iOS 构建
 #
 # 前置条件（仓库私有数据）：
-#   词条数据库 assets/dictionary.db 不进 Git，存放在本仓库的 Release 附件里：
-#     创建一个 tag 为 `dict-data` 的 Release，上传 assets/dictionary.db
+#   词条数据不进 Git，存放在本仓库的 Release 附件里：
+#     创建一个 tag 为 `dict-data` 的 Release，上传两个文件：
+#       flash_memo/assets/dictionary.db        （5.8 万词条词库）
+#       flash_memo/assets/data/default_words.json（内置默认词表）
 #     （仓库页面 -> Releases -> Draft a new release -> tag 填 dict-data -> 添加附件）
 #   每次更新词条后，替换该 Release 里的附件即可。
 #
@@ -53,33 +55,42 @@ jobs:
           cache: true
 
       # 词条数据存放在本仓库 tag=dict-data 的 Release 附件中
-      - name: Download dictionary.db from Release
+      - name: Download word data from Release
         run: |
           set -euo pipefail
           TOKEN="${{ secrets.GITHUB_TOKEN }}"
           REPO="${{ github.repository }}"
 
-          ASSET_ID=$(curl -sSf \
+          ASSETS_JSON=$(curl -sSf \
             -H "Authorization: Bearer $TOKEN" \
-            "https://api.github.com/repos/$REPO/releases/tags/dict-data" \
-            | jq -r '.assets[] | select(.name == "dictionary.db") | .id')
-          if [ -z "$ASSET_ID" ] || [ "$ASSET_ID" = "null" ]; then
-            echo "::error::仓库 dict-data Release 中未找到 dictionary.db 附件"
-            exit 1
-          fi
+            "https://api.github.com/repos/$REPO/releases/tags/dict-data")
 
-          curl -sSfL \
-            -H "Authorization: Bearer $TOKEN" \
-            -H "Accept: application/octet-stream" \
-            -o assets/dictionary.db \
-            "https://api.github.com/repos/$REPO/releases/assets/$ASSET_ID"
-
-          SIZE=$(stat -f%z assets/dictionary.db)
-          echo "dictionary.db 下载完成: $((SIZE / 1048576)) MB"
-          if [ "$SIZE" -lt 10485760 ]; then
-            echo "::error::dictionary.db 小于 10MB，疑似下载不完整"
-            exit 1
-          fi
+          for NAME in dictionary.db default_words.json; do
+            ASSET_ID=$(echo "$ASSETS_JSON" \
+              | jq -r --arg n "$NAME" '.assets[] | select(.name == $n) | .id')
+            if [ -z "$ASSET_ID" ] || [ "$ASSET_ID" = "null" ]; then
+              echo "::error::仓库 dict-data Release 中未找到附件 $NAME"
+              exit 1
+            fi
+            if [ "$NAME" = "dictionary.db" ]; then
+              DEST="assets/dictionary.db"
+              MIN_SIZE=10485760
+            else
+              DEST="assets/data/default_words.json"
+              MIN_SIZE=1048576
+            fi
+            curl -sSfL \
+              -H "Authorization: Bearer $TOKEN" \
+              -H "Accept: application/octet-stream" \
+              -o "$DEST" \
+              "https://api.github.com/repos/$REPO/releases/assets/$ASSET_ID"
+            SIZE=$(stat -f%z "$DEST")
+            echo "$NAME 下载完成: $((SIZE / 1048576)) MB"
+            if [ "$SIZE" -lt "$MIN_SIZE" ]; then
+              echo "::error::$NAME 疑似下载不完整"
+              exit 1
+            fi
+          done
 
       - name: Pub get
         run: flutter pub get
