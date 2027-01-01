@@ -85,7 +85,7 @@ jobs:
 
             STATUS=$(curl -sSfL -o "$DEST" -w '%{http_code}' \
               -H "Authorization: Bearer $DATA_REPO_TOKEN" \
-              "https://raw.githubusercontent.com/$DATA_REPO/main/$NAME")
+              "https://raw.githubusercontent.com/$DATA_REPO/master/$NAME")
 
             SIZE=$(stat -f%z "$DEST")
             echo "$NAME 下载完成: HTTP $STATUS, $((SIZE / 1048576)) MB"
