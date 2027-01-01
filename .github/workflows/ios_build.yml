@@ -50,7 +50,7 @@ defaults:
 
 jobs:
   build:
-    runs-on: macos-15
+    runs-on: macos-13  # Intel 机器池, 绕开 arm64 池容量不足的排队问题
     steps:
       - name: Checkout
         uses: actions/checkout@v4
