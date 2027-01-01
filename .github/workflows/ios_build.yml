@@ -115,14 +115,16 @@ jobs:
       - name: Compile Flutter (no codesign)
         run: flutter build ios --release --no-codesign
 
-      # ---------- unsigned：直接打包未签名产物 ----------
+      # ---------- unsigned：打包为未签名 ipa（可用 Sideloadly/AltStore 免费签名后装机） ----------
       - name: Package unsigned app
         if: ${{ inputs.build_mode == 'unsigned' }}
         run: |
-          cd build/ios/iphoneos
-          zip -qry ../flash_memo_unsigned.zip Runner.app
+          mkdir -p Payload
+          cp -R build/ios/iphoneos/Runner.app Payload/
+          cd build/ios
+          zip -qry flash_memo_unsigned.ipa Payload
           cd ../../..
-          echo "ARTIFACT_PATH=flash_memo/build/ios/flash_memo_unsigned.zip" >> "$GITHUB_ENV"
+          echo "ARTIFACT_PATH=flash_memo/build/ios/flash_memo_unsigned.ipa" >> "$GITHUB_ENV"
 
       # ---------- signed：导入证书与描述文件后归档导出 ----------
       - name: Prepare signing (certificate + profile)
