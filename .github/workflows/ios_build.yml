@@ -83,9 +83,20 @@ jobs:
               MIN_SIZE=1048576
             fi
 
-            STATUS=$(curl -sSfL -o "$DEST" -w '%{http_code}' \
+            # 用 Contents API 拉取（细粒度令牌对 raw.githubusercontent.com 不一定生效）
+            STATUS=$(curl -sSL -o "$DEST" -w '%{http_code}' \
               -H "Authorization: Bearer $DATA_REPO_TOKEN" \
-              "https://raw.githubusercontent.com/$DATA_REPO/master/$NAME")
+              -H "Accept: application/vnd.github.raw+json" \
+              "https://api.github.com/repos/$DATA_REPO/contents/$NAME" || echo "curl_exit_$?")
+
+            if [ "$STATUS" != "200" ]; then
+              echo "::error::下载 $NAME 失败（HTTP $STATUS）。请依次检查："
+              echo "::error::1) Secret DATA_REPO 的值是否为 用户名/FlashMemoDict（斜杠分隔）"
+              echo "::error::2) 令牌是否勾选了 FlashMemoDict 且 Contents 为 Read-only，是否已过期"
+              echo "::error::3) 数据仓库 master 分支根目录是否存在文件 $NAME"
+              head -c 300 "$DEST" 2>/dev/null; echo ""
+              exit 1
+            fi
 
             SIZE=$(stat -f%z "$DEST")
             echo "$NAME 下载完成: HTTP $STATUS, $((SIZE / 1048576)) MB"
