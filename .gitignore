@@ -2,3 +2,11 @@
 flash_memo/android/gradle/*.zip
 flash_memo/assets/dictionary.db
 flash_memo/assets/dictionary.db.backup.*
+NotoSansCJKsc-Regular.otf
+TODO*.txt
+初步想法.txt
+FlashMemo_开发计划.md
+flash_memo/assets/data/default_words.json
+flash_memo/temp_phrases_for_default.json
+flash_memo/scripts/oxford3000_batch*.tsv
+flash_memo/scripts/missing_words_*.json
