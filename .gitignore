@@ -1,2 +1,4 @@
 .workbuddy/
 flash_memo/android/gradle/*.zip
+flash_memo/assets/dictionary.db
+flash_memo/assets/dictionary.db.backup.*
