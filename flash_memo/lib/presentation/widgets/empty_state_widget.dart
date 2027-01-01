@@ -21,7 +21,7 @@ class EmptyStateWidget extends StatefulWidget {
     this.description,
     this.action,
     this.iconColor,
-    this.iconSize = 48,
+    this.iconSize = 38,
     this.animate = true,
   });
 
@@ -39,11 +39,11 @@ class _EmptyStateWidgetState extends State<EmptyStateWidget>
     super.initState();
     _controller = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 2500),
+      duration: const Duration(milliseconds: 2600),
     );
     _floatAnimation = Tween<double>(
       begin: 0,
-      end: -6,
+      end: -5,
     ).animate(
       CurvedAnimation(
         parent: _controller,
@@ -64,7 +64,7 @@ class _EmptyStateWidgetState extends State<EmptyStateWidget>
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final isLight = theme.brightness == Brightness.light;
+    final isLight = AppTheme.isLight(context);
     final color = widget.iconColor ?? theme.colorScheme.primary;
 
     return Center(
@@ -72,11 +72,8 @@ class _EmptyStateWidgetState extends State<EmptyStateWidget>
         padding: const EdgeInsets.all(32),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
+          mainAxisSize: MainAxisSize.min,
           children: [
-            // 装饰性背景圆点
-            _buildDecorations(color, isLight),
-            const SizedBox(height: 24),
-            // 图标容器（带动画）
             AnimatedBuilder(
               animation: _floatAnimation,
               builder: (context, child) {
@@ -86,11 +83,11 @@ class _EmptyStateWidgetState extends State<EmptyStateWidget>
                 );
               },
               child: Container(
-                width: 80,
-                height: 80,
+                width: 88,
+                height: 88,
                 decoration: BoxDecoration(
-                  color: color.withOpacity(isLight ? 0.08 : 0.12),
-                  borderRadius: BorderRadius.circular(20),
+                  color: color.withValues(alpha: isLight ? 0.10 : 0.16),
+                  borderRadius: BorderRadius.circular(26),
                 ),
                 child: Icon(
                   widget.icon,
@@ -99,103 +96,36 @@ class _EmptyStateWidgetState extends State<EmptyStateWidget>
                 ),
               ),
             ),
-            const SizedBox(height: 24),
-            // 标题
+            const SizedBox(height: 22),
             Text(
               widget.title,
               style: theme.textTheme.headlineSmall?.copyWith(
-                color: isLight
-                    ? AppTheme.lightTextPrimary
-                    : AppTheme.darkTextPrimary,
-                height: 1.4,
+                color: AppTheme.textPrimary(context),
+                height: 1.35,
               ),
               textAlign: TextAlign.center,
             ),
-            // 描述
             if (widget.description != null) ...[
               const SizedBox(height: 8),
-              Text(
-                widget.description!,
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: isLight
-                      ? AppTheme.lightTextSecondary
-                      : AppTheme.darkTextSecondary,
-                  height: 1.5,
+              ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 280),
+                child: Text(
+                  widget.description!,
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: AppTheme.textSecondary(context),
+                    fontSize: 14,
+                    height: 1.5,
+                  ),
+                  textAlign: TextAlign.center,
                 ),
-                textAlign: TextAlign.center,
               ),
             ],
-            // 操作按钮
             if (widget.action != null) ...[
-              const SizedBox(height: 24),
+              const SizedBox(height: 22),
               widget.action!,
             ],
           ],
         ),
-      ),
-    );
-  }
-
-  /// 装饰性圆点背景
-  Widget _buildDecorations(Color color, bool isLight) {
-    return SizedBox(
-      height: 40,
-      width: 140,
-      child: Stack(
-        alignment: Alignment.center,
-        children: [
-          Positioned(
-            left: 10,
-            top: 0,
-            child: _Dot(
-              size: 8,
-              color: color.withOpacity(isLight ? 0.12 : 0.18),
-            ),
-          ),
-          Positioned(
-            right: 20,
-            top: 8,
-            child: _Dot(
-              size: 6,
-              color: color.withOpacity(isLight ? 0.08 : 0.12),
-            ),
-          ),
-          Positioned(
-            left: 40,
-            bottom: 0,
-            child: _Dot(
-              size: 5,
-              color: color.withOpacity(isLight ? 0.1 : 0.14),
-            ),
-          ),
-          Positioned(
-            right: 5,
-            bottom: 6,
-            child: _Dot(
-              size: 7,
-              color: color.withOpacity(isLight ? 0.09 : 0.13),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _Dot extends StatelessWidget {
-  final double size;
-  final Color color;
-
-  const _Dot({required this.size, required this.color});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: size,
-      height: size,
-      decoration: BoxDecoration(
-        color: color,
-        shape: BoxShape.circle,
       ),
     );
   }

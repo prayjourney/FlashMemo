@@ -32,11 +32,11 @@ class WordRepository {
       // 字段为空时回查词典补全
       for (var i = 0; i < words.length; i++) {
         final word = words[i];
-        if (word.definition?.isNotEmpty != true ||
+        if (word.definition.isNotEmpty != true ||
             word.phonetic?.isNotEmpty != true) {
           final dictInfo = await DictionaryRepository().getQuickInfo(word.term);
           words[i] = word.copyWith(
-            definition: word.definition?.isNotEmpty == true
+            definition: word.definition.isNotEmpty == true
                 ? word.definition
                 : (dictInfo['definition']?.isNotEmpty == true
                     ? dictInfo['definition']
@@ -71,12 +71,12 @@ class WordRepository {
       if (maps.isNotEmpty) {
         var word = WordModel.fromMap(maps.first);
         // 字段为空时回查词典补全
-        if (word.definition?.isNotEmpty != true ||
+        if (word.definition.isNotEmpty != true ||
             word.phonetic?.isNotEmpty != true ||
             word.exampleSentence?.isNotEmpty != true) {
           final dictInfo = await DictionaryRepository().getQuickInfo(word.term);
           word = word.copyWith(
-            definition: word.definition?.isNotEmpty == true
+            definition: word.definition.isNotEmpty == true
                 ? word.definition
                 : (dictInfo['definition']?.isNotEmpty == true
                     ? dictInfo['definition']
@@ -519,6 +519,98 @@ class WordRepository {
         DatabaseFields.createTime: now,
         DatabaseFields.updateTime: now,
       });
+    }
+  }
+
+  /// 转义 LIKE 通配符，避免用户输入 % / _ 干扰匹配结果
+  static String _escapeLike(String input) {
+    return input
+        .replaceAll('\\', '\\\\')
+        .replaceAll('%', '\\%')
+        .replaceAll('_', '\\_');
+  }
+
+  /// 全局搜索所有单词本中的单词
+  ///
+  /// 匹配范围：单词、释义、笔记、标签、自定义例句、词典例句；
+  /// 同一单词出现在多个单词本时只返回一条（按 term 去重）。
+  /// 排序：完全匹配 > 前缀匹配 > 其他，同级按字母序。
+  Future<List<WordModel>> searchAllWords(
+    String keyword, {
+    int limit = 100,
+  }) async {
+    final trimmed = keyword.trim();
+    if (trimmed.isEmpty) return [];
+
+    try {
+      final db = await _db;
+      final escaped = _escapeLike(trimmed.toLowerCase());
+      final pattern = '%$escaped%';
+      final prefix = '$escaped%';
+      final sql = '''
+        SELECT w.*, m.note, m.tag, m.is_starred, m.difficulty,
+               m.custom_example as example_sentence
+        FROM ${DatabaseConstants.tableWords} w
+        LEFT JOIN ${DatabaseConstants.tableUserWordMeta} m
+          ON w.${DatabaseFields.term} = m.${DatabaseFields.term}
+        WHERE w.${DatabaseFields.deletedAt} IS NULL
+          AND (
+            LOWER(w.${DatabaseFields.term}) LIKE ? ESCAPE '\\'
+            OR LOWER(w.${DatabaseFields.definition}) LIKE ? ESCAPE '\\'
+            OR LOWER(IFNULL(m.${DatabaseFields.note}, '')) LIKE ? ESCAPE '\\'
+            OR LOWER(IFNULL(m.${DatabaseFields.tag}, '')) LIKE ? ESCAPE '\\'
+            OR LOWER(IFNULL(m.${DatabaseFields.customExample}, '')) LIKE ? ESCAPE '\\'
+            OR LOWER(IFNULL(w.${DatabaseFields.exampleSentence}, '')) LIKE ? ESCAPE '\\'
+          )
+        GROUP BY w.${DatabaseFields.term}
+        ORDER BY
+          CASE
+            WHEN LOWER(w.${DatabaseFields.term}) = ? THEN 0
+            WHEN LOWER(w.${DatabaseFields.term}) LIKE ? ESCAPE '\\' THEN 1
+            ELSE 2
+          END,
+          w.${DatabaseFields.term} COLLATE NOCASE
+        LIMIT $limit
+      ''';
+      final args = <Object?>[
+        pattern,
+        pattern,
+        pattern,
+        pattern,
+        pattern,
+        pattern,
+        escaped,
+        prefix,
+      ];
+      final maps = await db.rawQuery(sql, args);
+      return maps.map((map) => WordModel.fromMap(map)).toList();
+    } catch (e, stackTrace) {
+      AppLogger.e('全局搜索单词失败: keyword=$trimmed', error: e, stackTrace: stackTrace);
+      return [];
+    }
+  }
+
+  /// 获取所有单词本中的标星单词（按 term 去重，最近标星的在前）
+  Future<List<WordModel>> getAllStarredWords({int? limit}) async {
+    try {
+      final db = await _db;
+      final sql = '''
+        SELECT w.*, m.note, m.tag, m.is_starred, m.difficulty,
+               m.custom_example as example_sentence
+        FROM ${DatabaseConstants.tableWords} w
+        INNER JOIN ${DatabaseConstants.tableUserWordMeta} m
+          ON w.${DatabaseFields.term} = m.${DatabaseFields.term}
+        WHERE m.${DatabaseFields.isStarred} = 1
+          AND w.${DatabaseFields.deletedAt} IS NULL
+        GROUP BY w.${DatabaseFields.term}
+        ORDER BY m.${DatabaseFields.updateTime} DESC, w.${DatabaseFields.term} COLLATE NOCASE
+        ${limit != null ? 'LIMIT $limit' : ''}
+      ''';
+      final maps = await db.rawQuery(sql);
+      return maps.map((map) => WordModel.fromMap(map)).toList();
+    } catch (e, stackTrace) {
+      AppLogger.e('获取全部标星单词失败', error: e, stackTrace: stackTrace);
+      return [];
     }
   }
 }

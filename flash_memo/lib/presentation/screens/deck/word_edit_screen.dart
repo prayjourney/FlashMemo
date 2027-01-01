@@ -15,6 +15,7 @@ import '../../../data/repositories/settings_repository.dart';
 import '../../../data/repositories/deck_repository.dart';
 import '../../../data/repositories/word_repository.dart';
 import '../../../domain/providers/deck_provider.dart';
+import '../../widgets/app_ui.dart';
 
 /// 单词编辑页面
 /// 支持添加新单词和编辑已有单词
@@ -235,82 +236,71 @@ class _WordEditScreenState extends ConsumerState<WordEditScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final isLight = theme.brightness == Brightness.light;
+    final isLight = AppTheme.isLight(context);
+    final inputDecoration = InputDecoration(
+      fillColor: AppTheme.surface(context),
+    );
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(_isEditMode ? '编辑单词' : '添加单词'),
-        leading: IconButton(
-          icon: const Icon(CupertinoIcons.back),
-          onPressed: () => Navigator.pop(context),
-        ),
-        actions: [
-          if (_isSaving)
-            const Center(
-              child: Padding(
-                padding: EdgeInsets.only(right: 16),
-                child: SizedBox(
-                  width: 20,
-                  height: 20,
-                  child: CircularProgressIndicator(strokeWidth: 2),
+    return AppSubPageScaffold(
+      title: _isEditMode ? '编辑单词' : '添加单词',
+      trailing: _isSaving
+          ? const Padding(
+              padding: EdgeInsets.only(right: 8),
+              child: CupertinoActivityIndicator(radius: 8),
+            )
+          : TextButton(
+              onPressed: _save,
+              child: Text(
+                '保存',
+                style: theme.textTheme.titleMedium?.copyWith(
+                  color: theme.colorScheme.primary,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
-            )
-          else
-            TextButton(
-              onPressed: _save,
-              child: const Text('保存'),
             ),
-        ],
-      ),
       body: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
         children: [
           // 单词输入
           _buildLabel('单词 / 词组'),
-          CupertinoTextField(
+          TextField(
             controller: _termController,
-            placeholder: '例如：apple',
             autofocus: !_isEditMode,
             enabled: !_isEditMode,
             onChanged: _onTermChanged,
             onEditingComplete: _lookupDictionary,
-            style: TextStyle(
-              color: isLight ? Colors.black : Colors.white,
-              fontFamily: AppTheme.getFontFamily(),
-            ),
+            textInputAction: TextInputAction.search,
+            style: theme.textTheme.bodyLarge?.copyWith(fontSize: 15),
+            decoration: inputDecoration.copyWith(hintText: '例如：apple'),
           ),
           if (!_isEditMode)
             Padding(
-              padding: const EdgeInsets.only(top: 6),
+              padding: const EdgeInsets.only(top: 8),
               child: Row(
                 children: [
                   if (_isLookupLoading)
-                    SizedBox(
+                    const SizedBox(
                       width: 14,
                       height: 14,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        color: theme.colorScheme.primary,
-                      ),
+                      child: CupertinoActivityIndicator(radius: 7),
                     )
                   else if (_dictEntry != null)
                     const Icon(
                       CupertinoIcons.checkmark_circle_fill,
                       size: 14,
-                      color: Color(0xFF34C759),
+                      color: AppTheme.green,
                     )
                   else if (_lookupFailed)
                     const Icon(
                       CupertinoIcons.xmark_circle_fill,
                       size: 14,
-                      color: Color(0xFFFF3B30),
+                      color: AppTheme.red,
                     )
                   else
                     Icon(
                       CupertinoIcons.search,
                       size: 14,
-                      color: theme.colorScheme.primary.withOpacity(0.6),
+                      color: AppTheme.textTertiary(context),
                     ),
                   const SizedBox(width: 6),
                   Text(
@@ -325,12 +315,10 @@ class _WordEditScreenState extends ConsumerState<WordEditScreen> {
                       color: _isLookupLoading
                           ? theme.colorScheme.primary
                           : _dictEntry != null
-                              ? const Color(0xFF34C759)
+                              ? AppTheme.green
                               : _lookupFailed
-                                  ? const Color(0xFFFF3B30)
-                                  : isLight
-                                      ? AppTheme.lightTextSecondary
-                                      : AppTheme.darkTextSecondary,
+                                  ? AppTheme.red
+                                  : AppTheme.textSecondary(context),
                     ),
                   ),
                 ],
@@ -346,13 +334,13 @@ class _WordEditScreenState extends ConsumerState<WordEditScreen> {
 
           // 笔记（可选）
           _buildLabel('笔记（可选）'),
-          CupertinoTextField(
+          TextField(
             controller: _noteController,
-            placeholder: '记录记忆技巧、同义词辨析、个人理解...',
             maxLines: 4,
-            style: TextStyle(
-              color: isLight ? Colors.black : Colors.white,
-              fontFamily: AppTheme.getFontFamily(),
+            minLines: 3,
+            style: theme.textTheme.bodyLarge?.copyWith(fontSize: 15, height: 1.5),
+            decoration: inputDecoration.copyWith(
+              hintText: '记录记忆技巧、同义词辨析、个人理解...',
             ),
           ),
 
@@ -360,12 +348,11 @@ class _WordEditScreenState extends ConsumerState<WordEditScreen> {
 
           // 标签（可选）
           _buildLabel('标签（可选）'),
-          CupertinoTextField(
+          TextField(
             controller: _tagController,
-            placeholder: '例如：高频、GRE、口语',
-            style: TextStyle(
-              color: isLight ? Colors.black : Colors.white,
-              fontFamily: AppTheme.getFontFamily(),
+            style: theme.textTheme.bodyLarge?.copyWith(fontSize: 15),
+            decoration: inputDecoration.copyWith(
+              hintText: '例如：高频、GRE、口语',
             ),
           ),
 
@@ -373,66 +360,40 @@ class _WordEditScreenState extends ConsumerState<WordEditScreen> {
 
           // 难度标记
           _buildLabel('难度'),
-          _buildDifficultySelector(isLight),
+          _buildDifficultySelector(),
         ],
       ),
     );
   }
 
-  /// 难度选择器（1-3星）
-  Widget _buildDifficultySelector(bool isLight) {
-    final theme = Theme.of(context);
+  /// 难度选择器（0-3 星）
+  Widget _buildDifficultySelector() {
     return Row(
       children: [
-        for (int i = 0; i <= 3; i++) ...[
-          if (i > 0)
-            InkWell(
-              onTap: () => setState(() => _difficulty = i),
-              borderRadius: BorderRadius.circular(20),
-              child: Padding(
-                padding: const EdgeInsets.all(8),
-                child: Icon(
-                  i <= _difficulty
-                      ? CupertinoIcons.star_fill
-                      : CupertinoIcons.star,
-                  size: 22,
-                  color: i <= _difficulty && _difficulty > 0
-                      ? const Color(0xFFFF9500)
-                      : (isLight
-                          ? AppTheme.lightTextTertiary
-                          : AppTheme.darkTextTertiary),
-                ),
-              ),
-            )
-          else
-            InkWell(
-              onTap: () => setState(() => _difficulty = 0),
-              borderRadius: BorderRadius.circular(8),
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                decoration: BoxDecoration(
-                  color: _difficulty == 0
-                      ? (isLight
-                          ? AppTheme.lightTextSecondary.withOpacity(0.12)
-                          : AppTheme.darkTextSecondary.withOpacity(0.12))
-                      : Colors.transparent,
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: Text(
-                  '未设置',
-                  style: theme.textTheme.labelSmall?.copyWith(
-                    color: _difficulty == 0
-                        ? (isLight
-                            ? AppTheme.lightTextPrimary
-                            : AppTheme.darkTextPrimary)
-                        : (isLight
-                            ? AppTheme.lightTextTertiary
-                            : AppTheme.darkTextTertiary),
-                  ),
-                ),
+        AppChip(
+          label: '未设置',
+          selected: _difficulty == 0,
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+          onTap: () => setState(() => _difficulty = 0),
+        ),
+        const SizedBox(width: 8),
+        for (int i = 1; i <= 3; i++)
+          GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: () => setState(() => _difficulty = i),
+            child: Padding(
+              padding: const EdgeInsets.all(6),
+              child: Icon(
+                i <= _difficulty
+                    ? CupertinoIcons.star_fill
+                    : CupertinoIcons.star,
+                size: 22,
+                color: i <= _difficulty
+                    ? AppTheme.orange
+                    : AppTheme.textTertiary(context),
               ),
             ),
-        ],
+          ),
       ],
     );
   }
@@ -443,7 +404,6 @@ class _WordEditScreenState extends ConsumerState<WordEditScreen> {
       // 编辑模式：显示当前单词的音标、释义和例句（只读）
       return _buildPreviewCard(
         theme: theme,
-        isLight: isLight,
         phonetic: widget.word!.phonetic,
         definition: widget.word!.definition,
         exampleSentence: widget.word!.exampleSentence,
@@ -453,27 +413,15 @@ class _WordEditScreenState extends ConsumerState<WordEditScreen> {
 
     if (_dictEntry == null) {
       // 添加模式且未查询到：显示占位提示
-      return Container(
-        width: double.infinity,
+      return AppCard(
         padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: isLight ? AppTheme.lightSurface : AppTheme.darkSurface,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(
-            color: isLight
-                ? AppTheme.lightTextSecondary.withOpacity(0.12)
-                : AppTheme.darkTextSecondary.withOpacity(0.12),
-          ),
-        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
               '音标、释义与例句',
-              style: theme.textTheme.titleLarge?.copyWith(
-                color: isLight
-                    ? AppTheme.lightTextSecondary
-                    : AppTheme.darkTextSecondary,
+              style: theme.textTheme.titleMedium?.copyWith(
+                color: AppTheme.textSecondary(context),
               ),
             ),
             const SizedBox(height: 8),
@@ -483,10 +431,8 @@ class _WordEditScreenState extends ConsumerState<WordEditScreen> {
                   : '输入单词后将自动从内置词典获取音标、释义和例句',
               style: theme.textTheme.labelLarge?.copyWith(
                 color: _lookupFailed
-                    ? const Color(0xFFFF3B30)
-                    : isLight
-                        ? AppTheme.lightTextSecondary
-                        : AppTheme.darkTextSecondary,
+                    ? AppTheme.red
+                    : AppTheme.textSecondary(context),
                 height: 1.5,
               ),
             ),
@@ -502,7 +448,6 @@ class _WordEditScreenState extends ConsumerState<WordEditScreen> {
         : (entry.phonetic ?? '-');
     return _buildPreviewCard(
       theme: theme,
-      isLight: isLight,
       phonetic: phonetic,
       definition: entry.definition ?? entry.translation ?? '-',
       exampleSentence: entry.example,
@@ -512,24 +457,13 @@ class _WordEditScreenState extends ConsumerState<WordEditScreen> {
 
   Widget _buildPreviewCard({
     required ThemeData theme,
-    required bool isLight,
     required String? phonetic,
     required String definition,
     String? exampleSentence,
     required String label,
   }) {
-    return Container(
-      width: double.infinity,
+    return AppCard(
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: isLight ? AppTheme.lightSurface : AppTheme.darkSurface,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(
-          color: isLight
-              ? AppTheme.lightTextSecondary.withOpacity(0.12)
-              : AppTheme.darkTextSecondary.withOpacity(0.12),
-        ),
-      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -537,19 +471,15 @@ class _WordEditScreenState extends ConsumerState<WordEditScreen> {
             children: [
               Text(
                 label,
-                style: theme.textTheme.titleSmall?.copyWith(
-                  color: isLight
-                      ? AppTheme.lightTextSecondary
-                      : AppTheme.darkTextSecondary,
+                style: theme.textTheme.labelLarge?.copyWith(
+                  color: AppTheme.textSecondary(context),
                 ),
               ),
               const SizedBox(width: 6),
               Icon(
                 CupertinoIcons.lock_fill,
                 size: 10,
-                color: isLight
-                    ? AppTheme.lightTextSecondary.withOpacity(0.5)
-                    : AppTheme.darkTextSecondary.withOpacity(0.5),
+                color: AppTheme.textTertiary(context),
               ),
             ],
           ),
@@ -572,9 +502,7 @@ class _WordEditScreenState extends ConsumerState<WordEditScreen> {
             definition.replaceAll(r'\n', '\n'),
             style: theme.textTheme.bodyMedium?.copyWith(
               height: 1.5,
-              color: isLight
-                  ? AppTheme.lightTextPrimary
-                  : AppTheme.darkTextPrimary,
+              color: AppTheme.textPrimary(context),
             ),
           ),
           if (exampleSentence != null && exampleSentence.isNotEmpty) ...[
@@ -583,17 +511,15 @@ class _WordEditScreenState extends ConsumerState<WordEditScreen> {
               width: double.infinity,
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: theme.colorScheme.primary.withOpacity(0.06),
-                borderRadius: BorderRadius.circular(12),
+                color: theme.colorScheme.primary.withValues(alpha: 0.06),
+                borderRadius: BorderRadius.circular(AppRadius.md),
               ),
               child: Text(
                 exampleSentence,
                 style: theme.textTheme.bodySmall?.copyWith(
                   fontStyle: FontStyle.italic,
                   height: 1.5,
-                  color: isLight
-                      ? AppTheme.lightTextSecondary
-                      : AppTheme.darkTextSecondary,
+                  color: AppTheme.textSecondary(context),
                 ),
               ),
             ),
@@ -604,13 +530,9 @@ class _WordEditScreenState extends ConsumerState<WordEditScreen> {
   }
 
   Widget _buildLabel(String text) {
-    final theme = Theme.of(context);
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
-      child: Text(
-        text,
-        style: theme.textTheme.titleMedium,
-      ),
+    return AppSectionHeader(
+      text,
+      padding: const EdgeInsets.fromLTRB(4, 4, 4, 8),
     );
   }
 }

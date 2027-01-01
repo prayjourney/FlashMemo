@@ -9,6 +9,9 @@ import 'core/theme/theme_provider.dart';
 import 'l10n/generated/app_localizations.dart';
 import 'presentation/screens/home_screen.dart';
 
+/// 根导航器 Key，供通知点击等全局跳转使用
+final GlobalKey<NavigatorState> rootNavigatorKey = GlobalKey<NavigatorState>();
+
 /// 应用根组件
 /// 配置主题、国际化和路由
 class FlashMemoApp extends ConsumerWidget {
@@ -26,6 +29,7 @@ class FlashMemoApp extends ConsumerWidget {
     return MaterialApp(
       title: 'FlashMemo',
       debugShowCheckedModeBanner: false,
+      navigatorKey: rootNavigatorKey,
       theme: themeData,
       darkTheme: AppTheme.darkTheme(themeState.accentColor),
       themeMode: _mapToThemeMode(themeState.themeMode),

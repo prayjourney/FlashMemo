@@ -141,7 +141,9 @@ class ShareReportService {
           if (await file.exists()) {
             await file.delete();
           }
-        } catch (_) {}
+        } catch (e, stackTrace) {
+          AppLogger.w('清理临时分享文件失败', error: e, stackTrace: stackTrace);
+        }
       });
     } catch (e, stackTrace) {
       AppLogger.e('分享报告失败', error: e, stackTrace: stackTrace);

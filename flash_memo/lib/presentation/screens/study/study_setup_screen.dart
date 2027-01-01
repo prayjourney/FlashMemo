@@ -14,6 +14,7 @@ import '../../../data/repositories/study_log_repository.dart';
 import '../../../data/repositories/word_repository.dart';
 import '../../../domain/providers/deck_provider.dart';
 import '../../../l10n/generated/app_localizations.dart';
+import '../../widgets/app_ui.dart';
 import '../../widgets/custom_action_sheet.dart';
 import '../../widgets/empty_state_widget.dart';
 import '../settings/study_plan_screen.dart';
@@ -144,146 +145,60 @@ class _StudySetupScreenState extends ConsumerState<StudySetupScreen> {
 
   /// 显示恢复学习弹窗
   void _showResumeDialog(StudySessionPauseModel pauseData) {
-    final theme = Theme.of(context);
-    final isLight = theme.brightness == Brightness.light;
     final percent = (pauseData.progress * 100).round();
 
-    showModalBottomSheet(
-      context: context,
-      backgroundColor: isLight ? const Color(0xFFF2F2F7) : const Color(0xFF1C1C1E),
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
-      constraints: const BoxConstraints(maxWidth: double.infinity),
+    showAppSheet<void>(
+      context,
       isDismissible: false,
+      enableDrag: false,
       builder: (sheetContext) {
-        return SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Container(
-                  width: 36,
-                  height: 5,
-                  decoration: BoxDecoration(
-                    color: isLight
-                        ? const Color(0xFF000000).withOpacity(0.20)
-                        : const Color(0xFFFFFFFF).withOpacity(0.20),
-                    borderRadius: BorderRadius.circular(2.5),
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  '继续上次学习？',
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    fontWeight: FontWeight.w400,
-                    color: isLight ? Colors.black54 : Colors.white60,
-                  ),
-                ),
-                const SizedBox(height: 24),
-                Container(
-                  decoration: BoxDecoration(
-                    color: isLight ? Colors.white : const Color(0xFF2C2C2E),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  padding: const EdgeInsets.all(16),
-                  child: Column(
-                    children: [
-                      Text(
-                        '上次学习完成了 $percent%，还剩 ${pauseData.remainingCount} 个单词',
-                        textAlign: TextAlign.center,
-                        style: theme.textTheme.bodyMedium,
-                      ),
-                      const SizedBox(height: 8),
-                      ClipRRect(
-                        borderRadius: BorderRadius.circular(4),
-                        child: LinearProgressIndicator(
-                          value: pauseData.progress,
-                          backgroundColor: isLight
-                              ? AppTheme.lightBackground
-                              : AppTheme.darkBackground,
-                          valueColor: AlwaysStoppedAnimation<Color>(theme.colorScheme.primary),
-                          minHeight: 6,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 24),
-                Row(
-                  children: [
-                    Expanded(
-                      child: Container(
-                        decoration: BoxDecoration(
-                          color: isLight ? Colors.white : const Color(0xFF2C2C2E),
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: TextButton(
-                          onPressed: () async {
-                            Navigator.pop(sheetContext);
-                            await _settingsRepository.setSetting('study_session_pause', '');
-                          },
-                          style: TextButton.styleFrom(
-                            padding: const EdgeInsets.symmetric(vertical: 16),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                          ),
-                          child: Text(
-                            '重新开始',
-                            style: theme.textTheme.bodyMedium?.copyWith(
-                              color: const Color(0xFFFF3B30),
-                            ),
-                          ),
-                        ),
-                      ),
+        return AppSheetSurface(
+          title: '继续上次学习？',
+          subtitle: '上次学习完成了 $percent%，还剩 ${pauseData.remainingCount} 个单词',
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const SizedBox(height: 6),
+              AppProgressBar(value: pauseData.progress, height: 8),
+              const SizedBox(height: 22),
+              Row(
+                children: [
+                  Expanded(
+                    child: AppSecondaryButton(
+                      label: '重新开始',
+                      onPressed: () async {
+                        Navigator.pop(sheetContext);
+                        await _settingsRepository.setSetting('study_session_pause', '');
+                      },
                     ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Container(
-                        decoration: BoxDecoration(
-                          color: theme.colorScheme.primary,
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: TextButton(
-                          onPressed: () async {
-                            Navigator.pop(sheetContext);
-                            final deck = await _deckRepository.getDeckById(pauseData.deckId);
-                            if (deck != null && mounted) {
-                              Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (_) => FlashcardScreen(
-                                    deck: deck,
-                                    newWordCount: pauseData.newWordCount,
-                                    reviewCount: pauseData.reviewCount,
-                                    resumeData: pauseData,
-                                  ),
-                                ),
-                              ).then((_) => _loadStreak());
-                            }
-                          },
-                          style: TextButton.styleFrom(
-                            padding: const EdgeInsets.symmetric(vertical: 16),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: AppPrimaryButton(
+                      label: '继续学习',
+                      height: 50,
+                      onPressed: () async {
+                        Navigator.pop(sheetContext);
+                        final deck = await _deckRepository.getDeckById(pauseData.deckId);
+                        if (deck != null && mounted) {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => FlashcardScreen(
+                                deck: deck,
+                                newWordCount: pauseData.newWordCount,
+                                reviewCount: pauseData.reviewCount,
+                                resumeData: pauseData,
+                              ),
                             ),
-                          ),
-                          child: Text(
-                            '继续学习',
-                            style: theme.textTheme.bodyMedium?.copyWith(
-                              color: Colors.white,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ),
-                      ),
+                          ).then((_) => _loadStreak());
+                        }
+                      },
                     ),
-                  ],
-                ),
-              ],
-            ),
+                  ),
+                ],
+              ),
+            ],
           ),
         );
       },
@@ -292,52 +207,12 @@ class _StudySetupScreenState extends ConsumerState<StudySetupScreen> {
 
   /// 构建连续打卡徽章
   Widget _buildStreakBadge(bool isLight) {
-    final isActive = _streakDays > 0;
-    final flameColor = _hasStudiedToday
-        ? const Color(0xFFFF3B30)
-        : (isLight ? AppTheme.lightTextSecondary : AppTheme.darkTextSecondary);
-    return GestureDetector(
-      onTap: () {
-        // 点击跳转到统计页
-      },
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-        decoration: BoxDecoration(
-          color: isActive
-              ? const Color(0xFFFF3B30).withOpacity(0.1)
-              : (isLight ? AppTheme.lightBackground : AppTheme.darkBackground),
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(
-            color: isActive
-                ? const Color(0xFFFF3B30).withOpacity(0.2)
-                : (isLight
-                    ? AppTheme.lightTextSecondary.withOpacity(0.1)
-                    : Colors.white.withOpacity(0.08)),
-            width: 0.5,
-          ),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(
-              CupertinoIcons.flame_fill,
-              size: 14,
-              color: flameColor,
-            ),
-            const SizedBox(width: 4),
-            Text(
-              '$_streakDays',
-              style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                color: isActive
-                    ? const Color(0xFFFF3B30)
-                    : (isLight
-                        ? AppTheme.lightTextSecondary
-                        : AppTheme.darkTextSecondary),
-              ),
-            ),
-          ],
-        ),
-      ),
+    final isActive = _hasStudiedToday && _streakDays > 0;
+    return AppChip(
+      label: '$_streakDays',
+      icon: CupertinoIcons.flame_fill,
+      color: isActive ? AppTheme.orange : AppTheme.gray,
+      padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
     );
   }
 
@@ -345,51 +220,44 @@ class _StudySetupScreenState extends ConsumerState<StudySetupScreen> {
   Widget _buildStatsCard(bool isLight) {
     final theme = Theme.of(context);
     final todayTotal = _todayWordsNew + _todayWordsReviewed;
-    final items = [
-      ('🔥', _totalStudyDays.toString(), '累计天数'),
-      ('📝', _totalWordsStudied.toString(), '累计单词'),
-      ('🎯', todayTotal > 0 ? '$todayTotal' : '0', '今日已学'),
+    final items = <(IconData, Color, String, String)>[
+      (CupertinoIcons.flame_fill, AppTheme.orange, '$_totalStudyDays', '累计天数'),
+      (CupertinoIcons.doc_text_fill, AppTheme.green, '$_totalWordsStudied', '累计单词'),
+      (CupertinoIcons.scope, AppTheme.blue, '$todayTotal', '今日已学'),
     ];
-    return Row(
-      children: items.map((item) {
-        final icon = item.$1;
-        final value = item.$2;
-        final label = item.$3;
-        return Expanded(
-          child: Container(
-            margin: const EdgeInsets.symmetric(horizontal: 4),
-            padding: const EdgeInsets.symmetric(vertical: 8),
-            decoration: BoxDecoration(
-              color: theme.colorScheme.primary.withOpacity(isLight ? 0.08 : 0.15),
-              borderRadius: BorderRadius.circular(20),
-            ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
+    return AppCard(
+      padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 4),
+      child: Row(
+        children: items.map((item) {
+          return Expanded(
+            child: Column(
               children: [
-                Text(
-                  icon,
-                  style: const TextStyle(fontSize: 13),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(item.$1, size: 13, color: item.$2),
+                    const SizedBox(width: 4),
+                    Text(
+                      item.$3,
+                      style: theme.textTheme.titleLarge?.copyWith(
+                        fontSize: 18,
+                        letterSpacing: -0.01,
+                      ),
+                    ),
+                  ],
                 ),
-                const SizedBox(width: 6),
+                const SizedBox(height: 3),
                 Text(
-                  value,
-                  style: theme.textTheme.titleSmall?.copyWith(
-                    fontWeight: FontWeight.w600,
-                    color: theme.colorScheme.primary,
-                  ),
-                ),
-                const SizedBox(width: 4),
-                Text(
-                  label,
+                  item.$4,
                   style: theme.textTheme.labelSmall?.copyWith(
-                    color: theme.colorScheme.primary.withOpacity(0.8),
+                    color: AppTheme.textSecondary(context),
                   ),
                 ),
               ],
             ),
-          ),
-        );
-      }).toList(),
+          );
+        }).toList(),
+      ),
     );
   }
 
@@ -401,36 +269,14 @@ class _StudySetupScreenState extends ConsumerState<StudySetupScreen> {
       future: _studyLogRepository.getTotalStudyDays().then((d) => d > 0),
       builder: (context, snapshot) {
         if (snapshot.data != true) return const SizedBox.shrink();
-        return Container(
-          margin: const EdgeInsets.only(bottom: 20),
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: isLight ? AppTheme.lightSurface : AppTheme.darkSurface,
-            borderRadius: BorderRadius.circular(16),
-            border: isLight
-                ? Border.all(
-                    color: AppTheme.lightTextSecondary.withOpacity(0.08),
-                    width: 0.5,
-                  )
-                : Border.all(
-                    color: Colors.white.withOpacity(0.06),
-                    width: 0.5,
-                  ),
-          ),
+        return AppCard(
+          margin: const EdgeInsets.only(bottom: 4),
+          padding: const EdgeInsets.all(14),
           child: Row(
             children: [
-              Container(
-                width: 36,
-                height: 36,
-                decoration: BoxDecoration(
-                  color: const Color(0xFFFF9500).withOpacity(0.12),
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: const Icon(
-                  CupertinoIcons.bolt_fill,
-                  color: Color(0xFFFF9500),
-                  size: 18,
-                ),
+              const AppIconBadge(
+                icon: CupertinoIcons.bolt_fill,
+                color: AppTheme.orange,
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -439,11 +285,7 @@ class _StudySetupScreenState extends ConsumerState<StudySetupScreen> {
                   children: [
                     Text(
                       '重新开始',
-                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        color: isLight
-                            ? AppTheme.lightTextPrimary
-                            : AppTheme.darkTextPrimary,
-                      ),
+                      style: Theme.of(context).textTheme.titleMedium,
                     ),
                     const SizedBox(height: 2),
                     Text(
@@ -644,10 +486,10 @@ class _StudySetupScreenState extends ConsumerState<StudySetupScreen> {
 
   Color _getDifficultyColor(int level) {
     return switch (level) {
-      1 => const Color(0xFF34C759),
-      2 => const Color(0xFFFF9500),
-      3 => const Color(0xFFFF3B30),
-      _ => const Color(0xFF34C759),
+      1 => AppTheme.green,
+      2 => AppTheme.orange,
+      3 => AppTheme.red,
+      _ => AppTheme.green,
     };
   }
 
@@ -722,20 +564,30 @@ class _StudySetupScreenState extends ConsumerState<StudySetupScreen> {
     final isLight = theme.brightness == Brightness.light;
     final isMinimal = ref.watch(themeProvider).themeMode == AppThemeMode.minimal;
 
+    // 从单词本等页面 push 进入时提供返回入口；作为首页 Tab 时不显示
+    final canPop = Navigator.of(context).canPop();
+
     return Scaffold(
       body: Stack(
         children: [
-          SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(16, 24, 16, 24),
-            child: _hasStudyPlan
-                ? _buildPlanOverview(theme, isLight, isMinimal)
-                : _buildFreeSelectView(theme, isLight, isMinimal),
+          Column(
+            children: [
+              if (canPop) const AppTopBar(title: '开始学习'),
+              Expanded(
+                child: SingleChildScrollView(
+                  padding: EdgeInsets.fromLTRB(16, canPop ? 8 : 0, 16, 24),
+                  child: _hasStudyPlan
+                      ? _buildPlanOverview(theme, isLight, isMinimal)
+                      : _buildFreeSelectView(theme, isLight, isMinimal),
+                ),
+              ),
+            ],
           ),
           if (_isAutoStarting)
             Container(
-              color: Theme.of(context).colorScheme.onSurface.withOpacity(0.2),
+              color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.2),
               child: const Center(
-                child: CircularProgressIndicator(),
+                child: CupertinoActivityIndicator(radius: 14),
               ),
             ),
         ],
@@ -754,58 +606,30 @@ class _StudySetupScreenState extends ConsumerState<StudySetupScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            Text(
-              '今日学习计划',
-              style: theme.textTheme.displayMedium?.copyWith(
-                color: isMinimal ? theme.colorScheme.primary.withOpacity(0.7) : theme.colorScheme.primary,
-              ),
-            ),
-            _buildStreakBadge(isLight),
-          ],
+        AppPageHeader(
+          title: '今日学习计划',
+          subtitle: '你的每日学习目标已就绪，点击开始学习',
+          trailing: _buildStreakBadge(isLight),
+          padding: const EdgeInsets.fromLTRB(4, 20, 4, 16),
         ),
-        const SizedBox(height: 8),
-          Text(
-            '你的每日学习目标已就绪，点击开始学习',
-            style: theme.textTheme.bodyMedium?.copyWith(
-              color: isLight
-                  ? AppTheme.lightTextSecondary
-                  : AppTheme.darkTextSecondary,
-            ),
-          ),
-        const SizedBox(height: 16),
         _buildStatsCard(isLight),
-        const SizedBox(height: 24),
+        const SizedBox(height: 16),
 
         // 计划概览卡片
-        Container(
+        AppCard(
           padding: const EdgeInsets.all(20),
-          decoration: BoxDecoration(
-            color: isLight ? AppTheme.lightSurface : AppTheme.darkSurface,
-            borderRadius: BorderRadius.circular(16),
-          ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
                 children: [
-                  Container(
-                    width: 40,
-                    height: 40,
-                    decoration: BoxDecoration(
-                      color: theme.colorScheme.primary.withOpacity(0.1),
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    child: Icon(
-                      _isExpansionPlan
-                          ? CupertinoIcons.globe
-                          : CupertinoIcons.folder_fill,
-                      color: theme.colorScheme.primary,
-                      size: 20,
-                    ),
+                  AppIconBadge(
+                    icon: _isExpansionPlan
+                        ? CupertinoIcons.globe
+                        : CupertinoIcons.folder_fill,
+                    color: theme.colorScheme.primary,
+                    size: 42,
+                    iconSize: 20,
                   ),
                   const SizedBox(width: 12),
                   Expanded(
@@ -823,17 +647,12 @@ class _StudySetupScreenState extends ConsumerState<StudySetupScreen> {
                         ),
                         if (_isExpansionPlan) ...[
                           const SizedBox(height: 8),
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                            decoration: BoxDecoration(
-                              color: _getDifficultyColor(_difficultyLevel).withOpacity(0.12),
-                              borderRadius: BorderRadius.circular(6),
-                            ),
-                            child: Text(
-                              _difficultyLabel,
-                              style: theme.textTheme.titleSmall?.copyWith(
-                                color: _getDifficultyColor(_difficultyLevel),
-                              ),
+                          AppChip(
+                            label: _difficultyLabel,
+                            color: _getDifficultyColor(_difficultyLevel),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 3,
                             ),
                           ),
                         ],
@@ -842,7 +661,10 @@ class _StudySetupScreenState extends ConsumerState<StudySetupScreen> {
                   ),
                 ],
               ),
-              const Divider(height: 32),
+              const Padding(
+                padding: EdgeInsets.symmetric(vertical: 16),
+                child: AppHairline(),
+              ),
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceAround,
                 children: [
@@ -854,55 +676,39 @@ class _StudySetupScreenState extends ConsumerState<StudySetupScreen> {
             ],
           ),
         ),
-        const SizedBox(height: 24),
+        const SizedBox(height: 20),
 
         // 开始学习按钮
-        SizedBox(
-          width: double.infinity,
-          child: isMinimal
-              ? FilledButton(
-                  onPressed: _startStudy,
-                  style: FilledButton.styleFrom(
-                    backgroundColor: theme.colorScheme.primary.withOpacity(0.12),
-                    foregroundColor: isLight
-                        ? Colors.black87
-                        : Colors.white,
-                    padding: const EdgeInsets.symmetric(vertical: 26),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                  ),
-                  child: const Text('开始学习'),
-                )
-              : FilledButton(
-                  onPressed: _startStudy,
-                  style: FilledButton.styleFrom(
-                    padding: const EdgeInsets.symmetric(vertical: 26),
-                  ),
-                  child: const Text('开始学习'),
-                ),
-        ),
+        if (isMinimal)
+          AppTonalButton(
+            label: '开始学习',
+            height: 54,
+            onPressed: _startStudy,
+          )
+        else
+          AppPrimaryButton(
+            label: '开始学习',
+            height: 54,
+            onPressed: _startStudy,
+          ),
         const SizedBox(height: 12),
 
         // 修改计划按钮
-        SizedBox(
-          width: double.infinity,
-          child: OutlinedButton(
-            onPressed: () async {
-              final result = await Navigator.push(
-                context,
-                MaterialPageRoute(builder: (_) => const StudyPlanScreen()),
-              );
-              if (result == true && mounted) {
-                setState(() {
-                  _hasStudyPlan = false;
-                  _planDeck = null;
-                });
-                await _checkStudyPlan();
-              }
-            },
-            child: const Text('修改计划'),
-          ),
+        AppSecondaryButton(
+          label: '修改计划',
+          onPressed: () async {
+            final result = await Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const StudyPlanScreen()),
+            );
+            if (result == true && mounted) {
+              setState(() {
+                _hasStudyPlan = false;
+                _planDeck = null;
+              });
+              await _checkStudyPlan();
+            }
+          },
         ),
       ],
     );
@@ -913,10 +719,8 @@ class _StudySetupScreenState extends ConsumerState<StudySetupScreen> {
       children: [
         Text(
           value,
-          style: theme.textTheme.displayMedium?.copyWith(
-            color: isMinimal
-                ? theme.colorScheme.primary.withOpacity(0.7)
-                : theme.colorScheme.primary,
+          style: theme.textTheme.headlineMedium?.copyWith(
+            fontWeight: FontWeight.w700,
           ),
         ),
         const SizedBox(height: 4),
@@ -938,123 +742,73 @@ class _StudySetupScreenState extends ConsumerState<StudySetupScreen> {
         _buildStreakBreakBanner(isLight),
 
         // 标题
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            Text(
-              '准备开始学习',
-              style: theme.textTheme.displayMedium?.copyWith(
-                color: isMinimal ? null : theme.colorScheme.primary,
-              ),
-            ),
-            _buildStreakBadge(isLight),
-          ],
+        AppPageHeader(
+          title: '准备开始学习',
+          subtitle: '选择单词本并设置今日学习目标',
+          trailing: _buildStreakBadge(isLight),
+          padding: const EdgeInsets.fromLTRB(4, 20, 4, 16),
         ),
-        const SizedBox(height: 8),
-        Text(
-          '选择单词本并设置今日学习目标',
-          style: theme.textTheme.bodyMedium?.copyWith(
-            color: isLight
-                ? AppTheme.lightTextSecondary
-                : AppTheme.darkTextSecondary,
-          ),
-        ),
-        const SizedBox(height: 16),
         _buildStatsCard(isLight),
-        const SizedBox(height: 24),
+        const SizedBox(height: 16),
 
         // 学习计划提示卡片
         _buildPlanHintCard(theme, isLight),
-        const SizedBox(height: 24),
 
         // 单词本选择
-        Text(
-          '选择单词本',
-          style: theme.textTheme.headlineLarge,
-        ),
-        const SizedBox(height: 12),
+        const AppSectionHeader('选择单词本'),
         _buildDeckSelector(deckState.decks, isLight),
-        const SizedBox(height: 32),
 
         // 学习目标设置
         if (_selectedDeck != null) ...[
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                '今日目标',
-                style: theme.textTheme.headlineLarge,
-              ),
-              if (_selectedDeck?.isDefault != true)
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                  decoration: BoxDecoration(
-                    color: _getDifficultyColor(_difficultyLevel).withOpacity(0.12),
-                    borderRadius: BorderRadius.circular(8),
+          AppSectionHeader(
+            '今日目标',
+            trailing: _selectedDeck?.isDefault == true
+                ? null
+                : AppChip(
+                    label: _difficultyLabel,
+                    color: _getDifficultyColor(_difficultyLevel),
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                   ),
-                  child: Text(
-                    _difficultyLabel,
-                    style: theme.textTheme.titleSmall?.copyWith(
-                      color: _getDifficultyColor(_difficultyLevel),
-                    ),
-                  ),
-                ),
-            ],
           ),
-          const SizedBox(height: 12),
           _buildTargetSettings(theme, isLight),
-          const SizedBox(height: 32),
         ],
+        const SizedBox(height: 24),
 
         // 开始学习按钮
-        SizedBox(
-          width: double.infinity,
-          child: isMinimal
-              ? FilledButton(
-                  onPressed: _startStudy,
-                  style: FilledButton.styleFrom(
-                    backgroundColor: theme.colorScheme.primary.withOpacity(0.12),
-                    foregroundColor: isLight
-                        ? Colors.black87
-                        : Colors.white,
-                    padding: const EdgeInsets.symmetric(vertical: 26),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                  ),
-                  child: const Text('开始学习'),
-                )
-              : FilledButton(
-                  onPressed: _startStudy,
-                  style: FilledButton.styleFrom(
-                    padding: const EdgeInsets.symmetric(vertical: 26),
-                  ),
-                  child: const Text('开始学习'),
-                ),
-        ),
+        if (isMinimal)
+          AppTonalButton(
+            label: '开始学习',
+            height: 54,
+            onPressed: _startStudy,
+          )
+        else
+          AppPrimaryButton(
+            label: '开始学习',
+            height: 54,
+            onPressed: _startStudy,
+          ),
       ],
     );
   }
 
   /// 学习计划提示卡片
   Widget _buildPlanHintCard(ThemeData theme, bool isLight) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: theme.colorScheme.primary.withOpacity(0.08),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: theme.colorScheme.primary.withOpacity(0.2),
-          width: 1,
-        ),
+    final primary = theme.colorScheme.primary;
+    return AppCard(
+      color: primary.withValues(alpha: isLight ? 0.08 : 0.14),
+      bordered: false,
+      shadow: false,
+      padding: const EdgeInsets.fromLTRB(16, 14, 12, 14),
+      onTap: () => Navigator.push(
+        context,
+        MaterialPageRoute(builder: (_) => const StudyPlanScreen()),
       ),
       child: Row(
         children: [
           Icon(
             CupertinoIcons.lightbulb_fill,
-            color: theme.colorScheme.primary,
-            size: 22,
+            color: primary,
+            size: 20,
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -1064,10 +818,10 @@ class _StudySetupScreenState extends ConsumerState<StudySetupScreen> {
                 Text(
                   '设置学习计划，一键开始学习',
                   style: theme.textTheme.titleMedium?.copyWith(
-                    color: theme.colorScheme.primary,
+                    color: primary,
                   ),
                 ),
-                const SizedBox(height: 4),
+                const SizedBox(height: 2),
                 Text(
                   '在设置中可以配置每日学习的单词本和数量',
                   style: theme.textTheme.bodySmall,
@@ -1075,16 +829,10 @@ class _StudySetupScreenState extends ConsumerState<StudySetupScreen> {
               ],
             ),
           ),
-          IconButton(
-            icon: Icon(
-              CupertinoIcons.chevron_right,
-              color: theme.colorScheme.primary,
-              size: 18,
-            ),
-            onPressed: () => Navigator.push(
-              context,
-              MaterialPageRoute(builder: (_) => const StudyPlanScreen()),
-            ),
+          Icon(
+            CupertinoIcons.chevron_right,
+            color: primary,
+            size: 16,
           ),
         ],
       ),
@@ -1093,190 +841,136 @@ class _StudySetupScreenState extends ConsumerState<StudySetupScreen> {
 
   /// 单词本选择器
   Widget _buildDeckSelector(List<DeckModel> decks, bool isLight) {
-    final theme = Theme.of(context);
     if (decks.isEmpty) {
       return EmptyStateWidget(
         icon: CupertinoIcons.folder_badge_plus,
         title: '暂无单词本',
         description: '请先创建一个单词本，再开始学习',
-        iconColor: const Color(0xFFFF9500),
-        action: CupertinoButton.filled(
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-          borderRadius: BorderRadius.circular(12),
-          onPressed: () => Navigator.push(
-            context,
-            MaterialPageRoute(builder: (_) => const DeckListScreen()),
+        iconColor: AppTheme.orange,
+        action: SizedBox(
+          width: 180,
+          child: AppTonalButton(
+            label: '创建单词本',
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const DeckListScreen()),
+            ),
           ),
-          child: const Text('创建单词本'),
         ),
       );
     }
 
-    return Container(
-      decoration: BoxDecoration(
-        color: isLight ? AppTheme.lightSurface : AppTheme.darkSurface,
-        borderRadius: BorderRadius.circular(16),
-        border: isLight
-            ? Border.all(
-                color: AppTheme.lightTextSecondary.withOpacity(0.08),
-                width: 0.5,
-              )
-            : Border.all(
-                color: Colors.white.withOpacity(0.06),
-                width: 0.5,
-              ),
-      ),
+    return AppCard(
+      padding: EdgeInsets.zero,
       child: Column(
-        children: decks.map((deck) {
-          final isSelected = _selectedDeck?.id == deck.id;
-          final accentColor = AppTheme.accentColors.values.elementAt(
-            deck.color % AppTheme.accentColors.length,
-          );
-
-          return InkWell(
-            onTap: () {
-              setState(() {
-                _selectedDeck = deck;
-              });
-              _loadDueCount();
-            },
-            borderRadius: BorderRadius.circular(16),
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-              decoration: BoxDecoration(
-                border: Border(
-                  bottom: BorderSide(
-                    color: isLight
-                        ? Colors.black.withOpacity(0.05)
-                        : Colors.white.withOpacity(0.05),
-                  ),
+        children: [
+          for (var i = 0; i < decks.length; i++)
+            Builder(builder: (context) {
+              final deck = decks[i];
+              final isSelected = _selectedDeck?.id == deck.id;
+              final accentColor = AppTheme.accentColors.values.elementAt(
+                deck.color % AppTheme.accentColors.length,
+              );
+              return AppListRow(
+                showDivider: i != decks.length - 1,
+                showChevron: false,
+                leading: AppIconBadge(
+                  icon: deck.name == '收藏单词本'
+                      ? CupertinoIcons.star_fill
+                      : CupertinoIcons.folder_fill,
+                  color: accentColor,
+                  size: 34,
+                  iconSize: 16,
                 ),
-              ),
-              child: Row(
-                children: [
-                  Container(
-                    width: 10,
-                    height: 10,
-                    decoration: BoxDecoration(
-                      color: accentColor,
-                      shape: BoxShape.circle,
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          deck.isDefault
-                              ? (AppLocalizations.of(context)?.defaultDeck ?? deck.name)
-                              : deck.name,
-                          style: theme.textTheme.titleLarge?.copyWith(
-                            fontWeight: isSelected ? FontWeight.w500 : FontWeight.normal,
-                            color: isSelected
-                                ? accentColor
-                                : (isLight
-                                    ? AppTheme.lightTextPrimary
-                                    : AppTheme.darkTextPrimary),
-                          ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                        if (deck.description != null &&
-                            deck.description!.isNotEmpty)
-                          Text(
-                            deck.description!,
-                            style: theme.textTheme.bodySmall,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                      ],
-                    ),
-                  ),
-                  if (isSelected)
-                    Icon(
-                      CupertinoIcons.checkmark,
-                      color: accentColor,
-                      size: 20,
-                    ),
-                ],
-              ),
-            ),
-          );
-        }).toList(),
+                title: deck.isDefault
+                    ? (AppLocalizations.of(context)?.defaultDeck ?? deck.name)
+                    : deck.name,
+                subtitle: deck.description,
+                trailing: isSelected
+                    ? Icon(
+                        CupertinoIcons.checkmark_circle_fill,
+                        color: accentColor,
+                        size: 22,
+                      )
+                    : null,
+                onTap: () {
+                  setState(() {
+                    _selectedDeck = deck;
+                  });
+                  _loadDueCount();
+                },
+              );
+            }),
+        ],
       ),
     );
   }
 
   /// 学习目标设置
   Widget _buildTargetSettings(ThemeData theme, bool isLight) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: isLight ? AppTheme.lightSurface : AppTheme.darkSurface,
-        borderRadius: BorderRadius.circular(16),
-        border: isLight
-            ? Border.all(
-                color: AppTheme.lightTextSecondary.withOpacity(0.08),
-                width: 0.5,
-              )
-            : Border.all(
-                color: Colors.white.withOpacity(0.06),
-                width: 0.5,
-              ),
-      ),
+    final primary = theme.colorScheme.primary;
+    return AppCard(
+      padding: EdgeInsets.zero,
       child: Column(
         children: [
           // 复习数量（只读显示）
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                '待复习',
-                style: theme.textTheme.bodyLarge,
-              ),
-              Text(
-                '$_reviewCount 个',
-                style: theme.textTheme.titleLarge?.copyWith(
-                  color: _reviewCount > 0
-                      ? theme.colorScheme.primary
-                      : (isLight
-                          ? AppTheme.lightTextSecondary
-                          : AppTheme.darkTextSecondary),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text('待复习', style: theme.textTheme.titleMedium),
                 ),
-              ),
-            ],
-          ),
-          const Divider(height: 24),
-          // 新词数量（可调节）
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                '新词',
-                style: theme.textTheme.bodyLarge,
-              ),
-              Row(
-                children: [
-                  IconButton(
-                    icon: const Icon(CupertinoIcons.minus_circle),
-                    onPressed: _newWordCount > 0
-                        ? () => setState(() => _newWordCount--)
-                        : null,
-                    color: theme.colorScheme.primary,
+                Text(
+                  '$_reviewCount 个',
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    color: _reviewCount > 0
+                        ? primary
+                        : AppTheme.textSecondary(context),
                   ),
-                  Text(
+                ),
+              ],
+            ),
+          ),
+          const AppHairline(indent: 16),
+          // 新词数量（可调节）
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 9, 12, 9),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text('新词', style: theme.textTheme.titleMedium),
+                ),
+                AppCircleButton(
+                  icon: CupertinoIcons.minus,
+                  size: 32,
+                  iconSize: 14,
+                  color: _newWordCount > 0
+                      ? primary
+                      : AppTheme.textTertiary(context),
+                  backgroundColor: primary.withValues(alpha: 0.10),
+                  onTap: _newWordCount > 0
+                      ? () => setState(() => _newWordCount--)
+                      : null,
+                ),
+                SizedBox(
+                  width: 46,
+                  child: Text(
                     '$_newWordCount',
+                    textAlign: TextAlign.center,
                     style: theme.textTheme.titleLarge,
                   ),
-                  IconButton(
-                    icon: const Icon(CupertinoIcons.plus_circle),
-                    onPressed: () => setState(() => _newWordCount++),
-                    color: theme.colorScheme.primary,
-                  ),
-                ],
-              ),
-            ],
+                ),
+                AppCircleButton(
+                  icon: CupertinoIcons.plus,
+                  size: 32,
+                  iconSize: 14,
+                  color: primary,
+                  backgroundColor: primary.withValues(alpha: 0.10),
+                  onTap: () => setState(() => _newWordCount++),
+                ),
+              ],
+            ),
           ),
         ],
       ),

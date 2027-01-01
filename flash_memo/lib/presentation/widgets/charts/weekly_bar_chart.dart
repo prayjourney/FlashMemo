@@ -7,17 +7,16 @@ import '../../../data/repositories/study_log_repository.dart';
 /// 展示每天的新学单词数 vs 复习单词数
 class WeeklyBarChart extends StatelessWidget {
   final List<DailyStudyStat> data;
-  final bool isLight;
 
   const WeeklyBarChart({
     super.key,
     required this.data,
-    required this.isLight,
   });
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final isLight = AppTheme.isLight(context);
     final maxValue = data.isEmpty
         ? 1
         : data
@@ -63,7 +62,7 @@ class WeeklyBarChart extends StatelessWidget {
                     style: theme.textTheme.labelSmall?.copyWith(
                       fontSize: 10,
                       color: value == 0
-                          ? (isLight ? AppTheme.lightTextTertiary : AppTheme.darkTextTertiary)
+                          ? AppTheme.textTertiary(context)
                           : null,
                     ),
                   );
@@ -97,8 +96,8 @@ class WeeklyBarChart extends StatelessWidget {
             getDrawingHorizontalLine: (value) {
               return FlLine(
                 color: value == 0
-                    ? const Color(0xFF007AFF)
-                    : theme.dividerColor.withOpacity(0.25),
+                    ? AppTheme.blue
+                    : theme.dividerColor.withValues(alpha: 0.25),
                 strokeWidth: 1,
               );
             },
@@ -111,15 +110,15 @@ class WeeklyBarChart extends StatelessWidget {
               barRods: [
                 BarChartRodData(
                   toY: stat.wordsNew.toDouble(),
-                  color: const Color(0xFF34C759),
+                  color: AppTheme.green,
                   width: 8,
-                  borderRadius: const BorderRadius.vertical(top: Radius.circular(2)),
+                  borderRadius: const BorderRadius.vertical(top: Radius.circular(3)),
                 ),
                 BarChartRodData(
                   toY: stat.wordsReviewed.toDouble(),
                   color: theme.colorScheme.primary,
                   width: 8,
-                  borderRadius: const BorderRadius.vertical(top: Radius.circular(2)),
+                  borderRadius: const BorderRadius.vertical(top: Radius.circular(3)),
                 ),
               ],
             );

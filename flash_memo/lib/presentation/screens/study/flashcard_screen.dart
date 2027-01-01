@@ -15,6 +15,7 @@ import '../../../data/repositories/study_log_repository.dart';
 import '../../../data/repositories/word_repository.dart';
 import '../../../domain/services/tts_service.dart';
 import '../../../l10n/generated/app_localizations.dart';
+import '../../widgets/app_ui.dart';
 import '../../widgets/empty_state_widget.dart';
 import '../../widgets/flashcard_widget.dart';
 import '../../widgets/rating_buttons.dart';
@@ -340,142 +341,84 @@ class _FlashcardScreenState extends ConsumerState<FlashcardScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final isLight = theme.brightness == Brightness.light;
+    final deckTitle = widget.deck.isDefault
+        ? (AppLocalizations.of(context)?.defaultDeck ?? widget.deck.name)
+        : widget.deck.name;
 
     return Scaffold(
       body: Stack(
         children: [
           SafeArea(
             child: _isLoading
-                ? const Center(child: CircularProgressIndicator())
+                ? const Center(child: CupertinoActivityIndicator(radius: 14))
                 : _words.isEmpty
-                    ? _buildEmptyState(theme, isLight)
-                    : _buildStudyBody(theme, isLight),
+                    ? _buildEmptyState(context)
+                    : _buildStudyBody(context),
           ),
           // 固定导航栏 + 进度条
           Positioned(
             top: 0,
             left: 0,
             right: 0,
-            child: SafeArea(
-              bottom: false,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-                    decoration: BoxDecoration(
-                      color: isLight ? AppTheme.lightBackground : AppTheme.darkBackground,
-                      border: Border(
-                        bottom: BorderSide(
-                          color: isLight ? const Color(0xFFD1D1D6) : const Color(0xFF48484A),
-                          width: 1,
-                        ),
-                      ),
-                    ),
-                    child: SizedBox(
-                      height: 40,
-                      child: Stack(
-                        alignment: Alignment.center,
-                        children: [
-                          Text(
-                            widget.deck.isDefault
-                                ? (AppLocalizations.of(context)?.defaultDeck ?? widget.deck.name)
-                                : widget.deck.name,
-                            style: theme.textTheme.titleLarge?.copyWith(
-                              color: isLight
-                                  ? AppTheme.lightTextSecondary
-                                  : AppTheme.darkTextSecondary,
-                            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                AppTopBar(
+                  title: deckTitle,
+                  divider: true,
+                  trailing: (!_isLoading && _words.isNotEmpty)
+                      ? Text(
+                          '${_currentIndex + 1} / ${_words.length}',
+                          style: theme.textTheme.labelLarge?.copyWith(
+                            color: AppTheme.textSecondary(context),
                           ),
-                          Align(
-                            alignment: Alignment.centerLeft,
-                            child: Container(
-                              width: 36,
-                              height: 36,
-                              decoration: BoxDecoration(
-                                color: isLight
-                                    ? theme.colorScheme.primary.withOpacity(0.08)
-                                    : Colors.white.withOpacity(0.08),
-                                shape: BoxShape.circle,
-                              ),
-                              child: IconButton(
-                                padding: EdgeInsets.zero,
-                                icon: Icon(
-                                  CupertinoIcons.back,
-                                  size: 18,
-                                  color: isLight
-                                      ? theme.colorScheme.primary
-                                      : Colors.white,
-                                ),
-                                onPressed: () => Navigator.pop(context),
-                              ),
-                            ),
-                          ),
-                          if (!_isLoading && _words.isNotEmpty)
-                            Align(
-                              alignment: Alignment.centerRight,
-                              child: Text(
-                                '${_currentIndex + 1} / ${_words.length}',
-                                style: theme.textTheme.labelLarge?.copyWith(
-                                  color: isLight
-                                      ? AppTheme.lightTextSecondary
-                                      : AppTheme.darkTextSecondary,
-                                ),
-                              ),
-                            ),
-                        ],
-                      ),
-                    ),
+                        )
+                      : null,
+                ),
+                if (!_isLoading && _words.isNotEmpty)
+                  AppProgressBar(
+                    value: (_currentIndex + 1) / _words.length,
+                    height: 3,
+                    backgroundColor: AppTheme.background(context),
                   ),
-                  if (!_isLoading && _words.isNotEmpty)
-                    LinearProgressIndicator(
-                      value: (_currentIndex + 1) / _words.length,
-                      backgroundColor: isLight
-                          ? AppTheme.lightBackground
-                          : AppTheme.darkBackground,
-                      valueColor: AlwaysStoppedAnimation<Color>(theme.colorScheme.primary),
-                      minHeight: 3,
-                    ),
-                ],
-              ),
+              ],
             ),
           ),
-
-
         ],
       ),
     );
   }
 
   /// 空状态：没有需要学习的单词
-  Widget _buildEmptyState(ThemeData theme, bool isLight) {
+  Widget _buildEmptyState(BuildContext context) {
     return EmptyStateWidget(
       icon: CupertinoIcons.checkmark_circle_fill,
       title: '今日学习已完成',
       description: '该单词本暂时没有需要复习或学习的单词',
-      iconColor: const Color(0xFF34C759),
-      action: CupertinoButton.filled(
-        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-        borderRadius: BorderRadius.circular(12),
-        onPressed: () => Navigator.pop(context),
-        child: const Text('返回'),
+      iconColor: AppTheme.green,
+      action: SizedBox(
+        width: 140,
+        child: AppTonalButton(
+          label: '返回',
+          height: 44,
+          onPressed: () => Navigator.pop(context),
+        ),
       ),
     );
   }
 
   /// 学习主体：闪卡 + 控制按钮
-  Widget _buildStudyBody(ThemeData theme, bool isLight) {
+  Widget _buildStudyBody(BuildContext context) {
     final config = ref.watch(animationConfigProvider).config;
     final currentWord = _words[_currentIndex];
 
-    // 导航栏(60) + 进度条(3) = 63，Padding top 72 使间距为 12px，与单词本详情页一致
+    // 导航栏(52) + 进度条(3) = 55，Padding top 67 使间距为 12px
     return Column(
       children: [
         // 闪卡区域 - 上面部分，占满剩余空间，左右有边距
         Expanded(
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 72, 16, 0),
+            padding: const EdgeInsets.fromLTRB(16, 67, 16, 0),
             child: AnimatedSwitcher(
               duration: config.cardSwitchDuration,
               switchInCurve: config.cardSwitchInCurve,

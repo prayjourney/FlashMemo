@@ -2,8 +2,6 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import '../../core/theme/app_theme.dart';
 
-
-
 /// 学习报告分享卡片
 /// 固定竖版比例，适合微信朋友圈分享
 /// 设计为独立 Widget，通过 Screenshot 包捕获为图片
@@ -54,7 +52,7 @@ class StudyReportCard extends StatelessWidget {
               height: 220,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: Colors.white.withOpacity(0.04),
+                color: Colors.white.withValues(alpha: 0.04),
               ),
             ),
           ),
@@ -66,7 +64,7 @@ class StudyReportCard extends StatelessWidget {
               height: 180,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: Colors.white.withOpacity(0.03),
+                color: Colors.white.withValues(alpha: 0.03),
               ),
             ),
           ),
@@ -105,12 +103,12 @@ class StudyReportCard extends StatelessWidget {
               width: 36,
               height: 36,
               decoration: BoxDecoration(
-                color: Colors.white.withOpacity(0.15),
-                borderRadius: BorderRadius.circular(10),
+                color: Colors.white.withValues(alpha: 0.15),
+                borderRadius: BorderRadius.circular(AppRadius.sm),
               ),
               child: const Icon(
                 CupertinoIcons.bolt_fill,
-                color: Color(0xFFFF9500),
+                color: AppTheme.orange,
                 size: 20,
               ),
             ),
@@ -130,15 +128,15 @@ class StudyReportCard extends StatelessWidget {
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
           decoration: BoxDecoration(
-            color: Colors.white.withOpacity(0.12),
-            borderRadius: BorderRadius.circular(8),
+            color: Colors.white.withValues(alpha: 0.12),
+            borderRadius: BorderRadius.circular(AppRadius.sm),
           ),
           child: Text(
             periodLabel,
             style: TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.w500,
-              color: Colors.white.withOpacity(0.85),
+              color: Colors.white.withValues(alpha: 0.85),
               fontFamily: AppTheme.getFontFamily(),
             ),
           ),
@@ -158,7 +156,7 @@ class StudyReportCard extends StatelessWidget {
                 unit: '词',
                 label: '学习单词',
                 icon: CupertinoIcons.book_fill,
-                iconColor: const Color(0xFF34C759),
+                iconColor: AppTheme.green,
               ),
             ),
             Expanded(
@@ -167,7 +165,7 @@ class StudyReportCard extends StatelessWidget {
                 unit: '',
                 label: '学习时长',
                 icon: CupertinoIcons.time,
-                iconColor: const Color(0xFFFF9500),
+                iconColor: AppTheme.orange,
               ),
             ),
           ],
@@ -181,7 +179,7 @@ class StudyReportCard extends StatelessWidget {
                 unit: '天',
                 label: '连续打卡',
                 icon: CupertinoIcons.flame_fill,
-                iconColor: const Color(0xFFFF3B30),
+                iconColor: AppTheme.red,
               ),
             ),
             Expanded(
@@ -190,7 +188,7 @@ class StudyReportCard extends StatelessWidget {
                 unit: '天',
                 label: '学习天数',
                 icon: CupertinoIcons.calendar,
-                iconColor: const Color(0xFF007AFF),
+                iconColor: AppTheme.blue,
               ),
             ),
           ],
@@ -218,7 +216,7 @@ class StudyReportCard extends StatelessWidget {
               style: TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w500,
-                color: Colors.white.withOpacity(0.6),
+                color: Colors.white.withValues(alpha: 0.6),
                 fontFamily: AppTheme.getFontFamily(),
               ),
             ),
@@ -246,7 +244,7 @@ class StudyReportCard extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 15,
                   fontWeight: FontWeight.w500,
-                  color: Colors.white.withOpacity(0.7),
+                  color: Colors.white.withValues(alpha: 0.7),
                   fontFamily: AppTheme.getFontFamily(),
                 ),
               ),
@@ -289,7 +287,7 @@ class StudyReportCard extends StatelessWidget {
           style: TextStyle(
             fontSize: 12,
             fontWeight: FontWeight.w500,
-            color: Colors.white.withOpacity(0.5),
+            color: Colors.white.withValues(alpha: 0.5),
             fontFamily: AppTheme.getFontFamily(),
           ),
         ),
@@ -313,9 +311,9 @@ class StudyReportCard extends StatelessWidget {
                       height: 8 + ratio * 52,
                       decoration: BoxDecoration(
                         color: value > 0
-                            ? const Color(0xFF34C759).withOpacity(0.7 + ratio * 0.3)
-                            : Colors.white.withOpacity(0.1),
-                        borderRadius: BorderRadius.circular(3),
+                            ? AppTheme.green.withValues(alpha: 0.7 + ratio * 0.3)
+                            : Colors.white.withValues(alpha: 0.1),
+                        borderRadius: BorderRadius.circular(AppRadius.xs),
                       ),
                     ),
                   ),
@@ -328,7 +326,7 @@ class StudyReportCard extends StatelessWidget {
                             labels[index],
                             style: TextStyle(
                               fontSize: isCompact ? 8 : 10,
-                              color: Colors.white.withOpacity(0.45),
+                              color: Colors.white.withValues(alpha: 0.45),
                               fontFamily: AppTheme.getFontFamily(),
                             ),
                           )
@@ -341,7 +339,7 @@ class StudyReportCard extends StatelessWidget {
                       style: TextStyle(
                         fontSize: 10,
                         fontWeight: FontWeight.w500,
-                        color: Colors.white.withOpacity(value > 0 ? 0.7 : 0.3),
+                        color: Colors.white.withValues(alpha: value > 0 ? 0.7 : 0.3),
                       ),
                     )
                   else
@@ -363,7 +361,7 @@ class StudyReportCard extends StatelessWidget {
           width: 40,
           height: 2,
           decoration: BoxDecoration(
-            color: Colors.white.withOpacity(0.2),
+            color: Colors.white.withValues(alpha: 0.2),
             borderRadius: BorderRadius.circular(1),
           ),
         ),
@@ -383,7 +381,7 @@ class StudyReportCard extends StatelessWidget {
           '用 FlashMemo 坚持学习，让记忆更高效',
           style: TextStyle(
             fontSize: 12,
-            color: Colors.white.withOpacity(0.5),
+            color: Colors.white.withValues(alpha: 0.5),
             fontFamily: AppTheme.getFontFamily(),
           ),
         ),
@@ -395,7 +393,7 @@ class StudyReportCard extends StatelessWidget {
     final hours = seconds ~/ 3600;
     final minutes = (seconds % 3600) ~/ 60;
     if (hours > 0) {
-      return '${hours}h${minutes}';
+      return '${hours}h$minutes';
     }
     return '${minutes}min';
   }

@@ -54,6 +54,8 @@ dependencies:
 
   # CSV 导入导出
   csv: ^6.0.0
+  file_picker: ^8.3.7
+  file_saver: ^0.2.14
 
   # 图表
   fl_chart: ^0.68.0
@@ -78,6 +80,8 @@ dependencies:
 
   # 时区处理（本地通知用）
   timezone: ^0.10.1
+  # 读取设备本地时区（本地通知按本地时间触发）
+  flutter_timezone: ^5.1.0
 
   # 左滑操作
   flutter_slidable: ^3.1.2

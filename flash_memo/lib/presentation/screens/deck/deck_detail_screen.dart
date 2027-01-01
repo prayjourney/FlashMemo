@@ -20,7 +20,9 @@ import 'word_note_screen.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_slidable/flutter_slidable.dart';
 import 'package:share_plus/share_plus.dart';
+import '../../widgets/app_ui.dart';
 import '../../widgets/custom_action_sheet.dart';
+import '../../widgets/empty_state_widget.dart';
 import '../../../data/repositories/dictionary_repository.dart';
 
 /// 单词本详情页面
@@ -176,367 +178,259 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
     }
   }
 
+  void _openStudySetup() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => StudySetupScreen(deck: widget.deck)),
+    );
+  }
+
+  void _openQuickReview() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => QuickReviewScreen(deck: widget.deck)),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final isLight = theme.brightness == Brightness.light;
-    final accentColor = AppTheme.accentColors.values.elementAt(
-      widget.deck.color % AppTheme.accentColors.length,
-    );
+    final isLight = AppTheme.isLight(context);
+    final accentColor = _isFavoriteDeck
+        ? AppTheme.orange
+        : AppTheme.accentColors.values.elementAt(
+            widget.deck.color % AppTheme.accentColors.length,
+          );
+    final deckTitle = widget.deck.isDefault
+        ? (AppLocalizations.of(context)?.defaultDeck ?? widget.deck.name)
+        : (_isFavoriteDeck ? '收藏单词本' : widget.deck.name);
 
-    return Scaffold(
-      body: Stack(
-        children: [
-          SafeArea(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 72, 16, 16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+    return AppSubPageScaffold(
+      title: deckTitle,
+      trailing: (!widget.deck.isDefault && !widget.deck.isSystem)
+          ? AppCircleButton(
+              icon: CupertinoIcons.add,
+              onTap: _showAddWordMenu,
+            )
+          : null,
+      body: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // 单词本信息卡片
+            AppCard(
+              margin: const EdgeInsets.only(bottom: 16),
+              padding: const EdgeInsets.all(16),
+              radius: AppRadius.lg,
+              bordered: false,
+              shadow: false,
+              color: accentColor.withValues(alpha: isLight ? 0.08 : 0.14),
+              child: Row(
                 children: [
-          // 单词本信息卡片
-          Container(
-            margin: const EdgeInsets.only(bottom: 16),
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: _isFavoriteDeck
-                  ? const Color(0xFFFF9500).withOpacity(0.1)
-                  : accentColor.withOpacity(0.1),
-              borderRadius: BorderRadius.circular(16),
-            ),
-            child: Row(
-              children: [
-                Container(
-                  width: 56,
-                  height: 56,
-                  decoration: BoxDecoration(
-                    color: _isFavoriteDeck
-                        ? const Color(0xFFFF9500).withOpacity(0.2)
-                        : accentColor.withOpacity(0.2),
-                    borderRadius: BorderRadius.circular(16),
+                  AppIconBadge(
+                    icon: _isFavoriteDeck
+                        ? CupertinoIcons.star_fill
+                        : CupertinoIcons.folder_fill,
+                    color: accentColor,
+                    size: 56,
+                    iconSize: 28,
+                    radius: AppRadius.lg,
                   ),
-                  child: Icon(
-                    _isFavoriteDeck ? CupertinoIcons.star_fill : CupertinoIcons.folder_fill,
-                    color: _isFavoriteDeck ? const Color(0xFFFF9500) : accentColor,
-                    size: 28,
-                  ),
-                ),
-                const SizedBox(width: 16),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          Expanded(
+                  const SizedBox(width: 16),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                deckTitle,
+                                style: theme.textTheme.titleMedium,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                            Text(
+                              '$_totalCount 词',
+                              style: theme.textTheme.bodySmall,
+                            ),
+                          ],
+                        ),
+                        if (widget.deck.description != null &&
+                            widget.deck.description!.isNotEmpty)
+                          Padding(
+                            padding: const EdgeInsets.only(top: 4),
                             child: Text(
-                              widget.deck.isDefault
-                                  ? (AppLocalizations.of(context)?.defaultDeck ?? widget.deck.name)
-                                  : (_isFavoriteDeck ? '收藏单词本' : widget.deck.name),
-                              style: theme.textTheme.titleMedium,
-                              maxLines: 1,
+                              widget.deck.description!,
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: AppTheme.textSecondary(context),
+                              ),
+                              maxLines: 2,
                               overflow: TextOverflow.ellipsis,
                             ),
                           ),
-                          Text(
-                            '$_totalCount 词',
-                            style: theme.textTheme.bodySmall,
-                          ),
-                        ],
-                      ),
-                      if (widget.deck.description != null &&
-                          widget.deck.description!.isNotEmpty)
-                        Padding(
-                          padding: const EdgeInsets.only(top: 4),
-                          child: Text(
-                            widget.deck.description!,
-                            style: theme.textTheme.bodySmall?.copyWith(
-                              color: isLight
-                                  ? AppTheme.lightTextSecondary
-                                  : AppTheme.darkTextSecondary,
-                            ),
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
-
-          // 学习按钮行
-          Row(
-            children: [
-              Expanded(
-                child: FilledButton.icon(
-                  onPressed: _words.isEmpty
-                      ? null
-                      : () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (_) => StudySetupScreen(deck: widget.deck),
-                            ),
-                          );
-                        },
-                  icon: const Icon(CupertinoIcons.play_fill),
-                  label: const Text('开始学习'),
-                  style: FilledButton.styleFrom(
-                    backgroundColor: accentColor,
-                    foregroundColor: Colors.white,
-                  ),
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: OutlinedButton.icon(
-                  onPressed: _words.isEmpty
-                      ? null
-                      : () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (_) => QuickReviewScreen(deck: widget.deck),
-                            ),
-                          );
-                        },
-                  icon: const Icon(CupertinoIcons.shuffle),
-                  label: const Text('随机复习'),
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: accentColor,
-                    side: BorderSide(color: accentColor),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(999),
+                      ],
                     ),
                   ),
-                ),
-              ),
-            ],
-          ),
-
-          const SizedBox(height: 16),
-
-          // 搜索框
-          CupertinoSearchTextField(
-            controller: _searchController,
-            placeholder: '搜索单词...',
-            onChanged: (value) {
-              _debounceTimer?.cancel();
-              _debounceTimer = Timer(const Duration(milliseconds: 500), () {
-                _performSearch(value);
-              });
-            },
-            style: TextStyle(
-              color: isLight ? Colors.black : Colors.white,
-              fontSize: 15,
-              fontFamily: AppTheme.getFontFamily(),
-            ),
-          ),
-
-          const SizedBox(height: 12),
-
-          // 筛选栏
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  _searchController.text.isNotEmpty
-                      ? '${_words.length} 个结果'
-                      : _getFilterLabel(),
-                  style: theme.textTheme.bodySmall,
-                ),
-              ),
-              GestureDetector(
-                onTap: () => _showFilterPicker(context),
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                  decoration: BoxDecoration(
-                    color: _currentFilter == 'all'
-                        ? (isLight ? AppTheme.lightTextSecondary.withOpacity(0.08) : Colors.white.withOpacity(0.08))
-                        : theme.colorScheme.primary.withOpacity(0.12),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        _getFilterButtonLabel(),
-                        style: theme.textTheme.labelSmall?.copyWith(
-                          fontWeight: _currentFilter == 'all' ? FontWeight.w400 : FontWeight.w500,
-                          color: _currentFilter == 'all'
-                              ? (isLight ? AppTheme.lightTextSecondary : AppTheme.darkTextSecondary)
-                              : theme.colorScheme.primary,
-                        ),
-                      ),
-                      const SizedBox(width: 2),
-                      Icon(
-                        CupertinoIcons.chevron_down,
-                        size: 12,
-                        color: _currentFilter == 'all'
-                            ? (isLight ? AppTheme.lightTextSecondary : AppTheme.darkTextSecondary)
-                            : theme.colorScheme.primary,
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ],
-          ),
-
-          const SizedBox(height: 6),
-
-          // 单词列表
-          Expanded(
-            child: _isLoading || _isSearching
-                ? const Center(child: CircularProgressIndicator())
-                : _words.isEmpty
-                    ? _buildEmptyState(isLight, _searchController.text.isNotEmpty || _currentFilter != 'all')
-                    : SlidableAutoCloseBehavior(
-                        child: ListView.builder(
-                          padding: EdgeInsets.zero,
-                          itemCount: _words.length,
-                          itemBuilder: (context, index) {
-                            final word = _words[index];
-                            return _WordListTile(
-                              word: word,
-                              isLight: isLight,
-                              usePhoneticBracket: ref.watch(phoneticDisplayProvider),
-                              ttsVoice: _ttsVoice,
-                              canDelete: !_isDefaultDeck,
-                              onToggleStar: () => _toggleStar(word),
-                              onEdit: () async {
-                                final result = await Navigator.push<bool>(
-                                  context,
-                                  MaterialPageRoute(
-                                    builder: (_) => WordEditScreen(
-                                      deck: widget.deck,
-                                      word: word,
-                                    ),
-                                  ),
-                                );
-                                if (result == true) {
-                                  await _loadWords();
-                                  ref.read(deckListProvider.notifier).refreshWordCount(widget.deck.id);
-                                }
-                              },
-                              onDelete: () => _deleteWord(word),
-                              onPreview: () async => _showPreviewSheet(word, isLight),
-                              onShare: () => _shareWord(word),
-                              onNote: () async {
-                                final result = await Navigator.push<bool>(
-                                  context,
-                                  MaterialPageRoute(
-                                    builder: (_) => WordNoteScreen(word: word),
-                                  ),
-                                );
-                                if (result == true) {
-                                  await _loadWords();
-                                }
-                              },
-                            );
-                          },
-                        ),
-                      ),
-          ),
-        ],
-      ),
-    ),
-  ),
-  // 固定导航栏
-  Positioned(
-      top: 0,
-      left: 0,
-      right: 0,
-      child: SafeArea(
-        bottom: false,
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-          decoration: BoxDecoration(
-            color: isLight ? AppTheme.lightBackground : AppTheme.darkBackground,
-            border: Border(
-              bottom: BorderSide(
-                color: isLight ? const Color(0xFFD1D1D6) : const Color(0xFF48484A),
-                width: 1,
+                ],
               ),
             ),
-          ),
-          child: SizedBox(
-            height: 40,
-            child: Stack(
-              alignment: Alignment.center,
+
+            // 学习按钮行
+            Row(
               children: [
-                Text(
-                  widget.deck.isDefault
-                      ? (AppLocalizations.of(context)?.defaultDeck ?? widget.deck.name)
-                      : widget.deck.name,
-                  style: theme.textTheme.titleLarge?.copyWith(
-                    color: isLight
-                        ? AppTheme.lightTextSecondary
-                        : AppTheme.darkTextSecondary,
-                  ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: Container(
-                    width: 36,
-                    height: 36,
-                    decoration: BoxDecoration(
-                      color: isLight
-                          ? theme.colorScheme.primary.withOpacity(0.08)
-                          : Colors.white.withOpacity(0.08),
-                      shape: BoxShape.circle,
-                    ),
-                    child: IconButton(
-                      padding: EdgeInsets.zero,
-                      icon: Icon(
-                        CupertinoIcons.back,
-                        size: 18,
-                        color: isLight
-                            ? theme.colorScheme.primary
-                            : Colors.white,
-                      ),
-                      onPressed: () => Navigator.pop(context),
-                    ),
+                Expanded(
+                  child: AppPrimaryButton(
+                    label: '开始学习',
+                    icon: CupertinoIcons.play_fill,
+                    onPressed: _words.isEmpty ? null : _openStudySetup,
                   ),
                 ),
-                if (!widget.deck.isDefault && !widget.deck.isSystem)
-                  Align(
-                    alignment: Alignment.centerRight,
-                    child: Container(
-                      width: 36,
-                      height: 36,
-                      decoration: BoxDecoration(
-                        color: isLight
-                            ? theme.colorScheme.primary.withOpacity(0.08)
-                            : Colors.white.withOpacity(0.08),
-                        shape: BoxShape.circle,
-                      ),
-                      child: IconButton(
-                        padding: EdgeInsets.zero,
-                        icon: Icon(
-                          CupertinoIcons.add,
-                          size: 18,
-                          color: isLight
-                              ? theme.colorScheme.primary
-                              : Colors.white,
-                        ),
-                        onPressed: _showAddWordMenu,
-                      ),
-                    ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: AppTonalButton(
+                    label: '随机复习',
+                    icon: CupertinoIcons.shuffle,
+                    color: accentColor,
+                    onPressed: _words.isEmpty ? null : _openQuickReview,
                   ),
+                ),
               ],
             ),
-          ),
+
+            const SizedBox(height: 16),
+
+            // 搜索框
+            TextField(
+              controller: _searchController,
+              onChanged: (value) {
+                setState(() {});
+                _debounceTimer?.cancel();
+                _debounceTimer = Timer(const Duration(milliseconds: 500), () {
+                  _performSearch(value);
+                });
+              },
+              textInputAction: TextInputAction.search,
+              style: theme.textTheme.bodyLarge?.copyWith(fontSize: 15),
+              decoration: InputDecoration(
+                hintText: '搜索单词...',
+                fillColor: AppTheme.surface(context),
+                prefixIcon: Icon(
+                  CupertinoIcons.search,
+                  size: 18,
+                  color: AppTheme.textTertiary(context),
+                ),
+                prefixIconConstraints:
+                    const BoxConstraints(minWidth: 40, minHeight: 40),
+                suffixIcon: _searchController.text.isNotEmpty
+                    ? IconButton(
+                        icon: Icon(
+                          CupertinoIcons.clear_thick_circled,
+                          size: 18,
+                          color: AppTheme.textTertiary(context),
+                        ),
+                        onPressed: () {
+                          _searchController.clear();
+                          _debounceTimer?.cancel();
+                          setState(() {});
+                          _performSearch('');
+                        },
+                      )
+                    : null,
+                isDense: true,
+                contentPadding: const EdgeInsets.symmetric(vertical: 12),
+              ),
+            ),
+
+            const SizedBox(height: 12),
+
+            // 筛选栏
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    _searchController.text.isNotEmpty
+                        ? '${_words.length} 个结果'
+                        : _getFilterLabel(),
+                    style: theme.textTheme.bodySmall,
+                  ),
+                ),
+                AppChip(
+                  label: _getFilterButtonLabel(),
+                  icon: CupertinoIcons.chevron_down,
+                  selected: _currentFilter != 'all',
+                  onTap: () => _showFilterPicker(context),
+                ),
+              ],
+            ),
+
+            const SizedBox(height: 6),
+
+            // 单词列表
+            Expanded(
+              child: _isLoading || _isSearching
+                  ? const Center(child: CupertinoActivityIndicator(radius: 14))
+                  : _words.isEmpty
+                      ? _buildEmptyState(
+                          _searchController.text.isNotEmpty ||
+                              _currentFilter != 'all',
+                        )
+                      : SlidableAutoCloseBehavior(
+                          child: ListView.builder(
+                            padding: EdgeInsets.zero,
+                            itemCount: _words.length,
+                            itemBuilder: (context, index) {
+                              final word = _words[index];
+                              return _WordListTile(
+                                word: word,
+                                usePhoneticBracket:
+                                    ref.watch(phoneticDisplayProvider),
+                                ttsVoice: _ttsVoice,
+                                canDelete: !_isDefaultDeck,
+                                onToggleStar: () => _toggleStar(word),
+                                onEdit: () async {
+                                  final result = await Navigator.push<bool>(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder: (_) => WordEditScreen(
+                                        deck: widget.deck,
+                                        word: word,
+                                      ),
+                                    ),
+                                  );
+                                  if (result == true) {
+                                    await _loadWords();
+                                    ref
+                                        .read(deckListProvider.notifier)
+                                        .refreshWordCount(widget.deck.id);
+                                  }
+                                },
+                                onDelete: () => _deleteWord(word),
+                                onPreview: () async => _showPreviewSheet(word),
+                                onShare: () => _shareWord(word),
+                                onNote: () async {
+                                  final result = await Navigator.push<bool>(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder: (_) => WordNoteScreen(word: word),
+                                    ),
+                                  );
+                                  if (result == true) {
+                                    await _loadWords();
+                                  }
+                                },
+                              );
+                            },
+                          ),
+                        ),
+            ),
+          ],
         ),
       ),
-    ),
-      ],
-    ),
-  );
-}
+    );
+  }
 
   String _getFilterLabel() {
     switch (_currentFilter) {
@@ -627,40 +521,17 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
     );
   }
 
-  Widget _buildEmptyState(bool isLight, bool isSearching) {
-    final theme = Theme.of(context);
-    return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(
-            isSearching ? CupertinoIcons.search : CupertinoIcons.doc_text,
-            size: 48,
-            color: theme.colorScheme.primary.withOpacity(0.3),
-          ),
-          const SizedBox(height: 12),
-          Text(
-            isSearching ? '未找到匹配单词' : '还没有单词',
-            style: theme.textTheme.titleLarge?.copyWith(
-              color: isLight
-                  ? AppTheme.lightTextSecondary
-                  : AppTheme.darkTextSecondary,
-            ),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            isSearching
-                ? '尝试其他关键词'
-                : (widget.deck.isDefault || widget.deck.isSystem)
-                    ? '暂无单词'
-                    : '点击右上角添加单词',
-            style: theme.textTheme.bodySmall,
-          ),
-        ],
-      ),
+  Widget _buildEmptyState(bool isSearching) {
+    return EmptyStateWidget(
+      icon: isSearching ? CupertinoIcons.search : CupertinoIcons.doc_text,
+      title: isSearching ? '未找到匹配单词' : '还没有单词',
+      description: isSearching
+          ? '尝试其他关键词'
+          : (widget.deck.isDefault || widget.deck.isSystem)
+              ? '暂无单词'
+              : '点击右上角的 + 添加单词',
     );
   }
-
 
   void _showTip(String message) {
     ScaffoldMessenger.of(context).showSnackBar(
@@ -757,20 +628,22 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
     late OverlayEntry entry;
     entry = OverlayEntry(
       builder: (context) => Positioned(
-        bottom: MediaQuery.of(context).padding.bottom + 10,
-        left: 10,
-        right: 10,
+        bottom: MediaQuery.of(context).padding.bottom + 16,
+        left: 24,
+        right: 24,
         child: Material(
           color: Colors.transparent,
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-            decoration: BoxDecoration(
-              color: const Color(0xFF323232),
-              borderRadius: BorderRadius.circular(4),
-            ),
-            child: Text(
-              message,
-              style: const TextStyle(color: Colors.white, fontSize: 14),
+          child: Center(
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+              decoration: BoxDecoration(
+                color: const Color(0xFF323232),
+                borderRadius: BorderRadius.circular(AppRadius.pill),
+              ),
+              child: Text(
+                message,
+                style: const TextStyle(color: Colors.white, fontSize: 14),
+              ),
             ),
           ),
         ),
@@ -781,16 +654,17 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
   }
 
   /// 预览单词：底部弹出面板
-  Future<void> _showPreviewSheet(WordModel word, bool isLight) async {
+  Future<void> _showPreviewSheet(WordModel word) async {
     final theme = Theme.of(context);
+    final isLight = AppTheme.isLight(context);
 
     // 字段为空时回查词典补全
-    if (word.definition?.isNotEmpty != true ||
+    if (word.definition.isEmpty ||
         word.phonetic?.isNotEmpty != true ||
         word.exampleSentence?.isNotEmpty != true) {
       final dictInfo = await DictionaryRepository().getQuickInfo(word.term);
       word = word.copyWith(
-        definition: word.definition?.isNotEmpty == true
+        definition: word.definition.isNotEmpty
             ? word.definition
             : (dictInfo['definition']?.isNotEmpty == true
                 ? dictInfo['definition']
@@ -807,11 +681,10 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
                 : word.exampleSentence),
       );
     }
-    showModalBottomSheet(
-      context: context,
+    if (!mounted) return;
+    showAppSheet(
+      context,
       isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      constraints: const BoxConstraints(maxWidth: double.infinity),
       builder: (context) {
         return DraggableScrollableSheet(
           initialChildSize: 0.55,
@@ -825,8 +698,9 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
             return Container(
               width: double.infinity,
               decoration: BoxDecoration(
-                color: isLight ? const Color(0xFFF2F2F7) : const Color(0xFF1C1C1E),
-                borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+                color: isLight ? AppTheme.lightBackground : AppTheme.darkSurface,
+                borderRadius:
+                    const BorderRadius.vertical(top: Radius.circular(AppRadius.xl)),
               ),
               child: Column(
                 children: [
@@ -836,10 +710,9 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
                     width: 36,
                     height: 5,
                     decoration: BoxDecoration(
-                      color: isLight
-                          ? const Color(0xFF000000).withOpacity(0.20)
-                          : const Color(0xFFFFFFFF).withOpacity(0.20),
-                      borderRadius: BorderRadius.circular(2.5),
+                      color: (isLight ? Colors.black : Colors.white)
+                          .withValues(alpha: 0.18),
+                      borderRadius: BorderRadius.circular(AppRadius.pill),
                     ),
                   ),
                   Expanded(
@@ -885,7 +758,6 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
                                   _buildPreviewPhoneticItem(
                                     label: 'US',
                                     phonetic: formatPhonetic(phoneticUs, useBracket),
-                                    isLight: isLight,
                                     isPrimary: _ttsVoice == 'us' || _ttsVoice == 'both',
                                     onSpeak: () => TtsService.instance.speak(word.term, overrideVoice: 'us'),
                                   ),
@@ -895,7 +767,6 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
                                   _buildPreviewPhoneticItem(
                                     label: 'UK',
                                     phonetic: formatPhonetic(phonetic, useBracket),
-                                    isLight: isLight,
                                     isPrimary: _ttsVoice == 'uk',
                                     onSpeak: () => TtsService.instance.speak(word.term, overrideVoice: 'uk'),
                                   ),
@@ -910,17 +781,12 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
                             child: Row(
                               children: [
                                 if (word.tag != null && word.tag!.isNotEmpty) ...[
-                                  Container(
-                                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                                    decoration: BoxDecoration(
-                                      color: const Color(0xFF007AFF).withOpacity(0.1),
-                                      borderRadius: BorderRadius.circular(8),
-                                    ),
-                                    child: Text(
-                                      word.tag!,
-                                      style: theme.textTheme.labelMedium?.copyWith(
-                                        color: const Color(0xFF007AFF),
-                                      ),
+                                  AppChip(
+                                    label: word.tag!,
+                                    color: AppTheme.blue,
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 10,
+                                      vertical: 4,
                                     ),
                                   ),
                                 ],
@@ -934,7 +800,7 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
                                       (_) => const Icon(
                                         CupertinoIcons.star_fill,
                                         size: 14,
-                                        color: Color(0xFFFF9500),
+                                        color: AppTheme.orange,
                                       ),
                                     ),
                                   ),
@@ -943,14 +809,14 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
                             ),
                           ),
                         // 释义
-                        _buildPreviewSection('释义', word.definition, isLight),
+                        _buildPreviewSection('释义', word.definition),
                         // 例句
                         if (word.exampleSentence != null && word.exampleSentence!.isNotEmpty)
-                          _buildPreviewSection('例句', word.exampleSentence!, isLight),
+                          _buildPreviewSection('例句', word.exampleSentence!),
                         // 笔记
                         if (word.note != null && word.note!.isNotEmpty)
-                          _buildPreviewSection('笔记', word.note!, isLight,
-                              accentColor: const Color(0xFFFF9500)),
+                          _buildPreviewSection('笔记', word.note!,
+                              accentColor: AppTheme.orange),
                         const SizedBox(height: 20),
                       ],
                     ),
@@ -968,12 +834,12 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
 Widget _buildPreviewPhoneticItem({
   required String label,
   required String phonetic,
-  required bool isLight,
   required bool isPrimary,
   required VoidCallback onSpeak,
 }) {
   final theme = Theme.of(context);
   final primaryColor = theme.colorScheme.primary;
+  final secondary = AppTheme.textSecondary(context);
   return Row(
     mainAxisSize: MainAxisSize.min,
     crossAxisAlignment: CrossAxisAlignment.center,
@@ -982,16 +848,16 @@ Widget _buildPreviewPhoneticItem({
         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
         decoration: BoxDecoration(
           color: isPrimary
-              ? primaryColor.withOpacity(0.12)
-              : primaryColor.withOpacity(0.06),
-          borderRadius: BorderRadius.circular(4),
+              ? primaryColor.withValues(alpha: 0.12)
+              : primaryColor.withValues(alpha: 0.06),
+          borderRadius: BorderRadius.circular(AppRadius.xs),
         ),
         child: Text(
           label,
           style: theme.textTheme.labelSmall?.copyWith(
             color: isPrimary
                 ? primaryColor
-                : primaryColor.withOpacity(0.5),
+                : primaryColor.withValues(alpha: 0.5),
           ),
         ),
       ),
@@ -1000,11 +866,7 @@ Widget _buildPreviewPhoneticItem({
         offset: const Offset(0, -1),
         child: Text(
           phonetic,
-          style: theme.textTheme.labelSmall?.copyWith(
-            color: isLight
-                ? AppTheme.lightTextSecondary
-                : AppTheme.darkTextSecondary,
-          ),
+          style: theme.textTheme.labelSmall?.copyWith(color: secondary),
         ),
       ),
       const SizedBox(width: 6),
@@ -1013,16 +875,14 @@ Widget _buildPreviewPhoneticItem({
         child: Icon(
           CupertinoIcons.speaker_2_fill,
           size: 14,
-          color: isLight
-              ? AppTheme.lightTextSecondary
-              : AppTheme.darkTextSecondary,
+          color: secondary,
         ),
       ),
     ],
   );
 }
 
-  Widget _buildPreviewSection(String title, String content, bool isLight, {Color? accentColor}) {
+  Widget _buildPreviewSection(String title, String content, {Color? accentColor}) {
     final theme = Theme.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -1031,22 +891,21 @@ Widget _buildPreviewPhoneticItem({
           title,
           style: theme.textTheme.titleMedium?.copyWith(
             fontWeight: FontWeight.w600,
-            color: accentColor ?? (isLight ? AppTheme.lightTextPrimary : AppTheme.darkTextPrimary),
+            color: accentColor ?? AppTheme.textPrimary(context),
           ),
         ),
         const SizedBox(height: 6),
-        Container(
-          width: double.infinity,
+        AppCard(
           padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: isLight ? AppTheme.lightSurface : AppTheme.darkSurface,
-            borderRadius: BorderRadius.circular(16),
-          ),
-          child: Text(
-            content.replaceAll(r'\n', '\n'),
-            style: theme.textTheme.bodyMedium?.copyWith(
-              height: 1.5,
-              color: isLight ? AppTheme.lightTextPrimary : AppTheme.darkTextPrimary,
+          shadow: false,
+          child: SizedBox(
+            width: double.infinity,
+            child: Text(
+              content.replaceAll(r'\n', '\n'),
+              style: theme.textTheme.bodyMedium?.copyWith(
+                height: 1.5,
+                color: AppTheme.textPrimary(context),
+              ),
             ),
           ),
         ),
@@ -1078,24 +937,25 @@ Widget _buildPreviewPhoneticItem({
 /// CEFR 等级标签（顶级函数，供 DeckDetailScreen 和 _WordListTile 共用）
 Widget _buildCefrTag(int level, ThemeData theme) {
   final (label, color) = switch (level) {
-    1 => ('A1', const Color(0xFF34C759)),
-    2 => ('A2', const Color(0xFF34C759)),
-    3 => ('B1', const Color(0xFFFF9500)),
-    4 => ('B2', const Color(0xFFFF9500)),
-    5 => ('C1', const Color(0xFFFF3B30)),
-    6 => ('C2', const Color(0xFFFF3B30)),
-    _ => ('A1', const Color(0xFF34C759)),
+    1 => ('A1', AppTheme.green),
+    2 => ('A2', AppTheme.green),
+    3 => ('B1', AppTheme.orange),
+    4 => ('B2', AppTheme.orange),
+    5 => ('C1', AppTheme.red),
+    6 => ('C2', AppTheme.red),
+    _ => ('A1', AppTheme.green),
   };
   return Container(
     padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
     decoration: BoxDecoration(
-      color: color.withOpacity(0.12),
-      borderRadius: BorderRadius.circular(4),
+      color: color.withValues(alpha: 0.12),
+      borderRadius: BorderRadius.circular(AppRadius.xs),
     ),
     child: Text(
       label,
       style: theme.textTheme.labelSmall?.copyWith(
         color: color,
+        fontWeight: FontWeight.w600,
       ),
     ),
   );
@@ -1104,7 +964,6 @@ Widget _buildCefrTag(int level, ThemeData theme) {
 /// 单词列表项组件
 class _WordListTile extends StatelessWidget {
   final WordModel word;
-  final bool isLight;
   final bool usePhoneticBracket;
   final String ttsVoice;
   final bool canDelete;
@@ -1117,7 +976,6 @@ class _WordListTile extends StatelessWidget {
 
   const _WordListTile({
     required this.word,
-    required this.isLight,
     required this.usePhoneticBracket,
     required this.ttsVoice,
     this.canDelete = true,
@@ -1132,6 +990,7 @@ class _WordListTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final secondary = AppTheme.textSecondary(context);
     final phoneticText = getListPhoneticText(
       ttsVoice: ttsVoice,
       phonetic: word.phonetic,
@@ -1146,14 +1005,14 @@ class _WordListTile extends StatelessWidget {
         children: [
           SlidableAction(
             onPressed: (_) => onNote(),
-            backgroundColor: const Color(0xFF34C759),
+            backgroundColor: AppTheme.green,
             foregroundColor: Colors.white,
             icon: CupertinoIcons.doc_text,
             label: '笔记',
           ),
           SlidableAction(
             onPressed: (_) => onEdit(),
-            backgroundColor: const Color(0xFF007AFF),
+            backgroundColor: AppTheme.blue,
             foregroundColor: Colors.white,
             icon: CupertinoIcons.pencil,
             label: '编辑',
@@ -1161,65 +1020,40 @@ class _WordListTile extends StatelessWidget {
           if (canDelete)
             SlidableAction(
               onPressed: (_) => onDelete(),
-              backgroundColor: Colors.red,
+              backgroundColor: AppTheme.red,
               foregroundColor: Colors.white,
               icon: CupertinoIcons.delete,
               label: '删除',
             ),
         ],
       ),
-      child: Container(
+      child: AppCard(
         margin: const EdgeInsets.symmetric(vertical: 6),
-      decoration: BoxDecoration(
-        color: isLight ? AppTheme.lightSurface : AppTheme.darkSurface,
-        borderRadius: BorderRadius.circular(16),
-        border: isLight
-            ? Border.all(
-                color: AppTheme.lightTextSecondary.withOpacity(0.08),
-                width: 0.5,
-              )
-            : Border.all(
-                color: Colors.white.withOpacity(0.06),
-                width: 0.5,
-              ),
-      ),
-      child: InkWell(
+        padding: EdgeInsets.zero,
+        radius: AppRadius.lg,
         onTap: onPreview,
         onLongPress: onShare,
-        borderRadius: BorderRadius.circular(16),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              // 星标按钮（圆形背景，增强视觉重量和对齐）
-              GestureDetector(
-                onTap: onToggleStar,
-                child: Transform.translate(
-                  offset: const Offset(-3, 0),
-                  child: Container(
-                    width: 28,
-                    height: 28,
-                  decoration: BoxDecoration(
-                    color: word.isStarred
-                        ? const Color(0xFFFF9500).withOpacity(0.12)
-                        : (isLight
-                            ? AppTheme.lightTextSecondary.withOpacity(0.08)
-                            : AppTheme.darkTextSecondary.withOpacity(0.08)),
-                    shape: BoxShape.circle,
-                  ),
-                  child: Center(
-                    child: Icon(
-                      word.isStarred ? CupertinoIcons.star_fill : CupertinoIcons.star,
-                      color: word.isStarred
-                          ? const Color(0xFFFF9500)
-                          : (isLight
-                              ? AppTheme.lightTextTertiary
-                              : AppTheme.darkTextTertiary),
-                      size: 18,
-                    ),
-                  ),
-                  ),
+              // 星标按钮（圆形底，增强视觉重量和对齐）
+              Transform.translate(
+                offset: const Offset(-3, 0),
+                child: AppCircleButton(
+                  icon: word.isStarred
+                      ? CupertinoIcons.star_fill
+                      : CupertinoIcons.star,
+                  color: word.isStarred
+                      ? AppTheme.orange
+                      : AppTheme.textTertiary(context),
+                  backgroundColor: word.isStarred
+                      ? AppTheme.orange.withValues(alpha: 0.12)
+                      : AppTheme.fill(context),
+                  size: 28,
+                  iconSize: 16,
+                  onTap: onToggleStar,
                 ),
               ),
               const SizedBox(width: 4),
@@ -1239,27 +1073,25 @@ class _WordListTile extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                     ),
                     // 标签和难度
-                    if (word.tag != null && word.tag!.isNotEmpty || word.difficulty > 0)
+                    if ((word.tag != null && word.tag!.isNotEmpty) ||
+                        word.difficulty > 0)
                       Padding(
                         padding: const EdgeInsets.only(top: 4),
                         child: Row(
                           children: [
                             if (word.tag != null && word.tag!.isNotEmpty) ...[
-                              Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                                decoration: BoxDecoration(
-                                  color: const Color(0xFF007AFF).withOpacity(0.1),
-                                  borderRadius: BorderRadius.circular(6),
-                                ),
-                                child: Text(
-                                  word.tag!,
-                                  style: theme.textTheme.labelSmall?.copyWith(
-                                    color: const Color(0xFF007AFF),
-                                  ),
+                              AppChip(
+                                label: word.tag!,
+                                color: AppTheme.blue,
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 8,
+                                  vertical: 2,
                                 ),
                               ),
                             ],
-                            if (word.tag != null && word.tag!.isNotEmpty && word.difficulty > 0)
+                            if (word.tag != null &&
+                                word.tag!.isNotEmpty &&
+                                word.difficulty > 0)
                               const SizedBox(width: 6),
                             if (word.difficulty > 0) ...[
                               Row(
@@ -1269,7 +1101,7 @@ class _WordListTile extends StatelessWidget {
                                   (_) => const Icon(
                                     CupertinoIcons.star_fill,
                                     size: 12,
-                                    color: Color(0xFFFF9500),
+                                    color: AppTheme.orange,
                                   ),
                                 ),
                               ),
@@ -1290,9 +1122,7 @@ class _WordListTile extends StatelessWidget {
                     Text(
                       phoneticText,
                       style: theme.textTheme.labelSmall?.copyWith(
-                        color: isLight
-                            ? AppTheme.lightTextSecondary
-                            : AppTheme.darkTextSecondary,
+                        color: secondary,
                         height: 1.4,
                       ),
                     ),
@@ -1305,7 +1135,6 @@ class _WordListTile extends StatelessWidget {
           ),
         ),
       ),
-    ),
     );
   }
 }

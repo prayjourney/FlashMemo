@@ -6,9 +6,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/theme/app_theme.dart';
-import '../../../core/theme/theme_provider.dart';
 import '../../../core/utils/logger.dart';
 import '../../../data/repositories/review_repository.dart';
+import '../../widgets/app_ui.dart';
 
 /// 遗忘曲线可视化页面
 /// 展示艾宾浩斯遗忘曲线理论、SM-2 间隔增长、以及用户实际记忆状态
@@ -55,141 +55,43 @@ class _ForgettingCurveScreenState extends ConsumerState<ForgettingCurveScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final isLight = theme.brightness == Brightness.light;
-    final isMinimal = ref.watch(themeProvider).themeMode == AppThemeMode.minimal;
 
-    return Scaffold(
-      body: Stack(
-        children: [
-          _isLoading
-              ? const Center(child: CircularProgressIndicator())
-              : SafeArea(
-                  child: RefreshIndicator(
-                    onRefresh: _loadData,
-                    child: SingleChildScrollView(
-                      physics: const AlwaysScrollableScrollPhysics(),
-                      padding: const EdgeInsets.fromLTRB(16, 72, 16, 16),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          // 记忆概览
-                          _buildSectionTitle(theme, isMinimal, '记忆概览'),
-                          const SizedBox(height: 12),
-                          // 记忆健康度概览
-                          _buildHealthCard(theme, isLight),
-                          const SizedBox(height: 32),
-
-                          // 理论遗忘曲线
-                          _buildSectionTitle(theme, isMinimal, '艾宾浩斯遗忘曲线'),
-                          const SizedBox(height: 8),
-                          _buildSubtitle(
-                            theme,
-                            '记忆保留率随时间的自然衰退规律',
-                          ),
-                          const SizedBox(height: 12),
-                          _buildForgettingCurveChart(theme, isLight),
-                          const SizedBox(height: 32),
-
-                          // SM-2 间隔增长
-                          _buildSectionTitle(theme, isMinimal, 'SM-2 间隔增长'),
-                          const SizedBox(height: 8),
-                          _buildSubtitle(
-                            theme,
-                            '每次正确复习后，下次复习间隔的增长趋势',
-                          ),
-                          const SizedBox(height: 12),
-                          _buildIntervalGrowthChart(theme, isLight),
-                          const SizedBox(height: 32),
-
-                          // 间隔分布
-                          _buildSectionTitle(theme, isMinimal, '单词间隔分布'),
-                          const SizedBox(height: 8),
-                          _buildSubtitle(
-                            theme,
-                            '你的单词按复习间隔的分组统计',
-                          ),
-                          const SizedBox(height: 12),
-                          _buildIntervalDistributionChart(theme, isLight),
-                          const SizedBox(height: 32),
-                        ],
-                      ),
+    return AppSubPageScaffold(
+      title: '遗忘曲线',
+      body: _isLoading
+          ? const Center(child: CupertinoActivityIndicator())
+          : RefreshIndicator(
+              onRefresh: _loadData,
+              child: SingleChildScrollView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const AppSectionHeader(
+                      '记忆概览',
+                      padding: EdgeInsets.fromLTRB(4, 4, 4, 8),
                     ),
-                  ),
-                ),
-          // 固定导航栏
-          Positioned(
-            top: 0,
-            left: 0,
-            right: 0,
-            child: SafeArea(
-              bottom: false,
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-                decoration: BoxDecoration(
-                  color: isLight ? AppTheme.lightBackground : AppTheme.darkBackground,
-                  border: Border(
-                    bottom: BorderSide(
-                      color: isLight ? const Color(0xFFD1D1D6) : const Color(0xFF48484A),
-                      width: 1,
-                    ),
-                  ),
-                ),
-                child: SizedBox(
-                  height: 40,
-                  child: Stack(
-                    alignment: Alignment.center,
-                    children: [
-                      Text(
-                        '遗忘曲线',
-                        style: theme.textTheme.titleLarge?.copyWith(
-                          color: isLight
-                              ? AppTheme.lightTextSecondary
-                              : AppTheme.darkTextSecondary,
-                        ),
-                      ),
-                      Align(
-                        alignment: Alignment.centerLeft,
-                        child: Container(
-                          width: 36,
-                          height: 36,
-                          decoration: BoxDecoration(
-                            color: isLight
-                                ? theme.colorScheme.primary.withOpacity(0.08)
-                                : Colors.white.withOpacity(0.08),
-                            shape: BoxShape.circle,
-                          ),
-                          child: IconButton(
-                            padding: EdgeInsets.zero,
-                            icon: Icon(
-                              CupertinoIcons.back,
-                              size: 18,
-                              color: isLight
-                                  ? theme.colorScheme.primary
-                                  : Colors.white,
-                            ),
-                            onPressed: () => Navigator.pop(context),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
+                    _buildHealthCard(theme, true),
+
+                    const AppSectionHeader('艾宾浩斯遗忘曲线'),
+                    _buildSubtitle(theme, '记忆保留率随时间的自然衰退规律'),
+                    const SizedBox(height: 10),
+                    _buildForgettingCurveChart(theme, true),
+
+                    const AppSectionHeader('SM-2 间隔增长'),
+                    _buildSubtitle(theme, '每次正确复习后，下次复习间隔的增长趋势'),
+                    const SizedBox(height: 10),
+                    _buildIntervalGrowthChart(theme, true),
+
+                    const AppSectionHeader('单词间隔分布'),
+                    _buildSubtitle(theme, '你的单词按复习间隔的分组统计'),
+                    const SizedBox(height: 10),
+                    _buildIntervalDistributionChart(theme, true),
+                  ],
                 ),
               ),
             ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildSectionTitle(ThemeData theme, bool isMinimal, String title) {
-    return Text(
-      title,
-      style: theme.textTheme.titleLarge?.copyWith(
-        color: isMinimal
-            ? theme.colorScheme.primary.withOpacity(0.7)
-            : theme.colorScheme.primary,
-      ),
     );
   }
 
@@ -197,7 +99,7 @@ class _ForgettingCurveScreenState extends ConsumerState<ForgettingCurveScreen> {
     return Text(
       text,
       style: theme.textTheme.bodySmall?.copyWith(
-        color: theme.textTheme.bodySmall?.color?.withOpacity(0.6),
+        color: AppTheme.textSecondary(context),
         height: 1.4,
       ),
     );
@@ -224,18 +126,12 @@ class _ForgettingCurveScreenState extends ConsumerState<ForgettingCurveScreen> {
     }
 
     final healthColor = healthScore >= 70
-        ? const Color(0xFF34C759)
+        ? AppTheme.green
         : healthScore >= 40
-            ? const Color(0xFFFF9500)
-            : const Color(0xFFFF3B30);
+            ? AppTheme.orange
+            : AppTheme.red;
 
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: isLight ? AppTheme.lightSurface : AppTheme.darkSurface,
-        borderRadius: BorderRadius.circular(16),
-      ),
-      child: Column(
+    return AppCard(padding: const EdgeInsets.all(16), child: Column(
         children: [
           Row(
             children: [
@@ -263,14 +159,14 @@ class _ForgettingCurveScreenState extends ConsumerState<ForgettingCurveScreen> {
                   label: '平均间隔',
                   value: avgInterval.toStringAsFixed(0),
                   unit: '天',
-                  color: const Color(0xFF5856D6),
+                  color: AppTheme.indigo,
                 ),
               ),
             ],
           ),
           const SizedBox(height: 16),
           Divider(
-            color: theme.dividerColor.withOpacity(0.3),
+            color: theme.dividerColor.withValues(alpha: 0.3),
             height: 1,
           ),
           const SizedBox(height: 16),
@@ -291,7 +187,7 @@ class _ForgettingCurveScreenState extends ConsumerState<ForgettingCurveScreen> {
                   label: '成熟单词',
                   value: '$matureWords',
                   unit: '词',
-                  color: const Color(0xFF34C759),
+                  color: AppTheme.green,
                 ),
               ),
             ],
@@ -313,7 +209,7 @@ class _ForgettingCurveScreenState extends ConsumerState<ForgettingCurveScreen> {
         Text(
           label,
           style: theme.textTheme.labelSmall?.copyWith(
-            color: theme.textTheme.bodySmall?.color?.withOpacity(0.6),
+            color: AppTheme.textSecondary(context),
           ),
         ),
         const SizedBox(height: 8),
@@ -333,7 +229,7 @@ class _ForgettingCurveScreenState extends ConsumerState<ForgettingCurveScreen> {
             Text(
               unit,
               style: theme.textTheme.labelSmall?.copyWith(
-                color: theme.textTheme.bodySmall?.color?.withOpacity(0.6),
+                color: AppTheme.textSecondary(context),
               ),
             ),
           ],
@@ -346,8 +242,8 @@ class _ForgettingCurveScreenState extends ConsumerState<ForgettingCurveScreen> {
   /// 公式: R = e^(-t/S)，S 为记忆强度
   Widget _buildForgettingCurveChart(ThemeData theme, bool isLight) {
     final color = theme.colorScheme.primary;
-    final secondaryColor = const Color(0xFFFF9500);
-    final tertiaryColor = const Color(0xFF34C759);
+    const secondaryColor = AppTheme.orange;
+    const tertiaryColor = AppTheme.green;
 
     // 生成 30 天的理论遗忘曲线数据点
     // 三条曲线分别对应不同的记忆强度 S
@@ -362,13 +258,7 @@ class _ForgettingCurveScreenState extends ConsumerState<ForgettingCurveScreen> {
       strongSpots.add(FlSpot(t, _retentionRate(t, 7.0)));
     }
 
-    return Container(
-      padding: const EdgeInsets.fromLTRB(8, 16, 16, 8),
-      decoration: BoxDecoration(
-        color: isLight ? AppTheme.lightSurface : AppTheme.darkSurface,
-        borderRadius: BorderRadius.circular(16),
-      ),
-      child: Column(
+    return AppCard(padding: const EdgeInsets.fromLTRB(8, 16, 16, 8), child: Column(
         children: [
           AspectRatio(
             aspectRatio: 1.8,
@@ -405,7 +295,7 @@ class _ForgettingCurveScreenState extends ConsumerState<ForgettingCurveScreen> {
                   horizontalInterval: 0.25,
                   getDrawingHorizontalLine: (value) {
                     return FlLine(
-                      color: theme.dividerColor.withOpacity(0.2),
+                      color: theme.dividerColor.withValues(alpha: 0.2),
                       strokeWidth: 1,
                     );
                   },
@@ -462,7 +352,7 @@ class _ForgettingCurveScreenState extends ConsumerState<ForgettingCurveScreen> {
                     isCurved: true,
                     curveSmoothness: 0.4,
                     barWidth: 2,
-                    color: secondaryColor.withOpacity(0.5),
+                    color: secondaryColor.withValues(alpha: 0.5),
                     dotData: const FlDotData(show: false),
                     belowBarData: BarAreaData(show: false),
                   ),
@@ -476,7 +366,7 @@ class _ForgettingCurveScreenState extends ConsumerState<ForgettingCurveScreen> {
                     dotData: const FlDotData(show: false),
                     belowBarData: BarAreaData(
                       show: true,
-                      color: color.withOpacity(0.08),
+                      color: color.withValues(alpha: 0.08),
                     ),
                   ),
                   // 强记忆
@@ -485,7 +375,7 @@ class _ForgettingCurveScreenState extends ConsumerState<ForgettingCurveScreen> {
                     isCurved: true,
                     curveSmoothness: 0.4,
                     barWidth: 2,
-                    color: tertiaryColor.withOpacity(0.6),
+                    color: tertiaryColor.withValues(alpha: 0.6),
                     dotData: const FlDotData(show: false),
                     belowBarData: BarAreaData(show: false),
                   ),
@@ -498,11 +388,11 @@ class _ForgettingCurveScreenState extends ConsumerState<ForgettingCurveScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              _buildLegendItem(secondaryColor.withOpacity(0.5), '弱记忆 (S=1)'),
+              _buildLegendItem(secondaryColor.withValues(alpha: 0.5), '弱记忆 (S=1)'),
               const SizedBox(width: 16),
               _buildLegendItem(color, '普通记忆 (S=3)'),
               const SizedBox(width: 16),
-              _buildLegendItem(tertiaryColor.withOpacity(0.6), '强记忆 (S=7)'),
+              _buildLegendItem(tertiaryColor.withValues(alpha: 0.6), '强记忆 (S=7)'),
             ],
           ),
           const SizedBox(height: 8),
@@ -550,13 +440,7 @@ class _ForgettingCurveScreenState extends ConsumerState<ForgettingCurveScreen> {
       ef30Spots.add(FlSpot(rep.toDouble(), interval30.clamp(0, 365)));
     }
 
-    return Container(
-      padding: const EdgeInsets.fromLTRB(8, 16, 16, 8),
-      decoration: BoxDecoration(
-        color: isLight ? AppTheme.lightSurface : AppTheme.darkSurface,
-        borderRadius: BorderRadius.circular(16),
-      ),
-      child: Column(
+    return AppCard(padding: const EdgeInsets.fromLTRB(8, 16, 16, 8), child: Column(
         children: [
           AspectRatio(
             aspectRatio: 1.8,
@@ -593,7 +477,7 @@ class _ForgettingCurveScreenState extends ConsumerState<ForgettingCurveScreen> {
                   horizontalInterval: 50,
                   getDrawingHorizontalLine: (value) {
                     return FlLine(
-                      color: theme.dividerColor.withOpacity(0.2),
+                      color: theme.dividerColor.withValues(alpha: 0.2),
                       strokeWidth: 1,
                     );
                   },
@@ -648,13 +532,13 @@ class _ForgettingCurveScreenState extends ConsumerState<ForgettingCurveScreen> {
                     spots: ef20Spots,
                     isCurved: false,
                     barWidth: 2,
-                    color: const Color(0xFFFF3B30).withOpacity(0.5),
+                    color: AppTheme.red.withValues(alpha: 0.5),
                     dotData: FlDotData(
                       show: true,
                       getDotPainter: (spot, percent, bar, index) {
                         return FlDotCirclePainter(
                           radius: 3,
-                          color: const Color(0xFFFF3B30).withOpacity(0.5),
+                          color: AppTheme.red.withValues(alpha: 0.5),
                           strokeWidth: 0,
                         );
                       },
@@ -679,20 +563,20 @@ class _ForgettingCurveScreenState extends ConsumerState<ForgettingCurveScreen> {
                     ),
                     belowBarData: BarAreaData(
                       show: true,
-                      color: color.withOpacity(0.1),
+                      color: color.withValues(alpha: 0.1),
                     ),
                   ),
                   LineChartBarData(
                     spots: ef30Spots,
                     isCurved: false,
                     barWidth: 2,
-                    color: const Color(0xFF34C759).withOpacity(0.6),
+                    color: AppTheme.green.withValues(alpha: 0.6),
                     dotData: FlDotData(
                       show: true,
                       getDotPainter: (spot, percent, bar, index) {
                         return FlDotCirclePainter(
                           radius: 3,
-                          color: const Color(0xFF34C759).withOpacity(0.6),
+                          color: AppTheme.green.withValues(alpha: 0.6),
                           strokeWidth: 0,
                         );
                       },
@@ -708,14 +592,14 @@ class _ForgettingCurveScreenState extends ConsumerState<ForgettingCurveScreen> {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               _buildLegendItem(
-                const Color(0xFFFF3B30).withOpacity(0.5),
+                AppTheme.red.withValues(alpha: 0.5),
                 'EF=2.0 (困难)',
               ),
               const SizedBox(width: 16),
               _buildLegendItem(color, 'EF=2.5 (默认)'),
               const SizedBox(width: 16),
               _buildLegendItem(
-                const Color(0xFF34C759).withOpacity(0.6),
+                AppTheme.green.withValues(alpha: 0.6),
                 'EF=3.0 (轻松)',
               ),
             ],
@@ -731,13 +615,9 @@ class _ForgettingCurveScreenState extends ConsumerState<ForgettingCurveScreen> {
     final color = theme.colorScheme.primary;
 
     if (_intervalDistribution.isEmpty) {
-      return Container(
-        padding: const EdgeInsets.all(40),
-        decoration: BoxDecoration(
-          color: isLight ? AppTheme.lightSurface : AppTheme.darkSurface,
-          borderRadius: BorderRadius.circular(16),
-        ),
-        child: const Center(child: Text('暂无数据')),
+      return const AppCard(
+        padding: EdgeInsets.all(40),
+        child: Center(child: Text('暂无数据')),
       );
     }
 
@@ -764,7 +644,7 @@ class _ForgettingCurveScreenState extends ConsumerState<ForgettingCurveScreen> {
           barRods: [
             BarChartRodData(
               toY: count.toDouble(),
-              color: color.withOpacity(0.8),
+              color: color.withValues(alpha: 0.8),
               width: 28,
               borderRadius: const BorderRadius.vertical(
                 top: Radius.circular(4),
@@ -775,13 +655,7 @@ class _ForgettingCurveScreenState extends ConsumerState<ForgettingCurveScreen> {
       );
     }
 
-    return Container(
-      padding: const EdgeInsets.fromLTRB(8, 16, 16, 8),
-      decoration: BoxDecoration(
-        color: isLight ? AppTheme.lightSurface : AppTheme.darkSurface,
-        borderRadius: BorderRadius.circular(16),
-      ),
-      child: Column(
+    return AppCard(padding: const EdgeInsets.fromLTRB(8, 16, 16, 8), child: Column(
         children: [
           AspectRatio(
             aspectRatio: 1.8,
@@ -810,7 +684,7 @@ class _ForgettingCurveScreenState extends ConsumerState<ForgettingCurveScreen> {
                   horizontalInterval: topY > 10 ? (topY ~/ 4).toDouble() : 1,
                   getDrawingHorizontalLine: (value) {
                     return FlLine(
-                      color: theme.dividerColor.withOpacity(0.2),
+                      color: theme.dividerColor.withValues(alpha: 0.2),
                       strokeWidth: 1,
                     );
                   },

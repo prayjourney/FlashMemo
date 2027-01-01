@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/theme/animation_config_provider.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../widgets/app_ui.dart';
 
 /// 学习完成页面
 /// 展示本次学习成果：学习时长、新学单词数、复习单词数、连续打卡天数
@@ -80,251 +81,180 @@ class _StudyCompleteScreenState extends ConsumerState<StudyCompleteScreen>
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final isLight = theme.brightness == Brightness.light;
+    final primary = theme.colorScheme.primary;
     final milestone = _getMilestoneText();
 
     return Scaffold(
-      body: Stack(
+      body: Column(
         children: [
-          SafeArea(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.all(24),
-              child: ConstrainedBox(
-                constraints: BoxConstraints(
-                  minHeight: MediaQuery.of(context).size.height -
-                      MediaQuery.of(context).padding.top -
-                      MediaQuery.of(context).padding.bottom -
-                      48,
-                ),
-                child: IntrinsicHeight(
-                  child: Column(
-                    children: [
-                      const SizedBox(height: 72),
-
-                  // 完成图标
-                  Icon(
-                    CupertinoIcons.checkmark_seal_fill,
-                    size: 80,
-                    color: theme.colorScheme.primary,
-                  ),
-                  const SizedBox(height: 24),
-
-                  // 标题
-                  Text(
-                    '太棒了！',
-                    style: theme.textTheme.displayMedium?.copyWith(
-                      color: theme.colorScheme.primary,
+          const AppTopBar(title: '学习完成', showBack: false),
+          Expanded(
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                return SingleChildScrollView(
+                  padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(
+                      minHeight: constraints.maxHeight - 24,
                     ),
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    '今日学习已完成',
-                    style: theme.textTheme.bodyLarge?.copyWith(
-                      color: isLight
-                          ? AppTheme.lightTextSecondary
-                          : AppTheme.darkTextSecondary,
-                    ),
-                  ),
-                  const SizedBox(height: 40),
+                    child: IntrinsicHeight(
+                      child: Column(
+                        children: [
+                          const SizedBox(height: 44),
 
-                  // 统计卡片
-                  Container(
-                    padding: const EdgeInsets.all(24),
-                    decoration: BoxDecoration(
-                      color: isLight ? AppTheme.lightSurface : AppTheme.darkSurface,
-                      borderRadius: BorderRadius.circular(20),
-                      border: isLight
-                          ? Border.all(
-                              color: AppTheme.lightTextSecondary.withOpacity(0.08),
-                              width: 0.5,
-                            )
-                          : Border.all(
-                              color: Colors.white.withOpacity(0.06),
-                              width: 0.5,
+                          // 完成图标
+                          Container(
+                            width: 96,
+                            height: 96,
+                            decoration: BoxDecoration(
+                              color: primary.withValues(alpha: 0.10),
+                              shape: BoxShape.circle,
                             ),
-                    ),
-                    child: Column(
-                      children: [
-                        Text(
-                          widget.deckName,
-                          style: theme.textTheme.titleMedium,
-                        ),
-                        const SizedBox(height: 24),
-                        Row(
-                          children: [
-                            _buildStatItem(
-                              theme: theme,
-                              icon: CupertinoIcons.book,
-                              label: '新学单词',
-                              value: '${widget.wordsNew}',
-                              color: const Color(0xFF34C759),
+                            child: Icon(
+                              CupertinoIcons.checkmark_seal_fill,
+                              size: 50,
+                              color: primary,
                             ),
-                            _buildStatItem(
-                              theme: theme,
-                              icon: CupertinoIcons.arrow_2_circlepath,
-                              label: '复习单词',
-                              value: '${widget.wordsReviewed}',
-                              color: const Color(0xFF007AFF),
-                            ),
-                            _buildStatItem(
-                              theme: theme,
-                              icon: CupertinoIcons.time,
-                              label: '学习时长',
-                              value: _formatDuration(widget.durationSeconds),
-                              color: const Color(0xFFFF9500),
-                            ),
-                          ],
-                        ),
-                        const Divider(height: 32),
+                          ),
+                          const SizedBox(height: 20),
 
-                        // 连续打卡区域
-                        if (widget.isFirstStudyToday)
-                          ScaleTransition(
-                            scale: _streakScaleAnim,
-                            child: _buildStreakContent(theme, isLight, milestone),
-                          )
-                        else
-                          _buildStreakContent(theme, isLight, milestone),
-                      ],
-                    ),
-                  ),
+                          // 标题
+                          Text(
+                            '太棒了！',
+                            style: theme.textTheme.displayMedium?.copyWith(
+                              color: primary,
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          Text(
+                            '今日学习已完成',
+                            style: theme.textTheme.bodyLarge?.copyWith(
+                              color: AppTheme.textSecondary(context),
+                            ),
+                          ),
+                          const SizedBox(height: 32),
 
-                  const Spacer(),
+                          // 统计卡片
+                          AppCard(
+                            padding: const EdgeInsets.all(20),
+                            child: Column(
+                              children: [
+                                Text(
+                                  widget.deckName,
+                                  style: theme.textTheme.titleMedium,
+                                ),
+                                const SizedBox(height: 22),
+                                Row(
+                                  children: [
+                                    _buildStatItem(
+                                      context: context,
+                                      icon: CupertinoIcons.book,
+                                      label: '新学单词',
+                                      value: '${widget.wordsNew}',
+                                      color: AppTheme.green,
+                                    ),
+                                    _buildStatItem(
+                                      context: context,
+                                      icon: CupertinoIcons.arrow_2_circlepath,
+                                      label: '复习单词',
+                                      value: '${widget.wordsReviewed}',
+                                      color: AppTheme.blue,
+                                    ),
+                                    _buildStatItem(
+                                      context: context,
+                                      icon: CupertinoIcons.time,
+                                      label: '学习时长',
+                                      value: _formatDuration(
+                                          widget.durationSeconds),
+                                      color: AppTheme.orange,
+                                    ),
+                                  ],
+                                ),
+                                const SizedBox(height: 20),
+                                const AppHairline(),
+                                const SizedBox(height: 20),
 
-                  // 返回按钮
-                  SizedBox(
-                    width: double.infinity,
-                    child: FilledButton(
-                      onPressed: () {
-                        Navigator.pop(context);
-                      },
-                      style: FilledButton.styleFrom(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 32,
-                          vertical: 26,
-                        ),
+                                // 连续打卡区域
+                                if (widget.isFirstStudyToday)
+                                  ScaleTransition(
+                                    scale: _streakScaleAnim,
+                                    child: _buildStreakContent(
+                                        context, milestone),
+                                  )
+                                else
+                                  _buildStreakContent(context, milestone),
+                              ],
+                            ),
+                          ),
+
+                          const Spacer(),
+                          const SizedBox(height: 32),
+
+                          // 返回按钮
+                          AppPrimaryButton(
+                            label: '返回首页',
+                            height: 54,
+                            onPressed: () => Navigator.pop(context),
+                          ),
+                        ],
                       ),
-                      child: const Text('返回首页'),
                     ),
                   ),
-                ],
-              ),
+                );
+              },
             ),
           ),
-        ),
-        ),
-        // 自定义导航栏
-        Positioned(
-          top: 0,
-          left: 0,
-          right: 0,
-          child: SafeArea(
-            bottom: false,
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-              decoration: BoxDecoration(
-                color: isLight
-                    ? AppTheme.lightBackground
-                    : AppTheme.darkBackground,
-                border: Border(
-                  bottom: BorderSide(
-                    color: isLight
-                        ? const Color(0xFFD1D1D6)
-                        : const Color(0xFF48484A),
-                    width: 1,
-                  ),
-                ),
-              ),
-              child: SizedBox(
-                height: 40,
-                child: Center(
-                  child: Text(
-                    '学习完成',
-                    style: theme.textTheme.titleLarge?.copyWith(
-                      color: isLight
-                          ? AppTheme.lightTextSecondary
-                          : AppTheme.darkTextSecondary,
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ),
-      ],
-    ),
+        ],
+      ),
     );
   }
 
-  Widget _buildStreakContent(
-    ThemeData theme,
-    bool isLight,
-    String? milestone,
-  ) {
+  Widget _buildStreakContent(BuildContext context, String? milestone) {
+    final theme = Theme.of(context);
+    final secondary = AppTheme.textSecondary(context);
+
     return Column(
       children: [
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            Container(
-              width: 40,
-              height: 40,
-              decoration: BoxDecoration(
-                color: const Color(0xFFFF3B30).withOpacity(0.12),
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: const Icon(
-                CupertinoIcons.flame_fill,
-                color: Color(0xFFFF3B30),
-                size: 22,
-              ),
+            const AppIconBadge(
+              icon: CupertinoIcons.flame_fill,
+              color: AppTheme.orange,
+              size: 40,
+              iconSize: 22,
             ),
             const SizedBox(width: 12),
             Text(
               '连续打卡',
-              style: theme.textTheme.bodyLarge?.copyWith(
-                color: isLight
-                    ? AppTheme.lightTextSecondary
-                    : AppTheme.darkTextSecondary,
-              ),
+              style: theme.textTheme.bodyLarge?.copyWith(color: secondary),
             ),
             const SizedBox(width: 4),
             Text(
               '${widget.streakDays}',
               style: theme.textTheme.bodyLarge?.copyWith(
-                color: const Color(0xFFFF3B30),
+                color: AppTheme.orange,
+                fontWeight: FontWeight.w600,
               ),
             ),
             const SizedBox(width: 4),
             Text(
               '天',
-              style: theme.textTheme.bodyLarge?.copyWith(
-                color: isLight
-                    ? AppTheme.lightTextSecondary
-                    : AppTheme.darkTextSecondary,
-              ),
+              style: theme.textTheme.bodyLarge?.copyWith(color: secondary),
             ),
           ],
         ),
         if (widget.isFirstStudyToday) ...[
-          const SizedBox(height: 8),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-            decoration: BoxDecoration(
-              color: const Color(0xFFFF3B30).withOpacity(0.1),
-              borderRadius: BorderRadius.circular(20),
-            ),
-            child: Text(
-              '今日打卡成功 +1',
-              style: theme.textTheme.titleSmall?.copyWith(
-                color: const Color(0xFFFF3B30).withOpacity(0.9),
-              ),
-            ),
+          const SizedBox(height: 12),
+          const AppChip(
+            label: '今日打卡成功 +1',
+            icon: CupertinoIcons.checkmark_alt,
+            color: AppTheme.orange,
           ),
         ],
         if (milestone != null) ...[
-          const SizedBox(height: 10),
+          const SizedBox(height: 12),
           Text(
             milestone,
             style: theme.textTheme.titleMedium?.copyWith(
@@ -338,29 +268,23 @@ class _StudyCompleteScreenState extends ConsumerState<StudyCompleteScreen>
 
   /// 统计项
   Widget _buildStatItem({
-    required ThemeData theme,
+    required BuildContext context,
     required IconData icon,
     required String label,
     required String value,
     required Color color,
   }) {
+    final theme = Theme.of(context);
     return Expanded(
       child: Column(
         children: [
-          Container(
-            width: 36,
-            height: 36,
-            decoration: BoxDecoration(
-              color: color.withOpacity(0.12),
-              borderRadius: BorderRadius.circular(10),
-            ),
-            child: Icon(icon, color: color, size: 18),
-          ),
+          AppIconBadge(icon: icon, color: color, size: 38, iconSize: 19),
           const SizedBox(height: 10),
           Text(
             value,
             style: theme.textTheme.titleMedium?.copyWith(
               color: color,
+              fontWeight: FontWeight.w700,
             ),
           ),
           const SizedBox(height: 4),

@@ -7,6 +7,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/theme_provider.dart';
 import '../../../data/repositories/settings_repository.dart';
 import '../../../domain/services/notification_service.dart';
+import '../../widgets/app_ui.dart';
 import '../../widgets/custom_action_sheet.dart';
 
 /// 设置页面
@@ -62,426 +63,216 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final isLight = theme.brightness == Brightness.light;
     final themeState = ref.watch(themeProvider);
-    final isMinimal = themeState.themeMode == AppThemeMode.minimal;
+    final useBracket = ref.watch(phoneticDisplayProvider);
 
-    return Scaffold(
-      body: Stack(
-        children: [
-          _isLoading
-              ? const Center(child: CircularProgressIndicator())
-              : SafeArea(
-                  child: ListView(
-                    padding: const EdgeInsets.fromLTRB(0, 72, 0, 16),
+    return AppSubPageScaffold(
+      title: '设置',
+      body: _isLoading
+          ? const Center(child: CupertinoActivityIndicator())
+          : ListView(
+              padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+              children: [
+                const AppSectionHeader(
+                  '外观',
+                  padding: EdgeInsets.fromLTRB(4, 4, 4, 8),
+                ),
+                AppCard(
+                  padding: EdgeInsets.zero,
+                  child: Column(
                     children: [
-                      // 外观
-                      _buildSectionCard(
+                      _buildSettingItem(
                         context,
-                        title: '外观',
-                        isLight: isLight,
-                        isMinimal: isMinimal,
-                        children: [
-                          _buildSettingItem(
-                            context,
-                            icon: CupertinoIcons.sun_max_fill,
-                            iconColor: const Color(0xFFFF9500),
-                            iconBgColor: const Color(0xFFFF9500).withOpacity(0.12),
-                            title: '主题模式',
-                            value: _getThemeModeText(themeState.themeMode),
-                            onTap: () => _showThemeModePicker(context, ref),
-                          ),
-                          _buildSettingItem(
-                            context,
-                            icon: CupertinoIcons.paintbrush_fill,
-                            iconColor: const Color(0xFFAF52DE),
-                            iconBgColor: const Color(0xFFAF52DE).withOpacity(0.12),
-                            title: '主题色',
-                            value: _getAccentColorText(themeState.accentColor),
-                            onTap: () => _showAccentColorPicker(context, ref),
-                          ),
-                          _buildSettingItem(
-                            context,
-                            icon: CupertinoIcons.wand_stars,
-                            iconColor: const Color(0xFF5856D6),
-                            iconBgColor: const Color(0xFF5856D6).withOpacity(0.12),
-                            title: '动画风格',
-                            value: _animationStyle == 'fancy' ? '华丽' : '基础',
-                            onTap: () => _showAnimationStylePicker(context),
-                          ),
-                        ],
+                        icon: CupertinoIcons.sun_max_fill,
+                        color: AppTheme.orange,
+                        title: '主题模式',
+                        value: _getThemeModeText(themeState.themeMode),
+                        onTap: () => _showThemeModePicker(context, ref),
                       ),
-
-                      const SizedBox(height: 16),
-
-                      // 词典
-                      _buildSectionCard(
+                      _buildSettingItem(
                         context,
-                        title: '词典',
-                        isLight: isLight,
-                        isMinimal: isMinimal,
-                        children: [
-                          _buildPhoneticBracketItem(context, isLight),
-                        ],
+                        icon: CupertinoIcons.paintbrush_fill,
+                        color: AppTheme.purple,
+                        title: '主题色',
+                        value: _getAccentColorText(themeState.accentColor),
+                        onTap: () => _showAccentColorPicker(context, ref),
                       ),
-
-                      const SizedBox(height: 16),
-
-                      // 语音
-                      _buildSectionCard(
+                      _buildSettingItem(
                         context,
-                        title: '语音',
-                        isLight: isLight,
-                        isMinimal: isMinimal,
-                        children: [
-                          _buildSettingItem(
-                            context,
-                            icon: CupertinoIcons.speaker_2_fill,
-                            iconColor: const Color(0xFF5AC8FA),
-                            iconBgColor: const Color(0xFF5AC8FA).withOpacity(0.12),
-                            title: '发音偏好',
-                            value: _getTtsVoiceText(_ttsVoice),
-                            onTap: () => _showTtsVoicePicker(context),
-                          ),
-                        ],
+                        icon: CupertinoIcons.wand_stars,
+                        color: AppTheme.indigo,
+                        title: '动画风格',
+                        value: _animationStyle == 'fancy' ? '华丽' : '基础',
+                        showDivider: false,
+                        onTap: () => _showAnimationStylePicker(context),
                       ),
-
-                      const SizedBox(height: 16),
-
-                      // 通知
-                      _buildSectionCard(
-                        context,
-                        title: '通知',
-                        isLight: isLight,
-                        isMinimal: isMinimal,
-                        children: [
-                          _buildNotificationItem(context, isLight),
-                        ],
-                      ),
-
-                      const SizedBox(height: 16),
                     ],
                   ),
                 ),
-          // 固定导航栏
-          Positioned(
-            top: 0,
-            left: 0,
-            right: 0,
-            child: SafeArea(
-              bottom: false,
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-                decoration: BoxDecoration(
-                  color: isLight ? AppTheme.lightBackground : AppTheme.darkBackground,
-                  border: Border(
-                    bottom: BorderSide(
-                      color: isLight ? const Color(0xFFD1D1D6) : const Color(0xFF48484A),
-                      width: 1,
+                const AppSectionHeader('词典'),
+                AppCard(
+                  padding: EdgeInsets.zero,
+                  child: _buildSettingItem(
+                    context,
+                    icon: CupertinoIcons.textformat_123,
+                    color: AppTheme.blue,
+                    title: '音标括号',
+                    value: useBracket ? '显示为 /wɪð/' : '显示为 [wɪð]',
+                    showDivider: false,
+                    onTap: () async {
+                      await ref
+                          .read(phoneticDisplayProvider.notifier)
+                          .setValue(!useBracket);
+                    },
+                    trailing: CupertinoSwitch(
+                      value: useBracket,
+                      activeTrackColor: theme.colorScheme.primary,
+                      onChanged: (value) async {
+                        await ref
+                            .read(phoneticDisplayProvider.notifier)
+                            .setValue(value);
+                      },
                     ),
                   ),
                 ),
-                child: SizedBox(
-                  height: 40,
-                  child: Stack(
-                    alignment: Alignment.center,
-                    children: [
-                      Text(
-                        '设置',
-                        style: theme.textTheme.titleLarge?.copyWith(
-                          color: isLight
-                              ? AppTheme.lightTextSecondary
-                              : AppTheme.darkTextSecondary,
-                        ),
-                      ),
-                      Align(
-                        alignment: Alignment.centerLeft,
-                        child: Container(
-                          width: 36,
-                          height: 36,
-                          decoration: BoxDecoration(
-                            color: isLight
-                                ? theme.colorScheme.primary.withOpacity(0.08)
-                                : Colors.white.withOpacity(0.08),
-                            shape: BoxShape.circle,
-                          ),
-                          child: IconButton(
-                            padding: EdgeInsets.zero,
-                            icon: Icon(
-                              CupertinoIcons.back,
-                              size: 18,
-                              color: isLight
-                                  ? theme.colorScheme.primary
-                                  : Colors.white,
-                            ),
-                            onPressed: () => Navigator.pop(context),
-                          ),
-                        ),
-                      ),
-                    ],
+                const AppSectionHeader('语音'),
+                AppCard(
+                  padding: EdgeInsets.zero,
+                  child: _buildSettingItem(
+                    context,
+                    icon: CupertinoIcons.speaker_2_fill,
+                    color: AppTheme.teal,
+                    title: '发音偏好',
+                    value: _getTtsVoiceText(_ttsVoice),
+                    showDivider: false,
+                    onTap: () => _showTtsVoicePicker(context),
                   ),
                 ),
-              ),
+                const AppSectionHeader('通知'),
+                AppCard(
+                  padding: EdgeInsets.zero,
+                  child: _buildSettingItem(
+                    context,
+                    icon: CupertinoIcons.bell_fill,
+                    color: AppTheme.orange,
+                    title: '学习提醒',
+                    value: _notificationEnabled ? _notificationTime : '已关闭',
+                    showDivider: false,
+                    onTap: _notificationEnabled
+                        ? () => _showNotificationTimePicker(context)
+                        : null,
+                    trailing: CupertinoSwitch(
+                      value: _notificationEnabled,
+                      activeTrackColor: theme.colorScheme.primary,
+                      onChanged: (value) async {
+                        setState(() => _notificationEnabled = value);
+                        await _settingsRepository.setSetting(
+                          'notification_enabled',
+                          value ? '1' : '0',
+                        );
+                        if (value) {
+                          final granted =
+                              await NotificationService().requestPermission();
+                          if (granted) {
+                            await NotificationService()
+                                .scheduleDailyNotification(_notificationTime);
+                          }
+                        } else {
+                          await NotificationService().cancelAll();
+                        }
+                      },
+                    ),
+                  ),
+                ),
+              ],
             ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildSectionCard(
-    BuildContext context, {
-    required String title,
-    required bool isLight,
-    required bool isMinimal,
-    required List<Widget> children,
-  }) {
-    final theme = Theme.of(context);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-          child: Text(
-            title,
-            style: theme.textTheme.titleLarge?.copyWith(
-              color: isMinimal
-                  ? Theme.of(context).colorScheme.primary.withOpacity(0.7)
-                  : Theme.of(context).colorScheme.primary,
-            ),
-          ),
-        ),
-        ...children.map((child) => Container(
-          margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-          decoration: BoxDecoration(
-            color: isLight ? AppTheme.lightSurface : AppTheme.darkSurface,
-            borderRadius: BorderRadius.circular(12),
-          ),
-          child: child,
-        )),
-      ],
     );
   }
 
   Widget _buildSettingItem(
     BuildContext context, {
     required IconData icon,
-    required Color iconColor,
-    required Color iconBgColor,
+    required Color color,
     required String title,
-    required String value,
-    required VoidCallback onTap,
-    bool showArrow = true,
+    String? value,
+    VoidCallback? onTap,
+    Widget? trailing,
+    bool showDivider = true,
   }) {
-    final theme = Theme.of(context);
-    final isLight = theme.brightness == Brightness.light;
-
-    return ListTile(
-      leading: Container(
-        width: 32,
-        height: 32,
-        decoration: BoxDecoration(
-          color: iconBgColor,
-          borderRadius: BorderRadius.circular(8),
-        ),
-        child: Icon(
-          icon,
-          color: iconColor,
-          size: 18,
-        ),
-      ),
-      title: Text(title),
-      subtitle: value.isNotEmpty
-          ? Text(
-              value,
-              style: theme.textTheme.labelSmall,
-            )
-          : null,
-      trailing: showArrow
-          ? Icon(
-              CupertinoIcons.chevron_right,
-              size: 18,
-              color: isLight
-                  ? AppTheme.lightTextTertiary
-                  : AppTheme.darkTextTertiary,
-            )
-          : null,
+    return AppListRow(
+      leading: AppIconBadge(icon: icon, color: color),
+      title: title,
+      subtitle: value,
+      trailing: trailing,
       onTap: onTap,
+      showDivider: showDivider,
     );
   }
 
-  Widget _buildDivider(bool isLight) {
-    return Padding(
-      padding: const EdgeInsets.only(left: 60),
-      child: Divider(
-        height: 1,
-        thickness: 0.5,
-        color: isLight
-            ? AppTheme.lightTextSecondary.withOpacity(0.1)
-            : Colors.white.withOpacity(0.08),
-      ),
-    );
-  }
-
-  Widget _buildNotificationItem(BuildContext context, bool isLight) {
-    final theme = Theme.of(context);
-    return ListTile(
-      leading: Container(
-        width: 32,
-        height: 32,
-        decoration: BoxDecoration(
-          color: const Color(0xFFFF9500).withOpacity(0.12),
-          borderRadius: BorderRadius.circular(8),
-        ),
-        child: const Icon(
-          CupertinoIcons.bell_fill,
-          color: Color(0xFFFF9500),
-          size: 18,
-        ),
-      ),
-      title: const Text('学习提醒'),
-      subtitle: Text(
-        _notificationEnabled ? _notificationTime : '已关闭',
-        style: theme.textTheme.labelSmall,
-      ),
-      trailing: CupertinoSwitch(
-        value: _notificationEnabled,
-        activeColor: Theme.of(context).colorScheme.primary,
-        onChanged: (value) async {
-          setState(() => _notificationEnabled = value);
-          await _settingsRepository.setSetting(
-            'notification_enabled',
-            value ? '1' : '0',
-          );
-          if (value) {
-            final granted =
-                await NotificationService().requestPermission();
-            if (granted) {
-              await NotificationService()
-                  .scheduleDailyNotification(_notificationTime);
-            }
-          } else {
-            await NotificationService().cancelAll();
-          }
-        },
-      ),
-      onTap: _notificationEnabled
-          ? () => _showNotificationTimePicker(context, isLight)
-          : null,
-    );
-  }
-
-  Widget _buildPhoneticBracketItem(BuildContext context, bool isLight) {
-    final theme = Theme.of(context);
-    final useBracket = ref.watch(phoneticDisplayProvider);
-    return ListTile(
-      leading: Container(
-        width: 32,
-        height: 32,
-        decoration: BoxDecoration(
-          color: const Color(0xFF007AFF).withOpacity(0.12),
-          borderRadius: BorderRadius.circular(8),
-        ),
-        child: const Icon(
-          CupertinoIcons.textformat_123,
-          color: Color(0xFF007AFF),
-          size: 18,
-        ),
-      ),
-      title: const Text('音标括号'),
-      subtitle: Text(
-        useBracket ? '显示为 /wɪð/' : '显示为 [wɪð]',
-        style: theme.textTheme.labelSmall,
-      ),
-      trailing: CupertinoSwitch(
-        value: useBracket,
-        activeColor: Theme.of(context).colorScheme.primary,
-        onChanged: (value) async {
-          await ref.read(phoneticDisplayProvider.notifier).setValue(value);
-        },
-      ),
-      onTap: () async {
-        await ref.read(phoneticDisplayProvider.notifier).setValue(!useBracket);
-      },
-    );
-  }
-
-  void _showNotificationTimePicker(BuildContext context, bool isLight) {
+  void _showNotificationTimePicker(BuildContext context) {
     final parts = _notificationTime.split(':');
     var selectedHour = int.tryParse(parts[0]) ?? 20;
     var selectedMinute = int.tryParse(parts[1]) ?? 0;
 
-    showCupertinoModalPopup(
-      context: context,
-      builder: (_) => Container(
-        height: 280,
-        decoration: BoxDecoration(
-          color: isLight ? const Color(0xFFF2F2F7) : const Color(0xFF1C1C1E),
-          borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
-        ),
-        child: SafeArea(
+    showAppSheet<void>(
+      context,
+      builder: (sheetContext) {
+        final theme = Theme.of(sheetContext);
+        return AppSheetSurface(
+          padding: const EdgeInsets.fromLTRB(12, 10, 12, 0),
           child: Column(
+            mainAxisSize: MainAxisSize.min,
             children: [
-              // 顶部拖动指示条（iOS 风格：36×5pt，20% 透明度）
-              Container(
-                margin: const EdgeInsets.only(top: 12),
-                width: 36,
-                height: 5,
-                decoration: BoxDecoration(
-                  color: isLight
-                      ? const Color(0xFF000000).withOpacity(0.20)
-                      : const Color(0xFFFFFFFF).withOpacity(0.20),
-                  borderRadius: BorderRadius.circular(2.5),
-                ),
-              ),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    CupertinoButton(
-                      child: Text(
-                        '取消',
-                        style: TextStyle(
-                          fontSize: 17,
-                          color: isLight
-                              ? AppTheme.lightTextSecondary
-                              : AppTheme.darkTextSecondary,
-                          fontFamily: AppTheme.getFontFamily(),
+              Row(
+                children: [
+                  Expanded(
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: TextButton(
+                        onPressed: () => Navigator.pop(sheetContext),
+                        child: Text(
+                          '取消',
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w500,
+                            color: AppTheme.textSecondary(sheetContext),
+                          ),
                         ),
                       ),
-                      onPressed: () => Navigator.pop(context),
                     ),
-                    CupertinoButton(
-                      child: Text(
-                        '完成',
-                        style: TextStyle(
-                          fontSize: 17,
-                          color: Theme.of(context).colorScheme.primary,
-                          fontFamily: AppTheme.getFontFamily(),
-                        ),
+                  ),
+                  Text('学习提醒', style: theme.textTheme.titleMedium),
+                  Expanded(
+                    child: Align(
+                      alignment: Alignment.centerRight,
+                      child: TextButton(
+                        onPressed: () async {
+                          final timeStr =
+                              '${selectedHour.toString().padLeft(2, '0')}:${selectedMinute.toString().padLeft(2, '0')}';
+                          Navigator.pop(sheetContext);
+                          await _settingsRepository.setSetting(
+                            'notification_time',
+                            timeStr,
+                          );
+                          if (mounted) {
+                            setState(() => _notificationTime = timeStr);
+                          }
+                          if (_notificationEnabled) {
+                            await NotificationService()
+                                .scheduleDailyNotification(timeStr);
+                          }
+                        },
+                        child: const Text('完成'),
                       ),
-                      onPressed: () async {
-                        final timeStr =
-                            '${selectedHour.toString().padLeft(2, '0')}:${selectedMinute.toString().padLeft(2, '0')}';
-                        Navigator.pop(context);
-                        await _settingsRepository.setSetting(
-                          'notification_time',
-                          timeStr,
-                        );
-                        setState(() => _notificationTime = timeStr);
-                        if (_notificationEnabled) {
-                          await NotificationService()
-                              .scheduleDailyNotification(timeStr);
-                        }
-                      },
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
-              Expanded(
+              SizedBox(
+                height: 210,
                 child: CupertinoDatePicker(
                   mode: CupertinoDatePickerMode.time,
+                  use24hFormat: true,
                   initialDateTime: DateTime(
                     2000,
                     1,
@@ -497,8 +288,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               ),
             ],
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 
@@ -568,11 +359,11 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       context: context,
       title: '主题色',
       actions: [
-        _buildColorAction(context, ref, '蓝色', 'blue', Colors.blue),
-        _buildColorAction(context, ref, '绿色', 'green', Colors.green),
-        _buildColorAction(context, ref, '橙色', 'orange', Colors.orange),
-        _buildColorAction(context, ref, '粉色', 'pink', Colors.pink),
-        _buildColorAction(context, ref, '紫色', 'purple', Colors.purple),
+        _buildColorAction(context, ref, '蓝色', 'blue', AppTheme.accentColors['blue']!),
+        _buildColorAction(context, ref, '绿色', 'green', AppTheme.accentColors['green']!),
+        _buildColorAction(context, ref, '橙色', 'orange', AppTheme.accentColors['orange']!),
+        _buildColorAction(context, ref, '粉色', 'pink', AppTheme.accentColors['pink']!),
+        _buildColorAction(context, ref, '紫色', 'purple', AppTheme.accentColors['purple']!),
       ],
       cancelButton: CustomActionSheetAction(
         onPressed: () => Navigator.pop(context),

@@ -6,7 +6,13 @@ class CsvUtils {
   CsvUtils._();
 
   static const ListToCsvConverter _listToCsv = ListToCsvConverter();
-  static const CsvToListConverter _csvToList = CsvToListConverter();
+
+  /// 统一按 \n 分行解析，兼容 Windows(\r\n) 与 Unix(\n) 换行，
+  /// 并关闭数字自动识别，避免纯数字单词/释义被转成 num。
+  static const CsvToListConverter _csvToList = CsvToListConverter(
+    eol: '\n',
+    shouldParseNumbers: false,
+  );
 
   /// 将数据列表转换为 CSV 字符串
   /// [rows] 每行是一个字符串列表，首行建议为表头
@@ -18,7 +24,8 @@ class CsvUtils {
   /// 返回 List<List<dynamic>>，外层为行，内层为列
   static List<List<dynamic>> decode(String csvString) {
     if (csvString.trim().isEmpty) return [];
-    return _csvToList.convert(csvString);
+    final normalized = csvString.replaceAll('\r\n', '\n').replaceAll('\r', '\n');
+    return _csvToList.convert(normalized);
   }
 
   /// 解析导入的单词 CSV

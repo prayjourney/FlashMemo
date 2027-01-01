@@ -2,10 +2,10 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/theme/app_theme.dart';
-import '../../../core/theme/theme_provider.dart';
 import '../../../core/utils/logger.dart';
 import '../../../data/repositories/study_log_repository.dart';
 import '../../../domain/services/achievement_service.dart';
+import '../../widgets/app_ui.dart';
 
 /// 成就展示页面
 /// 展示所有成就的定义、解锁状态和当前进度
@@ -78,17 +78,17 @@ class _AchievementScreenState extends ConsumerState<AchievementScreen> {
   Color _getIconColor(String key) {
     switch (key) {
       case 'first_study':
-        return const Color(0xFF007AFF);
+        return AppTheme.blue;
       case 'streak_7':
-        return const Color(0xFFFF9500);
+        return AppTheme.orange;
       case 'streak_30':
-        return const Color(0xFFFF2D55);
+        return AppTheme.pink;
       case 'words_100':
-        return const Color(0xFF34C759);
+        return AppTheme.green;
       case 'words_1000':
-        return const Color(0xFFAF52DE);
+        return AppTheme.purple;
       default:
-        return const Color(0xFF007AFF);
+        return AppTheme.blue;
     }
   }
 
@@ -143,140 +143,53 @@ class _AchievementScreenState extends ConsumerState<AchievementScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final isLight = theme.brightness == Brightness.light;
-    final isMinimal = ref.watch(themeProvider).themeMode == AppThemeMode.minimal;
     final achievements = _achievementService.achievements;
     final unlockedCount = _unlockedKeys.length;
     final totalCount = achievements.length;
 
-    return Scaffold(
-      body: Stack(
-        children: [
-          _isLoading
-              ? const Center(child: CircularProgressIndicator())
-              : SafeArea(
-                  child: RefreshIndicator(
-                    onRefresh: _loadData,
-                    child: SingleChildScrollView(
-                      physics: const AlwaysScrollableScrollPhysics(),
-                      padding: const EdgeInsets.fromLTRB(16, 72, 16, 16),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          // 成就概览
-                          _buildSectionTitle(theme, isMinimal, '成就概览'),
-                          const SizedBox(height: 12),
-                          // 顶部进度概览
-                          _buildProgressOverview(
-                            theme,
-                            isLight,
-                            unlockedCount: unlockedCount,
-                            totalCount: totalCount,
-                          ),
-                          const SizedBox(height: 24),
-                          // 成就网格
-                          _buildAchievementGrid(theme, isLight, achievements),
-                          const SizedBox(height: 32),
-                        ],
-                      ),
+    return AppSubPageScaffold(
+      title: '我的成就',
+      body: _isLoading
+          ? const Center(child: CupertinoActivityIndicator())
+          : RefreshIndicator(
+              onRefresh: _loadData,
+              child: SingleChildScrollView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const AppSectionHeader(
+                      '成就概览',
+                      padding: EdgeInsets.fromLTRB(4, 4, 4, 8),
                     ),
-                  ),
-                ),
-          // 固定导航栏
-          Positioned(
-            top: 0,
-            left: 0,
-            right: 0,
-            child: SafeArea(
-              bottom: false,
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-                decoration: BoxDecoration(
-                  color: isLight ? AppTheme.lightBackground : AppTheme.darkBackground,
-                  border: Border(
-                    bottom: BorderSide(
-                      color: isLight ? const Color(0xFFD1D1D6) : const Color(0xFF48484A),
-                      width: 1,
+                    _buildProgressOverview(
+                      theme,
+                      unlockedCount: unlockedCount,
+                      totalCount: totalCount,
                     ),
-                  ),
-                ),
-                child: SizedBox(
-                  height: 40,
-                  child: Stack(
-                    alignment: Alignment.center,
-                    children: [
-                      Text(
-                        '我的成就',
-                        style: theme.textTheme.titleLarge?.copyWith(
-                          color: isLight
-                              ? AppTheme.lightTextSecondary
-                              : AppTheme.darkTextSecondary,
-                        ),
-                      ),
-                      Align(
-                        alignment: Alignment.centerLeft,
-                        child: Container(
-                          width: 36,
-                          height: 36,
-                          decoration: BoxDecoration(
-                            color: isLight
-                                ? theme.colorScheme.primary.withOpacity(0.08)
-                                : Colors.white.withOpacity(0.08),
-                            shape: BoxShape.circle,
-                          ),
-                          child: IconButton(
-                            padding: EdgeInsets.zero,
-                            icon: Icon(
-                              CupertinoIcons.back,
-                              size: 18,
-                              color: isLight
-                                  ? theme.colorScheme.primary
-                                  : Colors.white,
-                            ),
-                            onPressed: () => Navigator.pop(context),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
+                    const AppSectionHeader('全部成就'),
+                    _buildAchievementGrid(theme, achievements),
+                  ],
                 ),
               ),
             ),
-          ),
-        ],
-      ),
     );
   }
 
   /// 构建顶部进度概览卡片
   Widget _buildProgressOverview(
-    ThemeData theme,
-    bool isLight, {
+    ThemeData theme, {
     required int unlockedCount,
     required int totalCount,
   }) {
     final progress = totalCount > 0 ? unlockedCount / totalCount : 0.0;
     final primaryColor = theme.colorScheme.primary;
 
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: isLight ? AppTheme.lightSurface : AppTheme.darkSurface,
-        borderRadius: BorderRadius.circular(16),
-        border: isLight
-            ? Border.all(
-                color: AppTheme.lightTextSecondary.withOpacity(0.08),
-                width: 0.5,
-              )
-            : Border.all(
-                color: Colors.white.withOpacity(0.06),
-                width: 0.5,
-              ),
-      ),
+    return AppCard(
+      padding: const EdgeInsets.all(18),
       child: Column(
         children: [
-          // 解锁数量
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             crossAxisAlignment: CrossAxisAlignment.baseline,
@@ -291,50 +204,39 @@ class _AchievementScreenState extends ConsumerState<AchievementScreen> {
               Text(
                 ' / $totalCount',
                 style: theme.textTheme.bodyLarge?.copyWith(
-                  color: isLight
-                      ? AppTheme.lightTextSecondary
-                      : AppTheme.darkTextSecondary,
+                  color: AppTheme.textSecondary(context),
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 4),
           Text(
             '已解锁成就',
-            style: theme.textTheme.bodyMedium?.copyWith(
-              color: isLight
-                  ? AppTheme.lightTextSecondary
-                  : AppTheme.darkTextSecondary,
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: AppTheme.textSecondary(context),
             ),
           ),
           const SizedBox(height: 16),
-          // 进度条
-          ClipRRect(
-            borderRadius: BorderRadius.circular(4),
-            child: LinearProgressIndicator(
-              value: progress,
-              minHeight: 8,
-              backgroundColor: isLight
-                  ? AppTheme.lightTextSecondary.withOpacity(0.12)
-                  : Colors.white.withOpacity(0.08),
-              valueColor: AlwaysStoppedAnimation<Color>(primaryColor),
-            ),
+          AppProgressBar(value: progress, height: 8),
+          const Padding(
+            padding: EdgeInsets.symmetric(vertical: 16),
+            child: AppHairline(),
           ),
-          const SizedBox(height: 12),
-          // 当前数据快照
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
             children: [
               _buildSnapshotItem(
                 context,
-                icon: CupertinoIcons.book,
+                icon: CupertinoIcons.book_fill,
+                color: AppTheme.blue,
                 label: '累计学习',
                 value: '$_totalWords',
                 unit: '词',
               ),
               _buildSnapshotItem(
                 context,
-                icon: CupertinoIcons.flame,
+                icon: CupertinoIcons.flame_fill,
+                color: AppTheme.orange,
                 label: '连续打卡',
                 value: '$_streakDays',
                 unit: '天',
@@ -342,6 +244,7 @@ class _AchievementScreenState extends ConsumerState<AchievementScreen> {
               _buildSnapshotItem(
                 context,
                 icon: CupertinoIcons.calendar,
+                color: AppTheme.green,
                 label: '学习天数',
                 value: '$_totalStudyDays',
                 unit: '天',
@@ -356,22 +259,15 @@ class _AchievementScreenState extends ConsumerState<AchievementScreen> {
   Widget _buildSnapshotItem(
     BuildContext context, {
     required IconData icon,
+    required Color color,
     required String label,
     required String value,
     required String unit,
   }) {
     final theme = Theme.of(context);
-    final isLight = theme.brightness == Brightness.light;
-
     return Column(
       children: [
-        Icon(
-          icon,
-          size: 18,
-          color: isLight
-              ? AppTheme.lightTextSecondary
-              : AppTheme.darkTextSecondary,
-        ),
+        AppIconBadge(icon: icon, color: color, size: 32, iconSize: 15),
         const SizedBox(height: 8),
         Row(
           mainAxisSize: MainAxisSize.min,
@@ -381,29 +277,24 @@ class _AchievementScreenState extends ConsumerState<AchievementScreen> {
             Text(
               value,
               style: theme.textTheme.titleLarge?.copyWith(
-                color: isLight
-                    ? AppTheme.lightTextPrimary
-                    : AppTheme.darkTextPrimary,
+                fontSize: 17,
+                fontWeight: FontWeight.w700,
               ),
             ),
             const SizedBox(width: 2),
             Text(
               unit,
               style: theme.textTheme.labelSmall?.copyWith(
-                color: isLight
-                    ? AppTheme.lightTextSecondary
-                    : AppTheme.darkTextSecondary,
+                color: AppTheme.textSecondary(context),
               ),
             ),
           ],
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: 2),
         Text(
           label,
           style: theme.textTheme.labelSmall?.copyWith(
-            color: isLight
-                ? AppTheme.lightTextSecondary
-                : AppTheme.darkTextSecondary,
+            color: AppTheme.textSecondary(context),
           ),
         ),
       ],
@@ -413,7 +304,6 @@ class _AchievementScreenState extends ConsumerState<AchievementScreen> {
   /// 构建成就网格
   Widget _buildAchievementGrid(
     ThemeData theme,
-    bool isLight,
     Map<String, Map<String, dynamic>> achievements,
   ) {
     final entries = achievements.entries.toList();
@@ -425,7 +315,7 @@ class _AchievementScreenState extends ConsumerState<AchievementScreen> {
         crossAxisCount: 2,
         crossAxisSpacing: 12,
         mainAxisSpacing: 12,
-        childAspectRatio: 0.9,
+        childAspectRatio: 0.88,
       ),
       itemCount: entries.length,
       itemBuilder: (context, index) {
@@ -442,7 +332,6 @@ class _AchievementScreenState extends ConsumerState<AchievementScreen> {
 
         return _buildAchievementCard(
           theme,
-          isLight,
           key: key,
           title: data['title'] as String? ?? key,
           description: data['description'] as String? ?? '',
@@ -457,8 +346,7 @@ class _AchievementScreenState extends ConsumerState<AchievementScreen> {
   }
 
   Widget _buildAchievementCard(
-    ThemeData theme,
-    bool isLight, {
+    ThemeData theme, {
     required String key,
     required String title,
     required String description,
@@ -468,76 +356,48 @@ class _AchievementScreenState extends ConsumerState<AchievementScreen> {
     required String progressText,
     required double progress,
   }) {
-    final primaryColor = theme.colorScheme.primary;
+    final lockedColor = AppTheme.textTertiary(context);
 
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: isLight ? AppTheme.lightSurface : AppTheme.darkSurface,
-        borderRadius: BorderRadius.circular(16),
-        border: isUnlocked
-            ? Border.all(
-                color: iconColor.withOpacity(0.4),
-                width: 1.5,
-              )
-            : (isLight
-                ? Border.all(
-                    color: AppTheme.lightTextSecondary.withOpacity(0.08),
-                    width: 0.5,
-                  )
-                : Border.all(
-                    color: Colors.white.withOpacity(0.06),
-                    width: 0.5,
-                  )),
-      ),
+    return AppCard(
+      padding: const EdgeInsets.all(14),
+      borderColor: isUnlocked
+          ? iconColor.withValues(alpha: 0.35)
+          : null,
+      borderWidth: isUnlocked ? 1.2 : 0.5,
+      shadow: isUnlocked,
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          // 图标
           Stack(
             alignment: Alignment.center,
+            clipBehavior: Clip.none,
             children: [
-              Container(
-                width: 52,
-                height: 52,
-                decoration: BoxDecoration(
-                  color: isUnlocked
-                      ? iconColor.withOpacity(0.12)
-                      : (isLight
-                          ? AppTheme.lightTextSecondary.withOpacity(0.08)
-                          : Colors.white.withOpacity(0.06)),
-                  borderRadius: BorderRadius.circular(14),
-                ),
-                child: Icon(
-                  iconData,
-                  size: 26,
-                  color: isUnlocked
-                      ? iconColor
-                      : (isLight
-                          ? AppTheme.lightTextTertiary
-                          : AppTheme.darkTextTertiary),
-                ),
+              AppIconBadge(
+                icon: iconData,
+                color: isUnlocked ? iconColor : lockedColor,
+                size: 52,
+                iconSize: 25,
+                radius: 15,
               ),
               if (isUnlocked)
                 Positioned(
-                  right: -2,
-                  top: -2,
+                  right: -4,
+                  top: -4,
                   child: Container(
                     width: 18,
                     height: 18,
                     decoration: BoxDecoration(
-                      color: primaryColor,
+                      color: iconColor,
                       shape: BoxShape.circle,
                       border: Border.all(
-                        color: isLight
-                            ? AppTheme.lightSurface
-                            : AppTheme.darkSurface,
+                        color: AppTheme.surface(context),
                         width: 2,
                       ),
                     ),
+                    alignment: Alignment.center,
                     child: const Icon(
                       CupertinoIcons.checkmark,
-                      size: 10,
+                      size: 9,
                       color: Colors.white,
                     ),
                   ),
@@ -545,68 +405,42 @@ class _AchievementScreenState extends ConsumerState<AchievementScreen> {
             ],
           ),
           const SizedBox(height: 12),
-          // 标题
           Text(
             title,
             style: theme.textTheme.titleMedium?.copyWith(
               color: isUnlocked
-                  ? (isLight
-                      ? AppTheme.lightTextPrimary
-                      : AppTheme.darkTextPrimary)
-                  : (isLight
-                      ? AppTheme.lightTextSecondary
-                      : AppTheme.darkTextSecondary),
+                  ? AppTheme.textPrimary(context)
+                  : AppTheme.textSecondary(context),
             ),
           ),
-          const SizedBox(height: 8),
-          // 描述
+          const SizedBox(height: 6),
           Text(
             description,
             textAlign: TextAlign.center,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
             style: theme.textTheme.labelSmall?.copyWith(
-              color: isLight
-                  ? AppTheme.lightTextSecondary
-                  : AppTheme.darkTextSecondary,
+              color: AppTheme.textSecondary(context),
               height: 1.4,
             ),
           ),
-          const SizedBox(height: 8),
-          // 进度条（未解锁时显示）
+          const SizedBox(height: 10),
           if (!isUnlocked) ...[
-            ClipRRect(
-              borderRadius: BorderRadius.circular(3),
-              child: LinearProgressIndicator(
-                value: progress,
-                minHeight: 6,
-                backgroundColor: isLight
-                    ? AppTheme.lightTextSecondary.withOpacity(0.1)
-                    : Colors.white.withOpacity(0.06),
-                valueColor: AlwaysStoppedAnimation<Color>(
-                  iconColor.withOpacity(0.6),
-                ),
-              ),
+            AppProgressBar(
+              value: progress,
+              height: 5,
+              color: iconColor.withValues(alpha: 0.7),
             ),
             const SizedBox(height: 6),
           ],
-          // 进度文本
           Text(
             progressText,
             style: theme.textTheme.labelMedium?.copyWith(
-              color: isUnlocked ? primaryColor : iconColor.withOpacity(0.7),
+              color: isUnlocked ? iconColor : AppTheme.textSecondary(context),
+              fontWeight: FontWeight.w500,
             ),
           ),
         ],
-      ),
-    );
-  }
-
-  Widget _buildSectionTitle(ThemeData theme, bool isMinimal, String title) {
-    return Text(
-      title,
-      style: theme.textTheme.titleLarge?.copyWith(
-        color: isMinimal
-            ? theme.colorScheme.primary.withOpacity(0.7)
-            : theme.colorScheme.primary,
       ),
     );
   }

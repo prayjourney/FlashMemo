@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:timezone/data/latest_all.dart' as tz_data;
 import 'package:timezone/timezone.dart' as tz;
 
@@ -24,9 +25,16 @@ class NotificationService {
   static const String _channelDesc = '定时提醒用户复习单词';
   static const int _notificationId = 0;
 
+  /// 学习页跳转 payload：点击每日提醒通知后打开学习页
+  static const String studyPayload = 'study';
+
+  /// 通知点击回调；由应用入口注入，用于跳转学习页
+  void Function(String? payload)? onNotificationTap;
+
   /// 初始化通知插件
   Future<void> initialize() async {
     tz_data.initializeTimeZones();
+    await _setLocalTimezone();
 
     const androidInit = AndroidInitializationSettings('@mipmap/ic_launcher');
     const darwinInit = DarwinInitializationSettings(
@@ -48,12 +56,43 @@ class NotificationService {
 
     await _plugin.initialize(
       initSettings,
-      onDidReceiveNotificationResponse: (response) {
-        AppLogger.i('用户点击通知: payload=${response.payload}');
-      },
+      onDidReceiveNotificationResponse: _onNotificationResponse,
     );
 
     AppLogger.i('本地通知插件初始化完成');
+  }
+
+  /// 设置设备本地时区
+  /// timezone 包默认 tz.local 为 UTC，不设置会导致每日提醒按 UTC 时间触发
+  /// （例如北京时间 20:00 的提醒会变成凌晨 04:00）
+  Future<void> _setLocalTimezone() async {
+    try {
+      final local = await FlutterTimezone.getLocalTimezone();
+      tz.setLocalLocation(tz.getLocation(local.identifier));
+      AppLogger.i('本地时区已设置: ${local.identifier}');
+    } catch (e, stackTrace) {
+      AppLogger.e('设置本地时区失败，通知将按 UTC 时间触发', error: e, stackTrace: stackTrace);
+    }
+  }
+
+  /// 通知被点击（应用运行中或从后台恢复时触发）
+  void _onNotificationResponse(NotificationResponse response) {
+    AppLogger.i('用户点击通知: payload=${response.payload}');
+    onNotificationTap?.call(response.payload);
+  }
+
+  /// 冷启动场景：应用由点击通知拉起时返回对应 payload，否则返回 null
+  Future<String?> getLaunchPayload() async {
+    try {
+      final details = await _plugin.getNotificationAppLaunchDetails();
+      if (details == null || !details.didNotificationLaunchApp) return null;
+      final payload = details.notificationResponse?.payload;
+      AppLogger.i('应用由通知点击启动: payload=$payload');
+      return payload;
+    } catch (e, stackTrace) {
+      AppLogger.e('读取通知启动参数失败', error: e, stackTrace: stackTrace);
+      return null;
+    }
   }
 
   /// 请求通知权限（iOS / Android 13+）
@@ -120,6 +159,7 @@ class NotificationService {
           windows: WindowsNotificationDetails(),
         ),
         androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
+        payload: studyPayload,
       );
     } else {
       await _plugin.zonedSchedule(
@@ -140,6 +180,7 @@ class NotificationService {
         ),
         androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
         matchDateTimeComponents: DateTimeComponents.time,
+        payload: studyPayload,
       );
     }
 

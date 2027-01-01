@@ -1,5 +1,6 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+
+import '../../core/theme/app_theme.dart';
 
 /// 全宽贴边的自定义底部操作弹窗（替代 CupertinoActionSheet）
 class CustomActionSheet extends StatelessWidget {
@@ -19,73 +20,78 @@ class CustomActionSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final isLight = theme.brightness == Brightness.light;
+    final isLight = AppTheme.isLight(context);
 
     return Container(
       width: double.infinity,
       decoration: BoxDecoration(
-        color: isLight ? const Color(0xFFF2F2F7) : const Color(0xFF1C1C1E),
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+        color: isLight ? AppTheme.lightBackground : AppTheme.darkSurface,
+        borderRadius: const BorderRadius.vertical(
+          top: Radius.circular(AppRadius.xl),
+        ),
       ),
       child: SafeArea(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            // 顶部拖动指示条（iOS 风格：36×5pt，20% 透明度）
+            // 顶部拖动指示条
             Container(
-              margin: const EdgeInsets.only(top: 12),
+              margin: const EdgeInsets.only(top: 10),
               width: 36,
               height: 5,
               decoration: BoxDecoration(
-                color: isLight
-                    ? const Color(0xFF000000).withOpacity(0.20)
-                    : const Color(0xFFFFFFFF).withOpacity(0.20),
-                borderRadius: BorderRadius.circular(2.5),
+                color: (isLight ? Colors.black : Colors.white)
+                    .withValues(alpha: 0.18),
+                borderRadius: BorderRadius.circular(AppRadius.pill),
               ),
             ),
-            const SizedBox(height: 12),
-            // 标题区域（iOS 风格：小号、常规字重、浅灰色）
             if (title != null || message != null)
               Padding(
-                padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+                padding: const EdgeInsets.fromLTRB(20, 16, 20, 14),
                 child: Column(
                   children: [
                     if (title != null)
                       Text(
                         title!,
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          fontWeight: FontWeight.w400,
-                          color: isLight ? Colors.black54 : Colors.white60,
+                        style: theme.textTheme.titleMedium?.copyWith(
+                          fontSize: 16,
                         ),
                         textAlign: TextAlign.center,
                       ),
                     if (message != null) ...[
-                      const SizedBox(height: 2),
+                      const SizedBox(height: 4),
                       Text(
                         message!,
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          fontWeight: FontWeight.w400,
-                          color: isLight ? Colors.black38 : Colors.white38,
-                        ),
+                        style: theme.textTheme.bodySmall,
                         textAlign: TextAlign.center,
                       ),
                     ],
                   ],
                 ),
-              ),
-            // 选项列表（圆角卡片）
+              )
+            else
+              const SizedBox(height: 14),
+            // 选项列表
             if (actions.isNotEmpty)
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 child: Container(
                   width: double.infinity,
+                  clipBehavior: Clip.antiAlias,
                   decoration: BoxDecoration(
-                    color: isLight ? Colors.white : const Color(0xFF2C2C2E),
-                    borderRadius: BorderRadius.circular(12),
+                    color: AppTheme.surface(context),
+                    borderRadius: BorderRadius.circular(AppRadius.md + 2),
+                    border: Border.all(
+                      color: AppTheme.hairline(context),
+                      width: 0.5,
+                    ),
                   ),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: _buildActions(actions, isLight),
+                  child: Material(
+                    color: Colors.transparent,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: _buildActions(context, actions),
+                    ),
                   ),
                 ),
               ),
@@ -96,33 +102,40 @@ class CustomActionSheet extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 child: Container(
                   width: double.infinity,
+                  clipBehavior: Clip.antiAlias,
                   decoration: BoxDecoration(
-                    color: isLight ? Colors.white : const Color(0xFF2C2C2E),
-                    borderRadius: BorderRadius.circular(12),
+                    color: AppTheme.surface(context),
+                    borderRadius: BorderRadius.circular(AppRadius.md + 2),
+                    border: Border.all(
+                      color: AppTheme.hairline(context),
+                      width: 0.5,
+                    ),
                   ),
-                  child: cancelButton,
+                  child: Material(
+                    color: Colors.transparent,
+                    child: cancelButton,
+                  ),
                 ),
               ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 12),
           ],
         ),
       ),
     );
   }
 
-  List<Widget> _buildActions(List<Widget> actions, bool isLight) {
+  List<Widget> _buildActions(BuildContext context, List<Widget> actions) {
     final result = <Widget>[];
     for (var i = 0; i < actions.length; i++) {
       result.add(actions[i]);
       if (i < actions.length - 1) {
         result.add(
-          Divider(
-            height: 1,
-            indent: 16,
-            endIndent: 16,
-            color: isLight
-                ? const Color(0xFFC6C6C8)
-                : const Color(0xFF38383A),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Container(
+              height: 0.5,
+              color: AppTheme.hairline(context),
+            ),
           ),
         );
       }
@@ -147,19 +160,26 @@ class CustomActionSheetAction extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return CupertinoButton(
-      padding: const EdgeInsets.symmetric(vertical: 16),
-      onPressed: onPressed,
-      child: DefaultTextStyle(
-        style: theme.textTheme.bodyLarge?.copyWith(
-              fontSize: 17,
-              color: isDestructive
-                  ? const Color(0xFFFF3B30)
-                  : theme.colorScheme.primary,
-              fontWeight: FontWeight.w400,
-            ) ??
-            const TextStyle(),
-        child: child,
+    final color = isDestructive
+        ? AppTheme.red
+        : theme.colorScheme.primary;
+    return InkWell(
+      onTap: onPressed,
+      child: SizedBox(
+        width: double.infinity,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
+          child: DefaultTextStyle(
+            style: theme.textTheme.bodyLarge?.copyWith(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w500,
+                  color: color,
+                ) ??
+                TextStyle(color: color),
+            textAlign: TextAlign.center,
+            child: Center(child: child),
+          ),
+        ),
       ),
     );
   }

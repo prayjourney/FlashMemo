@@ -7,7 +7,9 @@ import '../../../data/models/word_model.dart';
 import '../../../data/repositories/settings_repository.dart';
 import '../../../data/repositories/word_repository.dart';
 import '../../../domain/services/tts_service.dart';
+import '../../widgets/app_ui.dart';
 import '../../widgets/custom_action_sheet.dart';
+import '../../widgets/empty_state_widget.dart';
 import '../../widgets/flashcard_widget.dart';
 
 /// 随机快速复习页面
@@ -122,31 +124,20 @@ class _QuickReviewScreenState extends State<QuickReviewScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final isLight = theme.brightness == Brightness.light;
 
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('随机复习'),
-        leading: IconButton(
-          icon: const Icon(CupertinoIcons.back),
-          onPressed: () => Navigator.pop(context),
-        ),
-      ),
+    return AppSubPageScaffold(
+      title: '随机复习',
       body: _isLoading
-          ? const Center(child: CircularProgressIndicator())
+          ? const Center(child: CupertinoActivityIndicator(radius: 14))
           : _words.isEmpty
-              ? _buildEmptyState(theme, isLight)
+              ? _buildEmptyState()
               : Column(
                   children: [
-                    // 进度指示器
-                    LinearProgressIndicator(
+                    // 进度条
+                    AppProgressBar(
                       value: (_currentIndex + 1) / _words.length,
-                      backgroundColor: isLight
-                          ? AppTheme.lightBackground
-                          : AppTheme.darkBackground,
-                      valueColor:
-                          AlwaysStoppedAnimation<Color>(theme.colorScheme.primary),
-                      minHeight: 3,
+                      height: 3,
+                      backgroundColor: AppTheme.background(context),
                     ),
 
                     // 进度文字
@@ -155,9 +146,7 @@ class _QuickReviewScreenState extends State<QuickReviewScreen> {
                       child: Text(
                         '${_currentIndex + 1} / ${_words.length}',
                         style: theme.textTheme.bodyMedium?.copyWith(
-                          color: isLight
-                              ? AppTheme.lightTextSecondary
-                              : AppTheme.darkTextSecondary,
+                          color: AppTheme.textSecondary(context),
                         ),
                       ),
                     ),
@@ -166,8 +155,8 @@ class _QuickReviewScreenState extends State<QuickReviewScreen> {
                     Expanded(
                       child: Padding(
                         padding: const EdgeInsets.symmetric(
-                          horizontal: 24,
-                          vertical: 16,
+                          horizontal: 16,
+                          vertical: 12,
                         ),
                         child: FlashcardWidget(
                           word: _words[_currentIndex],
@@ -181,25 +170,27 @@ class _QuickReviewScreenState extends State<QuickReviewScreen> {
                     ),
 
                     // 底部控制区
-                    _buildControls(theme, isLight),
-
-                    const SizedBox(height: 24),
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+                      child: _buildControls(context),
+                    ),
                   ],
                 ),
     );
   }
 
-  Widget _buildControls(ThemeData theme, bool isLight) {
+  Widget _buildControls(BuildContext context) {
+    final theme = Theme.of(context);
     if (!_isFlipped) {
       // 未翻转时：提示点击翻转
-      return Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 24),
-        child: Text(
-          '点击卡片查看释义',
-          style: theme.textTheme.bodySmall?.copyWith(
-            color: isLight
-                ? AppTheme.lightTextSecondary
-                : AppTheme.darkTextSecondary,
+      return SizedBox(
+        height: 52,
+        child: Center(
+          child: Text(
+            '点击卡片查看释义',
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: AppTheme.textSecondary(context),
+            ),
           ),
         ),
       );
@@ -207,41 +198,17 @@ class _QuickReviewScreenState extends State<QuickReviewScreen> {
 
     // 翻转后：显示"下一个"按钮
     final isLast = _currentIndex == _words.length - 1;
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 24),
-      child: SizedBox(
-        width: double.infinity,
-        child: CupertinoButton.filled(
-          onPressed: _onNext,
-          child: Text(isLast ? '完成' : '下一个'),
-        ),
-      ),
+    return AppPrimaryButton(
+      label: isLast ? '完成' : '下一个',
+      onPressed: _onNext,
     );
   }
 
-  Widget _buildEmptyState(ThemeData theme, bool isLight) {
-    return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(
-            CupertinoIcons.doc_text,
-            size: 56,
-            color: theme.colorScheme.primary.withOpacity(0.4),
-          ),
-          const SizedBox(height: 16),
-          Text('单词本为空', style: theme.textTheme.titleMedium),
-          const SizedBox(height: 8),
-          Text(
-            '该单词本中没有单词，无法开始复习',
-            style: theme.textTheme.bodyMedium?.copyWith(
-              color: isLight
-                  ? AppTheme.lightTextSecondary
-                  : AppTheme.darkTextSecondary,
-            ),
-          ),
-        ],
-      ),
+  Widget _buildEmptyState() {
+    return const EmptyStateWidget(
+      icon: CupertinoIcons.doc_text,
+      title: '单词本为空',
+      description: '该单词本中没有单词，无法开始复习',
     );
   }
 }

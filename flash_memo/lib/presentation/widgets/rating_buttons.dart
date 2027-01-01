@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/theme/animation_config_provider.dart';
 import '../../core/theme/app_theme.dart';
+import 'app_ui.dart';
 
 /// 答案评级按钮组
 /// 4 档评级：完全不会 / 模糊 / 记得 / 完美掌握
@@ -23,32 +24,30 @@ class RatingButtons extends ConsumerWidget {
       'key': 'again',
       'label': '完全不会',
       'quality': 1,
-      'color': Color(0xFFFF3B30), // 红色
+      'color': AppTheme.red,
     },
     {
       'key': 'hard',
       'label': '模糊',
       'quality': 2,
-      'color': Color(0xFFFF9500), // 橙色
+      'color': AppTheme.orange,
     },
     {
       'key': 'good',
       'label': '记得',
       'quality': 4,
-      'color': Color(0xFF34C759), // 绿色
+      'color': AppTheme.green,
     },
     {
       'key': 'easy',
       'label': '完美',
       'quality': 5,
-      'color': Color(0xFF007AFF), // 蓝色
+      'color': AppTheme.blue,
     },
   ];
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final theme = Theme.of(context);
-    final isLight = theme.brightness == Brightness.light;
     final config = ref.watch(animationConfigProvider).config;
 
     return AnimatedOpacity(
@@ -56,14 +55,10 @@ class RatingButtons extends ConsumerWidget {
       duration: config.ratingFadeDuration,
       child: IgnorePointer(
         ignoring: !isVisible || !isEnabled,
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-          decoration: BoxDecoration(
-            color: isLight
-                ? AppTheme.lightSurface
-                : AppTheme.darkSurface,
-            borderRadius: BorderRadius.circular(16),
-          ),
+        child: AppCard(
+          padding: const EdgeInsets.all(8),
+          radius: AppRadius.lg,
+          shadow: false,
           child: SafeArea(
             child: Row(
               children: _ratings.asMap().entries.expand<Widget>((entry) {
@@ -164,7 +159,10 @@ class _RatingButtonState extends ConsumerState<_RatingButton>
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final isLight = theme.brightness == Brightness.light;
+    final isLight = AppTheme.isLight(context);
+    final disabledFg = isLight
+        ? AppTheme.textTertiary(context)
+        : Colors.white.withValues(alpha: 0.3);
 
     return GestureDetector(
       onTapDown: (_) => _controller.forward(),
@@ -185,13 +183,13 @@ class _RatingButtonState extends ConsumerState<_RatingButton>
           padding: const EdgeInsets.symmetric(vertical: 18),
           decoration: BoxDecoration(
             color: widget.isEnabled
-                ? widget.color.withOpacity(isLight ? 0.1 : 0.2)
-                : (isLight ? Colors.grey.withOpacity(0.08) : Colors.white.withOpacity(0.05)),
-            borderRadius: BorderRadius.circular(12),
+                ? widget.color.withValues(alpha: isLight ? 0.1 : 0.18)
+                : AppTheme.fill(context),
+            borderRadius: BorderRadius.circular(AppRadius.md),
             border: Border.all(
               color: widget.isEnabled
-                  ? widget.color.withOpacity(0.3)
-                  : (isLight ? Colors.grey.withOpacity(0.2) : Colors.white.withOpacity(0.1)),
+                  ? widget.color.withValues(alpha: 0.28)
+                  : AppTheme.hairline(context),
               width: 1,
             ),
           ),
@@ -201,9 +199,8 @@ class _RatingButtonState extends ConsumerState<_RatingButton>
               Text(
                 widget.label,
                 style: theme.textTheme.labelLarge?.copyWith(
-                  color: widget.isEnabled
-                      ? widget.color
-                      : (isLight ? Colors.grey : Colors.white.withOpacity(0.3)),
+                  color: widget.isEnabled ? widget.color : disabledFg,
+                  fontWeight: FontWeight.w600,
                 ),
                 textAlign: TextAlign.center,
               ),

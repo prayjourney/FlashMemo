@@ -7,18 +7,17 @@ import '../../../data/repositories/study_log_repository.dart';
 /// 展示每日学习时长（分钟），适合近7天或近30天视图
 class DurationBarChart extends StatelessWidget {
   final List<DailyStudyStat> data;
-  final bool isLight;
 
   const DurationBarChart({
     super.key,
     required this.data,
-    required this.isLight,
   });
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    const color = Color(0xFFFF9500);
+    final isLight = AppTheme.isLight(context);
+    const color = AppTheme.orange;
 
     if (data.isEmpty) {
       return const Center(child: Text('暂无数据'));
@@ -46,9 +45,9 @@ class DurationBarChart extends StatelessWidget {
                 final remMin = (stat.durationSeconds % 3600) ~/ 60;
                 String timeText;
                 if (hours > 0) {
-                  timeText = '${hours}小时${remMin}分钟';
+                  timeText = '$hours小时$remMin分钟';
                 } else {
-                  timeText = '${minutes}分钟';
+                  timeText = '$minutes分钟';
                 }
                 return BarTooltipItem(
                   timeText,
@@ -75,7 +74,7 @@ class DurationBarChart extends StatelessWidget {
                     style: theme.textTheme.labelSmall?.copyWith(
                       fontSize: 9,
                       color: value == 0
-                          ? (isLight ? AppTheme.lightTextTertiary : AppTheme.darkTextTertiary)
+                          ? AppTheme.textTertiary(context)
                           : null,
                     ),
                   );
@@ -109,8 +108,8 @@ class DurationBarChart extends StatelessWidget {
             getDrawingHorizontalLine: (value) {
               return FlLine(
                 color: value == 0
-                    ? const Color(0xFF007AFF)
-                    : theme.dividerColor.withOpacity(0.25),
+                    ? AppTheme.blue
+                    : theme.dividerColor.withValues(alpha: 0.25),
                 strokeWidth: 1,
               );
             },

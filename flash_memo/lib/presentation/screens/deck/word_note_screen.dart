@@ -3,10 +3,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/providers/phonetic_display_provider.dart';
 import '../../../core/theme/app_theme.dart';
-import '../../../core/utils/logger.dart';
 import '../../../data/models/word_model.dart';
 import '../../../data/repositories/settings_repository.dart';
 import '../../../data/repositories/word_repository.dart';
+import '../../widgets/app_ui.dart';
 
 /// 单词笔记编辑页面
 /// 笔记关联到单词上，在学习过程中也能看到
@@ -66,38 +66,33 @@ class _WordNoteScreenState extends ConsumerState<WordNoteScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final isLight = theme.brightness == Brightness.light;
     final word = widget.word;
 
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('笔记'),
-        actions: [
-          TextButton(
-            onPressed: _isSaving ? null : _save,
-            child: _isSaving
-                ? const SizedBox(
-                    width: 16,
-                    height: 16,
-                    child: CircularProgressIndicator(strokeWidth: 2),
-                  )
-                : const Text('保存'),
-          ),
-        ],
-      ),
+    return AppSubPageScaffold(
+      title: '笔记',
+      trailing: _isSaving
+          ? const Padding(
+              padding: EdgeInsets.only(right: 8),
+              child: CupertinoActivityIndicator(radius: 8),
+            )
+          : TextButton(
+              onPressed: _save,
+              child: Text(
+                '保存',
+                style: theme.textTheme.titleMedium?.copyWith(
+                  color: theme.colorScheme.primary,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
       body: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             // 单词信息卡片（只读）
-            Container(
-              width: double.infinity,
+            AppCard(
               padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: isLight ? AppTheme.lightSurface : AppTheme.darkSurface,
-                borderRadius: BorderRadius.circular(12),
-              ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -116,9 +111,7 @@ class _WordNoteScreenState extends ConsumerState<WordNoteScreen> {
                           useBracket: ref.watch(phoneticDisplayProvider),
                         ),
                         style: theme.textTheme.labelLarge?.copyWith(
-                          color: isLight
-                              ? AppTheme.lightTextSecondary
-                              : AppTheme.darkTextSecondary,
+                          color: AppTheme.textSecondary(context),
                         ),
                       ),
                     ),
@@ -126,45 +119,32 @@ class _WordNoteScreenState extends ConsumerState<WordNoteScreen> {
                   Text(
                     word.definition.replaceAll(r'\n', '\n'),
                     style: theme.textTheme.bodyMedium?.copyWith(
-                      color: isLight
-                          ? AppTheme.lightTextSecondary
-                          : AppTheme.darkTextSecondary,
+                      color: AppTheme.textSecondary(context),
                       height: 1.5,
                     ),
                   ),
                 ],
               ),
             ),
-            const SizedBox(height: 20),
+            const SizedBox(height: 16),
             // 笔记输入区
-            Text(
+            const AppSectionHeader(
               '笔记',
-              style: theme.textTheme.titleMedium?.copyWith(
-                color: isLight
-                    ? AppTheme.lightTextPrimary
-                    : AppTheme.darkTextPrimary,
-              ),
+              padding: EdgeInsets.fromLTRB(4, 4, 4, 8),
             ),
-            const SizedBox(height: 8),
             Expanded(
               child: TextField(
                 controller: _noteController,
                 maxLines: null,
                 expands: true,
                 textAlignVertical: TextAlignVertical.top,
+                style: theme.textTheme.bodyLarge?.copyWith(
+                  fontSize: 15,
+                  height: 1.5,
+                ),
                 decoration: InputDecoration(
                   hintText: '记录你对这个单词的理解、记忆技巧、同义词辨析...',
-                  hintStyle: TextStyle(
-                    color: isLight
-                        ? AppTheme.lightTextSecondary.withOpacity(0.5)
-                        : AppTheme.darkTextSecondary.withOpacity(0.5),
-                  ),
-                  filled: true,
-                  fillColor: isLight ? AppTheme.lightSurface : AppTheme.darkSurface,
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                    borderSide: BorderSide.none,
-                  ),
+                  fillColor: AppTheme.surface(context),
                   contentPadding: const EdgeInsets.all(16),
                 ),
               ),

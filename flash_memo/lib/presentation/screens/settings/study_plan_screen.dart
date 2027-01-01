@@ -2,12 +2,12 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/theme/app_theme.dart';
-import '../../../core/theme/theme_provider.dart';
 import '../../../data/models/deck_model.dart';
 import '../../../data/repositories/deck_repository.dart';
 import '../../../data/repositories/settings_repository.dart';
 import '../../../domain/providers/deck_provider.dart';
 import '../../../l10n/generated/app_localizations.dart';
+import '../../widgets/app_ui.dart';
 
 /// 学习计划设置页面
 /// 配置每日学习的单词本和学习数量
@@ -131,190 +131,63 @@ class _StudyPlanScreenState extends ConsumerState<StudyPlanScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final isLight = theme.brightness == Brightness.light;
-    final isMinimal = ref.watch(themeProvider).themeMode == AppThemeMode.minimal;
     final deckState = ref.watch(deckListProvider);
 
-    return Scaffold(
-      body: Stack(
-        children: [
-          _isLoading
-              ? const Center(child: CircularProgressIndicator())
-              : SafeArea(
-                  child: SingleChildScrollView(
-                    padding: const EdgeInsets.fromLTRB(16, 72, 16, 16),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        // 单词本选择
-                        _buildSectionTitle('选择单词本', theme, isMinimal),
-                        const SizedBox(height: 8),
-                        _buildDeckSelector(deckState.decks, isLight),
-                        const SizedBox(height: 24),
+    return AppSubPageScaffold(
+      title: '学习计划',
+      body: _isLoading
+          ? const Center(child: CupertinoActivityIndicator())
+          : SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const AppSectionHeader(
+                    '选择单词本',
+                    padding: EdgeInsets.fromLTRB(4, 4, 4, 8),
+                  ),
+                  _buildDeckSelector(deckState.decks),
 
-                        // 单词难度（仅对扩展单词本生效）
-                        if (_useExpansionDeck) ...[
-                          _buildSectionTitle('单词难度', theme, isMinimal),
-                          const SizedBox(height: 8),
-                          _buildDifficultySelector(theme, isLight),
-                          const SizedBox(height: 24),
-                        ],
+                  // 单词难度（仅对扩展单词本生效）
+                  if (_useExpansionDeck) ...[
+                    const AppSectionHeader('单词难度'),
+                    _buildDifficultySelector(),
+                  ],
 
-                        // 每日学习数量
-                        _buildSectionTitle('每日学习数量', theme, isMinimal),
-                        const SizedBox(height: 8),
-                        _buildDailyCountSelector(theme, isLight),
-                        const SizedBox(height: 24),
+                  const AppSectionHeader('每日学习数量'),
+                  _buildDailyCountSelector(),
+                  const SizedBox(height: 24),
 
-                        // 保存按钮
-                        SizedBox(
-                          width: double.infinity,
-                          child: TextButton(
-                            onPressed: _savePlan,
-                            style: ButtonStyle(
-                              backgroundColor: WidgetStateProperty.resolveWith((states) {
-                                if (states.contains(WidgetState.pressed) ||
-                                    states.contains(WidgetState.hovered)) {
-                                  return Colors.transparent;
-                                }
-                                return theme.colorScheme.primary.withOpacity(0.12);
-                              }),
-                              foregroundColor: WidgetStateProperty.all(
-                                isLight
-                                    ? AppTheme.lightTextPrimary
-                                    : AppTheme.darkTextPrimary,
-                              ),
-                              side: WidgetStateProperty.all(
-                                BorderSide(
-                                  color: theme.colorScheme.primary.withOpacity(0.3),
-                                ),
-                              ),
-                              shape: WidgetStateProperty.all(
-                                RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(10),
-                                ),
-                              ),
-                              padding: WidgetStateProperty.all(
-                                const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-                              ),
-                              minimumSize: WidgetStateProperty.all(const Size(0, 40)),
-                              overlayColor: WidgetStateProperty.all(Colors.transparent),
-                              elevation: WidgetStateProperty.all(0),
-
-                            ),
-                            child: Text(_hasPlan ? '更新计划' : '保存计划'),
-                          ),
-                        ),
-                        const SizedBox(height: 12),
-
-                        // 清除按钮
-                        if (_hasPlan)
-                          SizedBox(
-                            width: double.infinity,
-                            child: OutlinedButton(
-                              onPressed: _clearPlan,
-                              child: const Text('清除计划'),
-                            ),
-                          ),
-                      ],
+                  AppPrimaryButton(
+                    label: _hasPlan ? '更新计划' : '保存计划',
+                    onPressed: _savePlan,
+                  ),
+                  if (_hasPlan) ...[
+                    const SizedBox(height: 12),
+                    AppSecondaryButton(
+                      label: '清除计划',
+                      onPressed: _clearPlan,
                     ),
-                  ),
-                ),
-          // 固定导航栏
-          Positioned(
-            top: 0,
-            left: 0,
-            right: 0,
-            child: SafeArea(
-              bottom: false,
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-                decoration: BoxDecoration(
-                  color: isLight ? AppTheme.lightBackground : AppTheme.darkBackground,
-                  border: Border(
-                    bottom: BorderSide(
-                      color: isLight ? const Color(0xFFD1D1D6) : const Color(0xFF48484A),
-                      width: 1,
-                    ),
-                  ),
-                ),
-                child: SizedBox(
-                  height: 40,
-                  child: Stack(
-                    alignment: Alignment.center,
-                    children: [
-                      Text(
-                        '学习计划',
-                        style: theme.textTheme.titleLarge?.copyWith(
-                          color: isLight
-                              ? AppTheme.lightTextSecondary
-                              : AppTheme.darkTextSecondary,
-                        ),
-                      ),
-                      Align(
-                        alignment: Alignment.centerLeft,
-                        child: Container(
-                          width: 36,
-                          height: 36,
-                          decoration: BoxDecoration(
-                            color: isLight
-                                ? theme.colorScheme.primary.withOpacity(0.08)
-                                : Colors.white.withOpacity(0.08),
-                            shape: BoxShape.circle,
-                          ),
-                          child: IconButton(
-                            padding: EdgeInsets.zero,
-                            icon: Icon(
-                              CupertinoIcons.back,
-                              size: 18,
-                              color: isLight
-                                  ? theme.colorScheme.primary
-                                  : Colors.white,
-                            ),
-                            onPressed: () => Navigator.pop(context),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
+                  ],
+                ],
               ),
             ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildSectionTitle(String title, ThemeData theme, bool isMinimal) {
-    return Text(
-      title,
-      style: theme.textTheme.titleLarge?.copyWith(
-        color: isMinimal
-            ? theme.colorScheme.primary.withOpacity(0.7)
-            : theme.colorScheme.primary,
-      ),
     );
   }
 
   /// 单词本选择器
-  Widget _buildDeckSelector(List<DeckModel> decks, bool isLight) {
+  Widget _buildDeckSelector(List<DeckModel> decks) {
     final theme = Theme.of(context);
+    final primary = theme.colorScheme.primary;
+
     if (decks.isEmpty) {
-      return Container(
+      return AppCard(
         padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: isLight ? AppTheme.lightSurface : AppTheme.darkSurface,
-          borderRadius: BorderRadius.circular(12),
-        ),
         child: Row(
           children: [
             Icon(
               CupertinoIcons.exclamationmark_circle,
-              color: isLight
-                  ? AppTheme.lightTextSecondary
-                  : AppTheme.darkTextSecondary,
+              color: AppTheme.textSecondary(context),
             ),
             const SizedBox(width: 12),
             const Expanded(child: Text('暂无单词本，请先创建一个')),
@@ -323,251 +196,125 @@ class _StudyPlanScreenState extends ConsumerState<StudyPlanScreen> {
       );
     }
 
-    return Container(
-      decoration: BoxDecoration(
-        color: isLight ? AppTheme.lightSurface : AppTheme.darkSurface,
-        borderRadius: BorderRadius.circular(12),
-      ),
+    final specs = <(String, String, Color, IconData, bool, VoidCallback)>[];
+    for (final deck in decks.where((d) => d.isDefault)) {
+      final isSelected = !_useExpansionDeck && _selectedDeck?.id == deck.id;
+      final accentColor = AppTheme.accentColors.values.elementAt(
+        deck.color % AppTheme.accentColors.length,
+      );
+      specs.add((
+        deck.isDefault
+            ? (AppLocalizations.of(context)?.defaultDeck ?? deck.name)
+            : deck.name,
+        '${deck.wordCount} 个单词',
+        accentColor,
+        CupertinoIcons.folder_fill,
+        isSelected,
+        () => setState(() {
+          _selectedDeck = deck;
+          _useExpansionDeck = false;
+        }),
+      ));
+    }
+
+    // 扩展单词本选项
+    specs.add((
+      '扩展单词本',
+      '每日从内置词库按单词难度导入新词',
+      primary,
+      CupertinoIcons.globe,
+      _useExpansionDeck,
+      () => setState(() {
+        _useExpansionDeck = true;
+        _selectedDeck = null;
+      }),
+    ));
+
+    // 其他单词本（含用户自建等）
+    for (final deck in decks.where((d) => !d.isDefault && d.name != '扩展单词本')) {
+      final isSelected = !_useExpansionDeck && _selectedDeck?.id == deck.id;
+      final accentColor = AppTheme.accentColors.values.elementAt(
+        deck.color % AppTheme.accentColors.length,
+      );
+      specs.add((
+        deck.name,
+        '${deck.wordCount} 个单词',
+        accentColor,
+        CupertinoIcons.folder_fill,
+        isSelected,
+        () => setState(() {
+          _selectedDeck = deck;
+          _useExpansionDeck = false;
+        }),
+      ));
+    }
+
+    return AppCard(
+      padding: EdgeInsets.zero,
       child: Column(
         children: [
-          // 默认单词本
-          ...decks.where((d) => d.isDefault).map((deck) {
-            final isSelected = !_useExpansionDeck && _selectedDeck?.id == deck.id;
-            final accentColor = AppTheme.accentColors.values.elementAt(
-              deck.color % AppTheme.accentColors.length,
-            );
-
-            return InkWell(
-              onTap: () => setState(() {
-                _selectedDeck = deck;
-                _useExpansionDeck = false;
-              }),
-              borderRadius: BorderRadius.circular(12),
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                decoration: BoxDecoration(
-                  border: Border(
-                    bottom: BorderSide(
-                      color: isLight
-                          ? Colors.black.withOpacity(0.05)
-                          : Colors.white.withOpacity(0.05),
-                    ),
-                  ),
-                ),
-                child: Row(
-                  children: [
-                    Container(
-                      width: 10,
-                      height: 10,
-                      decoration: BoxDecoration(
-                        color: accentColor,
-                        shape: BoxShape.circle,
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            deck.isDefault
-                                ? (AppLocalizations.of(context)?.defaultDeck ?? deck.name)
-                                : deck.name,
-                            style: theme.textTheme.titleMedium?.copyWith(
-                              fontWeight: isSelected ? FontWeight.w500 : FontWeight.normal,
-                              color: isSelected
-                                  ? accentColor
-                                  : (isLight
-                                      ? AppTheme.lightTextPrimary
-                                      : AppTheme.darkTextPrimary),
-                            ),
-                          ),
-                          Text(
-                            '${deck.wordCount} 个单词',
-                            style: theme.textTheme.bodySmall,
-                          ),
-                        ],
-                      ),
-                    ),
-                    if (isSelected)
-                      Icon(
-                        CupertinoIcons.checkmark,
-                        color: accentColor,
-                        size: 20,
-                      ),
-                  ],
-                ),
+          for (var i = 0; i < specs.length; i++)
+            AppListRow(
+              showDivider: i != specs.length - 1,
+              showChevron: false,
+              leading: AppIconBadge(
+                icon: specs[i].$4,
+                color: specs[i].$3,
+                size: 34,
+                iconSize: 16,
               ),
-            );
-          }),
-          // 扩展单词本选项
-          InkWell(
-            onTap: () => setState(() {
-              _useExpansionDeck = true;
-              _selectedDeck = null;
-            }),
-            borderRadius: BorderRadius.circular(12),
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-              decoration: BoxDecoration(
-                border: Border(
-                  top: BorderSide(
-                    color: isLight
-                        ? Colors.black.withOpacity(0.05)
-                        : Colors.white.withOpacity(0.05),
-                  ),
-                ),
-              ),
-              child: Row(
-                children: [
-                  Container(
-                    width: 10,
-                    height: 10,
-                    decoration: BoxDecoration(
-                      color: Theme.of(context).colorScheme.primary,
-                      shape: BoxShape.circle,
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          '扩展单词本',
-                          style: theme.textTheme.titleMedium?.copyWith(
-                            fontWeight: _useExpansionDeck ? FontWeight.w500 : FontWeight.normal,
-                            color: _useExpansionDeck
-                                ? Theme.of(context).colorScheme.primary
-                                : (isLight
-                                    ? AppTheme.lightTextPrimary
-                                    : AppTheme.darkTextPrimary),
-                          ),
-                        ),
-                        Text(
-                          '每日从内置词库按单词难度导入新词',
-                          style: theme.textTheme.bodySmall,
-                        ),
-                      ],
-                    ),
-                  ),
-                  if (_useExpansionDeck)
-                    Icon(
-                      CupertinoIcons.checkmark,
-                      color: Theme.of(context).colorScheme.primary,
-                      size: 20,
-                    ),
-                ],
-              ),
+              title: specs[i].$1,
+              subtitle: specs[i].$2,
+              trailing: specs[i].$5
+                  ? Icon(
+                      CupertinoIcons.checkmark_circle_fill,
+                      color: specs[i].$3,
+                      size: 22,
+                    )
+                  : null,
+              onTap: specs[i].$6,
             ),
-          ),
-          // 其他单词本（含用户自建、我的收藏等）
-          ...decks.where((d) => !d.isDefault && d.name != '扩展单词本').map((deck) {
-            final isSelected = !_useExpansionDeck && _selectedDeck?.id == deck.id;
-            final accentColor = AppTheme.accentColors.values.elementAt(
-              deck.color % AppTheme.accentColors.length,
-            );
-
-            return InkWell(
-              onTap: () => setState(() {
-                _selectedDeck = deck;
-                _useExpansionDeck = false;
-              }),
-              borderRadius: BorderRadius.circular(12),
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                decoration: BoxDecoration(
-                  border: Border(
-                    top: BorderSide(
-                      color: isLight
-                          ? Colors.black.withOpacity(0.05)
-                          : Colors.white.withOpacity(0.05),
-                    ),
-                  ),
-                ),
-                child: Row(
-                  children: [
-                    Container(
-                      width: 10,
-                      height: 10,
-                      decoration: BoxDecoration(
-                        color: accentColor,
-                        shape: BoxShape.circle,
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            deck.name,
-                            style: theme.textTheme.titleMedium?.copyWith(
-                              fontWeight: isSelected ? FontWeight.w500 : FontWeight.normal,
-                              color: isSelected
-                                  ? accentColor
-                                  : (isLight
-                                      ? AppTheme.lightTextPrimary
-                                      : AppTheme.darkTextPrimary),
-                            ),
-                          ),
-                          Text(
-                            '${deck.wordCount} 个单词',
-                            style: theme.textTheme.bodySmall,
-                          ),
-                        ],
-                      ),
-                    ),
-                    if (isSelected)
-                      Icon(
-                        CupertinoIcons.checkmark,
-                        color: accentColor,
-                        size: 20,
-                      ),
-                  ],
-                ),
-              ),
-            );
-          }),
         ],
       ),
     );
   }
 
   /// 每日数量选择器
-  Widget _buildDailyCountSelector(ThemeData theme, bool isLight) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: isLight ? AppTheme.lightSurface : AppTheme.darkSurface,
-        borderRadius: BorderRadius.circular(12),
-      ),
+  Widget _buildDailyCountSelector() {
+    final theme = Theme.of(context);
+    final primary = theme.colorScheme.primary;
+    return AppCard(
+      padding: const EdgeInsets.fromLTRB(16, 9, 12, 9),
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(
-            '学习数量',
-            style: theme.textTheme.bodyMedium,
+          Expanded(
+            child: Text('学习数量', style: theme.textTheme.titleMedium),
           ),
-          Row(
-            children: [
-              IconButton(
-                icon: const Icon(CupertinoIcons.minus_circle, size: 20),
-                onPressed: _dailyCount > 1
-                    ? () => setState(() => _dailyCount--)
-                    : null,
-                color: theme.colorScheme.primary,
-              ),
-              Text(
-                '$_dailyCount',
-                style: theme.textTheme.titleMedium,
-              ),
-              IconButton(
-                icon: const Icon(CupertinoIcons.plus_circle, size: 20),
-                onPressed: () => setState(() => _dailyCount++),
-                color: theme.colorScheme.primary,
-              ),
-            ],
+          AppCircleButton(
+            icon: CupertinoIcons.minus,
+            size: 32,
+            iconSize: 14,
+            color: _dailyCount > 1 ? primary : AppTheme.textTertiary(context),
+            backgroundColor: primary.withValues(alpha: 0.10),
+            onTap: _dailyCount > 1
+                ? () => setState(() => _dailyCount--)
+                : null,
+          ),
+          SizedBox(
+            width: 46,
+            child: Text(
+              '$_dailyCount',
+              textAlign: TextAlign.center,
+              style: theme.textTheme.titleLarge,
+            ),
+          ),
+          AppCircleButton(
+            icon: CupertinoIcons.plus,
+            size: 32,
+            iconSize: 14,
+            color: primary,
+            backgroundColor: primary.withValues(alpha: 0.10),
+            onTap: () => setState(() => _dailyCount++),
           ),
         ],
       ),
@@ -575,72 +322,51 @@ class _StudyPlanScreenState extends ConsumerState<StudyPlanScreen> {
   }
 
   /// 单词难度选择器
-  Widget _buildDifficultySelector(ThemeData theme, bool isLight) {
+  Widget _buildDifficultySelector() {
     final options = [
-      (label: '初级 (A1-A2)', level: 1, color: const Color(0xFF34C759)),
-      (label: '中级 (B1-B2)', level: 2, color: const Color(0xFFFF9500)),
-      (label: '高级 (C1-C2)', level: 3, color: const Color(0xFFFF3B30)),
+      (label: '初级 (A1-A2)', level: 1, color: AppTheme.green),
+      (label: '中级 (B1-B2)', level: 2, color: AppTheme.orange),
+      (label: '高级 (C1-C2)', level: 3, color: AppTheme.red),
     ];
 
-    return Container(
-      decoration: BoxDecoration(
-        color: isLight ? AppTheme.lightSurface : AppTheme.darkSurface,
-        borderRadius: BorderRadius.circular(12),
-      ),
+    return AppCard(
+      padding: EdgeInsets.zero,
       child: Column(
-        children: options.map((option) {
-          final isSelected = _difficultyLevel == option.level;
-          return InkWell(
-            onTap: () => setState(() => _difficultyLevel = option.level),
-            borderRadius: BorderRadius.circular(12),
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-              decoration: BoxDecoration(
-                border: Border(
-                  bottom: BorderSide(
-                    color: isLight
-                        ? Colors.black.withOpacity(0.05)
-                        : Colors.white.withOpacity(0.05),
+        children: [
+          for (var i = 0; i < options.length; i++)
+            AppListRow(
+              showDivider: i != options.length - 1,
+              showChevron: false,
+              leading: Container(
+                width: 34,
+                height: 34,
+                decoration: BoxDecoration(
+                  color: options[i].color.withValues(alpha: 0.12),
+                  shape: BoxShape.circle,
+                ),
+                alignment: Alignment.center,
+                child: Container(
+                  width: 10,
+                  height: 10,
+                  decoration: BoxDecoration(
+                    color: options[i].color,
+                    shape: BoxShape.circle,
                   ),
                 ),
               ),
-              child: Row(
-                children: [
-                  Container(
-                    width: 10,
-                    height: 10,
-                    decoration: BoxDecoration(
-                      color: option.color,
-                      shape: BoxShape.circle,
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Text(
-                      option.label,
-                      style: theme.textTheme.titleMedium?.copyWith(
-                        fontWeight: isSelected ? FontWeight.w500 : FontWeight.normal,
-                        color: isSelected
-                            ? option.color
-                            : (isLight
-                                ? AppTheme.lightTextPrimary
-                                : AppTheme.darkTextPrimary),
-                      ),
-                    ),
-                  ),
-                  if (isSelected)
-                    Icon(
-                      CupertinoIcons.checkmark,
-                      color: option.color,
-                      size: 20,
-                    ),
-                ],
-              ),
+              title: options[i].label,
+              trailing: _difficultyLevel == options[i].level
+                  ? Icon(
+                      CupertinoIcons.checkmark_circle_fill,
+                      color: options[i].color,
+                      size: 22,
+                    )
+                  : null,
+              onTap: () =>
+                  setState(() => _difficultyLevel = options[i].level),
             ),
-          );
-        }).toList(),
+        ],
       ),
     );
   }
-
 }

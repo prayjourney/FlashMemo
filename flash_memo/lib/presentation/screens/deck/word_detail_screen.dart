@@ -14,6 +14,7 @@ import '../../../data/repositories/settings_repository.dart';
 import '../../../domain/providers/deck_provider.dart';
 import '../../../domain/services/tts_service.dart';
 import '../../../l10n/generated/app_localizations.dart';
+import '../../widgets/app_ui.dart';
 import '../../widgets/custom_action_sheet.dart';
 
 /// 词典单词详情页
@@ -188,20 +189,22 @@ class _WordDetailScreenState extends ConsumerState<WordDetailScreen> {
     late OverlayEntry entry;
     entry = OverlayEntry(
       builder: (context) => Positioned(
-        bottom: MediaQuery.of(context).padding.bottom + 10,
-        left: 10,
-        right: 10,
+        bottom: MediaQuery.of(context).padding.bottom + 16,
+        left: 24,
+        right: 24,
         child: Material(
           color: Colors.transparent,
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-            decoration: BoxDecoration(
-              color: const Color(0xFF323232),
-              borderRadius: BorderRadius.circular(4),
-            ),
-            child: Text(
-              message,
-              style: const TextStyle(color: Colors.white, fontSize: 14),
+          child: Center(
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+              decoration: BoxDecoration(
+                color: const Color(0xFF323232),
+                borderRadius: BorderRadius.circular(AppRadius.pill),
+              ),
+              child: Text(
+                message,
+                style: const TextStyle(color: Colors.white, fontSize: 14),
+              ),
             ),
           ),
         ),
@@ -214,7 +217,6 @@ class _WordDetailScreenState extends ConsumerState<WordDetailScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final isLight = theme.brightness == Brightness.light;
     final entry = widget.entry;
 
     final definition = (entry.translation?.isNotEmpty == true)
@@ -224,38 +226,33 @@ class _WordDetailScreenState extends ConsumerState<WordDetailScreen> {
             : '';
     final hasExample = entry.example?.isNotEmpty == true;
 
-    return Scaffold(
-      body: Stack(
-        children: [
-          SafeArea(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(16, 72, 16, 16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-              // 单词 + 发音按钮
-              _buildWordHeader(theme, isLight),
-
-            const SizedBox(height: 24),
+    return AppSubPageScaffold(
+      title: '单词详情',
+      trailing: AppCircleButton(
+        icon: CupertinoIcons.add,
+        onTap: _showAddToDeckDialog,
+      ),
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // 单词 + 发音
+            _buildWordHeader(theme),
 
             // 释义
             if (definition.isNotEmpty) ...[
-              _buildSectionTitle('释义', theme, isLight),
-              const SizedBox(height: 8),
-              Container(
-                width: double.infinity,
+              const AppSectionHeader('释义'),
+              AppCard(
                 padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: isLight ? AppTheme.lightSurface : AppTheme.darkSurface,
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Text(
-                  definition.replaceAll(r'\n', '\n'),
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    height: 1.5,
-                    color: isLight
-                        ? AppTheme.lightTextPrimary
-                        : AppTheme.darkTextPrimary,
+                child: SizedBox(
+                  width: double.infinity,
+                  child: Text(
+                    definition.replaceAll(r'\n', '\n'),
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      height: 1.5,
+                      color: AppTheme.textPrimary(context),
+                    ),
                   ),
                 ),
               ),
@@ -263,165 +260,53 @@ class _WordDetailScreenState extends ConsumerState<WordDetailScreen> {
 
             // 例句
             if (hasExample) ...[
-              const SizedBox(height: 16),
-              _buildSectionTitle('例句', theme, isLight),
-              const SizedBox(height: 8),
-              Container(
-                width: double.infinity,
+              const AppSectionHeader('例句'),
+              AppCard(
                 padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: isLight ? AppTheme.lightSurface : AppTheme.darkSurface,
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.center,
-                      children: [
-                        Expanded(
-                          child: Text(
-                            entry.example!.replaceAll(r'\n', '\n'),
-                            style: theme.textTheme.bodyMedium?.copyWith(
-                              height: 1.5,
-                              color: isLight
-                                  ? AppTheme.lightTextPrimary
-                                  : AppTheme.darkTextPrimary,
-                            ),
-                          ),
+                    Expanded(
+                      child: Text(
+                        entry.example!.replaceAll(r'\n', '\n'),
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          height: 1.5,
+                          color: AppTheme.textPrimary(context),
                         ),
-                        const SizedBox(width: 8),
-                        GestureDetector(
-                          onTap: _onSpeakExample,
-                          child: Icon(
-                            CupertinoIcons.speaker_2_fill,
-                            size: 16,
-                            color: isLight
-                                ? AppTheme.lightTextSecondary
-                                : AppTheme.darkTextSecondary,
-                          ),
-                        ),
-                      ],
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    GestureDetector(
+                      onTap: _onSpeakExample,
+                      child: Icon(
+                        CupertinoIcons.speaker_2_fill,
+                        size: 16,
+                        color: AppTheme.textSecondary(context),
+                      ),
                     ),
                   ],
                 ),
               ),
             ],
-
-
           ],
         ),
-      ),
-      ),
-          // 固定导航栏
-          Positioned(
-            top: 0,
-            left: 0,
-            right: 0,
-            child: SafeArea(
-              bottom: false,
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-                decoration: BoxDecoration(
-                  color: isLight ? AppTheme.lightBackground : AppTheme.darkBackground,
-                  border: Border(
-                    bottom: BorderSide(
-                      color: isLight ? const Color(0xFFD1D1D6) : const Color(0xFF48484A),
-                      width: 1,
-                    ),
-                  ),
-                ),
-                child: SizedBox(
-                  height: 40,
-                  child: Stack(
-                    alignment: Alignment.center,
-                    children: [
-                      // 标题绝对居中
-                      Text(
-                        '单词详情',
-                        style: theme.textTheme.titleLarge?.copyWith(
-                          color: isLight
-                              ? AppTheme.lightTextSecondary
-                              : AppTheme.darkTextSecondary,
-                        ),
-                      ),
-                      // 返回按钮
-                      Align(
-                        alignment: Alignment.centerLeft,
-                        child: Container(
-                          width: 36,
-                          height: 36,
-                          decoration: BoxDecoration(
-                            color: isLight
-                                ? theme.colorScheme.primary.withOpacity(0.08)
-                                : Colors.white.withOpacity(0.08),
-                            shape: BoxShape.circle,
-                          ),
-                          child: IconButton(
-                            padding: EdgeInsets.zero,
-                            icon: Icon(
-                              CupertinoIcons.back,
-                              size: 18,
-                              color: isLight
-                                  ? theme.colorScheme.primary
-                                  : Colors.white,
-                            ),
-                            onPressed: () => Navigator.pop(context),
-                          ),
-                        ),
-                      ),
-                      // 加入单词本按钮
-                      Align(
-                        alignment: Alignment.centerRight,
-                        child: Container(
-                          width: 36,
-                          height: 36,
-                          decoration: BoxDecoration(
-                            color: isLight
-                                ? theme.colorScheme.primary.withOpacity(0.08)
-                                : Colors.white.withOpacity(0.08),
-                            shape: BoxShape.circle,
-                          ),
-                          child: IconButton(
-                            padding: EdgeInsets.zero,
-                            icon: Icon(
-                              CupertinoIcons.add,
-                              size: 18,
-                              color: isLight
-                                  ? theme.colorScheme.primary
-                                  : Colors.white,
-                            ),
-                            onPressed: _showAddToDeckDialog,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ],
       ),
     );
   }
 
   /// 单词标题栏（单词 + 音标 + 发音按钮 + 难度等级）
-  Widget _buildWordHeader(ThemeData theme, bool isLight) {
+  Widget _buildWordHeader(ThemeData theme) {
     final uk = widget.entry.phonetic;
     final us = widget.entry.phoneticUs;
     final cefrLevel = widget.entry.cefrLevel;
 
-    return Container(
-      width: double.infinity,
+    return AppCard(
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: isLight ? AppTheme.lightSurface : AppTheme.darkSurface,
-        borderRadius: BorderRadius.circular(16),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
+      child: SizedBox(
+        width: double.infinity,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
           // 单词 + 难度等级
           Row(
             mainAxisSize: MainAxisSize.min,
@@ -450,7 +335,8 @@ class _WordDetailScreenState extends ConsumerState<WordDetailScreen> {
 
           // 音标 + 发音按钮
           _buildPhoneticSection(theme, uk, us),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -479,23 +365,24 @@ class _WordDetailScreenState extends ConsumerState<WordDetailScreen> {
     final displayLevel = level.toUpperCase();
     final first = displayLevel.isNotEmpty ? displayLevel[0] : '';
     final color = switch (first) {
-      'A' => const Color(0xFF34C759),
-      'B' => const Color(0xFFFF9500),
-      'C' => const Color(0xFFFF3B30),
-      _ => const Color(0xFF34C759),
+      'A' => AppTheme.green,
+      'B' => AppTheme.orange,
+      'C' => AppTheme.red,
+      _ => AppTheme.green,
     };
     return Transform.translate(
       offset: const Offset(0, 3),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
         decoration: BoxDecoration(
-          color: color.withOpacity(0.12),
-          borderRadius: BorderRadius.circular(4),
+          color: color.withValues(alpha: 0.12),
+          borderRadius: BorderRadius.circular(AppRadius.xs),
         ),
         child: Text(
           displayLevel,
           style: theme.textTheme.labelSmall?.copyWith(
             color: color,
+            fontWeight: FontWeight.w600,
           ),
         ),
       ),
@@ -531,9 +418,9 @@ class _WordDetailScreenState extends ConsumerState<WordDetailScreen> {
             padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
             decoration: BoxDecoration(
               color: isPrimary
-                  ? theme.colorScheme.primary.withOpacity(0.12)
-                  : theme.colorScheme.primary.withOpacity(0.06),
-              borderRadius: BorderRadius.circular(4),
+                  ? theme.colorScheme.primary.withValues(alpha: 0.12)
+                  : theme.colorScheme.primary.withValues(alpha: 0.06),
+              borderRadius: BorderRadius.circular(AppRadius.xs),
             ),
             child: Text(
               label,
@@ -541,7 +428,7 @@ class _WordDetailScreenState extends ConsumerState<WordDetailScreen> {
                 fontSize: 16,
                 color: isPrimary
                     ? theme.colorScheme.primary
-                    : theme.colorScheme.primary.withOpacity(0.5),
+                    : theme.colorScheme.primary.withValues(alpha: 0.5),
               ),
             ),
           ),
@@ -558,7 +445,7 @@ class _WordDetailScreenState extends ConsumerState<WordDetailScreen> {
                   fontSize: 18,
                   color: isPrimary
                       ? theme.colorScheme.primary
-                      : theme.colorScheme.primary.withOpacity(0.5),
+                      : theme.colorScheme.primary.withValues(alpha: 0.5),
                 ),
               ),
             ),
@@ -572,8 +459,8 @@ class _WordDetailScreenState extends ConsumerState<WordDetailScreen> {
               padding: const EdgeInsets.all(8),
               decoration: BoxDecoration(
                 color: isPlayingThis
-                    ? theme.colorScheme.primary.withOpacity(0.2)
-                    : theme.colorScheme.primary.withOpacity(0.1),
+                    ? theme.colorScheme.primary.withValues(alpha: 0.2)
+                    : theme.colorScheme.primary.withValues(alpha: 0.1),
                 shape: BoxShape.circle,
               ),
               child: Icon(
@@ -587,19 +474,6 @@ class _WordDetailScreenState extends ConsumerState<WordDetailScreen> {
           ),
         ],
       ],
-    );
-  }
-
-  /// 小节标题
-  Widget _buildSectionTitle(String title, ThemeData theme, bool isLight) {
-    return Text(
-      title,
-      style: theme.textTheme.titleMedium?.copyWith(
-        fontWeight: FontWeight.w600,
-        color: isLight
-            ? AppTheme.lightTextPrimary
-            : AppTheme.darkTextPrimary,
-      ),
     );
   }
 }

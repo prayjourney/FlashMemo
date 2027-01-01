@@ -3,10 +3,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_slidable/flutter_slidable.dart';
 import '../../../core/theme/app_theme.dart';
-import '../../../core/theme/theme_provider.dart';
 import '../../../data/models/deck_model.dart';
 import '../../../domain/providers/deck_provider.dart';
 import '../../../l10n/generated/app_localizations.dart';
+import '../../widgets/app_ui.dart';
 import '../../widgets/custom_action_sheet.dart';
 import '../../widgets/empty_state_widget.dart';
 
@@ -24,167 +24,77 @@ class _DeckManagementScreenState extends ConsumerState<DeckManagementScreen> {
   Widget build(BuildContext context) {
     final deckState = ref.watch(deckListProvider);
     final deckNotifier = ref.read(deckListProvider.notifier);
-    final theme = Theme.of(context);
-    final isLight = theme.brightness == Brightness.light;
-    final isMinimal = ref.watch(themeProvider).themeMode == AppThemeMode.minimal;
 
     // 分离系统单词本和自建单词本
     final systemDecks = deckState.decks.where((d) => d.isSystem || d.isDefault).toList();
     final userDecks = deckState.decks.where((d) => !d.isSystem && !d.isDefault).toList();
 
-    return Scaffold(
-      body: Stack(
-        children: [
-          deckState.isLoading
-              ? const Center(child: CircularProgressIndicator())
-              : SafeArea(
-                  child: deckState.decks.isEmpty
-                      ? _buildEmptyState(context)
-                      : SingleChildScrollView(
-                          padding: const EdgeInsets.fromLTRB(16, 72, 16, 16),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              // 页面标题
-                              Padding(
-                                padding: const EdgeInsets.only(bottom: 8),
-                                child: Text(
-                                  '我的单词本',
-                                  style: theme.textTheme.titleLarge?.copyWith(
-                                    color: isMinimal
-                                        ? theme.colorScheme.primary.withOpacity(0.7)
-                                        : theme.colorScheme.primary,
-                                  ),
-                                ),
-                              ),
-                              // 系统单词本（固定顺序，不可拖拽）
-                              ...systemDecks.map((deck) => _DeckManagementCard(
-                                    deck: deck,
-                                    isLight: isLight,
-                                    onEdit: () => _showEditDeckDialog(context, deckNotifier, deck),
-                                    onDelete: () => _confirmDelete(context, deckNotifier, deck),
-                                  )),
-                              // 自建单词本区域
-                              if (userDecks.isNotEmpty) ...[
-                                const SizedBox(height: 20),
-                                _buildUserDecksSectionHeader(context, isLight, isMinimal),
-                                const SizedBox(height: 8),
-                                SlidableAutoCloseBehavior(
-                                  child: ReorderableListView.builder(
-                                    shrinkWrap: true,
-                                    physics: const NeverScrollableScrollPhysics(),
-                                    buildDefaultDragHandles: false,
-                                    itemCount: userDecks.length,
-                                    onReorder: (oldIndex, newIndex) => _handleReorder(userDecks, oldIndex, newIndex),
-                                    proxyDecorator: _proxyDecorator,
-                                    itemBuilder: (context, index) {
-                                      final deck = userDecks[index];
-                                      return ReorderableDelayedDragStartListener(
-                                        key: ValueKey(deck.id),
-                                        index: index,
-                                        child: _DeckManagementCard(
-                                          deck: deck,
-                                          isLight: isLight,
-                                          onEdit: () => _showEditDeckDialog(context, deckNotifier, deck),
-                                          onDelete: () => _confirmDelete(context, deckNotifier, deck),
-                                        ),
-                                      );
-                                    },
-                                  ),
-                                ),
-                              ],
-                              const SizedBox(height: 32),
-                            ],
-                          ),
-                        ),
-                ),
-          // 固定导航栏
-          Positioned(
-            top: 0,
-            left: 0,
-            right: 0,
-            child: SafeArea(
-              bottom: false,
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-                decoration: BoxDecoration(
-                  color: isLight ? AppTheme.lightBackground : AppTheme.darkBackground,
-                  border: Border(
-                    bottom: BorderSide(
-                      color: isLight ? const Color(0xFFD1D1D6) : const Color(0xFF48484A),
-                      width: 1,
-                    ),
-                  ),
-                ),
-                child: SizedBox(
-                  height: 40,
-                  child: Stack(
-                    alignment: Alignment.center,
+    return AppSubPageScaffold(
+      title: '单词本',
+      trailing: AppCircleButton(
+        icon: CupertinoIcons.add,
+        onTap: () => _showCreateDeckDialog(context, deckNotifier),
+      ),
+      body: deckState.isLoading
+          ? const Center(child: CupertinoActivityIndicator())
+          : deckState.decks.isEmpty
+              ? _buildEmptyState(context)
+              : SingleChildScrollView(
+                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        '单词本',
-                        style: theme.textTheme.titleLarge?.copyWith(
-                          color: isLight
-                              ? AppTheme.lightTextSecondary
-                              : AppTheme.darkTextSecondary,
-                        ),
+                      const AppSectionHeader(
+                        '系统单词本',
+                        padding: EdgeInsets.fromLTRB(4, 4, 4, 8),
                       ),
-                      Align(
-                        alignment: Alignment.centerLeft,
-                        child: Container(
-                          width: 36,
-                          height: 36,
-                          decoration: BoxDecoration(
-                            color: isLight
-                                ? theme.colorScheme.primary.withOpacity(0.08)
-                                : Colors.white.withOpacity(0.08),
-                            shape: BoxShape.circle,
-                          ),
-                          child: IconButton(
-                            padding: EdgeInsets.zero,
-                            icon: Icon(
-                              CupertinoIcons.back,
-                              size: 18,
-                              color: isLight
-                                  ? theme.colorScheme.primary
-                                  : Colors.white,
-                            ),
-                            onPressed: () => Navigator.pop(context),
+                      // 系统单词本（固定顺序，不可拖拽）
+                      ...systemDecks.map((deck) => _DeckManagementCard(
+                            deck: deck,
+                            onEdit: () =>
+                                _showEditDeckDialog(context, deckNotifier, deck),
+                            onDelete: () =>
+                                _confirmDelete(context, deckNotifier, deck),
+                          )),
+                      // 自建单词本区域
+                      if (userDecks.isNotEmpty) ...[
+                        AppSectionHeader(
+                          '自建单词本',
+                          padding: const EdgeInsets.fromLTRB(4, 18, 4, 8),
+                          trailing: Text(
+                            '拖动排序',
+                            style: Theme.of(context).textTheme.labelSmall,
                           ),
                         ),
-                      ),
-                      Align(
-                        alignment: Alignment.centerRight,
-                        child: Container(
-                          width: 36,
-                          height: 36,
-                          decoration: BoxDecoration(
-                            color: isLight
-                                ? theme.colorScheme.primary.withOpacity(0.08)
-                                : Colors.white.withOpacity(0.08),
-                            shape: BoxShape.circle,
-                          ),
-                          child: IconButton(
-                            padding: EdgeInsets.zero,
-                            icon: Icon(
-                              CupertinoIcons.add,
-                              size: 18,
-                              color: isLight
-                                  ? theme.colorScheme.primary
-                                  : Colors.white,
-                            ),
-                            onPressed: () => _showCreateDeckDialog(context, deckNotifier),
+                        SlidableAutoCloseBehavior(
+                          child: ReorderableListView.builder(
+                            shrinkWrap: true,
+                            physics: const NeverScrollableScrollPhysics(),
+                            buildDefaultDragHandles: false,
+                            itemCount: userDecks.length,
+                            onReorder: (oldIndex, newIndex) =>
+                                _handleReorder(userDecks, oldIndex, newIndex),
+                            proxyDecorator: _proxyDecorator,
+                            itemBuilder: (context, index) {
+                              final deck = userDecks[index];
+                              return ReorderableDelayedDragStartListener(
+                                key: ValueKey(deck.id),
+                                index: index,
+                                child: _DeckManagementCard(
+                                  deck: deck,
+                                  onEdit: () => _showEditDeckDialog(
+                                      context, deckNotifier, deck),
+                                  onDelete: () =>
+                                      _confirmDelete(context, deckNotifier, deck),
+                                ),
+                              );
+                            },
                           ),
                         ),
-                      ),
+                      ],
                     ],
                   ),
                 ),
-              ),
-            ),
-          ),
-        ],
-      ),
     );
   }
 
@@ -215,36 +125,12 @@ class _DeckManagementScreenState extends ConsumerState<DeckManagementScreen> {
     );
   }
 
-  Widget _buildUserDecksSectionHeader(BuildContext context, bool isLight, bool isMinimal) {
-    final theme = Theme.of(context);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          '自建单词本',
-          style: theme.textTheme.titleLarge?.copyWith(
-            color: isMinimal
-                ? theme.colorScheme.primary.withOpacity(0.7)
-                : theme.colorScheme.primary,
-          ),
-        ),
-        const SizedBox(height: 4),
-        Text(
-          '上下拖动可以排序',
-          style: theme.textTheme.bodySmall?.copyWith(
-            color: isLight ? AppTheme.lightTextSecondary : AppTheme.darkTextSecondary,
-          ),
-        ),
-      ],
-    );
-  }
-
   Widget _buildEmptyState(BuildContext context) {
     return const EmptyStateWidget(
-      icon: CupertinoIcons.folder_fill,
+      icon: CupertinoIcons.folder,
       title: '还没有单词本',
       description: '点击右上角 + 创建你的第一个单词本',
-      iconColor: Color(0xFF007AFF),
+      iconColor: AppTheme.blue,
     );
   }
 
@@ -259,160 +145,91 @@ class _DeckManagementScreenState extends ConsumerState<DeckManagementScreen> {
     final nameController = TextEditingController(text: initialName ?? '');
     final descController = TextEditingController(text: initialDescription ?? '');
 
-    await showModalBottomSheet(
-      context: context,
-      backgroundColor: Theme.of(context).brightness == Brightness.light
-          ? const Color(0xFFF2F2F7)
-          : const Color(0xFF1C1C1E),
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
-      constraints: const BoxConstraints(maxWidth: double.infinity),
+    await showAppSheet<void>(
+      context,
       isScrollControlled: true,
       builder: (sheetContext) {
-        final theme = Theme.of(sheetContext);
-        final isLight = theme.brightness == Brightness.light;
-
         return Padding(
           padding: EdgeInsets.only(
             bottom: MediaQuery.of(sheetContext).viewInsets.bottom,
           ),
-          child: SafeArea(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Container(
-                    width: 36,
-                    height: 5,
-                    decoration: BoxDecoration(
-                      color: isLight
-                          ? const Color(0xFF000000).withOpacity(0.20)
-                          : const Color(0xFFFFFFFF).withOpacity(0.20),
-                      borderRadius: BorderRadius.circular(2.5),
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    title,
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      fontWeight: FontWeight.w400,
-                      color: isLight ? Colors.black54 : Colors.white60,
-                    ),
-                  ),
-                  const SizedBox(height: 24),
-                  Container(
-                    decoration: BoxDecoration(
-                      color: isLight ? Colors.white : const Color(0xFF2C2C2E),
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Column(
-                      children: [
-                        CupertinoTextField(
-                          controller: nameController,
-                          placeholder: '单词本名称',
-                          autofocus: true,
-                          maxLength: 20,
-                          decoration: const BoxDecoration(),
-                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-                          style: theme.textTheme.bodyMedium,
-                          placeholderStyle: theme.textTheme.bodyMedium?.copyWith(
-                            color: const Color(0xFF8E8E93),
-                          ),
-                        ),
-                        Divider(
-                          height: 1,
-                          indent: 16,
-                          color: isLight
-                              ? const Color(0xFFE5E5EA)
-                              : Colors.white.withOpacity(0.1),
-                        ),
-                        CupertinoTextField(
-                          controller: descController,
-                          placeholder: '描述（可选）',
-                          maxLength: 50,
-                          decoration: const BoxDecoration(),
-                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-                          style: theme.textTheme.bodyMedium,
-                          placeholderStyle: theme.textTheme.bodyMedium?.copyWith(
-                            color: const Color(0xFF8E8E93),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 24),
-                  Row(
+          child: AppSheetSurface(
+            title: title,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                AppCard(
+                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
+                  shadow: false,
+                  child: Column(
                     children: [
-                      Expanded(
-                        child: Container(
-                          decoration: BoxDecoration(
-                            color: isLight ? Colors.white : const Color(0xFF2C2C2E),
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          child: TextButton(
-                            onPressed: () => Navigator.pop(sheetContext),
-                            style: TextButton.styleFrom(
-                              padding: const EdgeInsets.symmetric(vertical: 16),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                            ),
-                            child: Text(
-                              '取消',
-                              style: theme.textTheme.bodyMedium?.copyWith(
-                                color: const Color(0xFF8E8E93),
-                              ),
-                            ),
-                          ),
+                      TextField(
+                        controller: nameController,
+                        autofocus: true,
+                        maxLength: 20,
+                        decoration: const InputDecoration(
+                          hintText: '单词本名称',
+                          counterText: '',
+                          filled: false,
+                          border: InputBorder.none,
+                          enabledBorder: InputBorder.none,
+                          focusedBorder: InputBorder.none,
+                          contentPadding: EdgeInsets.symmetric(vertical: 12),
                         ),
                       ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Container(
-                          decoration: BoxDecoration(
-                            color: theme.colorScheme.primary,
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          child: TextButton(
-                            onPressed: () async {
-                              final name = nameController.text.trim();
-                              if (name.isEmpty) return;
-                              if (name.length > 20) {
-                                _showTip(sheetContext, '名称不能超过20个字符');
-                                return;
-                              }
-                              final desc = descController.text.trim();
-                              if (desc.length > 50) {
-                                _showTip(sheetContext, '描述不能超过50个字符');
-                                return;
-                              }
-                              final success = await onConfirm(name, desc);
-                              if (success && sheetContext.mounted) {
-                                Navigator.pop(sheetContext);
-                              }
-                            },
-                            style: TextButton.styleFrom(
-                              padding: const EdgeInsets.symmetric(vertical: 16),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                            ),
-                            child: Text(
-                              confirmText,
-                              style: theme.textTheme.bodyMedium?.copyWith(
-                                color: Colors.white,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          ),
+                      const AppHairline(),
+                      TextField(
+                        controller: descController,
+                        maxLength: 50,
+                        decoration: const InputDecoration(
+                          hintText: '描述（可选）',
+                          counterText: '',
+                          filled: false,
+                          border: InputBorder.none,
+                          enabledBorder: InputBorder.none,
+                          focusedBorder: InputBorder.none,
+                          contentPadding: EdgeInsets.symmetric(vertical: 12),
                         ),
                       ),
                     ],
                   ),
-                ],
-              ),
+                ),
+                const SizedBox(height: 18),
+                Row(
+                  children: [
+                    Expanded(
+                      child: AppSecondaryButton(
+                        label: '取消',
+                        onPressed: () => Navigator.pop(sheetContext),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: AppPrimaryButton(
+                        label: confirmText,
+                        height: 50,
+                        onPressed: () async {
+                          final name = nameController.text.trim();
+                          if (name.isEmpty) return;
+                          if (name.length > 20) {
+                            _showTip(sheetContext, '名称不能超过20个字符');
+                            return;
+                          }
+                          final desc = descController.text.trim();
+                          if (desc.length > 50) {
+                            _showTip(sheetContext, '描述不能超过50个字符');
+                            return;
+                          }
+                          final success = await onConfirm(name, desc);
+                          if (success && sheetContext.mounted) {
+                            Navigator.pop(sheetContext);
+                          }
+                        },
+                      ),
+                    ),
+                  ],
+                ),
+              ],
             ),
           ),
         );
@@ -514,14 +331,11 @@ class _DeckManagementScreenState extends ConsumerState<DeckManagementScreen> {
 /// 单词本管理卡片
 class _DeckManagementCard extends StatelessWidget {
   final DeckModel deck;
-  final bool isLight;
   final VoidCallback onEdit;
   final VoidCallback onDelete;
 
   const _DeckManagementCard({
-    super.key,
     required this.deck,
-    required this.isLight,
     required this.onEdit,
     required this.onDelete,
   });
@@ -545,92 +359,68 @@ class _DeckManagementCard extends StatelessWidget {
     final theme = Theme.of(context);
     final isFavorite = _isFavoriteDeck;
     final accentColor = isFavorite
-        ? const Color(0xFFFF9500)
+        ? AppTheme.orange
         : AppTheme.accentColors.values.elementAt(
             deck.color % AppTheme.accentColors.length,
           );
 
-    final card = Container(
-      margin: const EdgeInsets.symmetric(vertical: 4),
-      decoration: BoxDecoration(
-        color: isLight ? AppTheme.lightSurface : AppTheme.darkSurface,
-        borderRadius: BorderRadius.circular(12),
-        border: isLight
-            ? Border.all(
-                color: AppTheme.lightTextSecondary.withOpacity(0.08),
-                width: 0.5,
-              )
-            : Border.all(
-                color: Colors.white.withOpacity(0.06),
-                width: 0.5,
-              ),
-      ),
-      child: Stack(
+    final card = AppCard(
+      margin: const EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      child: Row(
         children: [
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.center,
+          AppIconBadge(
+            icon: isFavorite ? CupertinoIcons.star_fill : CupertinoIcons.folder_fill,
+            color: accentColor,
+            size: 40,
+            iconSize: 19,
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
               children: [
-                Container(
-                  width: 40,
-                  height: 40,
-                  decoration: BoxDecoration(
-                    color: accentColor.withOpacity(0.12),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Icon(
-                    isFavorite ? CupertinoIcons.star_fill : CupertinoIcons.folder_fill,
-                    color: accentColor,
-                    size: 20,
-                  ),
-                ),
-                const SizedBox(width: 14),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
+                Row(
+                  children: [
+                    Flexible(
+                      child: Text(
                         _getDisplayName(context),
                         style: theme.textTheme.titleMedium,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
-                      if (deck.description != null && deck.description!.isNotEmpty)
-                        Padding(
-                          padding: const EdgeInsets.only(top: 4),
-                          child: Text(
-                            deck.description!,
-                            style: theme.textTheme.bodySmall,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
+                    ),
+                    if (deck.isSystem) ...[
+                      const SizedBox(width: 6),
+                      Text(
+                        '系统',
+                        style: theme.textTheme.labelSmall?.copyWith(
+                          color: AppTheme.textTertiary(context),
+                          fontWeight: FontWeight.w500,
                         ),
+                      ),
                     ],
+                  ],
+                ),
+                if (deck.description != null && deck.description!.isNotEmpty)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 2),
+                    child: Text(
+                      deck.description!,
+                      style: theme.textTheme.bodySmall,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   ),
-                ),
-                const SizedBox(width: 8),
-                Text(
-                  '${deck.wordCount} 词',
-                  style: theme.textTheme.bodySmall,
-                ),
               ],
             ),
           ),
-          // 系统单词本右上角标识
-          if (deck.isSystem)
-            Positioned(
-              top: 8,
-              right: 16,
-              child: Icon(
-                CupertinoIcons.checkmark_seal_fill,
-                size: 12,
-                color: isLight
-                    ? AppTheme.lightTextSecondary.withOpacity(0.35)
-                    : AppTheme.darkTextSecondary.withOpacity(0.35),
-              ),
-            ),
+          const SizedBox(width: 8),
+          Text(
+            '${deck.wordCount} 词',
+            style: theme.textTheme.bodySmall,
+          ),
         ],
       ),
     );
@@ -646,14 +436,14 @@ class _DeckManagementCard extends StatelessWidget {
           if (!deck.isDefault)
             SlidableAction(
               onPressed: (_) => onDelete(),
-              backgroundColor: Colors.red,
+              backgroundColor: AppTheme.red,
               foregroundColor: Colors.white,
               icon: CupertinoIcons.delete,
               label: '删除',
             ),
           SlidableAction(
             onPressed: (_) => onEdit(),
-            backgroundColor: const Color(0xFF007AFF),
+            backgroundColor: AppTheme.blue,
             foregroundColor: Colors.white,
             icon: CupertinoIcons.pencil,
             label: '编辑',

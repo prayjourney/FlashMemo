@@ -2,11 +2,11 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/theme/app_theme.dart';
-import '../../../core/theme/theme_provider.dart';
 import '../../../core/utils/logger.dart';
 import '../../../data/models/study_log_model.dart';
 import '../../../data/repositories/review_repository.dart';
 import '../../../data/repositories/study_log_repository.dart';
+import '../../widgets/app_ui.dart';
 import '../../widgets/charts/duration_bar_chart.dart';
 import '../../widgets/charts/mastery_pie_chart.dart';
 import '../../widgets/charts/trend_line_chart.dart';
@@ -101,211 +101,83 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
     final hours = seconds ~/ 3600;
     final minutes = (seconds % 3600) ~/ 60;
     if (hours > 0) {
-      return '${hours}小时${minutes}分';
+      return '$hours小时$minutes分';
     }
-    return '${minutes}分钟';
+    return '$minutes分钟';
   }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final isLight = theme.brightness == Brightness.light;
-    final isMinimal = ref.watch(themeProvider).themeMode == AppThemeMode.minimal;
+    final isLight = AppTheme.isLight(context);
     final todayLog = _getTodayLog();
 
-    return Scaffold(
-      body: Stack(
-        children: [
-          _isLoading
-              ? const Center(child: CircularProgressIndicator())
-              : SafeArea(
-                  child: RefreshIndicator(
-                    onRefresh: _loadStats,
-                    child: SingleChildScrollView(
-                      physics: const AlwaysScrollableScrollPhysics(),
-                      padding: const EdgeInsets.fromLTRB(16, 72, 16, 16),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          // 打卡日历
-                          _buildSectionTitle(theme, isMinimal, '打卡日历'),
-                          const SizedBox(height: 12),
-                          _buildHeatmap(theme, isLight),
-                          const SizedBox(height: 32),
-
-                          // 今日概况
-                          _buildSectionTitle(theme, isMinimal, '今日学习'),
-                          const SizedBox(height: 12),
-                          _buildTodayCard(theme, isLight, todayLog),
-                          const SizedBox(height: 32),
-
-                          // 累计数据
-                          _buildSectionTitle(theme, isMinimal, '累计数据'),
-                          const SizedBox(height: 12),
-                          _buildSummaryGrid(theme, isLight),
-                          const SizedBox(height: 32),
-
-                          // 近 7 天趋势
-                          _buildSectionTitle(theme, isMinimal, '近 7 天趋势'),
-                          const SizedBox(height: 12),
-                          _buildWeeklyBarChart(theme, isLight),
-                          const SizedBox(height: 32),
-
-                          // 近 7 天学习时长
-                          _buildSectionTitle(theme, isMinimal, '近 7 天学习时长'),
-                          const SizedBox(height: 12),
-                          _buildDurationChart(theme, isLight),
-                          const SizedBox(height: 32),
-
-                          // 近 30 天趋势
-                          _buildSectionTitle(theme, isMinimal, '近 30 天趋势'),
-                          const SizedBox(height: 12),
-                          _buildMonthlyLineChart(theme, isLight),
-                          const SizedBox(height: 32),
-
-                          // 掌握度分布
-                          _buildSectionTitle(theme, isMinimal, '掌握度分布'),
-                          const SizedBox(height: 12),
-                          _buildMasteryPieChart(theme, isLight),
-                          const SizedBox(height: 32),
-
-
-                        ],
-                      ),
+    return AppSubPageScaffold(
+      title: '统计',
+      trailing: AppCircleButton(
+        icon: CupertinoIcons.share,
+        onTap: _isLoading ? null : _showShareOptions,
+      ),
+      body: _isLoading
+          ? const Center(child: CupertinoActivityIndicator())
+          : RefreshIndicator(
+              onRefresh: _loadStats,
+              child: SingleChildScrollView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const AppSectionHeader(
+                      '打卡日历',
+                      padding: EdgeInsets.fromLTRB(4, 4, 4, 8),
                     ),
-                  ),
-                ),
-          // 固定导航栏
-          Positioned(
-            top: 0,
-            left: 0,
-            right: 0,
-            child: SafeArea(
-              bottom: false,
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-                decoration: BoxDecoration(
-                  color: isLight ? AppTheme.lightBackground : AppTheme.darkBackground,
-                  border: Border(
-                    bottom: BorderSide(
-                      color: isLight ? const Color(0xFFD1D1D6) : const Color(0xFF48484A),
-                      width: 1,
-                    ),
-                  ),
-                ),
-                child: SizedBox(
-                  height: 40,
-                  child: Stack(
-                    alignment: Alignment.center,
-                    children: [
-                      Text(
-                        '统计',
-                        style: theme.textTheme.titleLarge?.copyWith(
-                          color: isLight
-                              ? AppTheme.lightTextSecondary
-                              : AppTheme.darkTextSecondary,
-                        ),
-                      ),
-                      Align(
-                        alignment: Alignment.centerLeft,
-                        child: Container(
-                          width: 36,
-                          height: 36,
-                          decoration: BoxDecoration(
-                            color: isLight
-                                ? theme.colorScheme.primary.withOpacity(0.08)
-                                : Colors.white.withOpacity(0.08),
-                            shape: BoxShape.circle,
-                          ),
-                          child: IconButton(
-                            padding: EdgeInsets.zero,
-                            icon: Icon(
-                              CupertinoIcons.back,
-                              size: 18,
-                              color: isLight
-                                  ? theme.colorScheme.primary
-                                  : Colors.white,
-                            ),
-                            onPressed: () => Navigator.pop(context),
-                          ),
-                        ),
-                      ),
-                      Align(
-                        alignment: Alignment.centerRight,
-                        child: Container(
-                          width: 36,
-                          height: 36,
-                          decoration: BoxDecoration(
-                            color: isLight
-                                ? theme.colorScheme.primary.withOpacity(0.08)
-                                : Colors.white.withOpacity(0.08),
-                            shape: BoxShape.circle,
-                          ),
-                          child: IconButton(
-                            padding: EdgeInsets.zero,
-                            icon: Icon(
-                              CupertinoIcons.share,
-                              size: 18,
-                              color: isLight
-                                  ? theme.colorScheme.primary
-                                  : Colors.white,
-                            ),
-                            onPressed: _isLoading ? null : _showShareOptions,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
+                    _buildHeatmap(theme, isLight),
+                    const AppSectionHeader('今日学习'),
+                    _buildTodayCard(theme, isLight, todayLog),
+                    const AppSectionHeader('累计数据'),
+                    _buildSummaryGrid(theme, isLight),
+                    const AppSectionHeader('近 7 天趋势'),
+                    _buildWeeklyBarChart(),
+                    const AppSectionHeader('近 7 天学习时长'),
+                    _buildDurationChart(),
+                    const AppSectionHeader('近 30 天趋势'),
+                    _buildMonthlyLineChart(),
+                    const AppSectionHeader('掌握度分布'),
+                    _buildMasteryPieChart(),
+                  ],
                 ),
               ),
             ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildSectionTitle(ThemeData theme, bool isMinimal, String title) {
-    return Text(
-      title,
-      style: theme.textTheme.titleLarge?.copyWith(
-        color: isMinimal
-            ? theme.colorScheme.primary.withOpacity(0.7)
-            : theme.colorScheme.primary,
-      ),
     );
   }
 
   /// 今日学习卡片
   Widget _buildTodayCard(ThemeData theme, bool isLight, StudyLogModel? log) {
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: isLight ? AppTheme.lightSurface : AppTheme.darkSurface,
-        borderRadius: BorderRadius.circular(16),
-      ),
+    return AppCard(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 18),
       child: Row(
         children: [
           _buildTodayStat(
             theme,
-            icon: CupertinoIcons.book,
+            icon: CupertinoIcons.book_fill,
             label: '新学',
             value: '${log?.wordsNew ?? 0}',
-            color: const Color(0xFF34C759),
+            color: AppTheme.green,
           ),
           _buildTodayStat(
             theme,
             icon: CupertinoIcons.arrow_2_circlepath,
             label: '复习',
             value: '${log?.wordsReviewed ?? 0}',
-            color: const Color(0xFF007AFF),
+            color: AppTheme.blue,
           ),
           _buildTodayStat(
             theme,
             icon: CupertinoIcons.time,
             label: '时长',
             value: _formatDuration(log?.durationSeconds ?? 0),
-            color: const Color(0xFFFF9500),
+            color: AppTheme.orange,
           ),
         ],
       ),
@@ -322,25 +194,20 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
     return Expanded(
       child: Column(
         children: [
-          Container(
-            width: 36,
-            height: 36,
-            decoration: BoxDecoration(
-              color: color.withOpacity(0.12),
-              borderRadius: BorderRadius.circular(10),
-            ),
-            child: Icon(icon, color: color, size: 18),
-          ),
+          AppIconBadge(icon: icon, color: color, size: 38, iconSize: 18),
           const SizedBox(height: 10),
           Text(
             value,
-            style: theme.textTheme.headlineSmall,
+            style: theme.textTheme.titleLarge?.copyWith(
+              fontSize: 19,
+              fontWeight: FontWeight.w700,
+            ),
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: 2),
           Text(
             label,
-            style: theme.textTheme.bodySmall?.copyWith(
-              color: theme.textTheme.bodySmall?.color?.withOpacity(0.7),
+            style: theme.textTheme.labelSmall?.copyWith(
+              color: AppTheme.textSecondary(context),
             ),
           ),
         ],
@@ -350,38 +217,14 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
 
   /// 累计数据网格
   Widget _buildSummaryGrid(ThemeData theme, bool isLight) {
-    return Container(
-      padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 12),
-      decoration: BoxDecoration(
-        color: isLight ? AppTheme.lightSurface : AppTheme.darkSurface,
-        borderRadius: BorderRadius.circular(16),
-      ),
+    return AppCard(
+      padding: const EdgeInsets.symmetric(vertical: 18, horizontal: 6),
       child: Row(
         children: [
-          _buildSummaryItem(
-            theme,
-            label: '累计学习',
-            value: '$_totalWords',
-            unit: '词',
-          ),
-          _buildSummaryItem(
-            theme,
-            label: '总时长',
-            value: _formatTotalDuration(_totalDurationSeconds),
-            unit: '',
-          ),
-          _buildSummaryItem(
-            theme,
-            label: '学习天数',
-            value: '$_totalStudyDays',
-            unit: '天',
-          ),
-          _buildSummaryItem(
-            theme,
-            label: '连续打卡',
-            value: '$_streakDays',
-            unit: '天',
-          ),
+          _buildSummaryItem(theme, label: '累计学习', value: '$_totalWords', unit: '词'),
+          _buildSummaryItem(theme, label: '总时长', value: _formatTotalDuration(_totalDurationSeconds), unit: ''),
+          _buildSummaryItem(theme, label: '学习天数', value: '$_totalStudyDays', unit: '天'),
+          _buildSummaryItem(theme, label: '连续打卡', value: '$_streakDays', unit: '天'),
         ],
       ),
     );
@@ -399,29 +242,35 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
           Text(
             label,
             style: theme.textTheme.labelSmall?.copyWith(
-              color: theme.textTheme.bodySmall?.color?.withOpacity(0.6),
+              color: AppTheme.textSecondary(context),
             ),
           ),
-          const SizedBox(height: 8),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            crossAxisAlignment: CrossAxisAlignment.baseline,
-            textBaseline: TextBaseline.alphabetic,
-            children: [
-              Text(
-                value,
-                style: theme.textTheme.headlineSmall?.copyWith(
-                  height: 1.4,
+          const SizedBox(height: 6),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.baseline,
+              textBaseline: TextBaseline.alphabetic,
+              children: [
+                Text(
+                  value,
+                  style: theme.textTheme.titleLarge?.copyWith(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
-              ),
-              const SizedBox(width: 2),
-              Text(
-                unit,
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: theme.textTheme.bodySmall?.color?.withOpacity(0.7),
-                ),
-              ),
-            ],
+                if (unit.isNotEmpty) ...[
+                  const SizedBox(width: 2),
+                  Text(
+                    unit,
+                    style: theme.textTheme.labelSmall?.copyWith(
+                      color: AppTheme.textSecondary(context),
+                    ),
+                  ),
+                ],
+              ],
+            ),
           ),
         ],
       ),
@@ -429,41 +278,31 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
   }
 
   /// 近 7 天趋势柱状图（新学 vs 复习）
-  Widget _buildWeeklyBarChart(ThemeData theme, bool isLight) {
-    return Container(
-      padding: const EdgeInsets.fromLTRB(8, 16, 16, 8),
-      decoration: BoxDecoration(
-        color: isLight ? AppTheme.lightSurface : AppTheme.darkSurface,
-        borderRadius: BorderRadius.circular(16),
-      ),
+  Widget _buildWeeklyBarChart() {
+    return AppCard(
+      padding: const EdgeInsets.fromLTRB(8, 16, 16, 10),
       child: Column(
         children: [
-          WeeklyBarChart(data: _weeklyStats, isLight: isLight),
+          WeeklyBarChart(data: _weeklyStats),
           const SizedBox(height: 8),
-          // 图例
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              _buildLegendItem(const Color(0xFF34C759), '新学'),
+              _buildLegendItem(AppTheme.green, '新学'),
               const SizedBox(width: 20),
-              _buildLegendItem(const Color(0xFF007AFF), '复习'),
+              _buildLegendItem(AppTheme.blue, '复习'),
             ],
           ),
-          const SizedBox(height: 8),
         ],
       ),
     );
   }
 
   /// 近 7 天学习时长柱状图
-  Widget _buildDurationChart(ThemeData theme, bool isLight) {
-    return Container(
+  Widget _buildDurationChart() {
+    return AppCard(
       padding: const EdgeInsets.fromLTRB(8, 16, 16, 8),
-      decoration: BoxDecoration(
-        color: isLight ? AppTheme.lightSurface : AppTheme.darkSurface,
-        borderRadius: BorderRadius.circular(16),
-      ),
-      child: DurationBarChart(data: _weeklyStats, isLight: isLight),
+      child: DurationBarChart(data: _weeklyStats),
     );
   }
 
@@ -472,11 +311,11 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
       mainAxisSize: MainAxisSize.min,
       children: [
         Container(
-          width: 10,
-          height: 10,
+          width: 8,
+          height: 8,
           decoration: BoxDecoration(
             color: color,
-            borderRadius: BorderRadius.circular(2),
+            shape: BoxShape.circle,
           ),
         ),
         const SizedBox(width: 6),
@@ -489,41 +328,32 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
   }
 
   /// 近 30 天趋势折线图
-  Widget _buildMonthlyLineChart(ThemeData theme, bool isLight) {
-    return Container(
+  Widget _buildMonthlyLineChart() {
+    return AppCard(
       padding: const EdgeInsets.fromLTRB(8, 16, 16, 8),
-      decoration: BoxDecoration(
-        color: isLight ? AppTheme.lightSurface : AppTheme.darkSurface,
-        borderRadius: BorderRadius.circular(16),
-      ),
-      child: TrendLineChart(data: _monthlyStats, isLight: isLight),
+      child: TrendLineChart(data: _monthlyStats),
     );
   }
 
   /// 掌握度分布饼图
-  Widget _buildMasteryPieChart(ThemeData theme, bool isLight) {
-    return Container(
+  Widget _buildMasteryPieChart() {
+    return AppCard(
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: isLight ? AppTheme.lightSurface : AppTheme.darkSurface,
-        borderRadius: BorderRadius.circular(16),
-      ),
       child: MasteryPieChart(
         distribution: _statusDistribution,
-        isLight: isLight,
       ),
     );
   }
 
-  /// 月视图打卡热力图（日历风格，每行两周并排）
+  /// 月视图打卡热力图（7 列标准月历）
   Widget _buildHeatmap(ThemeData theme, bool isLight) {
     final now = DateTime.now();
     final year = now.year;
     final month = now.month;
     final daysInMonth = DateTime(year, month + 1, 0).day;
     final firstWeekday = DateTime(year, month, 1).weekday; // 1=周一
+    final primaryColor = theme.colorScheme.primary;
 
-    // 构建当月所有日期的数据
     final List<_CalendarDay> days = [];
     for (int d = 1; d <= daysInMonth; d++) {
       final date = DateTime(year, month, d);
@@ -540,328 +370,195 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
       ));
     }
 
-    // 计算最大学习量（用于颜色深浅）
     final maxValue = days.isEmpty
         ? 1
         : days.map((d) => d.count).reduce((a, b) => a > b ? a : b);
-    final primaryColor = theme.colorScheme.primary;
 
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: isLight ? AppTheme.lightSurface : AppTheme.darkSurface,
-        borderRadius: BorderRadius.circular(16),
-      ),
+    int heatLevel(int count) {
+      if (count == 0) return 0;
+      if (maxValue <= 1) return 4;
+      final ratio = count / maxValue;
+      if (ratio <= 0.25) return 1;
+      if (ratio <= 0.5) return 2;
+      if (ratio <= 0.75) return 3;
+      return 4;
+    }
+
+    const alphas = [0.0, 0.22, 0.42, 0.68, 0.92];
+    final emptyColor = isLight ? const Color(0xFFEDEDF0) : const Color(0xFF262628);
+    final studiedDays = days.where((d) => d.count > 0).length;
+    const weekdays = ['一', '二', '三', '四', '五', '六', '日'];
+
+    final cells = <Widget>[];
+    for (int i = 0; i < firstWeekday - 1; i++) {
+      cells.add(const _HeatCellPlaceholder());
+    }
+    for (final day in days) {
+      final level = heatLevel(day.count);
+      final bgColor = level == 0
+          ? emptyColor
+          : primaryColor.withValues(alpha: alphas[level]);
+      final textColor = level >= 3
+          ? Colors.white
+          : (level == 0 ? AppTheme.textTertiary(context) : primaryColor);
+      cells.add(Tooltip(
+        message: '${day.date.month}月${day.date.day}日 · ${day.count}个单词',
+        preferBelow: false,
+        child: Container(
+          margin: const EdgeInsets.all(2.5),
+          decoration: BoxDecoration(
+            color: bgColor,
+            borderRadius: BorderRadius.circular(AppRadius.sm + 1),
+            border: day.isToday
+                ? Border.all(color: primaryColor, width: 1.5)
+                : null,
+          ),
+          alignment: Alignment.center,
+          child: Text(
+            '${day.date.day}',
+            style: theme.textTheme.labelSmall?.copyWith(
+              fontSize: 11,
+              fontWeight: day.count > 0 ? FontWeight.w600 : FontWeight.w400,
+              color: textColor,
+            ),
+          ),
+        ),
+      ));
+    }
+    final remainder = cells.length % 7;
+    if (remainder != 0) {
+      for (int i = 0; i < 7 - remainder; i++) {
+        cells.add(const _HeatCellPlaceholder());
+      }
+    }
+
+    return AppCard(
+      padding: const EdgeInsets.fromLTRB(14, 14, 14, 12),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // 月份标题
-          Text(
-            '$year年$month月 ${daysInMonth}天',
-            style: theme.textTheme.labelMedium?.copyWith(
-              color: theme.textTheme.bodySmall?.color?.withOpacity(0.7),
-            ),
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  '$year年$month月',
+                  style: theme.textTheme.titleMedium,
+                ),
+              ),
+              Text(
+                '本月打卡 $studiedDays 天',
+                style: theme.textTheme.labelSmall?.copyWith(
+                  color: AppTheme.textSecondary(context),
+                ),
+              ),
+            ],
           ),
           const SizedBox(height: 12),
-          // 星期头行：1 2 3 4 5 6 7  1 2 3 4 5 6 7（两周）
           Row(
-            children: List.generate(14, (index) {
-              return Expanded(
-                child: Container(
-                  alignment: Alignment.center,
-                  padding: const EdgeInsets.only(bottom: 8),
-                  child: Text(
-                    '${(index % 7) + 1}',
-                    style: theme.textTheme.labelMedium?.copyWith(
-                      color: theme.textTheme.bodySmall?.color?.withOpacity(0.5),
-                    ),
+            children: weekdays
+                .map((w) => Expanded(
+                      child: Center(
+                        child: Text(
+                          w,
+                          style: theme.textTheme.labelSmall?.copyWith(
+                            fontSize: 11,
+                            color: AppTheme.textTertiary(context),
+                          ),
+                        ),
+                      ),
+                    ))
+                .toList(),
+          ),
+          const SizedBox(height: 4),
+          GridView.count(
+            crossAxisCount: 7,
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            childAspectRatio: 1.25,
+            children: cells,
+          ),
+          const SizedBox(height: 10),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.end,
+            children: [
+              Text(
+                '少',
+                style: theme.textTheme.labelSmall?.copyWith(
+                  fontSize: 10,
+                  color: AppTheme.textTertiary(context),
+                ),
+              ),
+              const SizedBox(width: 6),
+              for (final level in [0, 1, 2, 3, 4])
+                Container(
+                  width: 11,
+                  height: 11,
+                  margin: const EdgeInsets.only(right: 3),
+                  decoration: BoxDecoration(
+                    color: level == 0
+                        ? emptyColor
+                        : primaryColor.withValues(alpha: alphas[level]),
+                    borderRadius: BorderRadius.circular(3),
                   ),
                 ),
-              );
-            }),
-          ),
-          // 日历网格（每行14天 = 两周）
-          Column(
-            children: _buildCalendarRows(days, firstWeekday, maxValue, primaryColor, isLight, theme),
+              const SizedBox(width: 3),
+              Text(
+                '多',
+                style: theme.textTheme.labelSmall?.copyWith(
+                  fontSize: 10,
+                  color: AppTheme.textTertiary(context),
+                ),
+              ),
+            ],
           ),
         ],
       ),
     );
   }
 
-  /// 构建日历的行（每行14天 = 两周并排）
-  List<Widget> _buildCalendarRows(
-    List<_CalendarDay> days,
-    int firstWeekday,
-    int maxValue,
-    Color primaryColor,
-    bool isLight,
-    ThemeData theme,
-  ) {
-    final List<Widget> rows = [];
-    final List<Widget?> currentRow = List.filled(14, null);
-
-    // 月初前的空白
-    int col = firstWeekday - 1; // 0-based column index
-
-    for (final day in days) {
-      currentRow[col] = _buildCalendarCell(day, maxValue, primaryColor, isLight);
-      col++;
-      if (col >= 14) {
-        rows.add(
-          Row(
-            children: currentRow.map((cell) => Expanded(
-              child: cell ?? _buildEmptyCell(),
-            )).toList(),
-          ),
-        );
-        for (int i = 0; i < 14; i++) currentRow[i] = null;
-        col = 0;
-      }
-    }
-
-    // 月末后的空白
-    if (col > 0) {
-      rows.add(
-        Row(
-          children: currentRow.map((cell) => Expanded(
-            child: cell ?? _buildEmptyCell(),
-          )).toList(),
-        ),
-      );
-    }
-
-    return rows;
-  }
-
-  /// 空白占位（透明，不显示方块，仅保持布局对齐）
-  Widget _buildEmptyCell() {
-    return const Padding(
-      padding: EdgeInsets.all(1.5),
-      child: AspectRatio(
-        aspectRatio: 1,
-        child: SizedBox.shrink(),
-      ),
-    );
-  }
-
-  /// 计算热力等级（0-4）
-  int _getHeatLevel(int count, int maxValue) {
-    if (count == 0) return 0;
-    if (maxValue <= 1) return 4;
-    final ratio = count / maxValue;
-    if (ratio <= 0.25) return 1;
-    if (ratio <= 0.5) return 2;
-    if (ratio <= 0.75) return 3;
-    return 4;
-  }
-
-  /// 构建单个日历格子（带数字 + 颜色深浅热力图）
-  Widget _buildCalendarCell(
-    _CalendarDay day,
-    int maxValue,
-    Color primaryColor,
-    bool isLight,
-  ) {
-    final theme = Theme.of(context);
-    final level = _getHeatLevel(day.count, maxValue);
-
-    // 5级颜色：从背景灰到主色深
-    final Color bgColor;
-    switch (level) {
-      case 0:
-        bgColor = isLight ? const Color(0xFFF0F0F0) : const Color(0xFF2D2D2D);
-        break;
-      case 1:
-        bgColor = primaryColor.withOpacity(0.25);
-        break;
-      case 2:
-        bgColor = primaryColor.withOpacity(0.45);
-        break;
-      case 3:
-        bgColor = primaryColor.withOpacity(0.7);
-        break;
-      case 4:
-        bgColor = primaryColor.withOpacity(0.9);
-        break;
-      default:
-        bgColor = isLight ? const Color(0xFFF0F0F0) : const Color(0xFF2D2D2D);
-    }
-
-    // 有学习：白色文字；无学习：灰色文字
-    final Color textColor = day.count > 0
-        ? Colors.white
-        : (isLight ? Colors.grey.shade600 : Colors.grey.shade400);
-
-    // 当天加白色边框高亮
-    final BoxBorder? border = day.isToday
-        ? Border.all(
-            color: isLight ? Colors.white : Colors.white70,
-            width: 2,
-          )
-        : null;
-
-    return Tooltip(
-      message: '${day.date.month}月${day.date.day}日 · ${day.count}个单词',
-      preferBelow: true,
-      child: Padding(
-        padding: const EdgeInsets.all(1.5),
-        child: AspectRatio(
-          aspectRatio: 1,
-          child: Container(
-            decoration: BoxDecoration(
-              color: bgColor,
-              borderRadius: BorderRadius.circular(8),
-              border: border,
-            ),
-            alignment: Alignment.center,
-            child: Text(
-              '${day.date.day}',
-              style: theme.textTheme.bodySmall?.copyWith(
-                fontWeight: day.count > 0 ? FontWeight.w500 : FontWeight.normal,
-                color: textColor,
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
   /// 显示分享选项底部弹窗
   void _showShareOptions() {
-    final theme = Theme.of(context);
-    final isLight = theme.brightness == Brightness.light;
-
-    showModalBottomSheet(
-      context: context,
-      backgroundColor: isLight ? const Color(0xFFF2F2F7) : const Color(0xFF1C1C1E),
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
-      constraints: const BoxConstraints(maxWidth: double.infinity),
-      builder: (context) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              // 顶部拖动指示条（iOS 风格：36×5pt，20% 透明度）
-              Container(
-                width: 36,
-                height: 5,
-                decoration: BoxDecoration(
-                  color: theme.brightness == Brightness.light
-                      ? const Color(0xFF000000).withOpacity(0.20)
-                      : const Color(0xFFFFFFFF).withOpacity(0.20),
-                  borderRadius: BorderRadius.circular(2.5),
-                ),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                '分享学习报告',
-                style: theme.textTheme.bodySmall?.copyWith(
-                  fontWeight: FontWeight.w400,
-                  color: isLight ? Colors.black54 : Colors.white60,
-                ),
-              ),
-              const SizedBox(height: 2),
-              Text(
-                '生成精美的学习数据卡片，分享给好友',
-                style: theme.textTheme.bodySmall?.copyWith(
-                  fontWeight: FontWeight.w400,
-                  color: isLight ? Colors.black38 : Colors.white38,
-                ),
-              ),
-              const SizedBox(height: 24),
-              _buildShareOption(
-                icon: CupertinoIcons.calendar,
-                title: '本周学习报告',
-                subtitle: '近7天学习数据',
-                onTap: () {
-                  Navigator.pop(context);
-                  _previewWeeklyReport();
-                },
-              ),
-              const SizedBox(height: 12),
-              _buildShareOption(
-                icon: CupertinoIcons.calendar_today,
-                title: '本月学习报告',
-                subtitle: '近30天学习数据',
-                onTap: () {
-                  Navigator.pop(context);
-                  _previewMonthlyReport();
-                },
-              ),
-              const SizedBox(height: 12),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildShareOption({
-    required IconData icon,
-    required String title,
-    required String subtitle,
-    required VoidCallback onTap,
-  }) {
-    final theme = Theme.of(context);
-    final isLight = theme.brightness == Brightness.light;
-
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(12),
-      child: Container(
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: isLight
-              ? AppTheme.lightBackground
-              : AppTheme.darkBackground,
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(
-            color: isLight
-                ? AppTheme.lightTextSecondary.withOpacity(0.1)
-                : AppTheme.darkTextSecondary.withOpacity(0.1),
-            width: 0.5,
-          ),
-        ),
-        child: Row(
+    showAppSheet<void>(
+      context,
+      builder: (sheetContext) => AppSheetSurface(
+        title: '分享学习报告',
+        subtitle: '生成精美的学习数据卡片，分享给好友',
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
           children: [
-            Container(
-              width: 40,
-              height: 40,
-              decoration: BoxDecoration(
-                color: theme.colorScheme.primary.withOpacity(0.1),
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: Icon(icon, color: theme.colorScheme.primary, size: 20),
-            ),
-            const SizedBox(width: 14),
-            Expanded(
+            AppCard(
+              padding: EdgeInsets.zero,
               child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    title,
-                    style: theme.textTheme.titleMedium,
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    subtitle,
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: theme.textTheme.bodySmall?.color?.withOpacity(0.6),
+                  AppListRow(
+                    leading: const AppIconBadge(
+                      icon: CupertinoIcons.calendar,
+                      color: AppTheme.blue,
                     ),
+                    title: '本周学习报告',
+                    subtitle: '近 7 天学习数据',
+                    onTap: () {
+                      Navigator.pop(sheetContext);
+                      _previewWeeklyReport();
+                    },
+                  ),
+                  AppListRow(
+                    showDivider: false,
+                    leading: const AppIconBadge(
+                      icon: CupertinoIcons.calendar_today,
+                      color: AppTheme.purple,
+                    ),
+                    title: '本月学习报告',
+                    subtitle: '近 30 天学习数据',
+                    onTap: () {
+                      Navigator.pop(sheetContext);
+                      _previewMonthlyReport();
+                    },
                   ),
                 ],
               ),
             ),
-            Icon(
-              CupertinoIcons.chevron_right,
-              size: 16,
-              color: theme.textTheme.bodySmall?.color?.withOpacity(0.3),
-            ),
+            const SizedBox(height: 8),
           ],
         ),
       ),
@@ -933,11 +630,9 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
   }) async {
     await showDialog(
       context: context,
-      barrierColor: Colors.black.withOpacity(0.7),
+      barrierColor: Colors.black.withValues(alpha: 0.72),
       builder: (context) {
         final theme = Theme.of(context);
-        final isLight = theme.brightness == Brightness.light;
-
         return Dialog(
           backgroundColor: Colors.transparent,
           insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
@@ -963,76 +658,60 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  // 保存按钮
-                  ElevatedButton.icon(
-                    onPressed: () async {
-                      final path = await _shareService.saveReport(
-                        context: context,
-                        periodLabel: periodLabel,
-                        totalWords: totalWords,
-                        durationSeconds: durationSeconds,
-                        streakDays: streakDays,
-                        studyDays: studyDays,
-                        weeklyData: weeklyData,
-                      );
-                      if (path != null && context.mounted) {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            content: Text('已保存到: $path'),
-                            behavior: SnackBarBehavior.floating,
-                            duration: const Duration(seconds: 3),
-                          ),
+                  SizedBox(
+                    width: 140,
+                    child: AppSecondaryButton(
+                      label: '保存图片',
+                      icon: CupertinoIcons.arrow_down_doc,
+                      height: 44,
+                      onPressed: () async {
+                        final path = await _shareService.saveReport(
+                          context: context,
+                          periodLabel: periodLabel,
+                          totalWords: totalWords,
+                          durationSeconds: durationSeconds,
+                          streakDays: streakDays,
+                          studyDays: studyDays,
+                          weeklyData: weeklyData,
                         );
-                      }
-                    },
-                    icon: const Icon(CupertinoIcons.arrow_down_doc, size: 18),
-                    label: const Text('保存图片'),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: isLight ? Colors.white : AppTheme.darkSurface,
-                      foregroundColor: theme.colorScheme.primary,
-                      elevation: 0,
-                      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
+                        if (path != null && context.mounted) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(content: Text('已保存到: $path')),
+                          );
+                        }
+                      },
                     ),
                   ),
-                  const SizedBox(width: 16),
-                  // 分享按钮
-                  ElevatedButton.icon(
-                    onPressed: () async {
-                      await _shareService.shareReport(
-                        context: context,
-                        periodLabel: periodLabel,
-                        totalWords: totalWords,
-                        durationSeconds: durationSeconds,
-                        streakDays: streakDays,
-                        studyDays: studyDays,
-                        weeklyData: weeklyData,
-                      );
-                    },
-                    icon: const Icon(CupertinoIcons.share, size: 18),
-                    label: const Text('分享'),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: theme.colorScheme.primary,
-                      foregroundColor: Colors.white,
-                      elevation: 0,
-                      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
+                  const SizedBox(width: 12),
+                  SizedBox(
+                    width: 120,
+                    child: AppPrimaryButton(
+                      label: '分享',
+                      icon: CupertinoIcons.share,
+                      height: 44,
+                      onPressed: () async {
+                        await _shareService.shareReport(
+                          context: context,
+                          periodLabel: periodLabel,
+                          totalWords: totalWords,
+                          durationSeconds: durationSeconds,
+                          streakDays: streakDays,
+                          studyDays: studyDays,
+                          weeklyData: weeklyData,
+                        );
+                      },
                     ),
                   ),
                 ],
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: 4),
               // 关闭按钮
               TextButton(
                 onPressed: () => Navigator.pop(context),
                 child: Text(
                   '关闭',
                   style: theme.textTheme.labelLarge?.copyWith(
-                    color: Colors.white.withOpacity(0.7),
+                    color: Colors.white.withValues(alpha: 0.75),
                   ),
                 ),
               ),
@@ -1041,6 +720,16 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
         );
       },
     );
+  }
+}
+
+/// 热力图空白占位
+class _HeatCellPlaceholder extends StatelessWidget {
+  const _HeatCellPlaceholder();
+
+  @override
+  Widget build(BuildContext context) {
+    return const SizedBox.shrink();
   }
 }
 

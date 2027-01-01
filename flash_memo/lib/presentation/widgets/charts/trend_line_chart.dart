@@ -7,17 +7,16 @@ import '../../../data/repositories/study_log_repository.dart';
 /// 展示每日学习总量（新学+复习）的变化趋势
 class TrendLineChart extends StatelessWidget {
   final List<DailyStudyStat> data;
-  final bool isLight;
 
   const TrendLineChart({
     super.key,
     required this.data,
-    required this.isLight,
   });
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final isLight = AppTheme.isLight(context);
     final color = theme.colorScheme.primary;
 
     if (data.isEmpty) {
@@ -61,8 +60,8 @@ class TrendLineChart extends StatelessWidget {
             getDrawingHorizontalLine: (value) {
               return FlLine(
                 color: value == 0
-                    ? const Color(0xFF007AFF)
-                    : theme.dividerColor.withOpacity(0.25),
+                    ? AppTheme.blue
+                    : theme.dividerColor.withValues(alpha: 0.25),
                 strokeWidth: 1,
               );
             },
@@ -82,7 +81,7 @@ class TrendLineChart extends StatelessWidget {
                     style: theme.textTheme.labelSmall?.copyWith(
                       fontSize: 10,
                       color: value == 0
-                          ? (isLight ? AppTheme.lightTextTertiary : AppTheme.darkTextTertiary)
+                          ? AppTheme.textTertiary(context)
                           : null,
                     ),
                   );
@@ -131,7 +130,7 @@ class TrendLineChart extends StatelessWidget {
               ),
               belowBarData: BarAreaData(
                 show: true,
-                color: color.withOpacity(0.1),
+                color: color.withValues(alpha: 0.1),
               ),
             ),
           ],

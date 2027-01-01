@@ -1,16 +1,15 @@
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
+import '../../../core/theme/app_theme.dart';
 
 /// 单词掌握度分布饼图
 /// 基于 review status 展示不同状态的单词占比
 class MasteryPieChart extends StatelessWidget {
   final Map<String, int> distribution;
-  final bool isLight;
 
   const MasteryPieChart({
     super.key,
     required this.distribution,
-    required this.isLight,
   });
 
   static const Map<String, String> _statusLabels = {
@@ -21,10 +20,10 @@ class MasteryPieChart extends StatelessWidget {
   };
 
   static const Map<String, Color> _statusColors = {
-    'new': Color(0xFF8E8E93),
-    'learning': Color(0xFFFF9500),
-    'review': Color(0xFF34C759),
-    'relearn': Color(0xFFFF3B30),
+    'new': AppTheme.gray,
+    'learning': AppTheme.orange,
+    'review': AppTheme.green,
+    'relearn': AppTheme.red,
   };
 
   @override
@@ -53,15 +52,15 @@ class MasteryPieChart extends StatelessWidget {
                 return PieChartSectionData(
                   color: color,
                   value: entry.value.toDouble(),
-                  title: '${(percentage * 100).toStringAsFixed(0)}%',
+                  title: percentage >= 0.05
+                      ? '${(percentage * 100).toStringAsFixed(0)}%'
+                      : '',
                   radius: 50,
                   titleStyle: theme.textTheme.labelSmall?.copyWith(
-                    fontWeight: FontWeight.w500,
-                    color: isLight ? Colors.white : Colors.black,
+                    fontWeight: FontWeight.w600,
+                    color: Colors.white,
                   ),
-                  badgeWidget: percentage > 0.05
-                      ? null
-                      : const SizedBox(),
+                  badgeWidget: null,
                 );
               }).toList(),
               pieTouchData: PieTouchData(
@@ -83,11 +82,11 @@ class MasteryPieChart extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Container(
-                  width: 10,
-                  height: 10,
+                  width: 8,
+                  height: 8,
                   decoration: BoxDecoration(
                     color: color,
-                    borderRadius: BorderRadius.circular(2),
+                    shape: BoxShape.circle,
                   ),
                 ),
                 const SizedBox(width: 6),
