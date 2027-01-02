@@ -12,6 +12,22 @@ import 'presentation/screens/home_screen.dart';
 /// 根导航器 Key，供通知点击等全局跳转使用
 final GlobalKey<NavigatorState> rootNavigatorKey = GlobalKey<NavigatorState>();
 
+/// 应用显示名：按系统环境语言切换
+/// 简中「闪卡单词」/ 繁中「閃卡單字」/ 其他语言「Flash Memo」
+/// 主要用于 Windows 桌面窗口标题；Android/iOS 由系统本地化资源接管
+String get systemAppName {
+  // Platform.localeName 形如 zh_CN / zh-Hant-TW / en_US
+  final l = Platform.localeName.replaceAll('_', '-').toLowerCase();
+  if (l.startsWith('zh')) {
+    final isTraditional = l.contains('hant') ||
+        l.startsWith('zh-tw') ||
+        l.startsWith('zh-hk') ||
+        l.startsWith('zh-mo');
+    return isTraditional ? '閃卡單字' : '闪卡单词';
+  }
+  return 'Flash Memo';
+}
+
 /// 应用根组件
 /// 配置主题、国际化和路由
 class FlashMemoApp extends ConsumerWidget {
@@ -27,7 +43,7 @@ class FlashMemoApp extends ConsumerWidget {
     final cupertinoTheme = themeNotifier.getCupertinoTheme(context);
 
     return MaterialApp(
-      title: '闪卡单词',
+      title: systemAppName,
       debugShowCheckedModeBanner: false,
       navigatorKey: rootNavigatorKey,
       theme: themeData,
