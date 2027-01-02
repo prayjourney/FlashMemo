@@ -147,7 +147,7 @@ class ReviewRepository {
           WHERE r.${DatabaseFields.nextReviewTime} <= ?
             AND w.${DatabaseFields.deckId} = ?
             AND w.${DatabaseFields.deletedAt} IS NULL
-          ORDER BY r.${DatabaseFields.nextReviewTime} ASC
+          ORDER BY r.${DatabaseFields.nextReviewTime} ASC, RANDOM()
           LIMIT ?
         ''', [now, deckId, limit]);
         return results.map((r) => r[DatabaseFields.wordId] as int).toList();
@@ -158,7 +158,7 @@ class ReviewRepository {
         columns: [DatabaseFields.wordId],
         where: whereClause,
         whereArgs: whereArgs,
-        orderBy: '${DatabaseFields.nextReviewTime} ASC',
+        orderBy: '${DatabaseFields.nextReviewTime} ASC, RANDOM()',
         limit: limit,
       );
       return maps.map((map) => map[DatabaseFields.wordId] as int).toList();
@@ -197,7 +197,7 @@ class ReviewRepository {
         LEFT JOIN ${DatabaseConstants.tableReviews} r
           ON w.${DatabaseFields.id} = r.${DatabaseFields.wordId}
         WHERE $whereClause
-        ORDER BY w.${DatabaseFields.createTime} ASC
+        ORDER BY RANDOM()
         LIMIT ?
       ''', [...whereArgs, limit]);
       return results.map((r) => r[DatabaseFields.id] as int).toList();

@@ -121,7 +121,8 @@ class _FlashcardScreenState extends ConsumerState<FlashcardScreen> {
         maxCefr: maxCefr,
       );
 
-      final allIds = <int>[...dueWordIds, ...newWordIds];
+      // 复习词与新词混合后随机排序，避免每轮都按固定批次出现
+      final allIds = <int>[...dueWordIds, ...newWordIds]..shuffle();
       final words = <WordModel>[];
       for (final id in allIds) {
         final word = await _wordRepository.getWordById(id);
