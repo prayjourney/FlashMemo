@@ -24,7 +24,9 @@ class DeckListScreen extends ConsumerWidget {
           ? const Center(child: CupertinoActivityIndicator())
           : deckState.decks.isEmpty
               ? _buildEmptyState(context)
-              : ListView(
+              : SafeArea(
+              bottom: false,
+              child: ListView(
                   padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
                   children: [
                     AppPageHeader(
@@ -56,6 +58,7 @@ class DeckListScreen extends ConsumerWidget {
                         )),
                   ],
                 ),
+              ),
     );
   }
 

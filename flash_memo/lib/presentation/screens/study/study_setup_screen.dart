@@ -575,7 +575,12 @@ class _StudySetupScreenState extends ConsumerState<StudySetupScreen> {
               if (canPop) const AppTopBar(title: '开始学习'),
               Expanded(
                 child: SingleChildScrollView(
-                  padding: EdgeInsets.fromLTRB(16, canPop ? 8 : 0, 16, 24),
+                  padding: EdgeInsets.fromLTRB(
+                    16,
+                    canPop ? 8 : MediaQuery.paddingOf(context).top,
+                    16,
+                    24,
+                  ),
                   child: _hasStudyPlan
                       ? _buildPlanOverview(theme, isLight, isMinimal)
                       : _buildFreeSelectView(theme, isLight, isMinimal),
