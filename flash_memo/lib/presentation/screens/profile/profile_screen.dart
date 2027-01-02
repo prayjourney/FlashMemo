@@ -121,7 +121,7 @@ class ProfileScreen extends StatelessWidget {
                   showDivider: false,
                   leading: const AppIconBadge(
                     icon: CupertinoIcons.info_circle_fill,
-                    color: AppTheme.green,
+                    color: AppTheme.blue,
                   ),
                   title: '关于',
                   subtitle: '闪卡单词 · 版本 1.0.0',
