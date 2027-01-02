@@ -90,7 +90,12 @@ class TtsService {
       if (locale != language.toLowerCase()) return -1;
       if (quality == 'premium') return 100;
       if (quality == 'enhanced') return 90;
+      if (n.contains('natural')) return 85; // Windows 自然语音 (Win11 在线声)
       if (n.contains('network')) return 80; // Google TTS 高质量声
+      // Windows SAPI 声音中 Mark/Zira 相对更自然
+      if (n.contains('mark')) return 45;
+      if (n.contains('zira')) return 40;
+      if (n.contains('david')) return 35;
       if (n.contains('compact')) return 5;
       if (_preferredIosNames.any((p) => name.toLowerCase() == p.toLowerCase())) {
         return 50;
