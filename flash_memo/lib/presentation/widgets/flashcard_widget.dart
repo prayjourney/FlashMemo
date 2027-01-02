@@ -244,7 +244,9 @@ class _FlashcardWidgetState extends ConsumerState<FlashcardWidget>
                             child: Text(
                               widget.word.term,
                               style: theme.textTheme.headlineLarge?.copyWith(
-                                color: secondary,
+                                fontSize: 26,
+                                fontWeight: FontWeight.w700,
+                                color: AppTheme.textPrimary(context),
                               ),
                               textAlign: TextAlign.center,
                             ),
@@ -297,17 +299,20 @@ class _FlashcardWidgetState extends ConsumerState<FlashcardWidget>
                             ],
                           ),
                         ),
-                      const SizedBox(height: 12),
-                      // 释义
+                      const SizedBox(height: 16),
+                      // 释义（辅助信息，字号与字重均明显低于单词）
                       Text(
                         _getDefinition(),
-                        style: theme.textTheme.headlineMedium?.copyWith(
+                        style: theme.textTheme.bodyLarge?.copyWith(
+                          fontSize: 17,
+                          fontWeight: FontWeight.w400,
+                          color: AppTheme.textPrimary(context),
                           height: 1.6,
                         ),
                         textAlign: TextAlign.center,
                       ),
                       if (_getExample() != null) ...[
-                        const SizedBox(height: 20),
+                        const SizedBox(height: 18),
                         _buildExampleSection(context),
                       ],
                       // 笔记
