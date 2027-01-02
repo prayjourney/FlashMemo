@@ -150,3 +150,7 @@ flutter_launcher_icons:
   remove_alpha_ios: true
   adaptive_icon_background: "#7EE0D2"
   adaptive_icon_foreground: "../icon_work/app_icon_1024.png"
+  windows:
+    generate: true
+    icon_path: ../icon_work/app_icon_1024.png
+    icon_size: 256
