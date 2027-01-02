@@ -295,6 +295,7 @@ class _WordDetailScreenState extends ConsumerState<WordDetailScreen> {
   }
 
   /// 单词标题栏（单词 + 音标 + 发音按钮 + 难度等级）
+  /// 与下方释义区统一左对齐，避免居中大词造成视觉割裂
   Widget _buildWordHeader(ThemeData theme) {
     final uk = widget.entry.phonetic;
     final us = widget.entry.phoneticUs;
@@ -302,45 +303,54 @@ class _WordDetailScreenState extends ConsumerState<WordDetailScreen> {
 
     return AppCard(
       padding: const EdgeInsets.all(16),
-      child: SizedBox(
-        width: double.infinity,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
           // 单词 + 难度等级
           Row(
-            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              GestureDetector(
-                onTap: () async {
-                  await Clipboard.setData(
-                    ClipboardData(text: widget.entry.word),
-                  );
-                  if (mounted) {
-                    _showCopyTip(context, '已复制「${widget.entry.word}」');
-                  }
-                },
-                child: Text(
-                  widget.entry.word,
-                  style: theme.textTheme.headlineLarge?.copyWith(
-                    fontSize: 24,
+              Flexible(
+                child: GestureDetector(
+                  onTap: () async {
+                    await Clipboard.setData(
+                      ClipboardData(text: widget.entry.word),
+                    );
+                    if (mounted) {
+                      _showCopyTip(context, '已复制「${widget.entry.word}」');
+                    }
+                  },
+                  child: Text(
+                    widget.entry.word,
+                    style: theme.textTheme.headlineLarge?.copyWith(
+                      fontSize: 24,
+                      fontWeight: FontWeight.w600,
+                    ),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
                   ),
                 ),
               ),
               if (cefrLevel != null && cefrLevel.isNotEmpty) ...[
-                const SizedBox(width: 10),
+                const SizedBox(width: 8),
                 _buildCefrTag(cefrLevel, theme),
               ],
             ],
           ),
-          const SizedBox(height: 12),
-
-          // 音标 + 发音按钮
-          _buildPhoneticSection(theme, uk, us),
+          // 音标 + 发音按钮（无音标时仍显示发音入口）
+          if (_hasPhoneticContent(uk, us)) ...[
+            const SizedBox(height: 14),
+            _buildPhoneticSection(theme, uk, us),
           ],
-        ),
+        ],
       ),
     );
+  }
+
+  bool _hasPhoneticContent(String? uk, String? us) {
+    final hasUk = uk != null && uk.isNotEmpty;
+    final hasUs = us != null && us.isNotEmpty;
+    return hasUk || hasUs || _ttsVoice == 'uk' || _ttsVoice == 'us' || _ttsVoice == 'both';
   }
 
   Widget _buildPhoneticSection(ThemeData theme, String? uk, String? us) {
@@ -372,20 +382,17 @@ class _WordDetailScreenState extends ConsumerState<WordDetailScreen> {
       'C' => AppTheme.red,
       _ => AppTheme.green,
     };
-    return Transform.translate(
-      offset: const Offset(0, 3),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-        decoration: BoxDecoration(
-          color: color.withValues(alpha: 0.12),
-          borderRadius: BorderRadius.circular(AppRadius.xs),
-        ),
-        child: Text(
-          displayLevel,
-          style: theme.textTheme.labelSmall?.copyWith(
-            color: color,
-            fontWeight: FontWeight.w600,
-          ),
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(AppRadius.xs),
+      ),
+      child: Text(
+        displayLevel,
+        style: theme.textTheme.labelSmall?.copyWith(
+          color: color,
+          fontWeight: FontWeight.w600,
         ),
       ),
     );
@@ -397,7 +404,8 @@ class _WordDetailScreenState extends ConsumerState<WordDetailScreen> {
     ThemeData theme, {
     String? voice,
   }) {
-    if (phonetic == null || phonetic.isEmpty) {
+    final hasPhonetic = phonetic != null && phonetic.isNotEmpty;
+    if (!hasPhonetic && voice == null) {
       return const SizedBox.shrink();
     }
 
@@ -408,54 +416,47 @@ class _WordDetailScreenState extends ConsumerState<WordDetailScreen> {
       'both' => label == 'US',
       _ => label == 'US',
     };
+    final accent = isPrimary
+        ? theme.colorScheme.primary
+        : theme.colorScheme.primary.withValues(alpha: 0.5);
 
     return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
+      mainAxisAlignment: MainAxisAlignment.start,
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
         Container(
           height: 26,
           alignment: Alignment.center,
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-            decoration: BoxDecoration(
-              color: isPrimary
-                  ? theme.colorScheme.primary.withValues(alpha: 0.12)
-                  : theme.colorScheme.primary.withValues(alpha: 0.06),
-              borderRadius: BorderRadius.circular(AppRadius.xs),
-            ),
-            child: Text(
-              label,
-              style: TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w600,
-                color: isPrimary
-                    ? theme.colorScheme.primary
-                    : theme.colorScheme.primary.withValues(alpha: 0.5),
-              ),
+          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+          decoration: BoxDecoration(
+            color: isPrimary
+                ? theme.colorScheme.primary.withValues(alpha: 0.12)
+                : theme.colorScheme.primary.withValues(alpha: 0.06),
+            borderRadius: BorderRadius.circular(AppRadius.xs),
+          ),
+          child: Text(
+            label,
+            style: TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+              color: accent,
             ),
           ),
         ),
         const SizedBox(width: 12),
-        SizedBox(
-          height: 26,
-          child: Center(
-            child: Transform.translate(
-              offset: const Offset(0, -1),
-              child: Text(
-                formatPhonetic(phonetic, ref.watch(phoneticDisplayProvider)),
-                style: TextStyle(
-                  fontSize: 15,
-                  color: isPrimary
-                      ? theme.colorScheme.primary
-                      : theme.colorScheme.primary.withValues(alpha: 0.5),
-                ),
-              ),
+        Expanded(
+          child: Text(
+            hasPhonetic
+                ? formatPhonetic(phonetic, ref.watch(phoneticDisplayProvider))
+                : '点击朗读',
+            style: TextStyle(
+              fontSize: 15,
+              color: hasPhonetic ? accent : AppTheme.textTertiary(context),
             ),
           ),
         ),
         if (voice != null) ...[
-          const SizedBox(width: 12),
+          const SizedBox(width: 8),
           GestureDetector(
             onTap: () => _onSpeak(voice),
             child: Container(
