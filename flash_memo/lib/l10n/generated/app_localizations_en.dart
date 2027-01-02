@@ -9,7 +9,7 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
-  String get appTitle => 'FlashMemo';
+  String get appTitle => 'Flash Memo';
 
   @override
   String get tabStudy => 'Study';

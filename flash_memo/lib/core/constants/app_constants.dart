@@ -4,7 +4,7 @@ class AppConstants {
   AppConstants._();
 
   /// 应用名称
-  static const String appName = 'FlashMemo';
+  static const String appName = '闪卡单词';
 
   /// 数据库版本号
   static const int databaseVersion = 19;

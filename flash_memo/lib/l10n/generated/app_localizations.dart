@@ -102,7 +102,7 @@ abstract class AppLocalizations {
   /// No description provided for @appTitle.
   ///
   /// In zh, this message translates to:
-  /// **'FlashMemo'**
+  /// **'闪卡单词'**
   String get appTitle;
 
   /// No description provided for @tabStudy.

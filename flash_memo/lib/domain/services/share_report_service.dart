@@ -128,7 +128,7 @@ class ShareReportService {
       // 调用系统分享
       final result = await Share.shareXFiles(
         [XFile(filePath)],
-        text: '$periodLabel · FlashMemo',
+        text: '$periodLabel · 闪卡单词 FlashMemo',
       );
 
       if (result.status == ShareResultStatus.success) {

@@ -8,7 +8,7 @@
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
     <application
-        android:label="flash_memo"
+        android:label="闪卡单词"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity

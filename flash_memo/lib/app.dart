@@ -27,7 +27,7 @@ class FlashMemoApp extends ConsumerWidget {
     final cupertinoTheme = themeNotifier.getCupertinoTheme(context);
 
     return MaterialApp(
-      title: 'FlashMemo',
+      title: '闪卡单词',
       debugShowCheckedModeBanner: false,
       navigatorKey: rootNavigatorKey,
       theme: themeData,

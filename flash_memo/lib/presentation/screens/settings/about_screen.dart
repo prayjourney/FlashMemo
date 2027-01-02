@@ -1,4 +1,3 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_theme.dart';
@@ -24,36 +23,44 @@ class AboutScreen extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Container(
-                width: 76,
-                height: 76,
+                width: 84,
+                height: 84,
                 decoration: BoxDecoration(
                   color: accentColor.withValues(alpha: 0.12),
                   borderRadius: BorderRadius.circular(22),
+                  boxShadow: [
+                    BoxShadow(
+                      color: accentColor.withValues(alpha: 0.18),
+                      blurRadius: 18,
+                      offset: const Offset(0, 6),
+                    ),
+                  ],
                 ),
-                alignment: Alignment.center,
-                child: Icon(
-                  CupertinoIcons.layers_fill,
-                  size: 36,
-                  color: accentColor,
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(22),
+                  child: Image.asset(
+                    'assets/images/app_icon.png',
+                    fit: BoxFit.cover,
+                  ),
                 ),
               ),
               const SizedBox(height: 18),
               Text(
-                'FlashMemo',
+                '闪卡单词',
                 style: theme.textTheme.headlineLarge?.copyWith(
                   color: AppTheme.textPrimary(context),
                 ),
               ),
               const SizedBox(height: 6),
               Text(
-                '版本 $_version',
+                'FlashMemo · 版本 $_version',
                 style: theme.textTheme.bodyMedium?.copyWith(
                   color: AppTheme.textSecondary(context),
                 ),
               ),
               const SizedBox(height: 28),
               Text(
-                'FlashMemo 是一款基于间隔重复记忆算法的单词闪卡学习应用，帮助你高效记忆英语单词。',
+                '闪卡单词（FlashMemo）是一款基于间隔重复记忆算法的单词闪卡学习应用，帮助你高效记忆英语单词。',
                 textAlign: TextAlign.center,
                 style: theme.textTheme.bodyMedium?.copyWith(
                   fontSize: 14,

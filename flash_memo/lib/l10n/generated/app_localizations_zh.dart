@@ -9,7 +9,7 @@ class AppLocalizationsZh extends AppLocalizations {
   AppLocalizationsZh([String locale = 'zh']) : super(locale);
 
   @override
-  String get appTitle => 'FlashMemo';
+  String get appTitle => '闪卡单词';
 
   @override
   String get tabStudy => '学习';
@@ -152,7 +152,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   AppLocalizationsZhHant() : super('zh_Hant');
 
   @override
-  String get appTitle => 'FlashMemo';
+  String get appTitle => '閃卡單詞';
 
   @override
   String get tabStudy => '學習';
