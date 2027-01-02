@@ -1,3 +1,5 @@
+import 'dart:io' show Platform;
+
 import 'package:flutter_tts/flutter_tts.dart';
 
 import '../../core/utils/logger.dart';
@@ -19,6 +21,14 @@ class TtsService {
   Future<void> initialize() async {
     if (_isInitialized) return;
     try {
+      // iOS: 音频会话设为 playback，发音不受静音拨片影响（只要音量不为 0 就有声）
+      if (Platform.isIOS || Platform.isMacOS) {
+        await _flutterTts.setSharedInstance(true);
+        await _flutterTts.setIosAudioCategory(
+          IosTextToSpeechAudioCategory.playback,
+          [IosTextToSpeechAudioCategoryOptions.mixWithOthers],
+        );
+      }
       await _flutterTts.setVolume(1.0);
       await _flutterTts.setSpeechRate(0.5);
       await _flutterTts.setPitch(1.0);
