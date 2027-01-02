@@ -295,10 +295,19 @@ class StudyReportCard extends StatelessWidget {
     final count = weeklyData.length;
     final isCompact = count > 7;
     final now = DateTime.now();
-    final labels = List.generate(count, (i) {
-      final d = now.subtract(Duration(days: count - 1 - i));
-      return isCompact ? (i % 5 == 0 ? '${d.day}' : '') : _weekdayLabel(d.weekday);
-    });
+    DateTime dateAt(int i) => now.subtract(Duration(days: count - 1 - i));
+    final labels = List.generate(
+      count,
+      (i) => isCompact ? '' : _weekdayLabel(dateAt(i).weekday),
+    );
+    // 30 天模式只在首/中/尾标完整日期，避免跨月时出现零散的日号
+    final compactDates = isCompact
+        ? [
+            '${dateAt(0).month}/${dateAt(0).day}',
+            '${dateAt(count ~/ 2).month}/${dateAt(count ~/ 2).day}',
+            '${dateAt(count - 1).month}/${dateAt(count - 1).day}',
+          ]
+        : const <String>[];
 
     return Container(
       width: double.infinity,
@@ -361,21 +370,15 @@ class StudyReportCard extends StatelessWidget {
                         ],
                       ),
                     ),
-                    const SizedBox(height: 6),
-                    SizedBox(
-                      height: 14,
-                      child: labels[index].isNotEmpty
-                          ? Text(
-                              labels[index],
-                              style: _text(
-                                isCompact ? 9 : 10.5,
-                                color: _inkSub,
-                              ),
-                            )
-                          : null,
-                    ),
-                    const SizedBox(height: 2),
-                    if (!isCompact)
+                    if (!isCompact) ...[
+                      const SizedBox(height: 6),
+                      SizedBox(
+                        height: 14,
+                        child: labels[index].isNotEmpty
+                            ? Text(labels[index], style: _text(10.5, color: _inkSub))
+                            : null,
+                      ),
+                      const SizedBox(height: 2),
                       Text(
                         '$value',
                         style: _text(
@@ -383,14 +386,22 @@ class StudyReportCard extends StatelessWidget {
                           weight: FontWeight.w600,
                           color: value > 0 ? _mintDeep : _inkFaint,
                         ),
-                      )
-                    else
-                      const SizedBox(height: 12),
+                      ),
+                    ],
                   ],
                 ),
               );
             }),
           ),
+          if (isCompact) ...[
+            const SizedBox(height: 10),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: compactDates
+                  .map((d) => Text(d, style: _text(10, color: _inkSub)))
+                  .toList(),
+            ),
+          ],
         ],
       ),
     );
