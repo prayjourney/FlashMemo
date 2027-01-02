@@ -152,7 +152,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   AppLocalizationsZhHant() : super('zh_Hant');
 
   @override
-  String get appTitle => '閃卡單詞';
+  String get appTitle => '閃卡單字';
 
   @override
   String get tabStudy => '學習';
