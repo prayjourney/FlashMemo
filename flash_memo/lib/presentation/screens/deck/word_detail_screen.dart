@@ -414,7 +414,7 @@ class _WordDetailScreenState extends ConsumerState<WordDetailScreen> {
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
         Container(
-          height: 34,
+          height: 26,
           alignment: Alignment.center,
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
@@ -427,7 +427,8 @@ class _WordDetailScreenState extends ConsumerState<WordDetailScreen> {
             child: Text(
               label,
               style: TextStyle(
-                fontSize: 16,
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
                 color: isPrimary
                     ? theme.colorScheme.primary
                     : theme.colorScheme.primary.withValues(alpha: 0.5),
@@ -435,16 +436,16 @@ class _WordDetailScreenState extends ConsumerState<WordDetailScreen> {
             ),
           ),
         ),
-        const SizedBox(width: 16),
+        const SizedBox(width: 12),
         SizedBox(
-          height: 34,
+          height: 26,
           child: Center(
             child: Transform.translate(
-              offset: const Offset(0, -2),
+              offset: const Offset(0, -1),
               child: Text(
                 formatPhonetic(phonetic, ref.watch(phoneticDisplayProvider)),
                 style: TextStyle(
-                  fontSize: 18,
+                  fontSize: 15,
                   color: isPrimary
                       ? theme.colorScheme.primary
                       : theme.colorScheme.primary.withValues(alpha: 0.5),
@@ -454,11 +455,11 @@ class _WordDetailScreenState extends ConsumerState<WordDetailScreen> {
           ),
         ),
         if (voice != null) ...[
-          const SizedBox(width: 16),
+          const SizedBox(width: 12),
           GestureDetector(
             onTap: () => _onSpeak(voice),
             child: Container(
-              padding: const EdgeInsets.all(8),
+              padding: const EdgeInsets.all(6),
               decoration: BoxDecoration(
                 color: isPlayingThis
                     ? theme.colorScheme.primary.withValues(alpha: 0.2)
@@ -469,7 +470,7 @@ class _WordDetailScreenState extends ConsumerState<WordDetailScreen> {
                 isPlayingThis
                     ? CupertinoIcons.volume_up
                     : CupertinoIcons.speaker_2_fill,
-                size: 18,
+                size: 15,
                 color: theme.colorScheme.primary,
               ),
             ),
