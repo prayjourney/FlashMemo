@@ -6,6 +6,10 @@ import '../../core/utils/logger.dart';
 
 /// TTS 语音服务
 /// 封装 flutter_tts，支持英式/美式发音切换
+///
+/// 自动挑选设备上音质最好的语音：
+/// - iOS: 优先 premium > enhanced > 知名默认声（Samantha 等）
+/// - Android: 优先 Google network 声（质量高于 legacy 声）
 class TtsService {
   TtsService._();
 
@@ -16,6 +20,15 @@ class TtsService {
 
   /// 当前语音偏好：uk=英式, us=美式
   String _voice = 'uk';
+
+  /// 已解析语音的缓存: language -> 选中的 voice name（null 表示用默认）
+  final Map<String, String?> _resolvedVoice = {};
+
+  /// iOS 上口碑较好的默认语音名
+  static const List<String> _preferredIosNames = [
+    'Samantha', 'Karen', 'Daniel', 'Serena', 'Moira', 'Tessa',
+    'Ava', 'Zoe', 'Allison', 'Nicky', 'Aria', 'Kate', 'Sonia',
+  ];
 
   /// 初始化 TTS
   Future<void> initialize() async {
@@ -30,7 +43,8 @@ class TtsService {
         );
       }
       await _flutterTts.setVolume(1.0);
-      await _flutterTts.setSpeechRate(0.5);
+      // 0.45 比默认 0.5 略慢一点，单词发音更清晰自然
+      await _flutterTts.setSpeechRate(0.45);
       await _flutterTts.setPitch(1.0);
       _isInitialized = true;
       AppLogger.i('TTS 服务初始化完成');
@@ -43,6 +57,69 @@ class TtsService {
   Future<void> setVoice(String voice) async {
     _voice = voice;
     AppLogger.i('TTS 语音切换为: $voice');
+  }
+
+  /// 为指定语言挑选设备上音质最好的语音并应用
+  ///
+  /// 命中任意候选返回 true；设备没有可用列表或未找到则返回 false（保持默认声）。
+  Future<bool> _selectBestVoice(String language) async {
+    if (_resolvedVoice.containsKey(language)) {
+      final cached = _resolvedVoice[language];
+      if (cached == null) return false;
+      try {
+        await _flutterTts.setVoice({'name': cached, 'locale': language});
+      } catch (_) {
+        return false;
+      }
+      return true;
+    }
+
+    List<dynamic> voices = const [];
+    try {
+      voices = await _flutterTts.getVoices;
+    } catch (e) {
+      AppLogger.w('获取语音列表失败: $e');
+    }
+
+    int scoreVoice(Map<dynamic, dynamic> v) {
+      final name = (v['name'] ?? '').toString();
+      final quality = (v['quality'] ?? '').toString().toLowerCase();
+      final locale = (v['locale'] ?? '').toString().toLowerCase();
+      final n = name.toLowerCase();
+      // 过滤语言不匹配的
+      if (locale != language.toLowerCase()) return -1;
+      if (quality == 'premium') return 100;
+      if (quality == 'enhanced') return 90;
+      if (n.contains('network')) return 80; // Google TTS 高质量声
+      if (n.contains('compact')) return 5;
+      if (_preferredIosNames.any((p) => name.toLowerCase() == p.toLowerCase())) {
+        return 50;
+      }
+      return 20;
+    }
+
+    String? bestName;
+    int bestScore = -1;
+    for (final v in voices) {
+      if (v is! Map) continue;
+      final s = scoreVoice(v);
+      if (s > bestScore) {
+        bestScore = s;
+        bestName = (v['name'] ?? '').toString();
+      }
+    }
+
+    _resolvedVoice[language] = bestName;
+    if (bestName == null || bestName.isEmpty) return false;
+    try {
+      await _flutterTts.setVoice({'name': bestName, 'locale': language});
+      AppLogger.i('TTS 使用语音: $bestName ($language, 评分 $bestScore)');
+      return true;
+    } catch (e) {
+      AppLogger.w('设置语音 $bestName 失败: $e');
+      _resolvedVoice[language] = null;
+      return false;
+    }
   }
 
   /// 朗读文本
@@ -64,6 +141,8 @@ class TtsService {
     try {
       await _flutterTts.stop();
       await _flutterTts.setLanguage(language);
+      // 尝试切换到音质更好的语音；失败则保持系统默认
+      await _selectBestVoice(language);
       await _flutterTts.speak(speakText);
       AppLogger.i('TTS 朗读: $speakText, 语言: $language');
     } catch (e, stackTrace) {
