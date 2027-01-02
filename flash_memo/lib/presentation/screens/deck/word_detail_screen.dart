@@ -322,7 +322,9 @@ class _WordDetailScreenState extends ConsumerState<WordDetailScreen> {
                 },
                 child: Text(
                   widget.entry.word,
-                  style: theme.textTheme.displayMedium,
+                  style: theme.textTheme.headlineLarge?.copyWith(
+                    fontSize: 24,
+                  ),
                 ),
               ),
               if (cefrLevel != null && cefrLevel.isNotEmpty) ...[
