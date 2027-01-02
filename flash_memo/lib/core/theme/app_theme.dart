@@ -59,6 +59,8 @@ class AppTheme {
   static const Color indigo = Color(0xFF5856D6);
   static const Color teal = Color(0xFF5AC8FA);
   static const Color pink = Color(0xFFFF2D55);
+  static const Color brown = Color(0xFFA2845E);
+  static const Color yellow = Color(0xFFFFCC00);
   static const Color gray = Color(0xFF8E8E93);
 
   /// 获取跨平台中文字体族
