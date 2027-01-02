@@ -81,13 +81,19 @@ class TtsService {
       AppLogger.w('获取语音列表失败: $e');
     }
 
-    int scoreVoice(Map<dynamic, dynamic> v) {
+    int scoreVoice(Map<dynamic, dynamic> v, {required bool allowSameLang}) {
       final name = (v['name'] ?? '').toString();
       final quality = (v['quality'] ?? '').toString().toLowerCase();
       final locale = (v['locale'] ?? '').toString().toLowerCase();
       final n = name.toLowerCase();
-      // 过滤语言不匹配的
-      if (locale != language.toLowerCase()) return -1;
+      final langCode = language.toLowerCase().split('-').first;
+      final localeLang = locale.split('-').first;
+      // 精确匹配地区, 或(兜底时)只匹配语言且排除明显不相关语言
+      if (allowSameLang) {
+        if (localeLang != langCode) return -1;
+      } else {
+        if (locale != language.toLowerCase()) return -1;
+      }
       if (quality == 'premium') return 100;
       if (quality == 'enhanced') return 90;
       if (n.contains('natural')) return 85; // Windows 自然语音 (Win11 在线声)
@@ -105,20 +111,36 @@ class TtsService {
 
     String? bestName;
     int bestScore = -1;
+    String? bestLocale;
+    // 第一轮: 精确匹配地区 (en-US / en-GB)
     for (final v in voices) {
       if (v is! Map) continue;
-      final s = scoreVoice(v);
+      final s = scoreVoice(v, allowSameLang: false);
       if (s > bestScore) {
         bestScore = s;
         bestName = (v['name'] ?? '').toString();
+        bestLocale = (v['locale'] ?? '').toString();
+      }
+    }
+    // 第二轮兜底: 该地区没有语音时, 退到同语言的其他口音
+    // (如 Windows 未装英式声时退用美音 Mark, 避免用中文声念英文)
+    if (bestName == null || bestName.isEmpty) {
+      for (final v in voices) {
+        if (v is! Map) continue;
+        final s = scoreVoice(v, allowSameLang: true);
+        if (s > bestScore) {
+          bestScore = s;
+          bestName = (v['name'] ?? '').toString();
+          bestLocale = (v['locale'] ?? '').toString();
+        }
       }
     }
 
     _resolvedVoice[language] = bestName;
     if (bestName == null || bestName.isEmpty) return false;
     try {
-      await _flutterTts.setVoice({'name': bestName, 'locale': language});
-      AppLogger.i('TTS 使用语音: $bestName ($language, 评分 $bestScore)');
+      await _flutterTts.setVoice({'name': bestName, 'locale': bestLocale ?? language});
+      AppLogger.i('TTS 使用语音: $bestName ($bestLocale, 评分 $bestScore)');
       return true;
     } catch (e) {
       AppLogger.w('设置语音 $bestName 失败: $e');
