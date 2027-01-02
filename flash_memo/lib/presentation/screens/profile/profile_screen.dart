@@ -124,7 +124,7 @@ class ProfileScreen extends StatelessWidget {
                     color: AppTheme.gray,
                   ),
                   title: '关于',
-                  subtitle: 'FlashMemo v1.0',
+                  subtitle: '闪卡单词 · 版本 1.0.0',
                   onTap: () => _navigate(context, const AboutScreen()),
                 ),
               ],

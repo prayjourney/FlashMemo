@@ -928,9 +928,9 @@ Widget _buildPreviewPhoneticItem({
     if (word.note != null && word.note!.isNotEmpty) {
       buffer.writeln('✏️ 笔记：${word.note}');
     }
-    buffer.writeln('\n— 来自 FlashMemo');
+    buffer.writeln('\n— 来自 闪卡单词');
 
-    Share.share(buffer.toString(), subject: 'FlashMemo: ${word.term}');
+    Share.share(buffer.toString(), subject: '闪卡单词: ${word.term}');
   }
 }
 
