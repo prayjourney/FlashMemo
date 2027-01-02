@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/theme/app_theme.dart';
+import '../../../core/utils/deck_display.dart';
 import '../../../data/models/deck_model.dart';
 import '../../../data/models/word_model.dart';
 import '../../../data/repositories/deck_repository.dart';
@@ -10,8 +11,9 @@ import '../../../data/repositories/word_repository.dart';
 import '../../widgets/app_ui.dart';
 import '../../widgets/empty_state_widget.dart';
 import 'word_edit_screen.dart';
+import '../../../../l10n/app_text.dart';
 
-/// 生词本页面
+/// 星标单词页面（界面显示为「单词本」）
 /// 汇总所有单词本中标星的单词，支持取消标星与进入编辑
 class StarredWordsScreen extends ConsumerStatefulWidget {
   const StarredWordsScreen({super.key});
@@ -55,7 +57,7 @@ class _StarredWordsScreenState extends ConsumerState<StarredWordsScreen> {
     if (!mounted) return;
     if (!success) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('取消标星失败，请重试')),
+        SnackBar(content: Text(tr('取消标星失败，请重试'))),
       );
       return;
     }
@@ -81,7 +83,7 @@ class _StarredWordsScreenState extends ConsumerState<StarredWordsScreen> {
   @override
   Widget build(BuildContext context) {
     return AppSubPageScaffold(
-      title: '生词本',
+      title: tr('生词本'),
       body: _isLoading
           ? const Center(child: CupertinoActivityIndicator(radius: 14))
           : _words.isEmpty
@@ -91,11 +93,11 @@ class _StarredWordsScreenState extends ConsumerState<StarredWordsScreen> {
   }
 
   Widget _buildEmptyState() {
-    return const EmptyStateWidget(
+    return EmptyStateWidget(
       icon: CupertinoIcons.star,
       iconColor: AppTheme.orange,
-      title: '还没有生词',
-      description: '在单词本或搜索结果中点击星标，把需要重点记忆的单词收藏到这里',
+      title: tr('还没有星标单词'),
+      description: tr('在单词本或搜索结果中点击星标，把需要重点记忆的单词收藏到这里'),
     );
   }
 
@@ -111,7 +113,7 @@ class _StarredWordsScreenState extends ConsumerState<StarredWordsScreen> {
             return Padding(
               padding: const EdgeInsets.fromLTRB(4, 4, 4, 10),
               child: Text(
-                '共 ${_words.length} 个生词',
+                tr('共 {count} 个生词', {'count': '${_words.length}'}),
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: AppTheme.textSecondary(context),
                 ),
@@ -120,9 +122,7 @@ class _StarredWordsScreenState extends ConsumerState<StarredWordsScreen> {
           }
           final word = _words[index - 1];
           final deck = _decks[word.deckId];
-          final deckName = deck == null
-              ? '未知单词本'
-              : (deck.isDefault ? '默认单词本' : deck.name);
+          final deckName = deck == null ? tr('未知单词本') : deckDisplayName(deck);
           return AppCard(
             margin: const EdgeInsets.only(bottom: 10),
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),

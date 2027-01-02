@@ -7,6 +7,7 @@ import '../../../data/models/word_model.dart';
 import '../../../data/repositories/settings_repository.dart';
 import '../../../data/repositories/word_repository.dart';
 import '../../widgets/app_ui.dart';
+import '../../../../l10n/app_text.dart';
 
 /// 单词笔记编辑页面
 /// 笔记关联到单词上，在学习过程中也能看到
@@ -58,7 +59,7 @@ class _WordNoteScreenState extends ConsumerState<WordNoteScreen> {
       Navigator.pop(context, true);
     } else if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('保存失败')),
+        SnackBar(content: Text(tr('保存失败'))),
       );
     }
   }
@@ -69,7 +70,7 @@ class _WordNoteScreenState extends ConsumerState<WordNoteScreen> {
     final word = widget.word;
 
     return AppSubPageScaffold(
-      title: '笔记',
+      title: tr('笔记'),
       trailing: _isSaving
           ? const Padding(
               padding: EdgeInsets.only(right: 8),
@@ -78,7 +79,7 @@ class _WordNoteScreenState extends ConsumerState<WordNoteScreen> {
           : TextButton(
               onPressed: _save,
               child: Text(
-                '保存',
+                tr('保存'),
                 style: theme.textTheme.titleMedium?.copyWith(
                   color: theme.colorScheme.primary,
                   fontWeight: FontWeight.w600,
@@ -128,8 +129,8 @@ class _WordNoteScreenState extends ConsumerState<WordNoteScreen> {
             ),
             const SizedBox(height: 16),
             // 笔记输入区
-            const AppSectionHeader(
-              '笔记',
+            AppSectionHeader(
+              tr('笔记'),
               padding: EdgeInsets.fromLTRB(4, 4, 4, 8),
             ),
             Expanded(
@@ -143,7 +144,7 @@ class _WordNoteScreenState extends ConsumerState<WordNoteScreen> {
                   height: 1.5,
                 ),
                 decoration: InputDecoration(
-                  hintText: '记录你对这个单词的理解、记忆技巧、同义词辨析...',
+                  hintText: tr('记录你对这个单词的理解、记忆技巧、同义词辨析...'),
                   fillColor: AppTheme.surface(context),
                   contentPadding: const EdgeInsets.all(16),
                 ),

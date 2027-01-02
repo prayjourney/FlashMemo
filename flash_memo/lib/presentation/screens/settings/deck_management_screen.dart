@@ -5,10 +5,12 @@ import 'package:flutter_slidable/flutter_slidable.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../data/models/deck_model.dart';
 import '../../../domain/providers/deck_provider.dart';
+import '../../../core/utils/deck_display.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../widgets/app_ui.dart';
 import '../../widgets/custom_action_sheet.dart';
 import '../../widgets/empty_state_widget.dart';
+import '../../../../l10n/app_text.dart';
 
 /// 单词本管理页面
 /// 在设置中管理所有单词本：添加、编辑、删除、排序
@@ -30,7 +32,7 @@ class _DeckManagementScreenState extends ConsumerState<DeckManagementScreen> {
     final userDecks = deckState.decks.where((d) => !d.isSystem && !d.isDefault).toList();
 
     return AppSubPageScaffold(
-      title: '单词本',
+      title: tr('单词本'),
       trailing: AppCircleButton(
         icon: CupertinoIcons.add,
         onTap: () => _showCreateDeckDialog(context, deckNotifier),
@@ -44,8 +46,8 @@ class _DeckManagementScreenState extends ConsumerState<DeckManagementScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const AppSectionHeader(
-                        '系统单词本',
+                      AppSectionHeader(
+                        tr('系统单词本'),
                         padding: EdgeInsets.fromLTRB(4, 4, 4, 8),
                       ),
                       // 系统单词本（固定顺序，不可拖拽）
@@ -59,10 +61,10 @@ class _DeckManagementScreenState extends ConsumerState<DeckManagementScreen> {
                       // 自建单词本区域
                       if (userDecks.isNotEmpty) ...[
                         AppSectionHeader(
-                          '自建单词本',
+                          tr('自建单词本'),
                           padding: const EdgeInsets.fromLTRB(4, 18, 4, 8),
                           trailing: Text(
-                            '拖动排序',
+                            tr('拖动排序'),
                             style: Theme.of(context).textTheme.labelSmall,
                           ),
                         ),
@@ -126,10 +128,10 @@ class _DeckManagementScreenState extends ConsumerState<DeckManagementScreen> {
   }
 
   Widget _buildEmptyState(BuildContext context) {
-    return const EmptyStateWidget(
+    return EmptyStateWidget(
       icon: CupertinoIcons.folder,
-      title: '还没有单词本',
-      description: '点击右上角 + 创建你的第一个单词本',
+      title: tr('还没有单词本'),
+      description: tr('点击右上角 + 创建你的第一个单词本'),
       iconColor: AppTheme.blue,
     );
   }
@@ -167,8 +169,8 @@ class _DeckManagementScreenState extends ConsumerState<DeckManagementScreen> {
                         controller: nameController,
                         autofocus: true,
                         maxLength: 20,
-                        decoration: const InputDecoration(
-                          hintText: '单词本名称',
+                        decoration: InputDecoration(
+                          hintText: tr('单词本名称'),
                           counterText: '',
                           filled: false,
                           border: InputBorder.none,
@@ -181,8 +183,8 @@ class _DeckManagementScreenState extends ConsumerState<DeckManagementScreen> {
                       TextField(
                         controller: descController,
                         maxLength: 50,
-                        decoration: const InputDecoration(
-                          hintText: '描述（可选）',
+                        decoration: InputDecoration(
+                          hintText: tr('描述（可选）'),
                           counterText: '',
                           filled: false,
                           border: InputBorder.none,
@@ -199,7 +201,7 @@ class _DeckManagementScreenState extends ConsumerState<DeckManagementScreen> {
                   children: [
                     Expanded(
                       child: AppSecondaryButton(
-                        label: '取消',
+                        label: tr('取消'),
                         onPressed: () => Navigator.pop(sheetContext),
                       ),
                     ),
@@ -212,12 +214,12 @@ class _DeckManagementScreenState extends ConsumerState<DeckManagementScreen> {
                           final name = nameController.text.trim();
                           if (name.isEmpty) return;
                           if (name.length > 20) {
-                            _showTip(sheetContext, '名称不能超过20个字符');
+                            _showTip(sheetContext, tr('名称不能超过20个字符'));
                             return;
                           }
                           final desc = descController.text.trim();
                           if (desc.length > 50) {
-                            _showTip(sheetContext, '描述不能超过50个字符');
+                            _showTip(sheetContext, tr('描述不能超过50个字符'));
                             return;
                           }
                           final success = await onConfirm(name, desc);
@@ -250,8 +252,8 @@ class _DeckManagementScreenState extends ConsumerState<DeckManagementScreen> {
   void _showCreateDeckDialog(BuildContext context, DeckListNotifier notifier) {
     _showDeckFormBottomSheet(
       context: context,
-      title: '新建单词本',
-      confirmText: '创建',
+      title: tr('新建单词本'),
+      confirmText: tr('创建'),
       onConfirm: (name, description) async {
         final success = await notifier.createDeck(
           name,
@@ -259,8 +261,8 @@ class _DeckManagementScreenState extends ConsumerState<DeckManagementScreen> {
         );
         if (success && context.mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('单词本创建成功'),
+            SnackBar(
+              content: Text(tr('单词本创建成功')),
               behavior: SnackBarBehavior.floating,
             ),
           );
@@ -273,10 +275,10 @@ class _DeckManagementScreenState extends ConsumerState<DeckManagementScreen> {
   void _showEditDeckDialog(BuildContext context, DeckListNotifier notifier, DeckModel deck) {
     _showDeckFormBottomSheet(
       context: context,
-      title: '编辑单词本',
+      title: tr('编辑单词本'),
       initialName: deck.name,
       initialDescription: deck.description,
-      confirmText: '保存',
+      confirmText: tr('保存'),
       onConfirm: (name, description) async {
         return await notifier.updateDeck(
           deck.id,
@@ -291,12 +293,12 @@ class _DeckManagementScreenState extends ConsumerState<DeckManagementScreen> {
     if (deck.isDefault || deck.isSystem) {
       showCustomActionSheet(
         context: context,
-        title: '无法删除',
-        message: deck.isDefault ? '默认单词本不能删除。' : '系统单词本不能删除。',
+        title: tr('无法删除'),
+        message: deck.isDefault ? tr('默认单词本不能删除。') : tr('系统单词本不能删除。'),
         actions: [],
         cancelButton: CustomActionSheetAction(
           onPressed: () => Navigator.pop(context),
-          child: const Text('知道了'),
+          child: Text(tr('知道了')),
         ),
       );
       return;
@@ -308,8 +310,8 @@ class _DeckManagementScreenState extends ConsumerState<DeckManagementScreen> {
 
     showCustomActionSheet(
       context: context,
-      title: '删除单词本',
-      message: '确定要删除「$displayName」吗？此操作不可恢复，单词本中的所有单词也将被删除。',
+      title: tr('删除单词本'),
+      message: tr('确定要删除「{name}」吗？此操作不可恢复，单词本中的所有单词也将被删除。', {'name': displayName}),
       actions: [
         CustomActionSheetAction(
           onPressed: () async {
@@ -317,12 +319,12 @@ class _DeckManagementScreenState extends ConsumerState<DeckManagementScreen> {
             if (context.mounted) Navigator.pop(context);
           },
           isDestructive: true,
-          child: const Text('删除'),
+          child: Text(tr('删除')),
         ),
       ],
       cancelButton: CustomActionSheetAction(
         onPressed: () => Navigator.pop(context),
-        child: const Text('取消'),
+        child: Text(tr('取消')),
       ),
     );
   }
@@ -341,18 +343,10 @@ class _DeckManagementCard extends StatelessWidget {
   });
 
   /// 判断是否为收藏单词本
-  bool get _isFavoriteDeck => deck.name == '收藏单词本';
+  bool get _isFavoriteDeck => isFavoriteDeck(deck);
 
   /// 获取显示名称
-  String _getDisplayName(BuildContext context) {
-    if (deck.isDefault) {
-      return AppLocalizations.of(context)?.defaultDeck ?? deck.name;
-    }
-    if (_isFavoriteDeck) {
-      return '收藏单词本';
-    }
-    return deck.name;
-  }
+  String _getDisplayName(BuildContext context) => deckDisplayName(deck);
 
   @override
   Widget build(BuildContext context) {
@@ -394,7 +388,7 @@ class _DeckManagementCard extends StatelessWidget {
                     if (deck.isSystem) ...[
                       const SizedBox(width: 6),
                       Text(
-                        '系统',
+                        tr('系统'),
                         style: theme.textTheme.labelSmall?.copyWith(
                           color: AppTheme.textTertiary(context),
                           fontWeight: FontWeight.w500,
@@ -407,7 +401,7 @@ class _DeckManagementCard extends StatelessWidget {
                   Padding(
                     padding: const EdgeInsets.only(top: 2),
                     child: Text(
-                      deck.description!,
+                      deckDisplayDescription(deck),
                       style: theme.textTheme.bodySmall,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -418,7 +412,7 @@ class _DeckManagementCard extends StatelessWidget {
           ),
           const SizedBox(width: 8),
           Text(
-            '${deck.wordCount} 词',
+            tr('{count} 词', {'count': '${deck.wordCount}'}),
             style: theme.textTheme.bodySmall,
           ),
         ],
@@ -439,14 +433,14 @@ class _DeckManagementCard extends StatelessWidget {
               backgroundColor: AppTheme.red,
               foregroundColor: Colors.white,
               icon: CupertinoIcons.delete,
-              label: '删除',
+              label: tr('删除'),
             ),
           SlidableAction(
             onPressed: (_) => onEdit(),
             backgroundColor: AppTheme.blue,
             foregroundColor: Colors.white,
             icon: CupertinoIcons.pencil,
-            label: '编辑',
+            label: tr('编辑'),
           ),
         ],
       ),

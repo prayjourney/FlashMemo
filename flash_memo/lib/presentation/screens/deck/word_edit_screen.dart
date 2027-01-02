@@ -16,6 +16,7 @@ import '../../../data/repositories/deck_repository.dart';
 import '../../../data/repositories/word_repository.dart';
 import '../../../domain/providers/deck_provider.dart';
 import '../../widgets/app_ui.dart';
+import '../../../../l10n/app_text.dart';
 
 /// 单词编辑页面
 /// 支持添加新单词和编辑已有单词
@@ -135,12 +136,12 @@ class _WordEditScreenState extends ConsumerState<WordEditScreen> {
     final tag = _tagController.text.trim();
 
     if (term.isEmpty) {
-      _showTip('单词不能为空');
+      _showTip(tr('单词不能为空'));
       return;
     }
 
     if (!_isEditMode && _dictEntry == null) {
-      _showTip('词典中未找到该单词，无法添加');
+      _showTip(tr('词典中未找到该单词，无法添加'));
       return;
     }
 
@@ -177,7 +178,7 @@ class _WordEditScreenState extends ConsumerState<WordEditScreen> {
           (w) => w.term.toLowerCase() == term.toLowerCase(),
         );
         if (isDuplicate && mounted) {
-          _showTip('该单词本中已存在「$term」');
+          _showTip(tr('该单词本中已存在「{word}」', {'word': term}));
           setState(() => _isSaving = false);
           return;
         }
@@ -217,7 +218,7 @@ class _WordEditScreenState extends ConsumerState<WordEditScreen> {
       }
     } catch (e, stackTrace) {
       AppLogger.e('保存单词失败', error: e, stackTrace: stackTrace);
-      if (mounted) _showTip('保存失败，请重试');
+      if (mounted) _showTip(tr('保存失败，请重试'));
     } finally {
       if (mounted) setState(() => _isSaving = false);
     }
@@ -242,7 +243,7 @@ class _WordEditScreenState extends ConsumerState<WordEditScreen> {
     );
 
     return AppSubPageScaffold(
-      title: _isEditMode ? '编辑单词' : '添加单词',
+      title: _isEditMode ? tr('编辑单词') : tr('添加单词'),
       trailing: _isSaving
           ? const Padding(
               padding: EdgeInsets.only(right: 8),
@@ -251,7 +252,7 @@ class _WordEditScreenState extends ConsumerState<WordEditScreen> {
           : TextButton(
               onPressed: _save,
               child: Text(
-                '保存',
+                tr('保存'),
                 style: theme.textTheme.titleMedium?.copyWith(
                   color: theme.colorScheme.primary,
                   fontWeight: FontWeight.w600,
@@ -262,7 +263,7 @@ class _WordEditScreenState extends ConsumerState<WordEditScreen> {
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
         children: [
           // 单词输入
-          _buildLabel('单词 / 词组'),
+          _buildLabel(tr('单词 / 词组')),
           TextField(
             controller: _termController,
             autofocus: !_isEditMode,
@@ -271,7 +272,7 @@ class _WordEditScreenState extends ConsumerState<WordEditScreen> {
             onEditingComplete: _lookupDictionary,
             textInputAction: TextInputAction.search,
             style: theme.textTheme.bodyLarge?.copyWith(fontSize: 15),
-            decoration: inputDecoration.copyWith(hintText: '例如：apple'),
+            decoration: inputDecoration.copyWith(hintText: tr('例如：apple')),
           ),
           if (!_isEditMode)
             Padding(
@@ -305,12 +306,12 @@ class _WordEditScreenState extends ConsumerState<WordEditScreen> {
                   const SizedBox(width: 6),
                   Text(
                     _isLookupLoading
-                        ? '正在查询词典…'
+                        ? tr('正在查询词典…')
                         : _dictEntry != null
-                            ? '已从词典自动获取音标和释义'
+                            ? tr('已从词典自动获取音标和释义')
                             : _lookupFailed
-                                ? '词典中未找到该单词'
-                                : '输入单词后自动查询词典',
+                                ? tr('词典中未找到该单词')
+                                : tr('输入单词后自动查询词典'),
                     style: theme.textTheme.labelSmall?.copyWith(
                       color: _isLookupLoading
                           ? theme.colorScheme.primary
@@ -333,33 +334,33 @@ class _WordEditScreenState extends ConsumerState<WordEditScreen> {
           const SizedBox(height: 20),
 
           // 笔记（可选）
-          _buildLabel('笔记（可选）'),
+          _buildLabel(tr('笔记（可选）')),
           TextField(
             controller: _noteController,
             maxLines: 4,
             minLines: 3,
             style: theme.textTheme.bodyLarge?.copyWith(fontSize: 15, height: 1.5),
             decoration: inputDecoration.copyWith(
-              hintText: '记录记忆技巧、同义词辨析、个人理解...',
+              hintText: tr('记录记忆技巧、同义词辨析、个人理解...'),
             ),
           ),
 
           const SizedBox(height: 20),
 
           // 标签（可选）
-          _buildLabel('标签（可选）'),
+          _buildLabel(tr('标签（可选）')),
           TextField(
             controller: _tagController,
             style: theme.textTheme.bodyLarge?.copyWith(fontSize: 15),
             decoration: inputDecoration.copyWith(
-              hintText: '例如：高频、GRE、口语',
+              hintText: tr('例如：高频、GRE、口语'),
             ),
           ),
 
           const SizedBox(height: 20),
 
           // 难度标记
-          _buildLabel('难度'),
+          _buildLabel(tr('难度')),
           _buildDifficultySelector(),
         ],
       ),
@@ -371,7 +372,7 @@ class _WordEditScreenState extends ConsumerState<WordEditScreen> {
     return Row(
       children: [
         AppChip(
-          label: '未设置',
+          label: tr('未设置'),
           selected: _difficulty == 0,
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
           onTap: () => setState(() => _difficulty = 0),
@@ -407,7 +408,7 @@ class _WordEditScreenState extends ConsumerState<WordEditScreen> {
         phonetic: widget.word!.phonetic,
         definition: widget.word!.definition,
         exampleSentence: widget.word!.exampleSentence,
-        label: '当前单词信息',
+        label: tr('当前单词信息'),
       );
     }
 
@@ -419,7 +420,7 @@ class _WordEditScreenState extends ConsumerState<WordEditScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              '音标、释义与例句',
+              tr('音标、释义与例句'),
               style: theme.textTheme.titleMedium?.copyWith(
                 color: AppTheme.textSecondary(context),
               ),
@@ -427,8 +428,8 @@ class _WordEditScreenState extends ConsumerState<WordEditScreen> {
             const SizedBox(height: 8),
             Text(
               _lookupFailed
-                  ? '词典中未找到该单词，无法自动获取信息。请检查拼写，或使用批量添加功能添加多个单词。'
-                  : '输入单词后将自动从内置词典获取音标、释义和例句',
+                  ? tr('词典中未找到该单词，无法自动获取信息。请检查拼写，或使用批量添加功能添加多个单词。')
+                  : tr('输入单词后将自动从内置词典获取音标、释义和例句'),
               style: theme.textTheme.labelLarge?.copyWith(
                 color: _lookupFailed
                     ? AppTheme.red
@@ -451,7 +452,7 @@ class _WordEditScreenState extends ConsumerState<WordEditScreen> {
       phonetic: phonetic,
       definition: entry.definition ?? entry.translation ?? '-',
       exampleSentence: entry.example,
-      label: '自动获取的信息',
+      label: tr('自动获取的信息'),
     );
   }
 

@@ -14,12 +14,13 @@ import '../../../data/repositories/settings_repository.dart';
 import '../../../data/repositories/study_log_repository.dart';
 import '../../../data/repositories/word_repository.dart';
 import '../../../domain/services/tts_service.dart';
-import '../../../l10n/generated/app_localizations.dart';
+import '../../../core/utils/deck_display.dart';
 import '../../widgets/app_ui.dart';
 import '../../widgets/empty_state_widget.dart';
 import '../../widgets/flashcard_widget.dart';
 import '../../widgets/rating_buttons.dart';
 import 'study_complete_screen.dart';
+import '../../../../l10n/app_text.dart';
 
 /// 闪卡学习页面
 /// 展示今日需要复习和新学的单词，支持3D翻转查看释义
@@ -286,9 +287,7 @@ class _FlashcardScreenState extends ConsumerState<FlashcardScreen> {
         context,
         MaterialPageRoute(
           builder: (_) => StudyCompleteScreen(
-            deckName: widget.deck.isDefault
-                ? (AppLocalizations.of(context)?.defaultDeck ?? widget.deck.name)
-                : widget.deck.name,
+            deckName: deckDisplayName(widget.deck),
             wordsNew: wordsNew,
             wordsReviewed: wordsReviewed,
             durationSeconds: durationSeconds,
@@ -331,10 +330,14 @@ class _FlashcardScreenState extends ConsumerState<FlashcardScreen> {
 
   @override
   void dispose() {
-    // 如果学习未完成，保存当前进度
-    if (!_isStudyFinished && _words.isNotEmpty && _currentIndex < _words.length) {
-      _savePauseState(_currentIndex);
-      AppLogger.i('学习中断，已保存进度: currentIndex=$_currentIndex, total=${_words.length}');
+    // 只有真正答过至少一个词才保存中断进度；刚打开就退出时清除残留，避免反复弹出「继续上次学习」
+    if (!_isStudyFinished && _words.isNotEmpty) {
+      if (_currentIndex > 0 && _currentIndex < _words.length) {
+        _savePauseState(_currentIndex);
+        AppLogger.i('学习中断，已保存进度: currentIndex=$_currentIndex, total=${_words.length}');
+      } else {
+        _clearPauseState();
+      }
     }
     super.dispose();
   }
@@ -342,9 +345,7 @@ class _FlashcardScreenState extends ConsumerState<FlashcardScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final deckTitle = widget.deck.isDefault
-        ? (AppLocalizations.of(context)?.defaultDeck ?? widget.deck.name)
-        : widget.deck.name;
+    final deckTitle = deckDisplayName(widget.deck);
 
     return Scaffold(
       body: Stack(
@@ -394,13 +395,13 @@ class _FlashcardScreenState extends ConsumerState<FlashcardScreen> {
   Widget _buildEmptyState(BuildContext context) {
     return EmptyStateWidget(
       icon: CupertinoIcons.checkmark_circle_fill,
-      title: '今日学习已完成',
-      description: '该单词本暂时没有需要复习或学习的单词',
+      title: tr('今日学习已完成'),
+      description: tr('该单词本暂时没有需要复习或学习的单词'),
       iconColor: AppTheme.green,
       action: SizedBox(
         width: 140,
         child: AppTonalButton(
-          label: '返回',
+          label: tr('返回'),
           height: 44,
           onPressed: () => Navigator.pop(context),
         ),

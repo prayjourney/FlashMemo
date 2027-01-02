@@ -8,6 +8,7 @@ import '../../core/utils/csv_utils.dart';
 import '../../core/utils/logger.dart';
 import '../../data/database/app_database.dart';
 import '../../data/repositories/deck_repository.dart';
+import '../../l10n/app_text.dart';
 
 /// 数据统计
 class DataStats {
@@ -172,7 +173,7 @@ class DataTransferService {
       fallbackDeckId ??= decks.isNotEmpty ? decks.first.id : null;
     }
     if (fallbackDeckId == null) {
-      throw const FormatException('没有可用的单词本，请先创建单词本');
+      throw FormatException(tr('没有可用的单词本，请先创建单词本'));
     }
 
     final cleanCsv = csvString.startsWith('\uFEFF')
@@ -325,22 +326,22 @@ class DataTransferService {
     try {
       decoded = jsonDecode(jsonString);
     } catch (e) {
-      throw const FormatException('备份文件不是有效的 JSON');
+      throw FormatException(tr('备份文件不是有效的 JSON'));
     }
     if (decoded is! Map<String, dynamic>) {
-      throw const FormatException('备份文件格式不正确');
+      throw FormatException(tr('备份文件格式不正确'));
     }
     if (decoded['app'] != _backupApp || decoded['format'] != _backupFormat) {
-      throw const FormatException('不是 FlashMemo 全量备份文件');
+      throw FormatException(tr('不是 FlashMemo 全量备份文件'));
     }
     final tables = decoded['tables'];
     if (tables is! Map<String, dynamic>) {
-      throw const FormatException('备份文件缺少数据表');
+      throw FormatException(tr('备份文件缺少数据表'));
     }
     for (final table in backupTables) {
       final rows = tables[table];
       if (rows is! List || rows.any((r) => r is! Map<String, dynamic>)) {
-        throw FormatException('备份文件数据表 $table 格式不正确');
+        throw FormatException(tr('备份文件数据表 {table} 格式不正确', {'table': '$table'}));
       }
     }
 

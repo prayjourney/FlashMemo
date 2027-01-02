@@ -7,6 +7,7 @@ import 'package:timezone/timezone.dart' as tz;
 
 import '../../core/utils/logger.dart';
 import '../../data/repositories/settings_repository.dart';
+import '../../../l10n/app_text.dart';
 
 /// 本地通知服务
 /// 封装 flutter_local_notifications，提供每日学习提醒的调度与取消
@@ -21,8 +22,8 @@ class NotificationService {
   final SettingsRepository _settingsRepository = SettingsRepository();
 
   static const String _channelId = 'daily_study_reminder';
-  static const String _channelName = '每日学习提醒';
-  static const String _channelDesc = '定时提醒用户复习单词';
+  static String get _channelName => tr('每日学习提醒');
+  static String get _channelDesc => tr('定时提醒用户复习单词');
   static const int _notificationId = 0;
 
   /// 学习页跳转 payload：点击每日提醒通知后打开学习页
@@ -153,9 +154,9 @@ class NotificationService {
       await _plugin.zonedSchedule(
         _notificationId,
         'FlashMemo',
-        '今天还有单词要复习，快来学习吧！',
+        tr('今天还有单词要复习，快来学习吧！'),
         scheduledDate,
-        const NotificationDetails(
+        NotificationDetails(
           windows: WindowsNotificationDetails(),
         ),
         androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
@@ -165,9 +166,9 @@ class NotificationService {
       await _plugin.zonedSchedule(
         _notificationId,
         'FlashMemo',
-        '今天还有单词要复习，快来学习吧！',
+        tr('今天还有单词要复习，快来学习吧！'),
         scheduledDate,
-        const NotificationDetails(
+        NotificationDetails(
           android: AndroidNotificationDetails(
             _channelId,
             _channelName,

@@ -2,6 +2,7 @@ import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../data/repositories/study_log_repository.dart';
+import '../../../../l10n/app_text.dart';
 
 /// 近30天学习趋势折线图
 /// 展示每日学习总量（新学+复习）的变化趋势
@@ -20,7 +21,7 @@ class TrendLineChart extends StatelessWidget {
     final color = theme.colorScheme.primary;
 
     if (data.isEmpty) {
-      return const Center(child: Text('暂无数据'));
+      return Center(child: Text(tr('暂无数据')));
     }
 
     final maxValue = data.map((d) => d.totalWords).reduce((a, b) => a > b ? a : b);

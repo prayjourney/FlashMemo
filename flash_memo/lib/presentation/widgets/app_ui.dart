@@ -358,15 +358,24 @@ class AppIconBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isLight = AppTheme.isLight(context);
+    // 亮色图标（如亮黄）在白底上对比度太低，浅色模式下把图标本身压深一档，底色仍用原色浅底
+    var iconColor = color;
+    if (isLight && color.computeLuminance() > 0.6) {
+      final hsl = HSLColor.fromColor(color);
+      iconColor = hsl
+          .withLightness((hsl.lightness - 0.16).clamp(0.0, 1.0))
+          .toColor();
+    }
     return Container(
       width: size,
       height: size,
       decoration: BoxDecoration(
-        color: color.withValues(alpha: AppTheme.isLight(context) ? 0.12 : 0.2),
+        color: color.withValues(alpha: isLight ? 0.12 : 0.2),
         borderRadius: BorderRadius.circular(radius),
       ),
       alignment: Alignment.center,
-      child: Icon(icon, color: color, size: iconSize),
+      child: Icon(icon, color: iconColor, size: iconSize),
     );
   }
 }
@@ -482,23 +491,38 @@ class AppPrimaryButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final primary = theme.colorScheme.primary;
+    final onSurface = theme.colorScheme.onSurface;
+    final flat = theme.extension<AppFlatTheme>()?.flat ?? false;
+    final disabled = onPressed == null || loading;
+
+    // 简约风格主按钮改用浅底强调色；禁用态统一用中性灰，避免白字压在浅灰底上看不清
+    final bg = flat ? primary.withValues(alpha: 0.12) : primary;
+    final fg = flat ? primary : theme.colorScheme.onPrimary;
+    final disabledBg = onSurface.withValues(alpha: 0.08);
+    final disabledFg = onSurface.withValues(alpha: 0.38);
+    final contentColor = disabled ? disabledFg : fg;
+
     final child = Row(
       mainAxisSize: MainAxisSize.min,
       children: [
         if (loading)
-          const SizedBox(
+          SizedBox(
             width: 18,
             height: 18,
-            child: CupertinoActivityIndicator(color: Colors.white, radius: 9),
+            child: CupertinoActivityIndicator(
+              color: contentColor,
+              radius: 9,
+            ),
           )
         else if (icon != null)
-          Icon(icon, size: 18),
+          Icon(icon, size: 18, color: contentColor),
         if (loading || icon != null) const SizedBox(width: 8),
         Text(
           label,
           style: theme.textTheme.titleMedium?.copyWith(
             fontSize: 16,
-            color: Colors.white,
+            color: contentColor,
             fontWeight: FontWeight.w600,
           ),
         ),
@@ -511,6 +535,10 @@ class AppPrimaryButton extends StatelessWidget {
       child: FilledButton(
         onPressed: loading ? null : onPressed,
         style: FilledButton.styleFrom(
+          backgroundColor: bg,
+          foregroundColor: fg,
+          disabledBackgroundColor: disabledBg,
+          disabledForegroundColor: disabledFg,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(AppRadius.md + 2),
           ),
@@ -596,6 +624,9 @@ class AppTonalButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final tone = color ?? theme.colorScheme.primary;
+    final disabled = onPressed == null;
+    final disabledFg = AppTheme.textTertiary(context);
+    final contentColor = disabled ? disabledFg : tone;
     return SizedBox(
       width: double.infinity,
       height: height,
@@ -604,6 +635,8 @@ class AppTonalButton extends StatelessWidget {
         style: FilledButton.styleFrom(
           backgroundColor: tone.withValues(alpha: 0.12),
           foregroundColor: tone,
+          disabledBackgroundColor: tone.withValues(alpha: 0.06),
+          disabledForegroundColor: disabledFg,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(AppRadius.md + 2),
           ),
@@ -613,14 +646,14 @@ class AppTonalButton extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             if (icon != null) ...[
-              Icon(icon, size: 18),
+              Icon(icon, size: 18, color: contentColor),
               const SizedBox(width: 8),
             ],
             Text(
               label,
               style: theme.textTheme.titleMedium?.copyWith(
                 fontSize: 16,
-                color: tone,
+                color: contentColor,
               ),
             ),
           ],

@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/theme/app_theme.dart';
+import '../../../core/utils/deck_display.dart';
 import '../../../data/models/deck_model.dart';
 import '../../../data/models/word_model.dart';
 import '../../../data/repositories/deck_repository.dart';
@@ -12,6 +13,7 @@ import '../../../data/repositories/word_repository.dart';
 import '../../widgets/app_ui.dart';
 import '../../widgets/empty_state_widget.dart';
 import 'word_edit_screen.dart';
+import '../../../../l10n/app_text.dart';
 
 /// 全局单词搜索页
 /// 跨所有单词本，按单词 / 释义 / 笔记 / 标签 / 例句模糊搜索
@@ -139,7 +141,7 @@ class _GlobalWordSearchScreenState
     final hasText = _searchController.text.isNotEmpty;
 
     return AppSubPageScaffold(
-      title: '搜索单词',
+      title: tr('搜索单词'),
       body: Column(
         children: [
           Padding(
@@ -154,7 +156,7 @@ class _GlobalWordSearchScreenState
               textInputAction: TextInputAction.search,
               style: theme.textTheme.bodyLarge?.copyWith(fontSize: 15),
               decoration: InputDecoration(
-                hintText: '搜索单词、释义、标签或例句',
+                hintText: tr('搜索单词、释义、标签或例句'),
                 fillColor: AppTheme.surface(context),
                 prefixIcon: Icon(
                   CupertinoIcons.search,
@@ -190,18 +192,18 @@ class _GlobalWordSearchScreenState
     }
 
     if (_searchController.text.trim().isEmpty) {
-      return const EmptyStateWidget(
+      return EmptyStateWidget(
         icon: CupertinoIcons.search,
-        title: '搜索所有单词本',
-        description: '输入关键词，支持按单词、释义、笔记、标签与例句查找',
+        title: tr('搜索所有单词本'),
+        description: tr('输入关键词，支持按单词、释义、笔记、标签与例句查找'),
       );
     }
 
     if (_results.isEmpty && _hasSearched) {
-      return const EmptyStateWidget(
+      return EmptyStateWidget(
         icon: CupertinoIcons.search,
-        title: '未找到匹配单词',
-        description: '换个关键词试试，可搜索释义、标签或例句内容',
+        title: tr('未找到匹配单词'),
+        description: tr('换个关键词试试，可搜索释义、标签或例句内容'),
       );
     }
 
@@ -217,7 +219,7 @@ class _GlobalWordSearchScreenState
           return Padding(
             padding: const EdgeInsets.fromLTRB(4, 4, 4, 8),
             child: Text(
-              '找到 ${_results.length} 个单词',
+              tr('找到 {count} 个单词', {'count': '${_results.length}'}),
               style: theme.textTheme.bodySmall?.copyWith(
                 color: AppTheme.textSecondary(context),
               ),
@@ -226,9 +228,7 @@ class _GlobalWordSearchScreenState
         }
         final word = _results[index - 1];
         final deck = _decks[word.deckId];
-        final deckName = deck == null
-            ? '未知单词本'
-            : (deck.isDefault ? '默认单词本' : deck.name);
+        final deckName = deck == null ? tr('未知单词本') : deckDisplayName(deck);
         return _WordSearchCard(
           word: word,
           deckName: deckName,

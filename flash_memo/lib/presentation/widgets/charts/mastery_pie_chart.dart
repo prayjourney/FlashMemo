@@ -1,6 +1,7 @@
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../../l10n/app_text.dart';
 
 /// 单词掌握度分布饼图
 /// 基于 review status 展示不同状态的单词占比
@@ -12,11 +13,11 @@ class MasteryPieChart extends StatelessWidget {
     required this.distribution,
   });
 
-  static const Map<String, String> _statusLabels = {
-    'new': '未学习',
-    'learning': '学习中',
-    'review': '复习中',
-    'relearn': '需重学',
+  Map<String, String> get _statusLabels => {
+    'new': tr('未学习'),
+    'learning': tr('学习中'),
+    'review': tr('复习中'),
+    'relearn': tr('需重学'),
   };
 
   static const Map<String, Color> _statusColors = {
@@ -31,7 +32,7 @@ class MasteryPieChart extends StatelessWidget {
     final theme = Theme.of(context);
 
     if (distribution.isEmpty) {
-      return const Center(child: Text('暂无数据'));
+      return Center(child: Text(tr('暂无数据')));
     }
 
     final total = distribution.values.reduce((a, b) => a + b);

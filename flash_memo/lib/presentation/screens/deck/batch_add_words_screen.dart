@@ -11,6 +11,7 @@ import '../../../data/repositories/dictionary_repository.dart';
 import '../../../data/repositories/review_repository.dart';
 import '../../../data/repositories/word_repository.dart';
 import '../../widgets/app_ui.dart';
+import '../../../../l10n/app_text.dart';
 
 /// 批量添加单词页面
 /// 支持多行输入，自动从内置词典补全音标、释义、例句
@@ -74,7 +75,7 @@ class _BatchAddWordsScreenState extends ConsumerState<BatchAddWordsScreen> {
   Future<void> _onSubmit() async {
     final words = _parseInput();
     if (words.isEmpty) {
-      _showTip('请输入有效的英文单词');
+      _showTip(tr('请输入有效的英文单词'));
       return;
     }
 
@@ -158,7 +159,7 @@ class _BatchAddWordsScreenState extends ConsumerState<BatchAddWordsScreen> {
       AppLogger.e('批量添加失败', error: e, stackTrace: stackTrace);
       if (mounted) {
         setState(() => _isLoading = false);
-        _showTip('添加失败: ${e.toString()}');
+        _showTip(tr('添加失败: {error}', {'error': e.toString()}));
       }
     }
   }
@@ -185,7 +186,7 @@ class _BatchAddWordsScreenState extends ConsumerState<BatchAddWordsScreen> {
       context,
       builder: (sheetContext) {
         return AppSheetSurface(
-          title: '批量添加结果',
+          title: tr('批量添加结果'),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -200,28 +201,28 @@ class _BatchAddWordsScreenState extends ConsumerState<BatchAddWordsScreen> {
                       theme,
                       icon: CupertinoIcons.checkmark_circle_fill,
                       color: AppTheme.green,
-                      label: '成功添加 $addedCount 个单词',
+                      label: tr('成功添加 {count} 个单词', {'count': '$addedCount'}),
                     ),
                     const SizedBox(height: 10),
                     _buildResultRow(
                       theme,
                       icon: CupertinoIcons.arrow_2_circlepath,
                       color: AppTheme.orange,
-                      label: '跳过 $duplicateCount 个已存在',
+                      label: tr('跳过 {count} 个已存在', {'count': '$duplicateCount'}),
                     ),
                     const SizedBox(height: 10),
                     _buildResultRow(
                       theme,
                       icon: CupertinoIcons.xmark_circle_fill,
                       color: AppTheme.red,
-                      label: '未找到 $notFoundCount 个单词',
+                      label: tr('未找到 {count} 个单词', {'count': '$notFoundCount'}),
                     ),
                     if (notFoundWords.isNotEmpty) ...[
                       const SizedBox(height: 14),
                       const AppHairline(),
                       const SizedBox(height: 12),
                       Text(
-                        '以下单词未找到：',
+                        tr('以下单词未找到：'),
                         style: theme.textTheme.labelSmall?.copyWith(
                           color: AppTheme.textSecondary(context),
                         ),
@@ -246,7 +247,7 @@ class _BatchAddWordsScreenState extends ConsumerState<BatchAddWordsScreen> {
               ),
               const SizedBox(height: 16),
               AppPrimaryButton(
-                label: '确定',
+                label: tr('确定'),
                 height: 48,
                 onPressed: () => Navigator.pop(sheetContext),
               ),
@@ -289,7 +290,7 @@ class _BatchAddWordsScreenState extends ConsumerState<BatchAddWordsScreen> {
     final isLight = AppTheme.isLight(context);
 
     return AppSubPageScaffold(
-      title: '批量添加单词',
+      title: tr('批量添加单词'),
       trailing: _isLoading
           ? const Padding(
               padding: EdgeInsets.only(right: 8),
@@ -298,7 +299,7 @@ class _BatchAddWordsScreenState extends ConsumerState<BatchAddWordsScreen> {
           : TextButton(
               onPressed: _onSubmit,
               child: Text(
-                '开始添加',
+                tr('开始添加'),
                 style: theme.textTheme.titleMedium?.copyWith(
                   color: theme.colorScheme.primary,
                   fontWeight: FontWeight.w600,
@@ -330,8 +331,7 @@ class _BatchAddWordsScreenState extends ConsumerState<BatchAddWordsScreen> {
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
-                      '每行输入一个英文单词或词组（如 "abandon" 或 "take away"）。'
-                      '系统将自动从内置词典匹配音标、释义和例句。',
+                      tr('每行输入一个英文单词或词组（如 "abandon" 或 "take away"）。系统将自动从内置词典匹配音标、释义和例句。'),
                       style: theme.textTheme.labelSmall?.copyWith(
                         height: 1.5,
                         color: AppTheme.textSecondary(context),
@@ -366,7 +366,7 @@ class _BatchAddWordsScreenState extends ConsumerState<BatchAddWordsScreen> {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  '已识别 $_parsedCount 个有效单词',
+                  tr('已识别 {count} 个有效单词', {'count': '$_parsedCount'}),
                   style: theme.textTheme.labelSmall?.copyWith(
                     color: AppTheme.textSecondary(context),
                   ),
@@ -378,7 +378,7 @@ class _BatchAddWordsScreenState extends ConsumerState<BatchAddWordsScreen> {
                       setState(() => _parsedCount = 0);
                     },
                     icon: const Icon(CupertinoIcons.clear, size: 16),
-                    label: const Text('清空'),
+                    label: Text(tr('清空')),
                   ),
               ],
             ),

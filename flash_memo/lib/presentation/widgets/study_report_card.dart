@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../core/theme/app_theme.dart';
+import '../../../l10n/app_text.dart';
 
 /// 学习报告分享卡片
 /// 固定竖版 360x640，通过 screenshot 包导出为图片分享
@@ -120,7 +121,7 @@ class StudyReportCard extends StatelessWidget {
         Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('闪卡单词', style: _text(19, weight: FontWeight.w700)),
+            Text(tr('闪卡单词'), style: _text(19, weight: FontWeight.w700)),
             const SizedBox(height: 1),
             Text(
               'FLASH MEMO',
@@ -172,7 +173,7 @@ class StudyReportCard extends StatelessWidget {
               const Icon(Icons.menu_book_rounded, size: 15, color: Colors.white),
               const SizedBox(width: 6),
               Text(
-                '学习单词',
+                tr('学习单词'),
                 style: _text(12, color: Colors.white.withValues(alpha: 0.9)),
               ),
             ],
@@ -193,7 +194,7 @@ class StudyReportCard extends StatelessWidget {
               ),
               const SizedBox(width: 6),
               Text(
-                '词',
+                tr('词'),
                 style: _text(15, color: Colors.white.withValues(alpha: 0.85)),
               ),
             ],
@@ -210,7 +211,7 @@ class StudyReportCard extends StatelessWidget {
               ),
               const SizedBox(width: 6),
               Text(
-                '学习时长',
+                tr('学习时长'),
                 style: _text(12, color: Colors.white.withValues(alpha: 0.85)),
               ),
               const Spacer(),
@@ -232,18 +233,18 @@ class StudyReportCard extends StatelessWidget {
         Expanded(
           child: _buildMiniStat(
             icon: Icons.local_fire_department_rounded,
-            label: '连续打卡',
+            label: tr('连续打卡'),
             value: '$streakDays',
-            unit: '天',
+            unit: tr('天'),
           ),
         ),
         const SizedBox(width: 12),
         Expanded(
           child: _buildMiniStat(
             icon: Icons.calendar_month_rounded,
-            label: '学习天数',
+            label: tr('学习天数'),
             value: '$studyDays',
-            unit: '天',
+            unit: tr('天'),
           ),
         ),
       ],
@@ -323,12 +324,12 @@ class StudyReportCard extends StatelessWidget {
           Row(
             children: [
               Text(
-                isCompact ? '近30天学习趋势' : '近7天学习趋势',
+                isCompact ? tr('近30天学习趋势') : tr('近7天学习趋势'),
                 style: _text(12.5, weight: FontWeight.w600),
               ),
               const Spacer(),
               Text(
-                '最高 $maxValue 词',
+                tr('最高 {value} 词', {'value': '$maxValue'}),
                 style: _text(10.5, color: _inkSub),
               ),
             ],
@@ -421,12 +422,12 @@ class StudyReportCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    '每天进步一点点',
+                    tr('每天进步一点点'),
                     style: _text(14, weight: FontWeight.w700),
                   ),
                   const SizedBox(height: 3),
                   Text(
-                    '用闪卡单词坚持学习，让记忆更高效',
+                    tr('用闪卡单词坚持学习，让记忆更高效'),
                     style: _text(11, color: _inkSub),
                   ),
                 ],
@@ -457,7 +458,7 @@ class StudyReportCard extends StatelessWidget {
   }
 
   String _weekdayLabel(int weekday) {
-    const labels = ['一', '二', '三', '四', '五', '六', '日'];
+    final labels = [tr('一'), tr('二'), tr('三'), tr('四'), tr('五'), tr('六'), tr('日')];
     return labels[weekday - 1];
   }
 }

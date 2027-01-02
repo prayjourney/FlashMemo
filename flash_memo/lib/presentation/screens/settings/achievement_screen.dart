@@ -6,6 +6,7 @@ import '../../../core/utils/logger.dart';
 import '../../../data/repositories/study_log_repository.dart';
 import '../../../domain/services/achievement_service.dart';
 import '../../widgets/app_ui.dart';
+import '../../../../l10n/app_text.dart';
 
 /// 成就展示页面
 /// 展示所有成就的定义、解锁状态和当前进度
@@ -127,17 +128,17 @@ class _AchievementScreenState extends ConsumerState<AchievementScreen> {
 
   /// 获取进度提示文本
   String _getProgressText(String key, bool isUnlocked) {
-    if (isUnlocked) return '已解锁';
+    if (isUnlocked) return tr('已解锁');
     final current = _getCurrentProgress(key);
     final target = _getTargetValue(key);
     final remaining = target - current;
     if (key == 'first_study') {
-      return '开始学习即可解锁';
+      return tr('开始学习即可解锁');
     }
     if (key.startsWith('streak_')) {
-      return '还差 $remaining 天';
+      return tr('还差 {count} 天', {'count': '$remaining'});
     }
-    return '还差 $remaining 词';
+    return tr('还差 {count} 词', {'count': '$remaining'});
   }
 
   @override
@@ -148,7 +149,7 @@ class _AchievementScreenState extends ConsumerState<AchievementScreen> {
     final totalCount = achievements.length;
 
     return AppSubPageScaffold(
-      title: '我的成就',
+      title: tr('我的成就'),
       body: _isLoading
           ? const Center(child: CupertinoActivityIndicator())
           : RefreshIndicator(
@@ -159,8 +160,8 @@ class _AchievementScreenState extends ConsumerState<AchievementScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const AppSectionHeader(
-                      '成就概览',
+                    AppSectionHeader(
+                      tr('成就概览'),
                       padding: EdgeInsets.fromLTRB(4, 4, 4, 8),
                     ),
                     _buildProgressOverview(
@@ -168,7 +169,7 @@ class _AchievementScreenState extends ConsumerState<AchievementScreen> {
                       unlockedCount: unlockedCount,
                       totalCount: totalCount,
                     ),
-                    const AppSectionHeader('全部成就'),
+                    AppSectionHeader(tr('全部成就')),
                     _buildAchievementGrid(theme, achievements),
                   ],
                 ),
@@ -211,7 +212,7 @@ class _AchievementScreenState extends ConsumerState<AchievementScreen> {
           ),
           const SizedBox(height: 4),
           Text(
-            '已解锁成就',
+            tr('已解锁成就'),
             style: theme.textTheme.bodySmall?.copyWith(
               color: AppTheme.textSecondary(context),
             ),
@@ -229,25 +230,25 @@ class _AchievementScreenState extends ConsumerState<AchievementScreen> {
                 context,
                 icon: CupertinoIcons.book_fill,
                 color: AppTheme.blue,
-                label: '累计学习',
+                label: tr('累计学习'),
                 value: '$_totalWords',
-                unit: '词',
+                unit: tr('词'),
               ),
               _buildSnapshotItem(
                 context,
                 icon: CupertinoIcons.flame_fill,
                 color: AppTheme.orange,
-                label: '连续打卡',
+                label: tr('连续打卡'),
                 value: '$_streakDays',
-                unit: '天',
+                unit: tr('天'),
               ),
               _buildSnapshotItem(
                 context,
                 icon: CupertinoIcons.calendar,
                 color: AppTheme.green,
-                label: '学习天数',
+                label: tr('学习天数'),
                 value: '$_totalStudyDays',
-                unit: '天',
+                unit: tr('天'),
               ),
             ],
           ),

@@ -11,3 +11,5 @@ flash_memo/temp_phrases_for_default.json
 flash_memo/scripts/oxford3000_batch*.tsv
 flash_memo/scripts/missing_words_*.json
 flash_memo/scripts/oxford3000_generator.py
+icon_work/
+*.miora

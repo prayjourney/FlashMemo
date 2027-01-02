@@ -13,9 +13,10 @@ import '../../../data/repositories/word_repository.dart';
 import '../../../data/repositories/settings_repository.dart';
 import '../../../domain/providers/deck_provider.dart';
 import '../../../domain/services/tts_service.dart';
-import '../../../l10n/generated/app_localizations.dart';
+import '../../../core/utils/deck_display.dart';
 import '../../widgets/app_ui.dart';
 import '../../widgets/custom_action_sheet.dart';
+import '../../../../l10n/app_text.dart';
 
 /// 词典单词详情页
 /// 展示单词的音标、释义、例句，支持发音和加入单词本
@@ -81,8 +82,8 @@ class _WordDetailScreenState extends ConsumerState<WordDetailScreen> {
     // 过滤出可手动添加的单词本：排除默认、收藏、扩展
     final addableDecks = decks.where((deck) {
       if (deck.isDefault) return false;
-      if (deck.name == '收藏单词本') return false;
-      if (deck.name == '扩展单词本') return false;
+      if (isFavoriteDeck(deck)) return false;
+      if (isExtensionDeck(deck)) return false;
       return true;
     }).toList();
 
@@ -92,15 +93,15 @@ class _WordDetailScreenState extends ConsumerState<WordDetailScreen> {
       if (!mounted) return;
       await _addWordToDeck(newDeck);
       if (mounted) {
-        _showTip('已自动创建「我的单词本」并添加');
+        _showTip(tr('已自动创建「我的单词本」并添加'));
       }
       return;
     }
 
     showCustomActionSheet<void>(
       context: context,
-      title: '将「${widget.entry.word}」添加到',
-      message: '选择一个单词本',
+      title: tr('将「{word}」添加到', {'word': widget.entry.word}),
+      message: tr('选择一个单词本'),
       actions: addableDecks.map((deck) {
         return CustomActionSheetAction(
           onPressed: () async {
@@ -108,7 +109,7 @@ class _WordDetailScreenState extends ConsumerState<WordDetailScreen> {
             await _addWordToDeck(deck);
           },
           child: Text(
-            deck.name,
+            deckDisplayName(deck),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),
@@ -116,7 +117,7 @@ class _WordDetailScreenState extends ConsumerState<WordDetailScreen> {
       }).toList(),
       cancelButton: CustomActionSheetAction(
         onPressed: () => Navigator.pop(context),
-        child: const Text('取消'),
+        child: Text(tr('取消')),
       ),
     );
   }
@@ -132,7 +133,7 @@ class _WordDetailScreenState extends ConsumerState<WordDetailScreen> {
         (w) => w.term.toLowerCase() == widget.entry.word.toLowerCase(),
       );
       if (isDuplicate) {
-        if (mounted) _showTip('该单词本中已存在「${widget.entry.word}」');
+        if (mounted) _showTip(tr('该单词本中已存在「{word}」', {'word': widget.entry.word}));
         return;
       }
 
@@ -151,7 +152,7 @@ class _WordDetailScreenState extends ConsumerState<WordDetailScreen> {
       );
 
       if (wordId <= 0) {
-        if (mounted) _showTip('添加失败，请重试');
+        if (mounted) _showTip(tr('添加失败，请重试'));
         return;
       }
 
@@ -162,15 +163,13 @@ class _WordDetailScreenState extends ConsumerState<WordDetailScreen> {
       await _deckRepository.updateWordCount(deck.id);
 
       if (mounted) {
-        final displayName = deck.isDefault
-            ? (AppLocalizations.of(context)?.defaultDeck ?? deck.name)
-            : deck.name;
-        _showTip('已添加到「$displayName」');
+        final displayName = deckDisplayName(deck);
+        _showTip(tr('已添加到「{deck}」', {'deck': displayName}));
         deckNotifier.loadDecks();
       }
     } catch (e, stackTrace) {
       AppLogger.e('添加单词失败', error: e, stackTrace: stackTrace);
-      if (mounted) _showTip('添加失败，请重试');
+      if (mounted) _showTip(tr('添加失败，请重试'));
     }
   }
 
@@ -227,7 +226,7 @@ class _WordDetailScreenState extends ConsumerState<WordDetailScreen> {
     final hasExample = entry.example?.isNotEmpty == true;
 
     return AppSubPageScaffold(
-      title: '单词详情',
+      title: tr('单词详情'),
       trailing: AppCircleButton(
         icon: CupertinoIcons.add,
         onTap: _showAddToDeckDialog,
@@ -242,7 +241,7 @@ class _WordDetailScreenState extends ConsumerState<WordDetailScreen> {
 
             // 释义
             if (definition.isNotEmpty) ...[
-              const AppSectionHeader('释义'),
+              AppSectionHeader(tr('释义')),
               AppCard(
                 padding: const EdgeInsets.all(16),
                 child: SizedBox(
@@ -260,7 +259,7 @@ class _WordDetailScreenState extends ConsumerState<WordDetailScreen> {
 
             // 例句
             if (hasExample) ...[
-              const AppSectionHeader('例句'),
+              AppSectionHeader(tr('例句')),
               AppCard(
                 padding: const EdgeInsets.all(16),
                 child: Row(
@@ -317,7 +316,7 @@ class _WordDetailScreenState extends ConsumerState<WordDetailScreen> {
                       ClipboardData(text: widget.entry.word),
                     );
                     if (mounted) {
-                      _showCopyTip(context, '已复制「${widget.entry.word}」');
+                      _showCopyTip(context, tr('已复制「{text}」', {'text': widget.entry.word}));
                     }
                   },
                   child: Text(
@@ -448,7 +447,7 @@ class _WordDetailScreenState extends ConsumerState<WordDetailScreen> {
           child: Text(
             hasPhonetic
                 ? formatPhonetic(phonetic, ref.watch(phoneticDisplayProvider))
-                : '点击朗读',
+                : tr('点击朗读'),
             style: TextStyle(
               fontSize: 15,
               color: hasPhonetic ? accent : AppTheme.textTertiary(context),

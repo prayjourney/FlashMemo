@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/theme/animation_config_provider.dart';
 import '../../core/theme/app_theme.dart';
 import 'app_ui.dart';
+import '../../../l10n/app_text.dart';
 
 /// 答案评级按钮组
 /// 4 档评级：完全不会 / 模糊 / 记得 / 完美掌握
@@ -19,28 +20,28 @@ class RatingButtons extends ConsumerWidget {
     this.onRating,
   });
 
-  static const List<Map<String, dynamic>> _ratings = [
+  List<Map<String, dynamic>> get _ratings => [
     {
       'key': 'again',
-      'label': '完全不会',
+      'label': tr('完全不会'),
       'quality': 1,
       'color': AppTheme.red,
     },
     {
       'key': 'hard',
-      'label': '模糊',
+      'label': tr('模糊'),
       'quality': 2,
       'color': AppTheme.orange,
     },
     {
       'key': 'good',
-      'label': '记得',
+      'label': tr('记得'),
       'quality': 4,
       'color': AppTheme.green,
     },
     {
       'key': 'easy',
-      'label': '完美',
+      'label': tr('完美'),
       'quality': 5,
       'color': AppTheme.blue,
     },

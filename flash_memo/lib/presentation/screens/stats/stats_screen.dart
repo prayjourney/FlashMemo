@@ -13,6 +13,7 @@ import '../../widgets/charts/trend_line_chart.dart';
 import '../../widgets/charts/weekly_bar_chart.dart';
 import '../../widgets/study_report_card.dart';
 import '../../../domain/services/share_report_service.dart';
+import '../../../../l10n/app_text.dart';
 
 /// 统计页面
 /// 展示学习数据统计：今日概况、打卡热力图、学习趋势
@@ -101,9 +102,9 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
     final hours = seconds ~/ 3600;
     final minutes = (seconds % 3600) ~/ 60;
     if (hours > 0) {
-      return '$hours小时$minutes分';
+      return tr('{hours}小时{minutes}分', {'hours': '$hours', 'minutes': '$minutes'});
     }
-    return '$minutes分钟';
+    return tr('{minutes}分钟', {'minutes': '$minutes'});
   }
 
   @override
@@ -113,7 +114,7 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
     final todayLog = _getTodayLog();
 
     return AppSubPageScaffold(
-      title: '统计',
+      title: tr('统计'),
       trailing: AppCircleButton(
         icon: CupertinoIcons.share,
         onTap: _isLoading ? null : _showShareOptions,
@@ -128,22 +129,22 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const AppSectionHeader(
-                      '打卡日历',
+                    AppSectionHeader(
+                      tr('打卡日历'),
                       padding: EdgeInsets.fromLTRB(4, 4, 4, 8),
                     ),
                     _buildHeatmap(theme, isLight),
-                    const AppSectionHeader('今日学习'),
+                    AppSectionHeader(tr('今日学习')),
                     _buildTodayCard(theme, isLight, todayLog),
-                    const AppSectionHeader('累计数据'),
+                    AppSectionHeader(tr('累计数据')),
                     _buildSummaryGrid(theme, isLight),
-                    const AppSectionHeader('近 7 天趋势'),
+                    AppSectionHeader(tr('近 7 天趋势')),
                     _buildWeeklyBarChart(),
-                    const AppSectionHeader('近 7 天学习时长'),
+                    AppSectionHeader(tr('近 7 天学习时长')),
                     _buildDurationChart(),
-                    const AppSectionHeader('近 30 天趋势'),
+                    AppSectionHeader(tr('近 30 天趋势')),
                     _buildMonthlyLineChart(),
-                    const AppSectionHeader('掌握度分布'),
+                    AppSectionHeader(tr('掌握度分布')),
                     _buildMasteryPieChart(),
                   ],
                 ),
@@ -161,21 +162,21 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
           _buildTodayStat(
             theme,
             icon: CupertinoIcons.book_fill,
-            label: '新学',
+            label: tr('新学'),
             value: '${log?.wordsNew ?? 0}',
             color: AppTheme.green,
           ),
           _buildTodayStat(
             theme,
             icon: CupertinoIcons.arrow_2_circlepath,
-            label: '复习',
+            label: tr('复习'),
             value: '${log?.wordsReviewed ?? 0}',
             color: AppTheme.blue,
           ),
           _buildTodayStat(
             theme,
             icon: CupertinoIcons.time,
-            label: '时长',
+            label: tr('时长'),
             value: _formatDuration(log?.durationSeconds ?? 0),
             color: AppTheme.orange,
           ),
@@ -221,10 +222,10 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
       padding: const EdgeInsets.symmetric(vertical: 18, horizontal: 6),
       child: Row(
         children: [
-          _buildSummaryItem(theme, label: '累计学习', value: '$_totalWords', unit: '词'),
-          _buildSummaryItem(theme, label: '总时长', value: _formatTotalDuration(_totalDurationSeconds), unit: ''),
-          _buildSummaryItem(theme, label: '学习天数', value: '$_totalStudyDays', unit: '天'),
-          _buildSummaryItem(theme, label: '连续打卡', value: '$_streakDays', unit: '天'),
+          _buildSummaryItem(theme, label: tr('累计学习'), value: '$_totalWords', unit: tr('词')),
+          _buildSummaryItem(theme, label: tr('总时长'), value: _formatTotalDuration(_totalDurationSeconds), unit: ''),
+          _buildSummaryItem(theme, label: tr('学习天数'), value: '$_totalStudyDays', unit: tr('天')),
+          _buildSummaryItem(theme, label: tr('连续打卡'), value: '$_streakDays', unit: tr('天')),
         ],
       ),
     );
@@ -288,9 +289,9 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              _buildLegendItem(AppTheme.green, '新学'),
+              _buildLegendItem(AppTheme.green, tr('新学')),
               const SizedBox(width: 20),
-              _buildLegendItem(AppTheme.blue, '复习'),
+              _buildLegendItem(AppTheme.blue, tr('复习')),
             ],
           ),
         ],
@@ -387,7 +388,7 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
     const alphas = [0.0, 0.22, 0.42, 0.68, 0.92];
     final emptyColor = isLight ? const Color(0xFFEDEDF0) : const Color(0xFF262628);
     final studiedDays = days.where((d) => d.count > 0).length;
-    const weekdays = ['一', '二', '三', '四', '五', '六', '日'];
+    final weekdays = [tr('一'), tr('二'), tr('三'), tr('四'), tr('五'), tr('六'), tr('日')];
 
     final cells = <Widget>[];
     for (int i = 0; i < firstWeekday - 1; i++) {
@@ -402,7 +403,7 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
           ? Colors.white
           : (level == 0 ? AppTheme.textTertiary(context) : primaryColor);
       cells.add(Tooltip(
-        message: '${day.date.month}月${day.date.day}日 · ${day.count}个单词',
+        message: tr('{month}月{day}日 · {count}个单词', {'month': '${day.date.month}', 'day': '${day.date.day}', 'count': '${day.count}'}),
         preferBelow: false,
         child: Container(
           margin: const EdgeInsets.all(2.5),
@@ -441,12 +442,12 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
             children: [
               Expanded(
                 child: Text(
-                  '$year年$month月',
+                  tr('{year}年{month}月', {'year': '$year', 'month': '$month'}),
                   style: theme.textTheme.titleMedium,
                 ),
               ),
               Text(
-                '本月打卡 $studiedDays 天',
+                tr('本月打卡 {days} 天', {'days': '$studiedDays'}),
                 style: theme.textTheme.labelSmall?.copyWith(
                   color: AppTheme.textSecondary(context),
                 ),
@@ -482,7 +483,7 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
             mainAxisAlignment: MainAxisAlignment.end,
             children: [
               Text(
-                '少',
+                tr('少'),
                 style: theme.textTheme.labelSmall?.copyWith(
                   fontSize: 10,
                   color: AppTheme.textTertiary(context),
@@ -503,7 +504,7 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
                 ),
               const SizedBox(width: 3),
               Text(
-                '多',
+                tr('多'),
                 style: theme.textTheme.labelSmall?.copyWith(
                   fontSize: 10,
                   color: AppTheme.textTertiary(context),
@@ -521,8 +522,8 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
     showAppSheet<void>(
       context,
       builder: (sheetContext) => AppSheetSurface(
-        title: '分享学习报告',
-        subtitle: '生成精美的学习数据卡片，分享给好友',
+        title: tr('分享学习报告'),
+        subtitle: tr('生成精美的学习数据卡片，分享给好友'),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -535,8 +536,8 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
                       icon: CupertinoIcons.calendar,
                       color: AppTheme.blue,
                     ),
-                    title: '本周学习报告',
-                    subtitle: '近 7 天学习数据',
+                    title: tr('本周学习报告'),
+                    subtitle: tr('近 7 天学习数据'),
                     onTap: () {
                       Navigator.pop(sheetContext);
                       _previewWeeklyReport();
@@ -548,8 +549,8 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
                       icon: CupertinoIcons.calendar_today,
                       color: AppTheme.purple,
                     ),
-                    title: '本月学习报告',
-                    subtitle: '近 30 天学习数据',
+                    title: tr('本月学习报告'),
+                    subtitle: tr('近 30 天学习数据'),
                     onTap: () {
                       Navigator.pop(sheetContext);
                       _previewMonthlyReport();
@@ -580,10 +581,15 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
 
     final now = DateTime.now();
     final start = now.subtract(const Duration(days: 6));
-    final rangeLabel = '${start.month}月${start.day}日-${now.month}月${now.day}日';
+    final rangeLabel = tr('{sm}月{sd}日-{em}月{ed}日', {
+      'sm': '${start.month}',
+      'sd': '${start.day}',
+      'em': '${now.month}',
+      'ed': '${now.day}',
+    });
 
     await _showReportPreview(
-      periodLabel: '$rangeLabel 学习报告',
+      periodLabel: tr('{range} 学习报告', {'range': rangeLabel}),
       totalWords: weeklyWords,
       durationSeconds: weeklyDuration,
       streakDays: _streakDays,
@@ -607,10 +613,15 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
 
     final now = DateTime.now();
     final start = now.subtract(const Duration(days: 29));
-    final rangeLabel = '${start.month}月${start.day}日-${now.month}月${now.day}日';
+    final rangeLabel = tr('{sm}月{sd}日-{em}月{ed}日', {
+      'sm': '${start.month}',
+      'sd': '${start.day}',
+      'em': '${now.month}',
+      'ed': '${now.day}',
+    });
 
     await _showReportPreview(
-      periodLabel: '$rangeLabel 学习报告',
+      periodLabel: tr('{range} 学习报告', {'range': rangeLabel}),
       totalWords: monthlyWords,
       durationSeconds: monthlyDuration,
       streakDays: _streakDays,
@@ -661,7 +672,7 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
                   SizedBox(
                     width: 140,
                     child: AppSecondaryButton(
-                      label: '保存图片',
+                      label: tr('保存图片'),
                       icon: CupertinoIcons.arrow_down_doc,
                       height: 44,
                       onPressed: () async {
@@ -676,7 +687,7 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
                         );
                         if (path != null && context.mounted) {
                           ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(content: Text('已保存到: $path')),
+                            SnackBar(content: Text(tr('已保存到: {path}', {'path': path}))),
                           );
                         }
                       },
@@ -686,7 +697,7 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
                   SizedBox(
                     width: 120,
                     child: AppPrimaryButton(
-                      label: '分享',
+                      label: tr('分享'),
                       icon: CupertinoIcons.share,
                       height: 44,
                       onPressed: () async {
@@ -709,7 +720,7 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
               TextButton(
                 onPressed: () => Navigator.pop(context),
                 child: Text(
-                  '关闭',
+                  tr('关闭'),
                   style: theme.textTheme.labelLarge?.copyWith(
                     color: Colors.white.withValues(alpha: 0.75),
                   ),

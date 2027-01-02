@@ -112,7 +112,10 @@ class ThemeNotifier extends StateNotifier<ThemeState> {
     if (brightness == Brightness.dark) {
       return AppTheme.darkTheme(state.accentColor);
     }
-    return AppTheme.lightTheme(state.accentColor);
+    return AppTheme.lightTheme(
+      state.accentColor,
+      minimal: state.themeMode == AppThemeMode.minimal,
+    );
   }
 
   /// 获取当前 CupertinoThemeData

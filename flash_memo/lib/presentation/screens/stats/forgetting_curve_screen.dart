@@ -9,6 +9,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/logger.dart';
 import '../../../data/repositories/review_repository.dart';
 import '../../widgets/app_ui.dart';
+import '../../../../l10n/app_text.dart';
 
 /// 遗忘曲线可视化页面
 /// 展示艾宾浩斯遗忘曲线理论、SM-2 间隔增长、以及用户实际记忆状态
@@ -57,7 +58,7 @@ class _ForgettingCurveScreenState extends ConsumerState<ForgettingCurveScreen> {
     final theme = Theme.of(context);
 
     return AppSubPageScaffold(
-      title: '遗忘曲线',
+      title: tr('遗忘曲线'),
       body: _isLoading
           ? const Center(child: CupertinoActivityIndicator())
           : RefreshIndicator(
@@ -68,24 +69,24 @@ class _ForgettingCurveScreenState extends ConsumerState<ForgettingCurveScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const AppSectionHeader(
-                      '记忆概览',
+                    AppSectionHeader(
+                      tr('记忆概览'),
                       padding: EdgeInsets.fromLTRB(4, 4, 4, 8),
                     ),
                     _buildHealthCard(theme, true),
 
-                    const AppSectionHeader('艾宾浩斯遗忘曲线'),
-                    _buildSubtitle(theme, '记忆保留率随时间的自然衰退规律'),
+                    AppSectionHeader(tr('艾宾浩斯遗忘曲线')),
+                    _buildSubtitle(theme, tr('记忆保留率随时间的自然衰退规律')),
                     const SizedBox(height: 10),
                     _buildForgettingCurveChart(theme, true),
 
-                    const AppSectionHeader('SM-2 间隔增长'),
-                    _buildSubtitle(theme, '每次正确复习后，下次复习间隔的增长趋势'),
+                    AppSectionHeader(tr('SM-2 间隔增长')),
+                    _buildSubtitle(theme, tr('每次正确复习后，下次复习间隔的增长趋势')),
                     const SizedBox(height: 10),
                     _buildIntervalGrowthChart(theme, true),
 
-                    const AppSectionHeader('单词间隔分布'),
-                    _buildSubtitle(theme, '你的单词按复习间隔的分组统计'),
+                    AppSectionHeader(tr('单词间隔分布')),
+                    _buildSubtitle(theme, tr('你的单词按复习间隔的分组统计')),
                     const SizedBox(height: 10),
                     _buildIntervalDistributionChart(theme, true),
                   ],
@@ -138,16 +139,16 @@ class _ForgettingCurveScreenState extends ConsumerState<ForgettingCurveScreen> {
               Expanded(
                 child: _buildHealthItem(
                   theme,
-                  label: '记忆健康度',
+                  label: tr('记忆健康度'),
                   value: '${healthScore.toInt()}',
-                  unit: '分',
+                  unit: tr('分'),
                   color: healthColor,
                 ),
               ),
               Expanded(
                 child: _buildHealthItem(
                   theme,
-                  label: '平均简易度',
+                  label: tr('平均简易度'),
                   value: avgEaseFactor.toStringAsFixed(2),
                   unit: '',
                   color: theme.colorScheme.primary,
@@ -156,9 +157,9 @@ class _ForgettingCurveScreenState extends ConsumerState<ForgettingCurveScreen> {
               Expanded(
                 child: _buildHealthItem(
                   theme,
-                  label: '平均间隔',
+                  label: tr('平均间隔'),
                   value: avgInterval.toStringAsFixed(0),
-                  unit: '天',
+                  unit: tr('天'),
                   color: AppTheme.indigo,
                 ),
               ),
@@ -175,18 +176,18 @@ class _ForgettingCurveScreenState extends ConsumerState<ForgettingCurveScreen> {
               Expanded(
                 child: _buildHealthItem(
                   theme,
-                  label: '总单词数',
+                  label: tr('总单词数'),
                   value: '$totalWords',
-                  unit: '词',
+                  unit: tr('词'),
                   color: theme.colorScheme.primary,
                 ),
               ),
               Expanded(
                 child: _buildHealthItem(
                   theme,
-                  label: '成熟单词',
+                  label: tr('成熟单词'),
                   value: '$matureWords',
-                  unit: '词',
+                  unit: tr('词'),
                   color: AppTheme.green,
                 ),
               ),
@@ -274,10 +275,10 @@ class _ForgettingCurveScreenState extends ConsumerState<ForgettingCurveScreen> {
                     getTooltipItems: (touchedSpots) {
                       return touchedSpots.map((spot) {
                         final label = spot.barIndex == 0
-                            ? '弱记忆'
+                            ? tr('弱记忆')
                             : spot.barIndex == 1
-                                ? '普通记忆'
-                                : '强记忆';
+                                ? tr('普通记忆')
+                                : tr('强记忆');
                         return LineTooltipItem(
                           '第${spot.x.toInt()}天\n$label: ${(spot.y * 100).toStringAsFixed(0)}%',
                           theme.textTheme.labelSmall?.copyWith(
@@ -328,7 +329,7 @@ class _ForgettingCurveScreenState extends ConsumerState<ForgettingCurveScreen> {
                         return Padding(
                           padding: const EdgeInsets.only(top: 4),
                           child: Text(
-                            '${value.toInt()}天',
+                            tr('{count}天', {'count': '${value.toInt()}'}),
                             style: theme.textTheme.bodySmall?.copyWith(
                               fontSize: 10,
                             ),
@@ -388,11 +389,11 @@ class _ForgettingCurveScreenState extends ConsumerState<ForgettingCurveScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              _buildLegendItem(secondaryColor.withValues(alpha: 0.5), '弱记忆 (S=1)'),
+              _buildLegendItem(secondaryColor.withValues(alpha: 0.5), tr('弱记忆 (S=1)')),
               const SizedBox(width: 16),
-              _buildLegendItem(color, '普通记忆 (S=3)'),
+              _buildLegendItem(color, tr('普通记忆 (S=3)')),
               const SizedBox(width: 16),
-              _buildLegendItem(tertiaryColor.withValues(alpha: 0.6), '强记忆 (S=7)'),
+              _buildLegendItem(tertiaryColor.withValues(alpha: 0.6), tr('强记忆 (S=7)')),
             ],
           ),
           const SizedBox(height: 8),
@@ -593,14 +594,14 @@ class _ForgettingCurveScreenState extends ConsumerState<ForgettingCurveScreen> {
             children: [
               _buildLegendItem(
                 AppTheme.red.withValues(alpha: 0.5),
-                'EF=2.0 (困难)',
+                tr('EF=2.0 (困难)'),
               ),
               const SizedBox(width: 16),
-              _buildLegendItem(color, 'EF=2.5 (默认)'),
+              _buildLegendItem(color, tr('EF=2.5 (默认)')),
               const SizedBox(width: 16),
               _buildLegendItem(
                 AppTheme.green.withValues(alpha: 0.6),
-                'EF=3.0 (轻松)',
+                tr('EF=3.0 (轻松)'),
               ),
             ],
           ),
@@ -615,20 +616,20 @@ class _ForgettingCurveScreenState extends ConsumerState<ForgettingCurveScreen> {
     final color = theme.colorScheme.primary;
 
     if (_intervalDistribution.isEmpty) {
-      return const AppCard(
+      return AppCard(
         padding: EdgeInsets.all(40),
-        child: Center(child: Text('暂无数据')),
+        child: Center(child: Text(tr('暂无数据'))),
       );
     }
 
     // 定义顺序和标签
     final orderedKeys = ['new', '1d', '7d', '30d', '30d+'];
     final labels = {
-      'new': '新词',
-      '1d': '1天内',
-      '7d': '1-7天',
-      '30d': '7-30天',
-      '30d+': '30天+',
+      'new': tr('新词'),
+      '1d': tr('1天内'),
+      '7d': tr('1-7天'),
+      '30d': tr('7-30天'),
+      '30d+': tr('30天+'),
     };
 
     final maxCount = _intervalDistribution.values.reduce((a, b) => a > b ? a : b);

@@ -18,6 +18,22 @@ class AppRadius {
   static const double pill = 999;
 }
 
+/// 简约模式标记（挂在 ThemeData.extensions 上，供卡片阴影/按钮等统一读取）
+class AppFlatTheme extends ThemeExtension<AppFlatTheme> {
+  final bool flat;
+
+  const AppFlatTheme({this.flat = false});
+
+  @override
+  AppFlatTheme copyWith({bool? flat}) => AppFlatTheme(flat: flat ?? this.flat);
+
+  @override
+  AppFlatTheme lerp(ThemeExtension<AppFlatTheme>? other, double t) {
+    if (other is! AppFlatTheme) return this;
+    return t < 0.5 ? this : other;
+  }
+}
+
 /// 间距尺度（4 的倍数）
 class AppSpacing {
   AppSpacing._();
@@ -130,8 +146,12 @@ class AppTheme {
       isLight(context) ? lightHairline : darkHairline;
 
   /// 卡片投影：明亮模式极轻投影，暗黑模式不投影（靠表面色区分）
+  /// 简约模式同样不投影，走扁平风格
   static List<BoxShadow> cardShadow(BuildContext context) {
     if (!isLight(context)) return const [];
+    if (Theme.of(context).extension<AppFlatTheme>()?.flat ?? false) {
+      return const [];
+    }
     return const [
       BoxShadow(
         color: Color(0x0A000000),
@@ -150,13 +170,15 @@ class AppTheme {
   // ---------------------------------------------------------------------------
 
   /// 获取明亮模式主题
-  static ThemeData lightTheme(String accentColorKey) {
+  /// [minimal] 为 true 时启用简约风格（无卡片投影 + 主按钮改用浅底强调色）
+  static ThemeData lightTheme(String accentColorKey, {bool minimal = false}) {
     final accentColor = accentColors[accentColorKey] ?? accentColors['blue']!;
 
     return ThemeData(
       useMaterial3: true,
       fontFamily: getFontFamily(),
       brightness: Brightness.light,
+      extensions: minimal ? const [AppFlatTheme(flat: true)] : null,
       colorScheme: ColorScheme.light(
         primary: accentColor,
         secondary: accentColor,

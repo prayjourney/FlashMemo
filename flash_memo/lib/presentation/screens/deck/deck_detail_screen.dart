@@ -6,14 +6,17 @@ import '../../../core/providers/phonetic_display_provider.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/logger.dart';
 import '../../../data/models/deck_model.dart';
-import '../../../l10n/generated/app_localizations.dart';
+import '../../../core/utils/deck_display.dart';
 import '../../../data/models/word_model.dart';
+import '../../../data/models/study_session_pause.dart';
+import '../../../data/repositories/deck_repository.dart';
+import '../../../data/repositories/review_repository.dart';
 import '../../../data/repositories/settings_repository.dart';
 import '../../../data/repositories/word_repository.dart';
 import '../../../domain/providers/deck_provider.dart';
 import '../../../domain/services/tts_service.dart';
+import '../study/flashcard_screen.dart';
 import '../study/quick_review_screen.dart';
-import '../study/study_setup_screen.dart';
 import 'batch_add_words_screen.dart';
 import 'word_edit_screen.dart';
 import 'word_note_screen.dart';
@@ -24,6 +27,7 @@ import '../../widgets/app_ui.dart';
 import '../../widgets/custom_action_sheet.dart';
 import '../../widgets/empty_state_widget.dart';
 import '../../../data/repositories/dictionary_repository.dart';
+import '../../../../l10n/app_text.dart';
 
 /// 单词本详情页面
 /// 展示单词本信息和单词列表
@@ -49,7 +53,7 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
   String _ttsVoice = 'us';
 
   /// 判断当前单词本是否为收藏单词本
-  bool get _isFavoriteDeck => widget.deck.name == '收藏单词本';
+  bool get _isFavoriteDeck => isFavoriteDeck(widget.deck);
 
   /// 判断当前单词本是否为默认单词本
   bool get _isDefaultDeck => widget.deck.isDefault;
@@ -178,10 +182,114 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
     }
   }
 
-  void _openStudySetup() {
+  /// 从当前单词本直接开始学习，不再经过学习计划/选词页
+  Future<void> _startStudy() async {
+    final reviewRepository = ReviewRepository();
+    final settingsRepository = SettingsRepository();
+
+    // 保留未完成的暂停会话提示，避免重复学习或丢失进度
+    try {
+      final pauseJson = await settingsRepository.getSetting('study_session_pause');
+      if (pauseJson != null && pauseJson.isNotEmpty) {
+        final pause = StudySessionPauseModel.fromJsonString(pauseJson);
+        if (!pause.isExpired && pause.remainingCount > 0 && mounted) {
+          _showResumeDialog(pause);
+          return;
+        }
+      }
+    } catch (e, stackTrace) {
+      AppLogger.e('检查暂停会话失败', error: e, stackTrace: stackTrace);
+    }
+
+    final dueCount = await reviewRepository.getDueCount(widget.deck.id);
+    final isDefaultDeck = widget.deck.isDefault;
+    final difficultySetting = await settingsRepository
+        .getSettingWithDefault('study_plan_difficulty_level');
+    final level = int.tryParse(difficultySetting.isNotEmpty
+        ? difficultySetting
+        : await settingsRepository.getSettingWithDefault('word_difficulty_level')) ?? 1;
+    final (minCefr, maxCefr) = switch (level) {
+      1 => (1, 2),
+      2 => (3, 4),
+      3 => (5, 6),
+      _ => (1, 2),
+    };
+    final availableNew = await reviewRepository.getNewWordCount(
+      widget.deck.id,
+      minCefr: isDefaultDeck ? null : minCefr,
+      maxCefr: isDefaultDeck ? null : maxCefr,
+    );
+    if (!mounted) return;
     Navigator.push(
       context,
-      MaterialPageRoute(builder: (_) => StudySetupScreen(deck: widget.deck)),
+      MaterialPageRoute(
+        builder: (_) => FlashcardScreen(
+          deck: widget.deck,
+          newWordCount: availableNew > 10 ? 10 : availableNew,
+          reviewCount: dueCount,
+        ),
+      ),
+    ).then((_) => _loadWords());
+  }
+
+  void _showResumeDialog(StudySessionPauseModel pause) {
+    final percent = (pause.progress * 100).round();
+    showAppSheet<void>(
+      context,
+      isDismissible: false,
+      enableDrag: false,
+      builder: (sheetContext) {
+        return AppSheetSurface(
+          title: tr('继续上次学习？'),
+          subtitle: tr('上次学习完成了 {percent}%，还剩 {remaining} 个单词', {'percent': '$percent', 'remaining': '${pause.remainingCount}'}),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const SizedBox(height: 6),
+              AppProgressBar(value: pause.progress, height: 8),
+              const SizedBox(height: 22),
+              Row(
+                children: [
+                  Expanded(
+                    child: AppSecondaryButton(
+                      label: tr('重新开始'),
+                      onPressed: () async {
+                        Navigator.pop(sheetContext);
+                        await SettingsRepository().setSetting('study_session_pause', '');
+                        if (mounted) _startStudy();
+                      },
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: AppPrimaryButton(
+                      label: tr('继续学习'),
+                      height: 50,
+                      onPressed: () async {
+                        Navigator.pop(sheetContext);
+                        final deck = await DeckRepository().getDeckById(pause.deckId);
+                        if (deck != null && mounted) {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => FlashcardScreen(
+                                deck: deck,
+                                newWordCount: pause.newWordCount,
+                                reviewCount: pause.reviewCount,
+                                resumeData: pause,
+                              ),
+                            ),
+                          ).then((_) => _loadWords());
+                        }
+                      },
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        );
+      },
     );
   }
 
@@ -189,7 +297,7 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
     Navigator.push(
       context,
       MaterialPageRoute(builder: (_) => QuickReviewScreen(deck: widget.deck)),
-    );
+    ).then((_) => _loadWords());
   }
 
   @override
@@ -201,9 +309,7 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
         : AppTheme.accentColors.values.elementAt(
             widget.deck.color % AppTheme.accentColors.length,
           );
-    final deckTitle = widget.deck.isDefault
-        ? (AppLocalizations.of(context)?.defaultDeck ?? widget.deck.name)
-        : (_isFavoriteDeck ? '收藏单词本' : widget.deck.name);
+    final deckTitle = deckDisplayName(widget.deck);
 
     return AppSubPageScaffold(
       title: deckTitle,
@@ -253,7 +359,7 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
                               ),
                             ),
                             Text(
-                              '$_totalCount 词',
+                              tr('{count} 词', {'count': '$_totalCount'}),
                               style: theme.textTheme.bodySmall,
                             ),
                           ],
@@ -263,7 +369,7 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
                           Padding(
                             padding: const EdgeInsets.only(top: 4),
                             child: Text(
-                              widget.deck.description!,
+                              deckDisplayDescription(widget.deck),
                               style: theme.textTheme.bodySmall?.copyWith(
                                 color: AppTheme.textSecondary(context),
                               ),
@@ -283,15 +389,15 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
               children: [
                 Expanded(
                   child: AppPrimaryButton(
-                    label: '开始学习',
+                    label: tr('开始学习'),
                     icon: CupertinoIcons.play_fill,
-                    onPressed: _words.isEmpty ? null : _openStudySetup,
+                    onPressed: _words.isEmpty ? null : _startStudy,
                   ),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
                   child: AppTonalButton(
-                    label: '随机复习',
+                    label: tr('随机复习'),
                     icon: CupertinoIcons.shuffle,
                     color: accentColor,
                     onPressed: _words.isEmpty ? null : _openQuickReview,
@@ -315,7 +421,7 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
               textInputAction: TextInputAction.search,
               style: theme.textTheme.bodyLarge?.copyWith(fontSize: 15),
               decoration: InputDecoration(
-                hintText: '搜索单词...',
+                hintText: tr('搜索单词...'),
                 fillColor: AppTheme.surface(context),
                 prefixIcon: Icon(
                   CupertinoIcons.search,
@@ -352,7 +458,7 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
                 Expanded(
                   child: Text(
                     _searchController.text.isNotEmpty
-                        ? '${_words.length} 个结果'
+                        ? tr('{count} 个结果', {'count': '${_words.length}'})
                         : _getFilterLabel(),
                     style: theme.textTheme.bodySmall,
                   ),
@@ -435,35 +541,35 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
   String _getFilterLabel() {
     switch (_currentFilter) {
       case 'starred':
-        return '$_starredCount 个星标';
+        return tr('{count} 个星标', {'count': '$_starredCount'});
       case 'noted':
-        return '${_words.length} 个笔记';
+        return tr('{count} 个笔记', {'count': '${_words.length}'});
       case 'beginner':
-        return '${_words.length} 个初级';
+        return tr('{count} 个初级', {'count': '${_words.length}'});
       case 'intermediate':
-        return '${_words.length} 个中级';
+        return tr('{count} 个中级', {'count': '${_words.length}'});
       case 'advanced':
-        return '${_words.length} 个高级';
+        return tr('{count} 个高级', {'count': '${_words.length}'});
       default:
-        return '$_totalCount 个单词';
+        return tr('{count} 个单词', {'count': '$_totalCount'});
     }
   }
 
   String _getFilterButtonLabel() {
     switch (_currentFilter) {
-      case 'starred': return '星标';
-      case 'noted': return '笔记';
-      case 'beginner': return '初级';
-      case 'intermediate': return '中级';
-      case 'advanced': return '高级';
-      default: return '筛选';
+      case 'starred': return tr('星标');
+      case 'noted': return tr('笔记');
+      case 'beginner': return tr('初级');
+      case 'intermediate': return tr('中级');
+      case 'advanced': return tr('高级');
+      default: return tr('筛选');
     }
   }
 
   void _showFilterPicker(BuildContext context) {
     showCustomActionSheet<void>(
       context: context,
-      title: '筛选单词',
+      title: tr('筛选单词'),
       actions: [
         CustomActionSheetAction(
           onPressed: () {
@@ -471,7 +577,7 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
             setState(() => _currentFilter = 'all');
             _performSearch(_searchController.text);
           },
-          child: const Text('全部'),
+          child: Text(tr('全部')),
         ),
         CustomActionSheetAction(
           onPressed: () {
@@ -479,7 +585,7 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
             setState(() => _currentFilter = 'starred');
             _performSearch(_searchController.text);
           },
-          child: const Text('星标'),
+          child: Text(tr('星标')),
         ),
         CustomActionSheetAction(
           onPressed: () {
@@ -487,7 +593,7 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
             setState(() => _currentFilter = 'noted');
             _performSearch(_searchController.text);
           },
-          child: const Text('笔记'),
+          child: Text(tr('笔记')),
         ),
         CustomActionSheetAction(
           onPressed: () {
@@ -495,7 +601,7 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
             setState(() => _currentFilter = 'beginner');
             _performSearch(_searchController.text);
           },
-          child: const Text('初级 (A1-A2)'),
+          child: Text(tr('初级 (A1-A2)')),
         ),
         CustomActionSheetAction(
           onPressed: () {
@@ -503,7 +609,7 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
             setState(() => _currentFilter = 'intermediate');
             _performSearch(_searchController.text);
           },
-          child: const Text('中级 (B1-B2)'),
+          child: Text(tr('中级 (B1-B2)')),
         ),
         CustomActionSheetAction(
           onPressed: () {
@@ -511,12 +617,12 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
             setState(() => _currentFilter = 'advanced');
             _performSearch(_searchController.text);
           },
-          child: const Text('高级 (C1-C2)'),
+          child: Text(tr('高级 (C1-C2)')),
         ),
       ],
       cancelButton: CustomActionSheetAction(
         onPressed: () => Navigator.pop(context),
-        child: const Text('取消'),
+        child: Text(tr('取消')),
       ),
     );
   }
@@ -524,12 +630,12 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
   Widget _buildEmptyState(bool isSearching) {
     return EmptyStateWidget(
       icon: isSearching ? CupertinoIcons.search : CupertinoIcons.doc_text,
-      title: isSearching ? '未找到匹配单词' : '还没有单词',
+      title: isSearching ? tr('未找到匹配单词') : tr('还没有单词'),
       description: isSearching
-          ? '尝试其他关键词'
+          ? tr('尝试其他关键词')
           : (widget.deck.isDefault || widget.deck.isSystem)
-              ? '暂无单词'
-              : '点击右上角的 + 添加单词',
+              ? tr('暂无单词')
+              : tr('点击右上角的 + 添加单词'),
     );
   }
 
@@ -546,7 +652,7 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
   void _showAddWordMenu() {
     showCustomActionSheet<void>(
       context: context,
-      title: '添加单词',
+      title: tr('添加单词'),
       actions: [
         CustomActionSheetAction(
           onPressed: () async {
@@ -562,7 +668,7 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
               ref.read(deckListProvider.notifier).refreshWordCount(widget.deck.id);
             }
           },
-          child: const Text('添加单词'),
+          child: Text(tr('添加单词')),
         ),
         CustomActionSheetAction(
           onPressed: () async {
@@ -578,36 +684,36 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
               ref.read(deckListProvider.notifier).refreshWordCount(widget.deck.id);
             }
           },
-          child: const Text('批量添加'),
+          child: Text(tr('批量添加')),
         ),
       ],
       cancelButton: CustomActionSheetAction(
         onPressed: () => Navigator.pop(context),
-        child: const Text('取消'),
+        child: Text(tr('取消')),
       ),
     );
   }
 
   Future<void> _deleteWord(WordModel word) async {
     if (_isDefaultDeck) {
-      _showTip('默认单词本不支持删除单词');
+      _showTip(tr('默认单词本不支持删除单词'));
       return;
     }
 
     final confirmed = await showCustomActionSheet<bool>(
       context: context,
-      title: '删除单词',
-      message: '确定要删除这个单词吗？',
+      title: tr('删除单词'),
+      message: tr('确定要删除这个单词吗？'),
       actions: [
         CustomActionSheetAction(
           onPressed: () => Navigator.pop(context, true),
           isDestructive: true,
-          child: const Text('删除'),
+          child: Text(tr('删除')),
         ),
       ],
       cancelButton: CustomActionSheetAction(
         onPressed: () => Navigator.pop(context, false),
-        child: const Text('取消'),
+        child: Text(tr('取消')),
       ),
     );
 
@@ -728,7 +834,7 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
                               onTap: () async {
                                 await Clipboard.setData(ClipboardData(text: word.term));
                                 if (context.mounted) {
-                                  _showCopyToast(context, '已复制「${word.term}」');
+                                  _showCopyToast(context, tr('已复制「{text}」', {'text': word.term}));
                                 }
                               },
                               child: Text(
@@ -809,13 +915,13 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
                             ),
                           ),
                         // 释义
-                        _buildPreviewSection('释义', word.definition),
+                        _buildPreviewSection(tr('释义'), word.definition),
                         // 例句
                         if (word.exampleSentence != null && word.exampleSentence!.isNotEmpty)
-                          _buildPreviewSection('例句', word.exampleSentence!),
+                          _buildPreviewSection(tr('例句'), word.exampleSentence!),
                         // 笔记
                         if (word.note != null && word.note!.isNotEmpty)
-                          _buildPreviewSection('笔记', word.note!,
+                          _buildPreviewSection(tr('笔记'), word.note!,
                               accentColor: AppTheme.orange),
                         const SizedBox(height: 20),
                       ],
@@ -926,11 +1032,11 @@ Widget _buildPreviewPhoneticItem({
       buffer.writeln('💬 ${word.exampleSentence}');
     }
     if (word.note != null && word.note!.isNotEmpty) {
-      buffer.writeln('✏️ 笔记：${word.note}');
+      buffer.writeln(tr('✏️ 笔记：{note}', {'note': '${word.note}'}));
     }
     buffer.writeln('\n— 来自 闪卡单词');
 
-    Share.share(buffer.toString(), subject: '闪卡单词: ${word.term}');
+    Share.share(buffer.toString(), subject: tr('闪卡单词: {word}', {'word': word.term}));
   }
 }
 
@@ -1008,14 +1114,14 @@ class _WordListTile extends StatelessWidget {
             backgroundColor: AppTheme.green,
             foregroundColor: Colors.white,
             icon: CupertinoIcons.doc_text,
-            label: '笔记',
+            label: tr('笔记'),
           ),
           SlidableAction(
             onPressed: (_) => onEdit(),
             backgroundColor: AppTheme.blue,
             foregroundColor: Colors.white,
             icon: CupertinoIcons.pencil,
-            label: '编辑',
+            label: tr('编辑'),
           ),
           if (canDelete)
             SlidableAction(
@@ -1023,7 +1129,7 @@ class _WordListTile extends StatelessWidget {
               backgroundColor: AppTheme.red,
               foregroundColor: Colors.white,
               icon: CupertinoIcons.delete,
-              label: '删除',
+              label: tr('删除'),
             ),
         ],
       ),

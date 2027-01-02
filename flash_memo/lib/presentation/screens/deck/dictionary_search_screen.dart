@@ -14,11 +14,12 @@ import '../../../data/repositories/review_repository.dart';
 import '../../../data/repositories/search_history_repository.dart';
 import '../../../data/repositories/settings_repository.dart';
 import '../../../domain/providers/deck_provider.dart';
-import '../../../l10n/generated/app_localizations.dart';
+import '../../../core/utils/deck_display.dart';
 import '../../widgets/app_ui.dart';
 import '../../widgets/custom_action_sheet.dart';
 import '../../widgets/empty_state_widget.dart';
 import 'word_detail_screen.dart';
+import '../../../../l10n/app_text.dart';
 
 /// 内置词典搜索页面
 /// 支持前缀模糊搜索，点击结果进入详情页，长按可添加到指定单词本
@@ -159,7 +160,7 @@ class _DictionarySearchScreenState extends ConsumerState<DictionarySearchScreen>
       AppLogger.e('搜索异常', error: e, stackTrace: stackTrace);
       if (mounted) {
         setState(() {
-          _error = '搜索出错，请重试';
+          _error = tr('搜索出错，请重试');
           _isLoading = false;
         });
       }
@@ -174,8 +175,8 @@ class _DictionarySearchScreenState extends ConsumerState<DictionarySearchScreen>
     // 过滤出可手动添加的单词本：排除默认、收藏、扩展
     final addableDecks = decks.where((deck) {
       if (deck.isDefault) return false;
-      if (deck.name == '收藏单词本') return false;
-      if (deck.name == '扩展单词本') return false;
+      if (isFavoriteDeck(deck)) return false;
+      if (isExtensionDeck(deck)) return false;
       return true;
     }).toList();
 
@@ -185,15 +186,15 @@ class _DictionarySearchScreenState extends ConsumerState<DictionarySearchScreen>
       if (!mounted) return;
       await _addWordToDeck(entry, newDeck);
       if (mounted) {
-        _showTip('已自动创建「我的单词本」并添加');
+        _showTip(tr('已自动创建「我的单词本」并添加'));
       }
       return;
     }
 
     showCustomActionSheet<void>(
       context: context,
-      title: '将「${entry.word}」添加到',
-      message: '选择一个单词本',
+      title: tr('将「{word}」添加到', {'word': entry.word}),
+      message: tr('选择一个单词本'),
       actions: addableDecks.map((deck) {
         return CustomActionSheetAction(
           onPressed: () async {
@@ -201,7 +202,7 @@ class _DictionarySearchScreenState extends ConsumerState<DictionarySearchScreen>
             await _addWordToDeck(entry, deck);
           },
           child: Text(
-            deck.name,
+            deckDisplayName(deck),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),
@@ -209,7 +210,7 @@ class _DictionarySearchScreenState extends ConsumerState<DictionarySearchScreen>
       }).toList(),
       cancelButton: CustomActionSheetAction(
         onPressed: () => Navigator.pop(context),
-        child: const Text('取消'),
+        child: Text(tr('取消')),
       ),
     );
   }
@@ -222,7 +223,7 @@ class _DictionarySearchScreenState extends ConsumerState<DictionarySearchScreen>
     final existing = await _wordRepository.getWordsByDeckId(deck.id);
     final isDuplicate = existing.any((w) => w.term.toLowerCase() == entry.word.toLowerCase());
     if (isDuplicate) {
-      if (mounted) _showTip('该单词本中已存在「${entry.word}」');
+      if (mounted) _showTip(tr('该单词本中已存在「{word}」', {'word': entry.word}));
       return;
     }
 
@@ -237,7 +238,7 @@ class _DictionarySearchScreenState extends ConsumerState<DictionarySearchScreen>
     );
 
     if (wordId <= 0) {
-      if (mounted) _showTip('添加失败，请重试');
+      if (mounted) _showTip(tr('添加失败，请重试'));
       return;
     }
 
@@ -248,10 +249,8 @@ class _DictionarySearchScreenState extends ConsumerState<DictionarySearchScreen>
     await _deckRepository.updateWordCount(deck.id);
 
     if (mounted) {
-      final displayName = deck.isDefault
-          ? (AppLocalizations.of(context)?.defaultDeck ?? deck.name)
-          : deck.name;
-      _showTip('已添加到「$displayName」');
+      final displayName = deckDisplayName(deck);
+      _showTip(tr('已添加到「{deck}」', {'deck': displayName}));
       deckNotifier.loadDecks();
     }
   }
@@ -281,9 +280,9 @@ class _DictionarySearchScreenState extends ConsumerState<DictionarySearchScreen>
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const AppPageHeader(
-                    title: '查词',
-                    subtitle: '搜索内置词典，长按可添加到单词本',
+                  AppPageHeader(
+                    title: tr('查词'),
+                    subtitle: tr('搜索内置词典，长按可添加到单词本'),
                     padding: EdgeInsets.fromLTRB(4, 20, 4, 14),
                   ),
                   _buildSearchField(theme),
@@ -313,7 +312,7 @@ class _DictionarySearchScreenState extends ConsumerState<DictionarySearchScreen>
       textInputAction: TextInputAction.search,
       style: theme.textTheme.bodyLarge?.copyWith(fontSize: 15),
       decoration: InputDecoration(
-        hintText: '输入英文单词搜索',
+        hintText: tr('输入英文单词搜索'),
         fillColor: AppTheme.surface(context),
         prefixIcon: Icon(
           CupertinoIcons.search,
@@ -345,7 +344,7 @@ class _DictionarySearchScreenState extends ConsumerState<DictionarySearchScreen>
     if (_error != null) {
       return EmptyStateWidget(
         icon: CupertinoIcons.exclamationmark_circle,
-        title: '搜索出错',
+        title: tr('搜索出错'),
         description: _error,
         iconColor: Theme.of(context).colorScheme.error,
       );
@@ -357,8 +356,8 @@ class _DictionarySearchScreenState extends ConsumerState<DictionarySearchScreen>
       }
       return EmptyStateWidget(
         icon: CupertinoIcons.search,
-        title: '搜索内置词典',
-        description: '输入英文单词，快速查找释义',
+        title: tr('搜索内置词典'),
+        description: tr('输入英文单词，快速查找释义'),
         iconColor: Theme.of(context).colorScheme.primary,
       );
     }
@@ -366,8 +365,8 @@ class _DictionarySearchScreenState extends ConsumerState<DictionarySearchScreen>
     if (_results.isEmpty) {
       return EmptyStateWidget(
         icon: CupertinoIcons.doc_text_search,
-        title: '未找到结果',
-        description: '尝试输入其他单词',
+        title: tr('未找到结果'),
+        description: tr('尝试输入其他单词'),
         iconColor: Theme.of(context).colorScheme.primary,
       );
     }
@@ -409,7 +408,7 @@ class _DictionarySearchScreenState extends ConsumerState<DictionarySearchScreen>
                 children: [
                   Expanded(
                     child: Text(
-                      '最近搜索',
+                      tr('最近搜索'),
                       style: theme.textTheme.titleSmall?.copyWith(
                         color: AppTheme.textSecondary(context),
                       ),
@@ -428,7 +427,7 @@ class _DictionarySearchScreenState extends ConsumerState<DictionarySearchScreen>
                         ),
                         const SizedBox(width: 4),
                         Text(
-                          '清空',
+                          tr('清空'),
                           style: theme.textTheme.bodySmall?.copyWith(
                             color: AppTheme.textSecondary(context),
                           ),
@@ -449,7 +448,7 @@ class _DictionarySearchScreenState extends ConsumerState<DictionarySearchScreen>
                     onLongPress: () {
                       showCustomActionSheet<void>(
                         context: context,
-                        title: '删除「$item」？',
+                        title: tr('删除「{item}」？', {'item': item}),
                         actions: [
                           CustomActionSheetAction(
                             onPressed: () async {
@@ -458,12 +457,12 @@ class _DictionarySearchScreenState extends ConsumerState<DictionarySearchScreen>
                               await _loadHistory();
                             },
                             isDestructive: true,
-                            child: const Text('删除'),
+                            child: Text(tr('删除')),
                           ),
                         ],
                         cancelButton: CustomActionSheetAction(
                           onPressed: () => Navigator.pop(context),
-                          child: const Text('取消'),
+                          child: Text(tr('取消')),
                         ),
                       );
                     },
@@ -576,7 +575,7 @@ class _DictResultCardState extends ConsumerState<_DictResultCard> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final definition = widget.entry.translation ?? widget.entry.definition ?? '暂无释义';
+    final definition = widget.entry.translation ?? widget.entry.definition ?? tr('暂无释义');
     final phoneticText = getListPhoneticText(
       ttsVoice: widget.ttsVoice,
       phonetic: widget.entry.phonetic,

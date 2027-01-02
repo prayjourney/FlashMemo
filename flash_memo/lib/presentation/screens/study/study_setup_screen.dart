@@ -13,13 +13,14 @@ import '../../../data/repositories/settings_repository.dart';
 import '../../../data/repositories/study_log_repository.dart';
 import '../../../data/repositories/word_repository.dart';
 import '../../../domain/providers/deck_provider.dart';
-import '../../../l10n/generated/app_localizations.dart';
+import '../../../core/utils/deck_display.dart';
 import '../../widgets/app_ui.dart';
 import '../../widgets/custom_action_sheet.dart';
 import '../../widgets/empty_state_widget.dart';
 import '../settings/study_plan_screen.dart';
 import '../deck/deck_list_screen.dart';
 import 'flashcard_screen.dart';
+import '../../../../l10n/app_text.dart';
 
 /// 学习设置页面
 /// 选择单词本和每日目标后进入闪卡学习
@@ -55,7 +56,7 @@ class _StudySetupScreenState extends ConsumerState<StudySetupScreen> {
 
   // 学习难度
   int _difficultyLevel = 1;
-  String _difficultyLabel = '初级 (A1-A2)';
+  String _difficultyLabel = tr('初级 (A1-A2)');
 
   // 学习计划相关状态
   bool _hasStudyPlan = false;
@@ -144,7 +145,11 @@ class _StudySetupScreenState extends ConsumerState<StudySetupScreen> {
   }
 
   /// 显示恢复学习弹窗
-  void _showResumeDialog(StudySessionPauseModel pauseData) {
+  /// [autoStartOnRestart] 为 true 时（从「开始学习」触发），点「重新开始」清除旧进度后直接开始学习
+  void _showResumeDialog(
+    StudySessionPauseModel pauseData, {
+    bool autoStartOnRestart = false,
+  }) {
     final percent = (pauseData.progress * 100).round();
 
     showAppSheet<void>(
@@ -153,8 +158,8 @@ class _StudySetupScreenState extends ConsumerState<StudySetupScreen> {
       enableDrag: false,
       builder: (sheetContext) {
         return AppSheetSurface(
-          title: '继续上次学习？',
-          subtitle: '上次学习完成了 $percent%，还剩 ${pauseData.remainingCount} 个单词',
+          title: tr('继续上次学习？'),
+          subtitle: tr('上次学习完成了 {percent}%，还剩 {remaining} 个单词', {'percent': '$percent', 'remaining': '${pauseData.remainingCount}'}),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -165,17 +170,18 @@ class _StudySetupScreenState extends ConsumerState<StudySetupScreen> {
                 children: [
                   Expanded(
                     child: AppSecondaryButton(
-                      label: '重新开始',
+                      label: tr('重新开始'),
                       onPressed: () async {
                         Navigator.pop(sheetContext);
                         await _settingsRepository.setSetting('study_session_pause', '');
+                        if (autoStartOnRestart && mounted) _startStudy();
                       },
                     ),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
                     child: AppPrimaryButton(
-                      label: '继续学习',
+                      label: tr('继续学习'),
                       height: 50,
                       onPressed: () async {
                         Navigator.pop(sheetContext);
@@ -191,7 +197,7 @@ class _StudySetupScreenState extends ConsumerState<StudySetupScreen> {
                                 resumeData: pauseData,
                               ),
                             ),
-                          ).then((_) => _loadStreak());
+                          ).then((_) => _refreshAfterStudy());
                         }
                       },
                     ),
@@ -203,6 +209,17 @@ class _StudySetupScreenState extends ConsumerState<StudySetupScreen> {
         );
       },
     );
+  }
+
+  /// 学习返回后刷新打卡、统计与当前计划的待复习/新词数量
+  void _refreshAfterStudy() {
+    _loadStreak();
+    _loadStudyStats();
+    if (_hasStudyPlan) {
+      _checkStudyPlan();
+    } else if (_selectedDeck != null) {
+      _loadDueCount();
+    }
   }
 
   /// 构建连续打卡徽章
@@ -221,9 +238,9 @@ class _StudySetupScreenState extends ConsumerState<StudySetupScreen> {
     final theme = Theme.of(context);
     final todayTotal = _todayWordsNew + _todayWordsReviewed;
     final items = <(IconData, Color, String, String)>[
-      (CupertinoIcons.flame_fill, AppTheme.orange, '$_totalStudyDays', '累计天数'),
-      (CupertinoIcons.doc_text_fill, AppTheme.green, '$_totalWordsStudied', '累计单词'),
-      (CupertinoIcons.scope, AppTheme.blue, '$todayTotal', '今日已学'),
+      (CupertinoIcons.flame_fill, AppTheme.orange, '$_totalStudyDays', tr('累计天数')),
+      (CupertinoIcons.doc_text_fill, AppTheme.green, '$_totalWordsStudied', tr('累计单词')),
+      (CupertinoIcons.scope, AppTheme.blue, '$todayTotal', tr('今日已学')),
     ];
     return AppCard(
       padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 4),
@@ -284,12 +301,12 @@ class _StudySetupScreenState extends ConsumerState<StudySetupScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      '重新开始',
+                      tr('重新开始'),
                       style: Theme.of(context).textTheme.titleMedium,
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      '连续打卡中断了，今天开始学习就能重新点燃！',
+                      tr('连续打卡中断了，今天开始学习就能重新点燃！'),
                       style: Theme.of(context).textTheme.bodySmall,
                     ),
                   ],
@@ -477,10 +494,10 @@ class _StudySetupScreenState extends ConsumerState<StudySetupScreen> {
 
   String _getDifficultyLabel(int level) {
     return switch (level) {
-      1 => '初级 (A1-A2)',
-      2 => '中级 (B1-B2)',
-      3 => '高级 (C1-C2)',
-      _ => '初级 (A1-A2)',
+      1 => tr('初级 (A1-A2)'),
+      2 => tr('中级 (B1-B2)'),
+      3 => tr('高级 (C1-C2)'),
+      _ => tr('初级 (A1-A2)'),
     };
   }
 
@@ -495,6 +512,20 @@ class _StudySetupScreenState extends ConsumerState<StudySetupScreen> {
 
   /// 开始学习
   Future<void> _startStudy() async {
+    // 与单词本直进保持一致：有未完成的会话先询问是否继续
+    try {
+      final pauseJson = await _settingsRepository.getSetting('study_session_pause');
+      if (pauseJson != null && pauseJson.isNotEmpty) {
+        final pause = StudySessionPauseModel.fromJsonString(pauseJson);
+        if (!pause.isExpired && pause.remainingCount > 0 && mounted) {
+          _showResumeDialog(pause, autoStartOnRestart: true);
+          return;
+        }
+      }
+    } catch (e, stackTrace) {
+      AppLogger.e('检查暂停会话失败', error: e, stackTrace: stackTrace);
+    }
+
     if (_hasStudyPlan) {
       await _startPlanStudy();
     } else {
@@ -539,21 +570,18 @@ class _StudySetupScreenState extends ConsumerState<StudySetupScreen> {
           reviewCount: reviewCount,
         ),
       ),
-    ).then((_) {
-      _loadStreak();
-      _loadStudyStats();
-    });
+    ).then((_) => _refreshAfterStudy());
   }
 
   void _showSelectDeckHint() {
     showCustomActionSheet(
       context: context,
-      title: '请选择单词本',
-      message: '你需要先选择一个单词本才能开始学习',
+      title: tr('请选择单词本'),
+      message: tr('你需要先选择一个单词本才能开始学习'),
       actions: [],
       cancelButton: CustomActionSheetAction(
         onPressed: () => Navigator.pop(context),
-        child: const Text('确定'),
+        child: Text(tr('确定')),
       ),
     );
   }
@@ -572,7 +600,7 @@ class _StudySetupScreenState extends ConsumerState<StudySetupScreen> {
         children: [
           Column(
             children: [
-              if (canPop) const AppTopBar(title: '开始学习'),
+              if (canPop) AppTopBar(title: tr('开始学习')),
               Expanded(
                 child: SingleChildScrollView(
                   padding: EdgeInsets.fromLTRB(
@@ -603,17 +631,15 @@ class _StudySetupScreenState extends ConsumerState<StudySetupScreen> {
   /// 有计划时的概览视图
   Widget _buildPlanOverview(ThemeData theme, bool isLight, bool isMinimal) {
     final sourceName = _isExpansionPlan
-        ? '扩展单词本'
-        : (_planDeck?.isDefault == true
-            ? (AppLocalizations.of(context)?.defaultDeck ?? _planDeck?.name ?? '')
-            : (_planDeck?.name ?? ''));
+        ? tr('扩展单词本')
+        : (_planDeck != null ? deckDisplayName(_planDeck!) : '');
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         AppPageHeader(
-          title: '今日学习计划',
-          subtitle: '你的每日学习目标已就绪，点击开始学习',
+          title: tr('今日学习计划'),
+          subtitle: tr('你的每日学习目标已就绪，点击开始学习'),
           trailing: _buildStreakBadge(isLight),
           padding: const EdgeInsets.fromLTRB(4, 20, 4, 16),
         ),
@@ -647,7 +673,7 @@ class _StudySetupScreenState extends ConsumerState<StudySetupScreen> {
                         ),
                         const SizedBox(height: 2),
                         Text(
-                          '学习来源',
+                          tr('学习来源'),
                           style: theme.textTheme.bodySmall,
                         ),
                         if (_isExpansionPlan) ...[
@@ -673,9 +699,9 @@ class _StudySetupScreenState extends ConsumerState<StudySetupScreen> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceAround,
                 children: [
-                  _buildPlanStatItem('每日新词', '$_planDailyCount', theme, isMinimal),
-                  _buildPlanStatItem('待复习', '$_planDueCount', theme, isMinimal),
-                  _buildPlanStatItem('新词余量', '$_planNewCount', theme, isMinimal),
+                  _buildPlanStatItem(tr('每日新词'), '$_planDailyCount', theme, isMinimal),
+                  _buildPlanStatItem(tr('待复习'), '$_planDueCount', theme, isMinimal),
+                  _buildPlanStatItem(tr('新词余量'), '$_planNewCount', theme, isMinimal),
                 ],
               ),
             ],
@@ -686,13 +712,13 @@ class _StudySetupScreenState extends ConsumerState<StudySetupScreen> {
         // 开始学习按钮
         if (isMinimal)
           AppTonalButton(
-            label: '开始学习',
+            label: tr('开始学习'),
             height: 54,
             onPressed: _startStudy,
           )
         else
           AppPrimaryButton(
-            label: '开始学习',
+            label: tr('开始学习'),
             height: 54,
             onPressed: _startStudy,
           ),
@@ -700,7 +726,7 @@ class _StudySetupScreenState extends ConsumerState<StudySetupScreen> {
 
         // 修改计划按钮
         AppSecondaryButton(
-          label: '修改计划',
+          label: tr('修改计划'),
           onPressed: () async {
             final result = await Navigator.push(
               context,
@@ -748,8 +774,8 @@ class _StudySetupScreenState extends ConsumerState<StudySetupScreen> {
 
         // 标题
         AppPageHeader(
-          title: '准备开始学习',
-          subtitle: '选择单词本并设置今日学习目标',
+          title: tr('准备开始学习'),
+          subtitle: tr('选择单词本并设置今日学习目标'),
           trailing: _buildStreakBadge(isLight),
           padding: const EdgeInsets.fromLTRB(4, 20, 4, 16),
         ),
@@ -760,13 +786,13 @@ class _StudySetupScreenState extends ConsumerState<StudySetupScreen> {
         _buildPlanHintCard(theme, isLight),
 
         // 单词本选择
-        const AppSectionHeader('选择单词本'),
+        AppSectionHeader(tr('选择单词本')),
         _buildDeckSelector(deckState.decks, isLight),
 
         // 学习目标设置
         if (_selectedDeck != null) ...[
           AppSectionHeader(
-            '今日目标',
+            tr('今日目标'),
             trailing: _selectedDeck?.isDefault == true
                 ? null
                 : AppChip(
@@ -782,13 +808,13 @@ class _StudySetupScreenState extends ConsumerState<StudySetupScreen> {
         // 开始学习按钮
         if (isMinimal)
           AppTonalButton(
-            label: '开始学习',
+            label: tr('开始学习'),
             height: 54,
             onPressed: _startStudy,
           )
         else
           AppPrimaryButton(
-            label: '开始学习',
+            label: tr('开始学习'),
             height: 54,
             onPressed: _startStudy,
           ),
@@ -804,10 +830,21 @@ class _StudySetupScreenState extends ConsumerState<StudySetupScreen> {
       bordered: false,
       shadow: false,
       padding: const EdgeInsets.fromLTRB(16, 14, 12, 14),
-      onTap: () => Navigator.push(
-        context,
-        MaterialPageRoute(builder: (_) => const StudyPlanScreen()),
-      ),
+      onTap: () async {
+        final result = await Navigator.push(
+          context,
+          MaterialPageRoute(builder: (_) => const StudyPlanScreen()),
+        );
+        // 保存计划后不再回到选词页，直接按计划一键开始学习
+        if (result == true && mounted) {
+          setState(() {
+            _hasStudyPlan = false;
+            _planDeck = null;
+          });
+          await _checkStudyPlan();
+          if (mounted) _startStudy();
+        }
+      },
       child: Row(
         children: [
           Icon(
@@ -821,14 +858,14 @@ class _StudySetupScreenState extends ConsumerState<StudySetupScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  '设置学习计划，一键开始学习',
+                  tr('设置学习计划，一键开始学习'),
                   style: theme.textTheme.titleMedium?.copyWith(
                     color: primary,
                   ),
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  '在设置中可以配置每日学习的单词本和数量',
+                  tr('在设置中可以配置每日学习的单词本和数量'),
                   style: theme.textTheme.bodySmall,
                 ),
               ],
@@ -849,13 +886,13 @@ class _StudySetupScreenState extends ConsumerState<StudySetupScreen> {
     if (decks.isEmpty) {
       return EmptyStateWidget(
         icon: CupertinoIcons.folder_badge_plus,
-        title: '暂无单词本',
-        description: '请先创建一个单词本，再开始学习',
+        title: tr('暂无单词本'),
+        description: tr('请先创建一个单词本，再开始学习'),
         iconColor: AppTheme.orange,
         action: SizedBox(
           width: 180,
           child: AppTonalButton(
-            label: '创建单词本',
+            label: tr('创建单词本'),
             onPressed: () => Navigator.push(
               context,
               MaterialPageRoute(builder: (_) => const DeckListScreen()),
@@ -880,17 +917,15 @@ class _StudySetupScreenState extends ConsumerState<StudySetupScreen> {
                 showDivider: i != decks.length - 1,
                 showChevron: false,
                 leading: AppIconBadge(
-                  icon: deck.name == '收藏单词本'
+                  icon: isFavoriteDeck(deck)
                       ? CupertinoIcons.star_fill
                       : CupertinoIcons.folder_fill,
                   color: accentColor,
                   size: 34,
                   iconSize: 16,
                 ),
-                title: deck.isDefault
-                    ? (AppLocalizations.of(context)?.defaultDeck ?? deck.name)
-                    : deck.name,
-                subtitle: deck.description,
+                title: deckDisplayName(deck),
+                subtitle: deckDisplayDescription(deck),
                 trailing: isSelected
                     ? Icon(
                         CupertinoIcons.checkmark_circle_fill,
@@ -924,10 +959,10 @@ class _StudySetupScreenState extends ConsumerState<StudySetupScreen> {
             child: Row(
               children: [
                 Expanded(
-                  child: Text('待复习', style: theme.textTheme.titleMedium),
+                  child: Text(tr('待复习'), style: theme.textTheme.titleMedium),
                 ),
                 Text(
-                  '$_reviewCount 个',
+                  tr('{count} 个', {'count': '$_reviewCount'}),
                   style: theme.textTheme.titleMedium?.copyWith(
                     color: _reviewCount > 0
                         ? primary
@@ -944,7 +979,7 @@ class _StudySetupScreenState extends ConsumerState<StudySetupScreen> {
             child: Row(
               children: [
                 Expanded(
-                  child: Text('新词', style: theme.textTheme.titleMedium),
+                  child: Text(tr('新词'), style: theme.textTheme.titleMedium),
                 ),
                 AppCircleButton(
                   icon: CupertinoIcons.minus,

@@ -12,6 +12,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/logger.dart';
 import '../../../domain/services/data_transfer_service.dart';
 import '../../widgets/app_ui.dart';
+import '../../../../l10n/app_text.dart';
 
 /// 数据管理页面：CSV 导入导出与全量备份恢复
 class DataManagementScreen extends ConsumerStatefulWidget {
@@ -69,16 +70,16 @@ class _DataManagementScreenState extends ConsumerState<DataManagementScreen> {
         mimeType: MimeType.csv,
       );
       if (path == null) {
-        _showMessage('已取消导出', isError: true);
+        _showMessage(tr('已取消导出'), isError: true);
       } else {
         // file_saver 的 Windows 实现只返回路径，需自行落盘
         await File(path).writeAsBytes(bytes);
         AppLogger.i('CSV 已保存到: $path');
-        _showMessage('单词 CSV 已导出');
+        _showMessage(tr('单词 CSV 已导出'));
       }
     } catch (e, stackTrace) {
       AppLogger.e('导出 CSV 失败', error: e, stackTrace: stackTrace);
-      _showMessage('导出失败：$e', isError: true);
+      _showMessage(tr('导出失败：{error}', {'error': '$e'}), isError: true);
     } finally {
       if (mounted) setState(() => _isBusy = false);
     }
@@ -97,16 +98,16 @@ class _DataManagementScreenState extends ConsumerState<DataManagementScreen> {
         mimeType: MimeType.json,
       );
       if (path == null) {
-        _showMessage('已取消导出', isError: true);
+        _showMessage(tr('已取消导出'), isError: true);
       } else {
         // file_saver 的 Windows 实现只返回路径，需自行落盘
         await File(path).writeAsBytes(bytes);
         AppLogger.i('备份已保存到: $path');
-        _showMessage('全量备份已导出');
+        _showMessage(tr('全量备份已导出'));
       }
     } catch (e, stackTrace) {
       AppLogger.e('导出备份失败', error: e, stackTrace: stackTrace);
-      _showMessage('导出失败：$e', isError: true);
+      _showMessage(tr('导出失败：{error}', {'error': '$e'}), isError: true);
     } finally {
       if (mounted) setState(() => _isBusy = false);
     }
@@ -128,18 +129,27 @@ class _DataManagementScreenState extends ConsumerState<DataManagementScreen> {
       await _loadStats();
       if (importResult.imported > 0) {
         _showMessage(
-          '导入 ${importResult.imported} 个单词'
-          '${importResult.skipped > 0 ? '，跳过重复 ${importResult.skipped} 个' : ''}',
+          importResult.skipped > 0
+              ? tr('导入 {count} 个单词，跳过重复 {skipped} 个', {
+                  'count': '${importResult.imported}',
+                  'skipped': '${importResult.skipped}',
+                })
+              : tr('导入 {count} 个单词', {
+                  'count': '${importResult.imported}',
+                }),
         );
       } else {
         _showMessage(
-          '没有新增单词（重复 ${importResult.skipped}，无效 ${importResult.invalid}）',
+          tr('没有新增单词（重复 {skipped}，无效 {invalid}）', {
+            'skipped': '${importResult.skipped}',
+            'invalid': '${importResult.invalid}',
+          }),
           isError: true,
         );
       }
     } catch (e, stackTrace) {
       AppLogger.e('导入 CSV 失败', error: e, stackTrace: stackTrace);
-      _showMessage('导入失败：$e', isError: true);
+      _showMessage(tr('导入失败：{error}', {'error': '$e'}), isError: true);
     } finally {
       if (mounted) setState(() => _isBusy = false);
     }
@@ -151,22 +161,21 @@ class _DataManagementScreenState extends ConsumerState<DataManagementScreen> {
       builder: (dialogContext) {
         final theme = Theme.of(dialogContext);
         return AlertDialog(
-          title: const Text('恢复全量备份'),
-          content: const Text(
-            '恢复将清空当前所有单词本、单词、复习进度与设置，'
-            '并用备份文件覆盖。此操作不可撤销，建议先导出一份当前备份。',
+          title: Text(tr('恢复全量备份')),
+          content: Text(
+            tr('恢复将清空当前所有单词本、单词、复习进度与设置，并用备份文件覆盖。此操作不可撤销，建议先导出一份当前备份。'),
           ),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(dialogContext, false),
-              child: const Text('取消'),
+              child: Text(tr('取消')),
             ),
             TextButton(
               onPressed: () => Navigator.pop(dialogContext, true),
               style: TextButton.styleFrom(
                 foregroundColor: theme.colorScheme.error,
               ),
-              child: const Text('确认恢复'),
+              child: Text(tr('确认恢复')),
             ),
           ],
         );
@@ -190,10 +199,10 @@ class _DataManagementScreenState extends ConsumerState<DataManagementScreen> {
       final content = await File(result.files.single.path!).readAsString();
       final restoreResult = await _service.restoreBackupJson(content);
       await _loadStats();
-      _showMessage('恢复成功，共 ${restoreResult.restoredRows} 条记录');
+      _showMessage(tr('恢复成功，共 {count} 条记录', {'count': '${restoreResult.restoredRows}'}));
     } catch (e, stackTrace) {
       AppLogger.e('恢复备份失败', error: e, stackTrace: stackTrace);
-      _showMessage('恢复失败：$e', isError: true);
+      _showMessage(tr('恢复失败：{error}', {'error': '$e'}), isError: true);
     } finally {
       if (mounted) setState(() => _isBusy = false);
     }
@@ -204,7 +213,7 @@ class _DataManagementScreenState extends ConsumerState<DataManagementScreen> {
     final theme = Theme.of(context);
 
     return AppSubPageScaffold(
-      title: '数据管理',
+      title: tr('数据管理'),
       body: Stack(
         children: [
           SingleChildScrollView(
@@ -212,12 +221,12 @@ class _DataManagementScreenState extends ConsumerState<DataManagementScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const AppSectionHeader(
-                  '数据概览',
+                AppSectionHeader(
+                  tr('数据概览'),
                   padding: EdgeInsets.fromLTRB(4, 4, 4, 8),
                 ),
                 _buildOverviewCard(),
-                const AppSectionHeader('导出'),
+                AppSectionHeader(tr('导出')),
                 AppCard(
                   padding: EdgeInsets.zero,
                   child: Column(
@@ -227,8 +236,8 @@ class _DataManagementScreenState extends ConsumerState<DataManagementScreen> {
                           icon: CupertinoIcons.square_arrow_down,
                           color: AppTheme.blue,
                         ),
-                        title: '导出单词 CSV',
-                        subtitle: '含释义、音标、例句与笔记，可用 Excel 打开或再次导入',
+                        title: tr('导出单词 CSV'),
+                        subtitle: tr('含释义、音标、例句与笔记，可用 Excel 打开或再次导入'),
                         onTap: _isBusy ? null : _exportCsv,
                       ),
                       AppListRow(
@@ -237,14 +246,14 @@ class _DataManagementScreenState extends ConsumerState<DataManagementScreen> {
                           icon: CupertinoIcons.archivebox_fill,
                           color: AppTheme.green,
                         ),
-                        title: '导出全量备份',
-                        subtitle: '包含单词本、复习进度、学习记录与设置',
+                        title: tr('导出全量备份'),
+                        subtitle: tr('包含单词本、复习进度、学习记录与设置'),
                         onTap: _isBusy ? null : _exportBackup,
                       ),
                     ],
                   ),
                 ),
-                const AppSectionHeader('导入与恢复'),
+                AppSectionHeader(tr('导入与恢复')),
                 AppCard(
                   padding: EdgeInsets.zero,
                   child: Column(
@@ -254,8 +263,8 @@ class _DataManagementScreenState extends ConsumerState<DataManagementScreen> {
                           icon: CupertinoIcons.square_arrow_up,
                           color: AppTheme.orange,
                         ),
-                        title: '导入单词 CSV',
-                        subtitle: '支持 term,phonetic,definition,example 格式，自动去重',
+                        title: tr('导入单词 CSV'),
+                        subtitle: tr('支持 term,phonetic,definition,example 格式，自动去重'),
                         onTap: _isBusy ? null : _importCsv,
                       ),
                       AppListRow(
@@ -264,8 +273,8 @@ class _DataManagementScreenState extends ConsumerState<DataManagementScreen> {
                           icon: CupertinoIcons.refresh,
                           color: AppTheme.red,
                         ),
-                        title: '从备份恢复',
-                        subtitle: '用 JSON 备份覆盖当前数据，恢复前需确认',
+                        title: tr('从备份恢复'),
+                        subtitle: tr('用 JSON 备份覆盖当前数据，恢复前需确认'),
                         onTap: _isBusy ? null : _restoreBackup,
                       ),
                     ],
@@ -274,7 +283,7 @@ class _DataManagementScreenState extends ConsumerState<DataManagementScreen> {
                 const SizedBox(height: 20),
                 Center(
                   child: Text(
-                    '当前数据库版本：v${AppConstants.databaseVersion}',
+                    tr('当前数据库版本：v{version}', {'version': '${AppConstants.databaseVersion}'}),
                     style: theme.textTheme.labelSmall?.copyWith(
                       color: AppTheme.textSecondary(context),
                     ),
@@ -300,10 +309,10 @@ class _DataManagementScreenState extends ConsumerState<DataManagementScreen> {
     final theme = Theme.of(context);
     final stats = _stats;
     final items = <(String, String)>[
-      ('单词本', '${stats?.decks ?? '-'}'),
-      ('单词', '${stats?.words ?? '-'}'),
-      ('复习记录', '${stats?.reviews ?? '-'}'),
-      ('学习日志', '${stats?.studyLogs ?? '-'}'),
+      (tr('单词本'), '${stats?.decks ?? '-'}'),
+      (tr('单词'), '${stats?.words ?? '-'}'),
+      (tr('复习记录'), '${stats?.reviews ?? '-'}'),
+      (tr('学习日志'), '${stats?.studyLogs ?? '-'}'),
     ];
     return AppCard(
       padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 4),

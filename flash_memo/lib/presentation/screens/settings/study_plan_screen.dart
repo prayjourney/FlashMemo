@@ -6,8 +6,9 @@ import '../../../data/models/deck_model.dart';
 import '../../../data/repositories/deck_repository.dart';
 import '../../../data/repositories/settings_repository.dart';
 import '../../../domain/providers/deck_provider.dart';
-import '../../../l10n/generated/app_localizations.dart';
+import '../../../core/utils/deck_display.dart';
 import '../../widgets/app_ui.dart';
+import '../../../../l10n/app_text.dart';
 
 /// 学习计划设置页面
 /// 配置每日学习的单词本和学习数量
@@ -87,7 +88,7 @@ class _StudyPlanScreenState extends ConsumerState<StudyPlanScreen> {
   /// 保存学习计划
   Future<void> _savePlan() async {
     if (!_useExpansionDeck && _selectedDeck == null) {
-      _showTip('请先选择一个单词本或选择扩展单词本');
+      _showTip(tr('请先选择一个单词本或选择扩展单词本'));
       return;
     }
 
@@ -97,7 +98,7 @@ class _StudyPlanScreenState extends ConsumerState<StudyPlanScreen> {
     await _settingsRepository.setSetting('study_plan_difficulty_level', '$_difficultyLevel');
 
     if (mounted) {
-      _showTip('学习计划已保存');
+      _showTip(tr('学习计划已保存'));
       Navigator.pop(context, true);
     }
   }
@@ -116,7 +117,7 @@ class _StudyPlanScreenState extends ConsumerState<StudyPlanScreen> {
       _difficultyLevel = 1;
     });
 
-    if (mounted) _showTip('学习计划已清除');
+    if (mounted) _showTip(tr('学习计划已清除'));
   }
 
   void _showTip(String message) {
@@ -134,7 +135,7 @@ class _StudyPlanScreenState extends ConsumerState<StudyPlanScreen> {
     final deckState = ref.watch(deckListProvider);
 
     return AppSubPageScaffold(
-      title: '学习计划',
+      title: tr('学习计划'),
       body: _isLoading
           ? const Center(child: CupertinoActivityIndicator())
           : SingleChildScrollView(
@@ -142,30 +143,30 @@ class _StudyPlanScreenState extends ConsumerState<StudyPlanScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const AppSectionHeader(
-                    '选择单词本',
+                  AppSectionHeader(
+                    tr('选择单词本'),
                     padding: EdgeInsets.fromLTRB(4, 4, 4, 8),
                   ),
                   _buildDeckSelector(deckState.decks),
 
                   // 单词难度（仅对扩展单词本生效）
                   if (_useExpansionDeck) ...[
-                    const AppSectionHeader('单词难度'),
+                    AppSectionHeader(tr('单词难度')),
                     _buildDifficultySelector(),
                   ],
 
-                  const AppSectionHeader('每日学习数量'),
+                  AppSectionHeader(tr('每日学习数量')),
                   _buildDailyCountSelector(),
                   const SizedBox(height: 24),
 
                   AppPrimaryButton(
-                    label: _hasPlan ? '更新计划' : '保存计划',
+                    label: _hasPlan ? tr('更新计划') : tr('保存计划'),
                     onPressed: _savePlan,
                   ),
                   if (_hasPlan) ...[
                     const SizedBox(height: 12),
                     AppSecondaryButton(
-                      label: '清除计划',
+                      label: tr('清除计划'),
                       onPressed: _clearPlan,
                     ),
                   ],
@@ -190,7 +191,7 @@ class _StudyPlanScreenState extends ConsumerState<StudyPlanScreen> {
               color: AppTheme.textSecondary(context),
             ),
             const SizedBox(width: 12),
-            const Expanded(child: Text('暂无单词本，请先创建一个')),
+            Expanded(child: Text(tr('暂无单词本，请先创建一个'))),
           ],
         ),
       );
@@ -203,10 +204,8 @@ class _StudyPlanScreenState extends ConsumerState<StudyPlanScreen> {
         deck.color % AppTheme.accentColors.length,
       );
       specs.add((
-        deck.isDefault
-            ? (AppLocalizations.of(context)?.defaultDeck ?? deck.name)
-            : deck.name,
-        '${deck.wordCount} 个单词',
+        deckDisplayName(deck),
+        tr('{count} 个单词', {'count': '${deck.wordCount}'}),
         accentColor,
         CupertinoIcons.folder_fill,
         isSelected,
@@ -219,8 +218,8 @@ class _StudyPlanScreenState extends ConsumerState<StudyPlanScreen> {
 
     // 扩展单词本选项
     specs.add((
-      '扩展单词本',
-      '每日从内置词库按单词难度导入新词',
+      tr('扩展单词本'),
+      tr('每日从内置词库按单词难度导入新词'),
       primary,
       CupertinoIcons.globe,
       _useExpansionDeck,
@@ -231,14 +230,14 @@ class _StudyPlanScreenState extends ConsumerState<StudyPlanScreen> {
     ));
 
     // 其他单词本（含用户自建等）
-    for (final deck in decks.where((d) => !d.isDefault && d.name != '扩展单词本')) {
+    for (final deck in decks.where((d) => !d.isDefault && !isExtensionDeck(d))) {
       final isSelected = !_useExpansionDeck && _selectedDeck?.id == deck.id;
       final accentColor = AppTheme.accentColors.values.elementAt(
         deck.color % AppTheme.accentColors.length,
       );
       specs.add((
-        deck.name,
-        '${deck.wordCount} 个单词',
+        deckDisplayName(deck),
+        tr('{count} 个单词', {'count': '${deck.wordCount}'}),
         accentColor,
         CupertinoIcons.folder_fill,
         isSelected,
@@ -288,7 +287,7 @@ class _StudyPlanScreenState extends ConsumerState<StudyPlanScreen> {
       child: Row(
         children: [
           Expanded(
-            child: Text('学习数量', style: theme.textTheme.titleMedium),
+            child: Text(tr('学习数量'), style: theme.textTheme.titleMedium),
           ),
           AppCircleButton(
             icon: CupertinoIcons.minus,
@@ -324,9 +323,9 @@ class _StudyPlanScreenState extends ConsumerState<StudyPlanScreen> {
   /// 单词难度选择器
   Widget _buildDifficultySelector() {
     final options = [
-      (label: '初级 (A1-A2)', level: 1, color: AppTheme.green),
-      (label: '中级 (B1-B2)', level: 2, color: AppTheme.orange),
-      (label: '高级 (C1-C2)', level: 3, color: AppTheme.red),
+      (label: tr('初级 (A1-A2)'), level: 1, color: AppTheme.green),
+      (label: tr('中级 (B1-B2)'), level: 2, color: AppTheme.orange),
+      (label: tr('高级 (C1-C2)'), level: 3, color: AppTheme.red),
     ];
 
     return AppCard(

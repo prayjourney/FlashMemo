@@ -1,35 +1,36 @@
 import '../../core/utils/logger.dart';
 import '../../data/repositories/study_log_repository.dart';
+import '../../../l10n/app_text.dart';
 
 /// 成就服务
 /// 定义成就规则并在条件满足时触发解锁
 class AchievementService {
   final StudyLogRepository _studyLogRepository = StudyLogRepository();
 
-  static const Map<String, Map<String, dynamic>> _achievements = {
+  Map<String, Map<String, dynamic>> get _achievements => {
     'first_study': {
-      'title': '初次学习',
-      'description': '完成第一次单词学习',
+      'title': tr('初次学习'),
+      'description': tr('完成第一次单词学习'),
       'icon': 'book.fill',
     },
     'streak_7': {
-      'title': '坚持不懈',
-      'description': '连续打卡 7 天',
+      'title': tr('坚持不懈'),
+      'description': tr('连续打卡 7 天'),
       'icon': 'flame.fill',
     },
     'streak_30': {
-      'title': '学习达人',
-      'description': '连续打卡 30 天',
+      'title': tr('学习达人'),
+      'description': tr('连续打卡 30 天'),
       'icon': 'star.fill',
     },
     'words_100': {
-      'title': '百词斩',
-      'description': '累计学习 100 个单词',
+      'title': tr('百词斩'),
+      'description': tr('累计学习 100 个单词'),
       'icon': 'number',
     },
     'words_1000': {
-      'title': '词汇大师',
-      'description': '累计学习 1000 个单词',
+      'title': tr('词汇大师'),
+      'description': tr('累计学习 1000 个单词'),
       'icon': 'crown.fill',
     },
   };

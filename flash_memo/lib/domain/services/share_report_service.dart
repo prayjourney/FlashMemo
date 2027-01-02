@@ -7,6 +7,7 @@ import 'package:share_plus/share_plus.dart';
 
 import '../../core/utils/logger.dart';
 import '../../presentation/widgets/study_report_card.dart';
+import '../../../l10n/app_text.dart';
 
 /// 学习报告分享服务
 /// 负责将报告卡片渲染为图片、保存本地、调用系统分享
@@ -65,7 +66,7 @@ class ShareReportService {
       if (!context.mounted) return null;
 
       if (imageBytes.isEmpty) {
-        _showSnackBar(context, '生成图片失败');
+        _showSnackBar(context, tr('生成图片失败'));
         return null;
       }
 
@@ -81,7 +82,7 @@ class ShareReportService {
     } catch (e, stackTrace) {
       AppLogger.e('保存报告失败', error: e, stackTrace: stackTrace);
       if (context.mounted) {
-        _showSnackBar(context, '保存失败: $e');
+        _showSnackBar(context, tr('保存失败: {error}', {'error': '$e'}));
       }
       return null;
     }
@@ -111,7 +112,7 @@ class ShareReportService {
       if (!context.mounted) return;
 
       if (imageBytes.isEmpty) {
-        _showSnackBar(context, '生成图片失败');
+        _showSnackBar(context, tr('生成图片失败'));
         return;
       }
 
@@ -128,7 +129,7 @@ class ShareReportService {
       // 调用系统分享
       final result = await Share.shareXFiles(
         [XFile(filePath)],
-        text: '$periodLabel · 闪卡单词 FlashMemo',
+        text: tr('{period} · 闪卡单词 FlashMemo', {'period': periodLabel}),
       );
 
       if (result.status == ShareResultStatus.success) {
@@ -148,7 +149,7 @@ class ShareReportService {
     } catch (e, stackTrace) {
       AppLogger.e('分享报告失败', error: e, stackTrace: stackTrace);
       if (context.mounted) {
-        _showSnackBar(context, '分享失败: $e');
+        _showSnackBar(context, tr('分享失败: {error}', {'error': '$e'}));
       }
     }
   }

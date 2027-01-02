@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_theme.dart';
 import '../../widgets/app_ui.dart';
+import '../../../../l10n/app_text.dart';
 
 /// 关于页面
 class AboutScreen extends StatelessWidget {
@@ -15,7 +16,7 @@ class AboutScreen extends StatelessWidget {
     final accentColor = theme.colorScheme.primary;
 
     return AppSubPageScaffold(
-      title: '关于',
+      title: tr('关于'),
       body: Center(
         child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(32, 16, 32, 32),
@@ -46,21 +47,21 @@ class AboutScreen extends StatelessWidget {
               ),
               const SizedBox(height: 18),
               Text(
-                '闪卡单词',
+                tr('闪卡单词'),
                 style: theme.textTheme.headlineLarge?.copyWith(
                   color: AppTheme.textPrimary(context),
                 ),
               ),
               const SizedBox(height: 6),
               Text(
-                'FlashMemo · 版本 $_version',
+                tr('FlashMemo · 版本 {version}', {'version': _version}),
                 style: theme.textTheme.bodyMedium?.copyWith(
                   color: AppTheme.textSecondary(context),
                 ),
               ),
               const SizedBox(height: 28),
               Text(
-                '闪卡单词（FlashMemo）是一款基于间隔重复记忆算法的单词闪卡学习应用，帮助你高效记忆英语单词。',
+                tr('闪卡单词（FlashMemo）是一款基于间隔重复记忆算法的单词闪卡学习应用，帮助你高效记忆英语单词。'),
                 textAlign: TextAlign.center,
                 style: theme.textTheme.bodyMedium?.copyWith(
                   fontSize: 14,
@@ -72,7 +73,7 @@ class AboutScreen extends StatelessWidget {
               AppCard(
                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                 child: Text(
-                  '例句数据来源于 Tatoeba（CC BY 2.0）',
+                  tr('例句数据来源于 Tatoeba（CC BY 2.0）'),
                   textAlign: TextAlign.center,
                   style: theme.textTheme.labelSmall?.copyWith(
                     height: 1.5,

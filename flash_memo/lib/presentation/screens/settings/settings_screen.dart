@@ -9,6 +9,7 @@ import '../../../data/repositories/settings_repository.dart';
 import '../../../domain/services/notification_service.dart';
 import '../../widgets/app_ui.dart';
 import '../../widgets/custom_action_sheet.dart';
+import '../../../../l10n/app_text.dart';
 
 /// 设置页面
 /// 主题、动画风格、每日目标、通知等配置（持久化到数据库）
@@ -67,14 +68,14 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final useBracket = ref.watch(phoneticDisplayProvider);
 
     return AppSubPageScaffold(
-      title: '设置',
+      title: tr('设置'),
       body: _isLoading
           ? const Center(child: CupertinoActivityIndicator())
           : ListView(
               padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
               children: [
-                const AppSectionHeader(
-                  '外观',
+                AppSectionHeader(
+                  tr('外观'),
                   padding: EdgeInsets.fromLTRB(4, 4, 4, 8),
                 ),
                 AppCard(
@@ -85,7 +86,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                         context,
                         icon: CupertinoIcons.sun_max_fill,
                         color: AppTheme.orange,
-                        title: '主题模式',
+                        title: tr('主题模式'),
                         value: _getThemeModeText(themeState.themeMode),
                         onTap: () => _showThemeModePicker(context, ref),
                       ),
@@ -93,7 +94,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                         context,
                         icon: CupertinoIcons.paintbrush_fill,
                         color: AppTheme.purple,
-                        title: '主题色',
+                        title: tr('主题色'),
                         value: _getAccentColorText(themeState.accentColor),
                         onTap: () => _showAccentColorPicker(context, ref),
                       ),
@@ -101,23 +102,23 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                         context,
                         icon: CupertinoIcons.wand_stars,
                         color: AppTheme.indigo,
-                        title: '动画风格',
-                        value: _animationStyle == 'fancy' ? '华丽' : '基础',
+                        title: tr('动画风格'),
+                        value: _animationStyle == 'fancy' ? tr('华丽') : tr('基础'),
                         showDivider: false,
                         onTap: () => _showAnimationStylePicker(context),
                       ),
                     ],
                   ),
                 ),
-                const AppSectionHeader('词典'),
+                AppSectionHeader(tr('词典')),
                 AppCard(
                   padding: EdgeInsets.zero,
                   child: _buildSettingItem(
                     context,
                     icon: CupertinoIcons.textformat_123,
                     color: AppTheme.blue,
-                    title: '音标括号',
-                    value: useBracket ? '显示为 /wɪð/' : '显示为 [wɪð]',
+                    title: tr('音标括号'),
+                    value: useBracket ? tr('显示为 /wɪð/') : tr('显示为 [wɪð]'),
                     showDivider: false,
                     onTap: () async {
                       await ref
@@ -135,28 +136,28 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     ),
                   ),
                 ),
-                const AppSectionHeader('语音'),
+                AppSectionHeader(tr('语音')),
                 AppCard(
                   padding: EdgeInsets.zero,
                   child: _buildSettingItem(
                     context,
                     icon: CupertinoIcons.speaker_2_fill,
                     color: AppTheme.teal,
-                    title: '发音偏好',
+                    title: tr('发音偏好'),
                     value: _getTtsVoiceText(_ttsVoice),
                     showDivider: false,
                     onTap: () => _showTtsVoicePicker(context),
                   ),
                 ),
-                const AppSectionHeader('通知'),
+                AppSectionHeader(tr('通知')),
                 AppCard(
                   padding: EdgeInsets.zero,
                   child: _buildSettingItem(
                     context,
                     icon: CupertinoIcons.bell_fill,
                     color: AppTheme.orange,
-                    title: '学习提醒',
-                    value: _notificationEnabled ? _notificationTime : '已关闭',
+                    title: tr('学习提醒'),
+                    value: _notificationEnabled ? _notificationTime : tr('已关闭'),
                     showDivider: false,
                     onTap: _notificationEnabled
                         ? () => _showNotificationTimePicker(context)
@@ -231,7 +232,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       child: TextButton(
                         onPressed: () => Navigator.pop(sheetContext),
                         child: Text(
-                          '取消',
+                          tr('取消'),
                           style: TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.w500,
@@ -241,7 +242,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       ),
                     ),
                   ),
-                  Text('学习提醒', style: theme.textTheme.titleMedium),
+                  Text(tr('学习提醒'), style: theme.textTheme.titleMedium),
                   Expanded(
                     child: Align(
                       alignment: Alignment.centerRight,
@@ -262,7 +263,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                                 .scheduleDailyNotification(timeStr);
                           }
                         },
-                        child: const Text('完成'),
+                        child: Text(tr('完成')),
                       ),
                     ),
                   ),
@@ -295,61 +296,61 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 
   String _getThemeModeText(AppThemeMode mode) {
     switch (mode) {
-      case AppThemeMode.light: return '明亮';
-      case AppThemeMode.dark: return '暗黑';
-      case AppThemeMode.system: return '跟随系统';
-      case AppThemeMode.minimal: return '简约';
+      case AppThemeMode.light: return tr('明亮');
+      case AppThemeMode.dark: return tr('暗黑');
+      case AppThemeMode.system: return tr('跟随系统');
+      case AppThemeMode.minimal: return tr('简约');
     }
   }
 
   String _getAccentColorText(String accentColor) {
     switch (accentColor) {
-      case 'blue': return '蓝色';
-      case 'green': return '绿色';
-      case 'orange': return '橙色';
-      case 'pink': return '粉色';
-      case 'purple': return '紫色';
-      default: return '蓝色';
+      case 'blue': return tr('蓝色');
+      case 'green': return tr('绿色');
+      case 'orange': return tr('橙色');
+      case 'pink': return tr('粉色');
+      case 'purple': return tr('紫色');
+      default: return tr('蓝色');
     }
   }
 
   void _showThemeModePicker(BuildContext context, WidgetRef ref) {
     showCustomActionSheet(
       context: context,
-      title: '主题模式',
+      title: tr('主题模式'),
       actions: [
         CustomActionSheetAction(
           onPressed: () async {
             await ref.read(themeProvider.notifier).setThemeMode(AppThemeMode.minimal);
             if (context.mounted) Navigator.pop(context);
           },
-          child: const Text('简约'),
+          child: Text(tr('简约')),
         ),
         CustomActionSheetAction(
           onPressed: () async {
             await ref.read(themeProvider.notifier).setThemeMode(AppThemeMode.light);
             if (context.mounted) Navigator.pop(context);
           },
-          child: const Text('明亮'),
+          child: Text(tr('明亮')),
         ),
         CustomActionSheetAction(
           onPressed: () async {
             await ref.read(themeProvider.notifier).setThemeMode(AppThemeMode.dark);
             if (context.mounted) Navigator.pop(context);
           },
-          child: const Text('暗黑'),
+          child: Text(tr('暗黑')),
         ),
         CustomActionSheetAction(
           onPressed: () async {
             await ref.read(themeProvider.notifier).setThemeMode(AppThemeMode.system);
             if (context.mounted) Navigator.pop(context);
           },
-          child: const Text('跟随系统'),
+          child: Text(tr('跟随系统')),
         ),
       ],
       cancelButton: CustomActionSheetAction(
         onPressed: () => Navigator.pop(context),
-        child: const Text('取消'),
+        child: Text(tr('取消')),
       ),
     );
   }
@@ -357,17 +358,17 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   void _showAccentColorPicker(BuildContext context, WidgetRef ref) {
     showCustomActionSheet(
       context: context,
-      title: '主题色',
+      title: tr('主题色'),
       actions: [
-        _buildColorAction(context, ref, '蓝色', 'blue', AppTheme.accentColors['blue']!),
-        _buildColorAction(context, ref, '绿色', 'green', AppTheme.accentColors['green']!),
-        _buildColorAction(context, ref, '橙色', 'orange', AppTheme.accentColors['orange']!),
-        _buildColorAction(context, ref, '粉色', 'pink', AppTheme.accentColors['pink']!),
-        _buildColorAction(context, ref, '紫色', 'purple', AppTheme.accentColors['purple']!),
+        _buildColorAction(context, ref, tr('蓝色'), 'blue', AppTheme.accentColors['blue']!),
+        _buildColorAction(context, ref, tr('绿色'), 'green', AppTheme.accentColors['green']!),
+        _buildColorAction(context, ref, tr('橙色'), 'orange', AppTheme.accentColors['orange']!),
+        _buildColorAction(context, ref, tr('粉色'), 'pink', AppTheme.accentColors['pink']!),
+        _buildColorAction(context, ref, tr('紫色'), 'purple', AppTheme.accentColors['purple']!),
       ],
       cancelButton: CustomActionSheetAction(
         onPressed: () => Navigator.pop(context),
-        child: const Text('取消'),
+        child: Text(tr('取消')),
       ),
     );
   }
@@ -405,69 +406,69 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   void _showAnimationStylePicker(BuildContext context) {
     showCustomActionSheet(
       context: context,
-      title: '动画风格',
+      title: tr('动画风格'),
       actions: [
         CustomActionSheetAction(
           onPressed: () {
             _setSetting('animation_style', 'basic');
             Navigator.pop(context);
           },
-          child: const Text('基础'),
+          child: Text(tr('基础')),
         ),
         CustomActionSheetAction(
           onPressed: () {
             _setSetting('animation_style', 'fancy');
             Navigator.pop(context);
           },
-          child: const Text('华丽'),
+          child: Text(tr('华丽')),
         ),
       ],
       cancelButton: CustomActionSheetAction(
         onPressed: () => Navigator.pop(context),
-        child: const Text('取消'),
+        child: Text(tr('取消')),
       ),
     );
   }
 
   String _getTtsVoiceText(String ttsVoice) {
     switch (ttsVoice) {
-      case 'us': return '美式';
-      case 'uk': return '英式';
-      case 'both': return '两者';
-      default: return '美式';
+      case 'us': return tr('美式');
+      case 'uk': return tr('英式');
+      case 'both': return tr('两者');
+      default: return tr('美式');
     }
   }
 
   void _showTtsVoicePicker(BuildContext context) {
     showCustomActionSheet(
       context: context,
-      title: '发音偏好',
+      title: tr('发音偏好'),
       actions: [
         CustomActionSheetAction(
           onPressed: () {
             _setSetting('tts_voice', 'us');
             Navigator.pop(context);
           },
-          child: const Text('美式'),
+          child: Text(tr('美式')),
         ),
         CustomActionSheetAction(
           onPressed: () {
             _setSetting('tts_voice', 'uk');
             Navigator.pop(context);
           },
-          child: const Text('英式'),
+          child: Text(tr('英式')),
         ),
         CustomActionSheetAction(
           onPressed: () {
             _setSetting('tts_voice', 'both');
             Navigator.pop(context);
           },
-          child: const Text('两者（同时显示）'),
+          child: Text(tr('两者（同时显示）')),
         ),
       ],
       cancelButton: CustomActionSheetAction(
         onPressed: () => Navigator.pop(context),
-        child: const Text('取消'),
+        child: Text(tr('取消')),
       ),
     );
   }

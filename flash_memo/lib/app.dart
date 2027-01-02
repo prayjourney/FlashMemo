@@ -6,6 +6,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'core/theme/app_theme.dart';
 import 'core/theme/theme_provider.dart';
+import 'l10n/app_text.dart';
 import 'l10n/generated/app_localizations.dart';
 import 'presentation/screens/home_screen.dart';
 
@@ -56,10 +57,19 @@ class FlashMemoApp extends ConsumerWidget {
         GlobalWidgetsLocalizations.delegate,
       ],
       supportedLocales: AppLocalizations.supportedLocales,
-      locale: const Locale('zh'),
+      localeResolutionCallback: (locale, supportedLocales) => _resolveLocale(locale),
+      localeListResolutionCallback: (locales, supportedLocales) {
+        if (locales == null || locales.isEmpty) return const Locale('zh');
+        return _resolveLocale(locales.first);
+      },
       // Windows 桌面端小窗口：降低 devicePixelRatio 使内容整体缩小约 10%
       // 物理窗口 390px 对应逻辑宽度约 433px，按钮/文字等组件自然变小
       builder: (context, child) {
+        // 跟随系统语言：简中 / 繁中 / 其他语言（英文）
+        AppText.setLocale(
+          Localizations.maybeLocaleOf(context) ??
+              WidgetsBinding.instance.platformDispatcher.locale,
+        );
         final mq = MediaQuery.of(context);
         if (Platform.isWindows) {
           const scale = 0.9;
@@ -77,6 +87,19 @@ class FlashMemoApp extends ConsumerWidget {
         child: const HomeScreen(),
       ),
     );
+  }
+
+  /// 按系统语言解析界面语言：繁中（TW/HK/MO/Hant）→ 繁体，中文 → 简体，其他 → 英文
+  Locale _resolveLocale(Locale? locale) {
+    if (locale == null) return const Locale('zh');
+    if (locale.languageCode == 'zh') {
+      final isTraditional = locale.scriptCode == 'Hant' ||
+          const ['TW', 'HK', 'MO'].contains(locale.countryCode);
+      return isTraditional
+          ? const Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hant')
+          : const Locale('zh');
+    }
+    return const Locale('en');
   }
 
   /// 将自定义主题模式映射为 Flutter ThemeMode

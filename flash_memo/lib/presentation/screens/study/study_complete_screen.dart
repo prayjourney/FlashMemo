@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/theme/animation_config_provider.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../widgets/app_ui.dart';
+import '../../../../l10n/app_text.dart';
 
 /// 学习完成页面
 /// 展示本次学习成果：学习时长、新学单词数、复习单词数、连续打卡天数
@@ -62,12 +63,12 @@ class _StudyCompleteScreenState extends ConsumerState<StudyCompleteScreen>
   /// 检测是否达到里程碑天数
   String? _getMilestoneText() {
     final streak = widget.streakDays;
-    if (streak == 7) return '坚持一周了，太棒了！';
-    if (streak == 14) return '两周不间断，毅力惊人！';
-    if (streak == 30) return '连续一个月，你做到了！';
-    if (streak == 60) return '两个月坚持，习惯已成！';
-    if (streak == 100) return '百天大关，令人敬佩！';
-    if (streak == 365) return '整整一年，你是传奇！';
+    if (streak == 7) return tr('坚持一周了，太棒了！');
+    if (streak == 14) return tr('两周不间断，毅力惊人！');
+    if (streak == 30) return tr('连续一个月，你做到了！');
+    if (streak == 60) return tr('两个月坚持，习惯已成！');
+    if (streak == 100) return tr('百天大关，令人敬佩！');
+    if (streak == 365) return tr('整整一年，你是传奇！');
     return null;
   }
 
@@ -87,7 +88,7 @@ class _StudyCompleteScreenState extends ConsumerState<StudyCompleteScreen>
     return Scaffold(
       body: Column(
         children: [
-          const AppTopBar(title: '学习完成', showBack: false),
+          AppTopBar(title: tr('学习完成'), showBack: false),
           Expanded(
             child: LayoutBuilder(
               builder: (context, constraints) {
@@ -120,14 +121,14 @@ class _StudyCompleteScreenState extends ConsumerState<StudyCompleteScreen>
 
                           // 标题
                           Text(
-                            '太棒了！',
+                            tr('太棒了！'),
                             style: theme.textTheme.displayMedium?.copyWith(
                               color: primary,
                             ),
                           ),
                           const SizedBox(height: 8),
                           Text(
-                            '今日学习已完成',
+                            tr('今日学习已完成'),
                             style: theme.textTheme.bodyLarge?.copyWith(
                               color: AppTheme.textSecondary(context),
                             ),
@@ -149,21 +150,21 @@ class _StudyCompleteScreenState extends ConsumerState<StudyCompleteScreen>
                                     _buildStatItem(
                                       context: context,
                                       icon: CupertinoIcons.book,
-                                      label: '新学单词',
+                                      label: tr('新学单词'),
                                       value: '${widget.wordsNew}',
                                       color: AppTheme.green,
                                     ),
                                     _buildStatItem(
                                       context: context,
                                       icon: CupertinoIcons.arrow_2_circlepath,
-                                      label: '复习单词',
+                                      label: tr('复习单词'),
                                       value: '${widget.wordsReviewed}',
                                       color: AppTheme.blue,
                                     ),
                                     _buildStatItem(
                                       context: context,
                                       icon: CupertinoIcons.time,
-                                      label: '学习时长',
+                                      label: tr('学习时长'),
                                       value: _formatDuration(
                                           widget.durationSeconds),
                                       color: AppTheme.orange,
@@ -192,7 +193,7 @@ class _StudyCompleteScreenState extends ConsumerState<StudyCompleteScreen>
 
                           // 返回按钮
                           AppPrimaryButton(
-                            label: '返回首页',
+                            label: tr('返回首页'),
                             height: 54,
                             onPressed: () => Navigator.pop(context),
                           ),
@@ -227,7 +228,7 @@ class _StudyCompleteScreenState extends ConsumerState<StudyCompleteScreen>
             ),
             const SizedBox(width: 12),
             Text(
-              '连续打卡',
+              tr('连续打卡'),
               style: theme.textTheme.bodyLarge?.copyWith(color: secondary),
             ),
             const SizedBox(width: 4),
@@ -240,15 +241,15 @@ class _StudyCompleteScreenState extends ConsumerState<StudyCompleteScreen>
             ),
             const SizedBox(width: 4),
             Text(
-              '天',
+              tr('天'),
               style: theme.textTheme.bodyLarge?.copyWith(color: secondary),
             ),
           ],
         ),
         if (widget.isFirstStudyToday) ...[
           const SizedBox(height: 12),
-          const AppChip(
-            label: '今日打卡成功 +1',
+          AppChip(
+            label: tr('今日打卡成功 +1'),
             icon: CupertinoIcons.checkmark_alt,
             color: AppTheme.orange,
           ),

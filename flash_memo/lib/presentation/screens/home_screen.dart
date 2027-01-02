@@ -7,6 +7,7 @@ import 'deck/deck_list_screen.dart';
 import 'deck/dictionary_search_screen.dart';
 import 'profile/profile_screen.dart';
 import 'study/study_setup_screen.dart';
+import '../../../l10n/app_text.dart';
 
 /// 主页
 /// 底部导航栏包含四个 Tab：学习、单词本、查词、我的
@@ -25,26 +26,26 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     ProfileScreen(),
   ];
 
-  static const List<AppNavItem> _items = [
+  List<AppNavItem> get _items => [
     AppNavItem(
       icon: CupertinoIcons.book,
       activeIcon: CupertinoIcons.book_fill,
-      label: '学习',
+      label: tr('学习'),
     ),
     AppNavItem(
       icon: CupertinoIcons.folder,
       activeIcon: CupertinoIcons.folder_fill,
-      label: '单词本',
+      label: tr('单词本'),
     ),
     AppNavItem(
       icon: CupertinoIcons.search,
       activeIcon: CupertinoIcons.search,
-      label: '查词',
+      label: tr('查词'),
     ),
     AppNavItem(
       icon: CupertinoIcons.person,
       activeIcon: CupertinoIcons.person_fill,
-      label: '我的',
+      label: tr('我的'),
     ),
   ];
 

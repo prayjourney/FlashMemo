@@ -2,6 +2,7 @@ import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../data/repositories/study_log_repository.dart';
+import '../../../../l10n/app_text.dart';
 
 /// 近7天学习量分组柱状图
 /// 展示每天的新学单词数 vs 复习单词数
@@ -35,7 +36,7 @@ class WeeklyBarChart extends StatelessWidget {
             touchTooltipData: BarTouchTooltipData(
               getTooltipItem: (group, groupIndex, rod, rodIndex) {
                 final stat = data[groupIndex];
-                final label = rodIndex == 0 ? '新学' : '复习';
+                final label = rodIndex == 0 ? tr('新学') : tr('复习');
                 final value = rodIndex == 0 ? stat.wordsNew : stat.wordsReviewed;
                 return BarTooltipItem(
                   '$label: $value',

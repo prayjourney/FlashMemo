@@ -2,13 +2,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/utils/deck_display.dart';
 import '../../../data/models/deck_model.dart';
 import '../../../domain/providers/deck_provider.dart';
-import '../../../l10n/generated/app_localizations.dart';
 import '../../widgets/app_ui.dart';
 import '../../widgets/empty_state_widget.dart';
 import 'deck_detail_screen.dart';
 import 'global_word_search_screen.dart';
+import '../../../../l10n/app_text.dart';
 
 /// 单词本列表页面
 /// 展示所有单词本，点击进入详情
@@ -30,9 +31,12 @@ class DeckListScreen extends ConsumerWidget {
                   padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
                   children: [
                     AppPageHeader(
-                      title: '单词本',
-                      subtitle:
-                          '${deckState.decks.length} 个单词本 · ${deckState.decks.fold<int>(0, (sum, d) => sum + d.wordCount)} 个单词',
+                      title: tr('单词本'),
+                      subtitle: tr('{decks} 个单词本 · {words} 个单词', {
+                        'decks': '${deckState.decks.length}',
+                        'words':
+                            '${deckState.decks.fold<int>(0, (sum, d) => sum + d.wordCount)}',
+                      }),
                       padding: const EdgeInsets.fromLTRB(4, 20, 4, 14),
                       trailing: AppCircleButton(
                         icon: CupertinoIcons.search,
@@ -63,10 +67,10 @@ class DeckListScreen extends ConsumerWidget {
   }
 
   Widget _buildEmptyState(BuildContext context) {
-    return const EmptyStateWidget(
+    return EmptyStateWidget(
       icon: CupertinoIcons.folder,
-      title: '还没有单词本',
-      description: '去「我的 → 单词本」创建你的第一个单词本',
+      title: tr('还没有单词本'),
+      description: tr('去「我的 → 单词本管理」创建你的第一个单词本'),
       iconColor: AppTheme.blue,
     );
   }
@@ -80,18 +84,10 @@ class _DeckCard extends StatelessWidget {
   const _DeckCard({required this.deck, required this.onTap});
 
   /// 判断是否为收藏单词本
-  bool get _isFavoriteDeck => deck.name == '收藏单词本';
+  bool get _isFavoriteDeck => isFavoriteDeck(deck);
 
   /// 获取显示名称
-  String _getDisplayName(BuildContext context) {
-    if (deck.isDefault) {
-      return AppLocalizations.of(context)?.defaultDeck ?? deck.name;
-    }
-    if (_isFavoriteDeck) {
-      return '收藏单词本';
-    }
-    return deck.name;
-  }
+  String _getDisplayName(BuildContext context) => deckDisplayName(deck);
 
   @override
   Widget build(BuildContext context) {
@@ -134,7 +130,7 @@ class _DeckCard extends StatelessWidget {
                     if (deck.isSystem) ...[
                       const SizedBox(width: 6),
                       Text(
-                        '系统',
+                        tr('系统'),
                         style: theme.textTheme.labelSmall?.copyWith(
                           color: AppTheme.textTertiary(context),
                           fontWeight: FontWeight.w500,
@@ -147,7 +143,7 @@ class _DeckCard extends StatelessWidget {
                   Padding(
                     padding: const EdgeInsets.only(top: 2),
                     child: Text(
-                      deck.description!,
+                      deckDisplayDescription(deck),
                       style: theme.textTheme.bodySmall,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -167,7 +163,7 @@ class _DeckCard extends StatelessWidget {
                 ),
               ),
               Text(
-                '词',
+                tr('词'),
                 style: theme.textTheme.labelSmall?.copyWith(
                   color: AppTheme.textTertiary(context),
                 ),

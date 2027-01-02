@@ -2,6 +2,7 @@ import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../data/repositories/study_log_repository.dart';
+import '../../../../l10n/app_text.dart';
 
 /// 学习时长柱状图
 /// 展示每日学习时长（分钟），适合近7天或近30天视图
@@ -20,7 +21,7 @@ class DurationBarChart extends StatelessWidget {
     const color = AppTheme.orange;
 
     if (data.isEmpty) {
-      return const Center(child: Text('暂无数据'));
+      return Center(child: Text(tr('暂无数据')));
     }
 
     final maxDuration = data
@@ -45,9 +46,9 @@ class DurationBarChart extends StatelessWidget {
                 final remMin = (stat.durationSeconds % 3600) ~/ 60;
                 String timeText;
                 if (hours > 0) {
-                  timeText = '$hours小时$remMin分钟';
+                  timeText = tr('{hours}小时{remMin}分钟', {'hours': '$hours', 'remMin': '$remMin'});
                 } else {
-                  timeText = '$minutes分钟';
+                  timeText = tr('{minutes}分钟', {'minutes': '$minutes'});
                 }
                 return BarTooltipItem(
                   timeText,
@@ -70,7 +71,7 @@ class DurationBarChart extends StatelessWidget {
                     return const SizedBox();
                   }
                   return Text(
-                    '${value.toInt()}分',
+                    tr('{value}分', {'value': '${value.toInt()}'}),
                     style: theme.textTheme.labelSmall?.copyWith(
                       fontSize: 9,
                       color: value == 0

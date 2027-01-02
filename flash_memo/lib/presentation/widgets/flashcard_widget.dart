@@ -8,6 +8,7 @@ import '../../core/theme/app_theme.dart';
 import '../../data/models/word_model.dart';
 import '../../domain/services/tts_service.dart';
 import 'app_ui.dart';
+import '../../../l10n/app_text.dart';
 
 /// 闪卡组件
 /// 支持 3D 翻转动画，正面显示单词+音标，背面显示释义+例句
@@ -95,7 +96,7 @@ class _FlashcardWidgetState extends ConsumerState<FlashcardWidget>
 
   void _copyWord() {
     Clipboard.setData(ClipboardData(text: widget.word.term));
-    _showCopyTip(context, '已复制「${widget.word.term}」');
+    _showCopyTip(context, tr('已复制「{text}」', {'text': widget.word.term}));
   }
 
   void _showCopyTip(BuildContext context, String message) {
@@ -183,7 +184,7 @@ class _FlashcardWidgetState extends ConsumerState<FlashcardWidget>
               _buildPhoneticRow(theme),
             const Spacer(),
             Text(
-              '点击翻转卡片查看释义',
+              tr('点击翻转卡片查看释义'),
               style: theme.textTheme.bodySmall?.copyWith(
                 fontSize: 14,
                 color: AppTheme.textSecondary(context),
@@ -235,7 +236,7 @@ class _FlashcardWidgetState extends ConsumerState<FlashcardWidget>
                                     : secondary,
                               ),
                               onPressed: widget.onToggleStar,
-                              tooltip: widget.word.isStarred ? '取消星标' : '标星',
+                              tooltip: widget.word.isStarred ? tr('取消星标') : tr('标星'),
                             ),
                             const SizedBox(width: 12),
                           ],

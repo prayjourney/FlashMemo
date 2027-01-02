@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/utils/logger.dart';
 import '../../data/models/deck_model.dart';
 import '../../data/repositories/deck_repository.dart';
+import '../../l10n/app_text.dart';
 
 /// 单词本列表状态
 class DeckListState {
@@ -44,7 +45,7 @@ class DeckListNotifier extends StateNotifier<DeckListState> {
       state = state.copyWith(decks: decks, isLoading: false);
     } catch (e, stackTrace) {
       AppLogger.e('加载单词本列表失败', error: e, stackTrace: stackTrace);
-      state = state.copyWith(isLoading: false, error: '加载失败');
+      state = state.copyWith(isLoading: false, error: tr('加载失败'));
     }
   }
 
