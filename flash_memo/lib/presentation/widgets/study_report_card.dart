@@ -57,18 +57,18 @@ class StudyReportCard extends StatelessWidget {
           ),
           Expanded(
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(24, 26, 24, 26),
+              padding: const EdgeInsets.fromLTRB(24, 24, 24, 30),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   _buildHeader(),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 12),
                   _buildPeriodBadge(),
-                  const SizedBox(height: 18),
+                  const SizedBox(height: 14),
                   _buildHero(),
-                  const SizedBox(height: 14),
+                  const SizedBox(height: 12),
                   _buildSecondaryStats(),
-                  const SizedBox(height: 14),
+                  const SizedBox(height: 12),
                   _buildTrendChart(),
                   const Spacer(),
                   _buildFooter(),
@@ -155,7 +155,7 @@ class StudyReportCard extends StatelessWidget {
   Widget _buildHero() {
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.fromLTRB(20, 18, 20, 18),
+      padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(20),
         gradient: const LinearGradient(
@@ -185,7 +185,7 @@ class StudyReportCard extends StatelessWidget {
               Text(
                 '$totalWords',
                 style: _text(
-                  46,
+                  42,
                   weight: FontWeight.w700,
                   color: Colors.white,
                   letterSpacing: -1,
