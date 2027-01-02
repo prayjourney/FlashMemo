@@ -2,16 +2,16 @@ import 'package:flutter/material.dart';
 import '../../core/theme/app_theme.dart';
 
 /// 学习报告分享卡片
-/// 固定竖版比例，适合微信朋友圈分享
-/// 设计为独立 Widget，通过 Screenshot 包捕获为图片
-/// 配色与 App 图标一致：薄荷绿渐变 + 白色文字
+/// 固定竖版 360x640，通过 screenshot 包导出为图片分享
+/// 配色固定为「浅色纸感 + 薄荷绿强调」，不跟随系统深浅色模式：
+/// 导出图片会发送到微信/相册，与接收方手机主题无关，固定浅色在任意背景下都干净得体
 class StudyReportCard extends StatelessWidget {
-  final String periodLabel; // 例如 "本周学习报告" / "本月学习报告"
+  final String periodLabel;
   final int totalWords;
   final int durationSeconds;
   final int streakDays;
   final int studyDays;
-  final List<int> weeklyData; // 近7天每日学习单词数
+  final List<int> weeklyData;
 
   const StudyReportCard({
     super.key,
@@ -23,69 +23,57 @@ class StudyReportCard extends StatelessWidget {
     required this.weeklyData,
   });
 
+  // 固定品牌色板（与 App 图标及主题一致）
+  static const Color _bg = Color(0xFFF4FAF8);
+  static const Color _ink = Color(0xFF173B36);
+  static const Color _inkSub = Color(0xFF6E938D);
+  static const Color _inkFaint = Color(0xFFA6C2BC);
+  static const Color _mint = Color(0xFF2AAE9A);
+  static const Color _mintDeep = Color(0xFF178E7D);
+  static const Color _mintPale = Color(0xFFE3F4F0);
+  static const Color _line = Color(0xFFE0EDE9);
+  static const Color _track = Color(0xFFEDF6F3);
+  static const Color _barZero = Color(0xFFD6EAE5);
+
   @override
   Widget build(BuildContext context) {
-    // 固定卡片尺寸：按 9:16 比例，逻辑像素 360 x 640
-    // 实际输出图片通过 pixelRatio 控制清晰度
     return Container(
       width: 360,
       height: 640,
-      decoration: const BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            Color(0xFF55D0BC),
-            Color(0xFF2AAE9A),
-            Color(0xFF178E7D),
-          ],
-        ),
-      ),
-      child: Stack(
+      color: _bg,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // 背景装饰圆
-          Positioned(
-            top: -60,
-            right: -40,
-            child: Container(
-              width: 220,
-              height: 220,
+          // 顶部品牌色细条
+          const SizedBox(
+            height: 6,
+            child: DecoratedBox(
               decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: Colors.white.withValues(alpha: 0.08),
+                gradient: LinearGradient(
+                  colors: [Color(0xFF55D0BC), Color(0xFF178E7D)],
+                ),
               ),
             ),
           ),
-          Positioned(
-            bottom: 80,
-            left: -50,
-            child: Container(
-              width: 180,
-              height: 180,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: Colors.white.withValues(alpha: 0.06),
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(24, 26, 24, 26),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  _buildHeader(),
+                  const SizedBox(height: 16),
+                  _buildPeriodBadge(),
+                  const SizedBox(height: 18),
+                  _buildHero(),
+                  const SizedBox(height: 14),
+                  _buildSecondaryStats(),
+                  const SizedBox(height: 14),
+                  _buildTrendChart(),
+                  const Spacer(),
+                  _buildFooter(),
+                ],
               ),
-            ),
-          ),
-          // 内容
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 48),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // 顶部品牌区
-                _buildHeader(),
-                const SizedBox(height: 44),
-                // 主数据大字
-                _buildMainStats(),
-                const SizedBox(height: 40),
-                // 学习趋势迷你柱状图
-                _buildTrendChart(),
-                const Spacer(),
-                // 底部 Slogan
-                _buildFooter(),
-              ],
             ),
           ),
         ],
@@ -93,182 +81,206 @@ class StudyReportCard extends StatelessWidget {
     );
   }
 
-  Widget _buildHeader() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          children: [
-            // App 图标
-            Container(
-              width: 44,
-              height: 44,
-              padding: const EdgeInsets.all(3),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(9),
-                child: Image.asset(
-                  'assets/images/app_icon.png',
-                  fit: BoxFit.cover,
-                ),
-              ),
-            ),
-            const SizedBox(width: 12),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text(
-                  '闪卡单词',
-                  style: TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.w600,
-                    color: Colors.white,
-                    letterSpacing: -0.02,
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  'FlashMemo',
-                  style: TextStyle(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w500,
-                    color: Colors.white.withValues(alpha: 0.7),
-                    letterSpacing: 0.5,
-                  ),
-                ),
-              ],
-            ),
-          ],
-        ),
-        const SizedBox(height: 14),
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
-          decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.22),
-            borderRadius: BorderRadius.circular(999),
-          ),
-          child: Text(
-            periodLabel,
-            style: TextStyle(
-              fontSize: 13,
-              fontWeight: FontWeight.w600,
-              color: Colors.white,
-              fontFamily: AppTheme.getFontFamily(),
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildMainStats() {
-    return Column(
-      children: [
-        Row(
-          children: [
-            Expanded(
-              child: _buildStatItem(
-                value: '$totalWords',
-                unit: '词',
-                label: '学习单词',
-                icon: Icons.menu_book_rounded,
-              ),
-            ),
-            Expanded(
-              child: _buildStatItem(
-                value: _formatDuration(durationSeconds),
-                unit: '',
-                label: '学习时长',
-                icon: Icons.schedule_rounded,
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 28),
-        Row(
-          children: [
-            Expanded(
-              child: _buildStatItem(
-                value: '$streakDays',
-                unit: '天',
-                label: '连续打卡',
-                icon: Icons.local_fire_department_rounded,
-              ),
-            ),
-            Expanded(
-              child: _buildStatItem(
-                value: '$studyDays',
-                unit: '天',
-                label: '学习天数',
-                icon: Icons.calendar_month_rounded,
-              ),
-            ),
-          ],
-        ),
-      ],
-    );
-  }
-
-  Widget _buildStatItem({
-    required String value,
-    required String unit,
-    required String label,
-    required IconData icon,
+  TextStyle _text(
+    double size, {
+    FontWeight weight = FontWeight.w400,
+    Color color = _ink,
+    double? letterSpacing,
   }) {
+    return TextStyle(
+      fontSize: size,
+      fontWeight: weight,
+      color: color,
+      fontFamily: AppTheme.getFontFamily(),
+      letterSpacing: letterSpacing,
+    );
+  }
+
+  Widget _buildHeader() {
+    return Row(
+      children: [
+        Container(
+          width: 42,
+          height: 42,
+          padding: const EdgeInsets.all(3),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: _line, width: 1),
+          ),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(9),
+            child: Image.asset(
+              'assets/images/app_icon.png',
+              fit: BoxFit.cover,
+            ),
+          ),
+        ),
+        const SizedBox(width: 11),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('闪卡单词', style: _text(19, weight: FontWeight.w700)),
+            const SizedBox(height: 1),
+            Text(
+              'FLASH MEMO',
+              style: _text(
+                9.5,
+                weight: FontWeight.w600,
+                color: _mintDeep.withValues(alpha: 0.75),
+                letterSpacing: 1.1,
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  Widget _buildPeriodBadge() {
     return Container(
-      padding: const EdgeInsets.all(14),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.14),
-        borderRadius: BorderRadius.circular(16),
+        color: _mintPale,
+        borderRadius: BorderRadius.circular(999),
+      ),
+      child: Text(
+        periodLabel,
+        style: _text(12, weight: FontWeight.w600, color: _mintDeep),
+      ),
+    );
+  }
+
+  /// 主数据区：唯一的大面积薄荷绿，承载最重要的「学习单词」与「学习时长」
+  Widget _buildHero() {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.fromLTRB(20, 18, 20, 18),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(20),
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0xFF55D0BC), Color(0xFF2AAE9A), Color(0xFF1E9A87)],
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              Icon(icon, color: Colors.white.withValues(alpha: 0.85), size: 14),
+              const Icon(Icons.menu_book_rounded, size: 15, color: Colors.white),
               const SizedBox(width: 6),
               Text(
-                label,
-                style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w500,
-                  color: Colors.white.withValues(alpha: 0.75),
-                  fontFamily: AppTheme.getFontFamily(),
-                ),
+                '学习单词',
+                style: _text(12, color: Colors.white.withValues(alpha: 0.9)),
               ),
             ],
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 6),
           Row(
             crossAxisAlignment: CrossAxisAlignment.baseline,
             textBaseline: TextBaseline.alphabetic,
             children: [
               Text(
-                value,
-                style: const TextStyle(
-                  fontSize: 32,
-                  fontWeight: FontWeight.w600,
+                '$totalWords',
+                style: _text(
+                  46,
+                  weight: FontWeight.w700,
                   color: Colors.white,
-                  letterSpacing: -0.02,
-                  height: 1.1,
+                  letterSpacing: -1,
                 ),
               ),
-              if (unit.isNotEmpty) ...[
-                const SizedBox(width: 4),
-                Text(
-                  unit,
-                  style: TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w500,
-                    color: Colors.white.withValues(alpha: 0.8),
-                    fontFamily: AppTheme.getFontFamily(),
-                  ),
-                ),
-              ],
+              const SizedBox(width: 6),
+              Text(
+                '词',
+                style: _text(15, color: Colors.white.withValues(alpha: 0.85)),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Container(height: 1, color: Colors.white.withValues(alpha: 0.22)),
+          const SizedBox(height: 11),
+          Row(
+            children: [
+              Icon(
+                Icons.schedule_rounded,
+                size: 14,
+                color: Colors.white.withValues(alpha: 0.8),
+              ),
+              const SizedBox(width: 6),
+              Text(
+                '学习时长',
+                style: _text(12, color: Colors.white.withValues(alpha: 0.85)),
+              ),
+              const Spacer(),
+              Text(
+                _formatDuration(durationSeconds),
+                style: _text(16, weight: FontWeight.w600, color: Colors.white),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// 次要指标：两张浅白小卡，弱化视觉权重
+  Widget _buildSecondaryStats() {
+    return Row(
+      children: [
+        Expanded(
+          child: _buildMiniStat(
+            icon: Icons.local_fire_department_rounded,
+            label: '连续打卡',
+            value: '$streakDays',
+            unit: '天',
+          ),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: _buildMiniStat(
+            icon: Icons.calendar_month_rounded,
+            label: '学习天数',
+            value: '$studyDays',
+            unit: '天',
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildMiniStat({
+    required IconData icon,
+    required String label,
+    required String value,
+    required String unit,
+  }) {
+    return Container(
+      padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: _line, width: 1),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(icon, size: 14, color: _mint),
+              const SizedBox(width: 6),
+              Text(label, style: _text(11, color: _inkSub)),
+            ],
+          ),
+          const SizedBox(height: 7),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.baseline,
+            textBaseline: TextBaseline.alphabetic,
+            children: [
+              Text(value, style: _text(24, weight: FontWeight.w700)),
+              const SizedBox(width: 3),
+              Text(unit, style: _text(12, color: _inkSub)),
             ],
           ),
         ],
@@ -280,99 +292,107 @@ class StudyReportCard extends StatelessWidget {
     if (weeklyData.isEmpty) return const SizedBox.shrink();
 
     final maxValue = weeklyData.reduce((a, b) => a > b ? a : b);
-    final safeMax = maxValue < 1 ? 1 : maxValue;
     final count = weeklyData.length;
     final isCompact = count > 7;
-
-    // 生成日期标签
     final now = DateTime.now();
     final labels = List.generate(count, (i) {
       final d = now.subtract(Duration(days: count - 1 - i));
-      if (isCompact) {
-        // 30天模式：每5天显示一个日期号
-        return i % 5 == 0 ? '${d.day}' : '';
-      }
-      // 7天模式：显示星期
-      return _weekdayLabel(d.weekday);
+      return isCompact ? (i % 5 == 0 ? '${d.day}' : '') : _weekdayLabel(d.weekday);
     });
 
-    // 根据数据量调整柱子尺寸
-    final barWidth = isCompact ? 3.0 : 8.0;
-    final itemWidth = isCompact ? 8.0 : 24.0;
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          isCompact ? '近30天学习趋势' : '近7天学习趋势',
-          style: TextStyle(
-            fontSize: 12,
-            fontWeight: FontWeight.w500,
-            color: Colors.white.withValues(alpha: 0.7),
-            fontFamily: AppTheme.getFontFamily(),
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.fromLTRB(14, 13, 14, 12),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: _line, width: 1),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Text(
+                isCompact ? '近30天学习趋势' : '近7天学习趋势',
+                style: _text(12.5, weight: FontWeight.w600),
+              ),
+              const Spacer(),
+              Text(
+                '最高 $maxValue 词',
+                style: _text(10.5, color: _inkSub),
+              ),
+            ],
           ),
-        ),
-        const SizedBox(height: 16),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: List.generate(count, (index) {
-            final value = index < weeklyData.length ? weeklyData[index] : 0;
-            final ratio = value / safeMax;
-            return SizedBox(
-              width: itemWidth,
-              child: Column(
-                children: [
-                  // 柱状条
-                  Container(
-                    width: itemWidth,
-                    height: 60,
-                    alignment: Alignment.bottomCenter,
-                    child: Container(
-                      width: barWidth,
-                      height: 8 + ratio * 52,
-                      decoration: BoxDecoration(
-                        color: value > 0
-                            ? Colors.white
-                                .withValues(alpha: 0.75 + ratio * 0.25)
-                            : Colors.white.withValues(alpha: 0.18),
-                        borderRadius: BorderRadius.circular(barWidth / 2),
+          const SizedBox(height: 12),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: List.generate(count, (index) {
+              final value = weeklyData[index];
+              final ratio = maxValue > 0 ? value / maxValue : 0.0;
+              final barWidth = isCompact ? 3.0 : 10.0;
+              return Expanded(
+                child: Column(
+                  children: [
+                    SizedBox(
+                      height: 62,
+                      child: Stack(
+                        alignment: Alignment.bottomCenter,
+                        children: [
+                          Container(
+                            width: barWidth,
+                            height: 62,
+                            decoration: BoxDecoration(
+                              color: _track,
+                              borderRadius: BorderRadius.circular(barWidth / 2),
+                            ),
+                          ),
+                          Container(
+                            width: barWidth,
+                            height: 6 + ratio * 50,
+                            decoration: BoxDecoration(
+                              color: value > 0
+                                  ? _mint
+                                      .withValues(alpha: 0.55 + ratio * 0.45)
+                                  : _barZero,
+                              borderRadius: BorderRadius.circular(barWidth / 2),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
-                  ),
-                  const SizedBox(height: 8),
-                  // 标签
-                  SizedBox(
-                    height: 10,
-                    child: labels[index].isNotEmpty
-                        ? Text(
-                            labels[index],
-                            style: TextStyle(
-                              fontSize: isCompact ? 8 : 10,
-                              color: Colors.white.withValues(alpha: 0.6),
-                              fontFamily: AppTheme.getFontFamily(),
-                            ),
-                          )
-                        : null,
-                  ),
-                  // 数值（仅7天模式显示）
-                  if (!isCompact)
-                    Text(
-                      '$value',
-                      style: TextStyle(
-                        fontSize: 10,
-                        fontWeight: FontWeight.w500,
-                        color: Colors.white
-                            .withValues(alpha: value > 0 ? 0.85 : 0.4),
-                      ),
-                    )
-                  else
-                    const SizedBox(height: 10),
-                ],
-              ),
-            );
-          }),
-        ),
-      ],
+                    const SizedBox(height: 6),
+                    SizedBox(
+                      height: 14,
+                      child: labels[index].isNotEmpty
+                          ? Text(
+                              labels[index],
+                              style: _text(
+                                isCompact ? 9 : 10.5,
+                                color: _inkSub,
+                              ),
+                            )
+                          : null,
+                    ),
+                    const SizedBox(height: 2),
+                    if (!isCompact)
+                      Text(
+                        '$value',
+                        style: _text(
+                          10,
+                          weight: FontWeight.w600,
+                          color: value > 0 ? _mintDeep : _inkFaint,
+                        ),
+                      )
+                    else
+                      const SizedBox(height: 12),
+                  ],
+                ),
+              );
+            }),
+          ),
+        ],
+      ),
     );
   }
 
@@ -380,33 +400,37 @@ class StudyReportCard extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Container(
-          width: 40,
-          height: 3,
-          decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.4),
-            borderRadius: BorderRadius.circular(1.5),
-          ),
-        ),
-        const SizedBox(height: 16),
-        Text(
-          '每天进步一点点',
-          style: TextStyle(
-            fontSize: 18,
-            fontWeight: FontWeight.w600,
-            color: Colors.white,
-            letterSpacing: -0.01,
-            fontFamily: AppTheme.getFontFamily(),
-          ),
-        ),
-        const SizedBox(height: 6),
-        Text(
-          '用闪卡单词坚持学习，让记忆更高效',
-          style: TextStyle(
-            fontSize: 12,
-            color: Colors.white.withValues(alpha: 0.7),
-            fontFamily: AppTheme.getFontFamily(),
-          ),
+        Container(height: 1, color: _line),
+        const SizedBox(height: 13),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    '每天进步一点点',
+                    style: _text(14, weight: FontWeight.w700),
+                  ),
+                  const SizedBox(height: 3),
+                  Text(
+                    '用闪卡单词坚持学习，让记忆更高效',
+                    style: _text(11, color: _inkSub),
+                  ),
+                ],
+              ),
+            ),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(9),
+              child: Image.asset(
+                'assets/images/app_icon.png',
+                width: 34,
+                height: 34,
+                fit: BoxFit.cover,
+              ),
+            ),
+          ],
         ),
       ],
     );
